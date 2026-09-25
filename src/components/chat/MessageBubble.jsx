@@ -117,7 +117,7 @@ function FileAttachment({ src, isMe }) {
 
 const LONG_THRESHOLD = 400;
 
-export function MessageBubble({ msg, isGroup, sameSender, onDelete, onReply, onReact, onForward, onPin, isPinned = false, onStar, isStarred = false, myId, searchHighlight = false, selectMode = false, selected = false, onToggleSelect }) {
+export function MessageBubble({ msg, isGroup, otherParticipantCount = 1, sameSender, onDelete, onReply, onReact, onForward, onPin, isPinned = false, onStar, isStarred = false, myId, searchHighlight = false, selectMode = false, selected = false, onToggleSelect }) {
   const { t } = useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
@@ -145,7 +145,10 @@ export function MessageBubble({ msg, isGroup, sameSender, onDelete, onReply, onR
   // (so a user never sees their own message as "unread" elsewhere) — that
   // self-entry must not count as the recipient having seen it, or the
   // blue double-check shows the instant the message is sent.
+  // For a group, "seen" means every other member has read it, not just
+  // one -- matches Flutter's MessageBubble.
   const readCount = (msg.readByUserIds || []).filter((id) => id !== msg.senderId).length;
+  const isSeenByEveryone = readCount >= Math.max(otherParticipantCount, 1);
   const hasAttachment = !!msg.attachmentUrl && !!msg.attachmentType;
   const isImageOnly = hasAttachment && !msg.body && msg.attachmentType === 'image';
   const isVoiceOnly = msg.attachmentType === 'audio' && !msg.body;
@@ -375,7 +378,7 @@ export function MessageBubble({ msg, isGroup, sameSender, onDelete, onReply, onR
                 {isStarred && <Star size={10} fill="currentColor" className="text-amber-500" />}
                 <span className="tabular-nums">{time}</span>
                 {msg.isMe && !msg.deleted && (
-                  readCount > 0
+                  isSeenByEveryone
                     ? <CheckCheck size={15} strokeWidth={2.4} className="text-[#53bdeb]" />
                     : <Check size={15} strokeWidth={2.4} />
                 )}

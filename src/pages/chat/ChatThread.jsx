@@ -751,6 +751,11 @@ export default function ChatThread() {
 
   // ── Derived ──
   const isGroup = conversation?.type === 'group';
+  // How many other people need to have read a message before it's truly
+  // "seen" -- 1 for a direct chat, everyone-but-me for a group. Matches
+  // Flutter's MessageBubble, which already requires every other
+  // participant (see otherParticipantIds there).
+  const otherParticipantCount = (conversation?.participants || []).filter((p) => !p.isMe).length;
   const other = !isGroup ? conversation?.participants?.find((p) => !p.isMe) : null;
   const title = conversation?.title || other?.username || 'Chat';
   const online = other && isUserOnline(other.id);
@@ -1100,6 +1105,7 @@ export default function ChatThread() {
                     <MessageBubble
                       msg={m}
                       isGroup={isGroup}
+                      otherParticipantCount={otherParticipantCount}
                       sameSender={sameSender}
                       myId={user?.id}
                       searchHighlight={inChatMatchIds.has(m.id)}
