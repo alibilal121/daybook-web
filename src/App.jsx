@@ -1,0 +1,224 @@
+import { lazy, Suspense } from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { useLocale } from './contexts/LocaleContext';
+import PrivateRoute from './components/PrivateRoute';
+import PublicRoute from './components/PublicRoute';
+import AppShell from './components/AppShell';
+
+const Login = lazy(() => import('./pages/auth/Login'));
+const ContentPage = lazy(() => import('./pages/legal/ContentPage'));
+const Register = lazy(() => import('./pages/auth/Register'));
+const LanguagePicker = lazy(() => import('./pages/onboarding/LanguagePicker'));
+const Home = lazy(() => import('./pages/Home'));
+
+const ChatList = lazy(() => import('./pages/chat/ChatList'));
+const ChatThread = lazy(() => import('./pages/chat/ChatThread'));
+const ContactInfo = lazy(() => import('./pages/chat/ContactInfo'));
+const NewChat = lazy(() => import('./pages/chat/NewChat'));
+const GroupCreate = lazy(() => import('./pages/chat/GroupCreate'));
+const ChatSearch = lazy(() => import('./pages/chat/ChatSearch'));
+const StarredMessages = lazy(() => import('./pages/chat/StarredMessages'));
+
+const Courses = lazy(() => import('./pages/learning/Courses'));
+const CourseDetail = lazy(() => import('./pages/learning/CourseDetail'));
+const Lesson = lazy(() => import('./pages/learning/Lesson'));
+const PurchasedBookHome = lazy(() => import('./pages/school/PurchasedBookHome'));
+
+const PracticeHub = lazy(() => import('./pages/practice/PracticeHub'));
+const Mistakes = lazy(() => import('./pages/practice/Mistakes'));
+const MatchMadness = lazy(() => import('./pages/practice/MatchMadness'));
+const SideQuests = lazy(() => import('./pages/practice/SideQuests'));
+const Radio = lazy(() => import('./pages/practice/Radio'));
+const RadioPlayer = lazy(() => import('./pages/practice/RadioPlayer'));
+
+const SocialHome = lazy(() => import('./pages/social/SocialHome'));
+const Friends = lazy(() => import('./pages/social/Friends'));
+const Feed = lazy(() => import('./pages/social/Feed'));
+
+const Profile = lazy(() => import('./pages/profile/Profile'));
+const UserProfile = lazy(() => import('./pages/profile/UserProfile'));
+const Security2FA = lazy(() => import('./pages/profile/Security2FA'));
+const PhoneVerify = lazy(() => import('./pages/profile/PhoneVerify'));
+const Settings = lazy(() => import('./pages/profile/Settings'));
+const BlockedUsers = lazy(() => import('./pages/settings/BlockedUsers'));
+const SpeakingList = lazy(() => import('./pages/practice/SpeakingList'));
+const SpeakingPrompt = lazy(() => import('./pages/practice/SpeakingPrompt'));
+const RoleplayList = lazy(() => import('./pages/practice/RoleplayList'));
+const RoleplayChat = lazy(() => import('./pages/practice/RoleplayChat'));
+const Leaderboard = lazy(() => import('./pages/gamification/Leaderboard'));
+const QuestsPage = lazy(() => import('./pages/gamification/Quests'));
+const ShopPage = lazy(() => import('./pages/gamification/Shop'));
+const Vocabulary = lazy(() => import('./pages/learning/Vocabulary'));
+const Stories = lazy(() => import('./pages/learning/Stories'));
+const Achievements = lazy(() => import('./pages/learning/Achievements'));
+const Guidebook = lazy(() => import('./pages/learning/Guidebook'));
+const StoryReader = lazy(() => import('./pages/learning/StoryReader'));
+const SpeakingReview = lazy(() => import('./pages/practice/SpeakingReview'));
+const RoleplaySummary = lazy(() => import('./pages/practice/RoleplaySummary'));
+const Compare = lazy(() => import('./pages/social/Compare'));
+const SchoolHome = lazy(() => import('./pages/school/SchoolHome'));
+const SubjectHome = lazy(() => import('./pages/school/SubjectHome'));
+const SchoolLesson = lazy(() => import('./pages/school/Lesson'));
+const MockExamList = lazy(() => import('./pages/school/MockExamList'));
+const MockExamRunner = lazy(() => import('./pages/school/MockExamRunner'));
+const MockExamResult = lazy(() => import('./pages/school/MockExamResult'));
+const AssessmentHistory = lazy(() => import('./pages/school/AssessmentHistory'));
+const SkillDetail = lazy(() => import('./pages/school/SkillDetail'));
+const MasteryDashboard = lazy(() => import('./pages/school/MasteryDashboard'));
+const ReviewQueue = lazy(() => import('./pages/school/ReviewQueue'));
+const AdventureWorld = lazy(() => import('./pages/adventure/AdventureWorld'));
+const GateChallenge = lazy(() => import('./pages/adventure/GateChallenge'));
+const AvatarSelect = lazy(() => import('./pages/adventure/AvatarSelect'));
+const AvatarCustomize = lazy(() => import('./pages/adventure/AvatarCustomize'));
+const QuestLog = lazy(() => import('./pages/adventure/QuestLog'));
+const Inventory = lazy(() => import('./pages/adventure/Inventory'));
+const Passport = lazy(() => import('./pages/adventure/Passport'));
+
+function RequireLanguage({ children }) {
+  const { needsOnboarding } = useLocale();
+  if (needsOnboarding) return <Navigate to="/welcome" replace />;
+  return children;
+}
+
+// Everything inside this uses the persistent sidebar
+const shell = (el) => <PrivateRoute><RequireLanguage><AppShell /></RequireLanguage></PrivateRoute>;
+// ^ but wait — AppShell uses <Outlet>, so children must be nested routes
+// Using a wrapper that provides context but renders el directly is cleaner
+
+// Simpler: build with nested <Route element={<AppShell />}>
+export default function App() {
+  return (
+    <Suspense fallback={<PageLoader />}>
+        <Routes>
+      {/* Public */}
+      <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+      <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
+
+      {/* Onboarding */}
+      <Route path="/welcome" element={<PrivateRoute><LanguagePicker isOnboarding /></PrivateRoute>} />
+      <Route path="/change-language" element={<PrivateRoute><LanguagePicker isOnboarding={false} /></PrivateRoute>} />
+
+      {/* All these share the AppShell (sidebar + outlet) */}
+      <Route
+        element={
+          <PrivateRoute>
+            <RequireLanguage>
+              <AppShell />
+            </RequireLanguage>
+          </PrivateRoute>
+        }
+      >
+        {/* Home tabs (Today / Body / Ledger / Work / Widgets) */}
+        <Route path="/" element={<Home />} />
+        <Route path="/body" element={<Home />} />
+        <Route path="/ledger" element={<Home />} />
+        <Route path="/work" element={<Home />} />
+        <Route path="/widgets" element={<Home />} />
+
+        {/* Learning */}
+        <Route path="/learn" element={<Courses />} />
+        <Route path="/learn/:courseId" element={<CourseDetail />} />
+        <Route path="/lesson/:lessonId" element={<Lesson />} />
+
+        {/* Practice */}
+        <Route path="/practice" element={<PracticeHub />} />
+        <Route path="/practice/mistakes" element={<Mistakes />} />
+        <Route path="/practice/match" element={<MatchMadness />} />
+        <Route path="/practice/quests" element={<SideQuests />} />
+        <Route path="/practice/radio" element={<Radio />} />
+        <Route path="/practice/radio/:id" element={<RadioPlayer />} />
+
+        {/* Chat */}
+        <Route path="/chat" element={<ChatList />} />
+        <Route path="/chat/new" element={<NewChat />} />
+        <Route path="/chat/group" element={<GroupCreate />} />
+        <Route path="/chat/search" element={<ChatSearch />} />
+        <Route path="/chat/starred" element={<StarredMessages />} />
+
+        {/* Social */}
+        <Route path="/social" element={<SocialHome />} />
+        <Route path="/social/friends" element={<Friends />} />
+        <Route path="/social/feed" element={<Feed />} />
+
+        {/* Profile */}
+
+        <Route path="/practice/speaking" element={<SpeakingList />} />
+        <Route path="/practice/speaking/:promptId" element={<SpeakingPrompt />} />
+        <Route path="/practice/roleplay" element={<RoleplayList />} />
+        <Route path="/practice/roleplay/:scenarioId" element={<RoleplayChat />} />
+        <Route path="/gamification/leaderboard" element={<Leaderboard />} />
+        <Route path="/gamification/quests" element={<QuestsPage />} />
+        <Route path="/gamification/shop" element={<ShopPage />} />
+
+        <Route path="/learn/vocabulary" element={<Vocabulary />} />
+        <Route path="/learn/stories" element={<Stories />} />
+        <Route path="/learn/stories/:storyId" element={<StoryReader />} />
+        <Route path="/learn/achievements" element={<Achievements />} />
+                <Route path="/legal/:slug" element={<ContentPage />} />
+<Route path="/learn/guidebook/:unitId" element={<Guidebook />} />
+
+        
+        <Route path="/practice/speaking/review" element={<SpeakingReview />} />
+        <Route path="/practice/roleplay/:scenarioId/summary/:sessionId" element={<RoleplaySummary />} />
+        <Route path="/practice/roleplay/:scenarioId/summary" element={<RoleplaySummary />} />
+        <Route path="/social/compare/:userId" element={<Compare />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/u/:userId" element={<UserProfile />} />
+        <Route path="/profile/security" element={<Security2FA />} />
+        <Route path="/profile/phone" element={<PhoneVerify />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="/settings/blocked" element={<BlockedUsers />} />
+              {/* School curriculum */}
+          <Route path="/school"                          element={<PrivateRoute><SchoolHome /></PrivateRoute>} />
+          <Route path="/school/subjects/:gradeId/:subjectId" element={<PrivateRoute><SubjectHome /></PrivateRoute>} />
+          <Route path="/school/books/:bookId" element={<PurchasedBookHome />} />
+          <Route path="/school/lessons/:lessonId"        element={<SchoolLesson />} />
+          <Route path="/school/review" element={<PrivateRoute><ReviewQueue /></PrivateRoute>} />
+                    <Route path="/school/mock-exams"                     element={<PrivateRoute><MockExamList /></PrivateRoute>} />
+          <Route path="/school/mock-exams/:assessmentId/runner" element={<PrivateRoute><MockExamRunner /></PrivateRoute>} />
+          <Route path="/school/mock-exams/:assessmentId/result" element={<PrivateRoute><MockExamResult />
+          <Route path="/school/exam-history" element={<PrivateRoute><AssessmentHistory /></PrivateRoute>} />
+          <Route path="/school/skills/:skillId" element={<PrivateRoute><SkillDetail /></PrivateRoute>} /></PrivateRoute>} />
+          <Route path="/school/mastery"                  element={<PrivateRoute><MasteryDashboard /></PrivateRoute>} />
+
+          {/* Adventure game.
+              A cube on the world map opens /adventure/book/<cube id>.
+              There is deliberately no /adventure/location route any more —
+              the book map IS the location screen. */}
+          <Route path="/adventure"                 element={<AdventureWorld />} />
+          <Route path="/adventure/gate/:lessonId"  element={<GateChallenge />} />
+          <Route path="/adventure/avatar-select"   element={<AvatarSelect />} />
+          <Route path="/adventure/avatar"          element={<AvatarCustomize />} />
+          <Route path="/adventure/quests"          element={<QuestLog />} />
+          <Route path="/adventure/inventory"       element={<Inventory />} />
+          <Route path="/adventure/passport"        element={<Passport />} />
+
+      </Route>
+
+      {/* Chat thread — full screen, no sidebar */}
+      <Route
+        path="/chat/:id"
+        element={
+          <PrivateRoute>
+            <RequireLanguage>
+              <ChatThread />
+            </RequireLanguage>
+          </PrivateRoute>
+        }
+      />
+        <Route path="/chat/:id/info" element={<ContactInfo />} />
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+
+      </Routes>
+      </Suspense>
+  );
+}
+
+function PageLoader() {
+  return (
+    <div className="flex h-64 items-center justify-center">
+      <div className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-300 border-t-emerald-600" />
+    </div>
+  );
+}

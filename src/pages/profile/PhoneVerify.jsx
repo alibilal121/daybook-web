@@ -1,0 +1,210 @@
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import { ArrowLeft, Phone, ShieldCheck, Loader2, Check } from 'lucide-react';
+import api from '../../api/client';
+import { useAuth } from '../../contexts/AuthContext';
+import { useLocale } from '../../contexts/LocaleContext';
+
+export default function PhoneVerify() {
+  const { t } = useLocale();
+  const { user, updateUser } = useAuth();
+  const [step, setStep] = useState('enter'); // 'enter' | 'verify' | 'done'
+  const [phone, setPhone] = useState(user?.phone || '');
+  const [code, setCode] = useState('');
+  const [sending, setSending] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const [devCode, setDevCode] = useState(null);
+
+  const sendOtp = async (e) => {
+    e?.preventDefault?.();
+    if (!phone.trim()) return toast.error(t('auth.enterPhone'));
+    setSending(true);
+    try {
+      const r = await api.post('/auth/sms/send-otp', { phone: phone.trim() });
+      if (r.data?.sent === false) {
+        toast.warn(`SMS not sent: ${r.data.reason || 'unknown'}`);
+      } else {
+        toast.success(t('auth.codeSentSms'));
+      }
+      setStep('verify');
+    } catch (e) {
+      toast.error(e.response?.data?.error || 'Failed to send code');
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const verify = async (e) => {
+    e?.preventDefault?.();
+    if (!code.trim()) return toast.error(t('auth.enterCode'));
+    setVerifying(true);
+    try {
+      const r = await api.post('/auth/sms/verify-otp', {
+        phone: phone.trim(),
+        code: code.trim(),
+        purpose: 'verify',
+      });
+      if (r.data?.ok) {
+        toast.success(t('auth.phoneVerified'));
+        updateUser?.({ phone: r.data.phone, phone_verified: 1 });
+        setStep('done');
+      } else {
+        toast.error(t('auth.verificationFailed'));
+      }
+    } catch (e) {
+      toast.error(e.response?.data?.error || 'Invalid code');
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const unlink = async () => {
+    if (!confirm('Remove your phone number?')) return;
+    try {
+      await api.post('/auth/sms/unlink');
+      updateUser?.({ phone: null, phone_verified: 0 });
+      setPhone('');
+      setStep('enter');
+      setCode('');
+      toast.success(t('auth.phoneRemoved'));
+    } catch {
+      toast.error(t('auth.failedToRemove'));
+    }
+  };
+
+  const verified = user?.phone_verified === 1 || user?.phone_verified === true;
+
+  return (
+    <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6">
+      <Link
+        to="/profile"
+        className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 transition-colors hover:text-zinc-800"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        Back to profile
+      </Link>
+
+      <div className="mb-6">
+        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{t('common.phone')}</h1>
+        <p className="mt-1 text-sm text-zinc-500">
+          {t('auth.verifyPhoneSubtitle')}
+        </p>
+      </div>
+
+      {/* Status card */}
+      <div className="mb-4 rounded-xl border border-zinc-200 bg-white p-5">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${verified ? 'bg-emerald-50' : 'bg-zinc-100'}`}>
+              <Phone className={`h-5 w-5 ${verified ? 'text-emerald-700' : 'text-zinc-500'}`} strokeWidth={2} />
+            </div>
+            <div>
+              <div className="text-sm font-semibold text-zinc-900">
+                {verified ? user?.phone : 'No phone linked'}
+              </div>
+              <div className="mt-0.5 text-xs text-zinc-500">
+                {verified ? 'Verified' : 'Add a number to receive SMS notifications'}
+              </div>
+            </div>
+          </div>
+          <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${
+            verified
+              ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
+              : 'bg-zinc-100 text-zinc-700 ring-zinc-200'
+          }`}>
+            {verified ? 'VERIFIED' : 'OFF'}
+          </span>
+        </div>
+      </div>
+
+      {/* Verified — show unlink */}
+      {verified && (
+        <div className="rounded-xl border border-zinc-200 bg-white p-5">
+          <h2 className="text-sm font-semibold text-zinc-900">{t('auth.removePhone')}</h2>
+          <p className="mt-1 text-xs text-zinc-500">
+            You'll no longer receive SMS notifications or be able to use SMS 2FA.
+          </p>
+          <button
+            onClick={unlink}
+            className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-rose-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-rose-700"
+          >
+            Remove phone number
+          </button>
+        </div>
+      )}
+
+      {/* Not verified — flow */}
+      {!verified && step === 'enter' && (
+        <form onSubmit={sendOtp} className="rounded-xl border border-zinc-200 bg-white p-5">
+          <h2 className="text-sm font-semibold text-zinc-900">{t('auth.addPhoneNumber')}</h2>
+          <p className="mt-1 text-xs text-zinc-500">
+            We'll send a verification code. Standard rates apply.
+          </p>
+          <label className="mb-1.5 mt-4 block text-xs font-medium text-zinc-700">
+            Phone number
+          </label>
+          <input
+            type="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="+9647701234567"
+            autoComplete="tel"
+            className="h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+          />
+          <button
+            type="submit"
+            disabled={sending}
+            className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
+          >
+            {sending ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending…</> : 'Send code'}
+          </button>
+        </form>
+      )}
+
+      {!verified && step === 'verify' && (
+        <form onSubmit={verify} className="rounded-xl border border-zinc-200 bg-white p-5">
+          <h2 className="text-sm font-semibold text-zinc-900">{t('auth.enterVerificationCode')}</h2>
+          <p className="mt-1 text-xs text-zinc-500">
+            We sent a code to <strong>{phone}</strong>
+          </p>
+          <label className="mb-1.5 mt-4 block text-xs font-medium text-zinc-700">{t('auto.code')}</label>
+          <input
+            type="text"
+            inputMode="numeric"
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 8))}
+            placeholder="000000"
+            maxLength={8}
+            autoFocus
+            className="h-12 w-40 rounded-lg border border-zinc-200 bg-white px-4 text-center font-mono text-2xl tracking-widest text-zinc-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+          />
+          <div className="mt-4 flex gap-2">
+            <button
+              type="button"
+              onClick={() => { setStep('enter'); setCode(''); }}
+              className="cursor-pointer rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
+            >
+              Change number
+            </button>
+            <button
+              type="submit"
+              disabled={verifying || code.length < 4}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
+            >
+              {verifying ? <><Loader2 className="h-4 w-4 animate-spin" /> {t('auto.verifying')}</> : <><Check className="h-4 w-4" /> {t('auto.verify')}</>}
+            </button>
+            <button
+              type="button"
+              onClick={sendOtp}
+              disabled={sending}
+              className="cursor-pointer rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-50 disabled:opacity-50"
+            >
+              Resend
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,39 @@
+{
+  "name": "daybook-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy": "vite build && rsync -a --delete dist/assets/ /home/eryducom/public_html/assets/ && rsync -a dist/ /home/eryducom/public_html/"
+  },
+  "dependencies": {
+    "@react-three/drei": "^9.122.0",
+    "@react-three/fiber": "^8.18.0",
+    "@react-three/postprocessing": "^2.19.1",
+    "axios": "^1.7.2",
+    "clsx": "^2.1.1",
+    "dompurify": "^3.4.15",
+    "firebase": "^12.19.0",
+    "lucide-react": "^1.44.0",
+    "phaser": "^4.2.1",
+    "postprocessing": "^6.39.5",
+    "react": "^18.3.1",
+    "react-circular-progressbar": "^2.2.0",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.23.1",
+    "react-toastify": "^10.0.5",
+    "socket.io-client": "^4.7.5",
+    "tailwind-merge": "^3.6.0",
+    "three": "^0.169.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.0",
+    "autoprefixer": "^10.4.19",
+    "postcss": "^8.4.38",
+    "tailwindcss": "^3.4.3",
+    "vite": "^5.2.11"
+  }
+}
