@@ -13,6 +13,8 @@ import { sounds } from '../../lib/sounds';
 import { WordBank } from '../../components/lesson/WordBank';
 import { MatchingExercise } from '../../components/lesson/MatchingExercise';
 import { SpeakExercise } from '../../components/lesson/SpeakExercise';
+import { ClipExercise } from '../../components/lesson/ClipExercise';
+import HearItButton from '../../components/clips/HearItButton';
 import {
   UnscrambleGame, SentenceBuilderGame, WordGuessGame,
   WordSearchGame, CrosswordGame, SpinWheelGame,
@@ -27,6 +29,11 @@ const SELF_GRADED = [
   'unscramble', 'sentence-builder', 'word-guess', 'word-search', 'crossword', 'spin-wheel',
   'matching', 'speak',
 ];
+
+// The admin Lesson Studio saves some types under older names; render them
+// with the same components ('match' = 'matching', 'speaking' = 'speak').
+const TYPE_ALIASES = { match: 'matching', speaking: 'speak' };
+const typeOf = (ex) => TYPE_ALIASES[ex?.type] || ex?.type;
 
 function parseMeta(raw) {
   if (!raw) return {};
@@ -61,7 +68,7 @@ function formatCountdown(ms) {
 export default function Lesson() {
   const { lessonId } = useParams();
   const nav = useNavigate();
-  const { t } = useLocale();
+  const { t, learningLang } = useLocale();
 
   const [lesson, setLesson] = useState(null);
   const [exercises, setExercises] = useState([]);
@@ -244,6 +251,8 @@ export default function Lesson() {
   }, [resumed]);
 
   const ex = exercises[idx];
+  const exType = typeOf(ex);
+  const exMeta = parseMeta(ex?.metadata);
   const totalEx = exercises.length;
   const embedUrl = lesson?.video_url ? toEmbedUrl(lesson.video_url) : '';
 
@@ -394,12 +403,12 @@ export default function Lesson() {
     }
 
     // Word-bank: validate via joined answer
-    const isWordOrder = ex.type === 'word-order';
+    const isWordOrder = exType === 'word-order';
     if (!isWordOrder && selected === null) return;
     if (isWordOrder && wordBankAnswer.length === 0) return;
 
     let chosenText;
-    if (ex.type === 'word-order') {
+    if (exType === 'word-order') {
       chosenText = wordBankAnswer.map((i) => options[i]).join('');
     } else {
       const chosen = options.find((o) => o.id === selected) ?? options[selected];
@@ -752,25 +761,25 @@ export default function Lesson() {
         )}
 
         {/* Language-learning games (self-graded) */}
-        {ex.type === 'unscramble' && (
+        {exType === 'unscramble' && (
           <UnscrambleGame exercise={ex} onComplete={handleGameAnswer} />
         )}
-        {ex.type === 'sentence-builder' && (
+        {exType === 'sentence-builder' && (
           <SentenceBuilderGame exercise={ex} onComplete={handleGameAnswer} />
         )}
-        {ex.type === 'word-guess' && (
+        {exType === 'word-guess' && (
           <WordGuessGame exercise={ex} onComplete={handleGameAnswer} />
         )}
-        {ex.type === 'word-search' && (
+        {exType === 'word-search' && (
           <WordSearchGame exercise={ex} onComplete={handleGameAnswer} />
         )}
-        {ex.type === 'crossword' && (
+        {exType === 'crossword' && (
           <CrosswordGame exercise={ex} onComplete={handleGameAnswer} />
         )}
-        {ex.type === 'spin-wheel' && (
+        {exType === 'spin-wheel' && (
           <SpinWheelGame exercise={ex} onComplete={handleGameAnswer} />
         )}
-        {ex.type === 'matching' && (
+        {exType === 'matching' && (
           <MatchingExercise
             key={ex.id}
             options={ex.options || []}
@@ -778,12 +787,15 @@ export default function Lesson() {
             disabled={status !== 'none' || submitting}
           />
         )}
-        {ex.type === 'speak' && (
+        {exType === 'clip' && (
+          <ClipExercise key={ex.id} clip={exMeta.clip} revealed={status !== 'none'} />
+        )}
+        {exType === 'speak' && (
           <SpeakExercise
             key={ex.id}
             target={ex.correct_answer}
-            lang={parseMeta(ex.metadata).lang || 'zh-CN'}
-            pinyin={parseMeta(ex.metadata).pinyin}
+            lang={exMeta.lang || 'zh-CN'}
+            pinyin={exMeta.pinyin}
             onComplete={handleGameAnswer}
             onSkip={skipExercise}
             disabled={status !== 'none' || submitting}
@@ -792,7 +804,7 @@ export default function Lesson() {
         )}
 
         {/* Classic exercise formats */}
-        {SELF_GRADED.includes(ex.type) ? null : ex.type === 'word-order' ? (
+        {SELF_GRADED.includes(exType) ? null : exType === 'word-order' ? (
           <WordBank
             options={options.map((o) => (typeof o === 'string' ? o : o.text ?? ''))}
             answer={wordBankAnswer}
@@ -811,7 +823,15 @@ export default function Lesson() {
           />
         )}
 
-        {status === 'wrong' && ex.correct_answer && ex.type !== 'matching' && (
+        {status !== 'none' && Array.isArray(exMeta.words) && exMeta.words.length > 0 && (
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            {exMeta.words.slice(0, 4).map((w) => (
+              <HearItButton key={w} word={w} lang={exMeta.clip?.lang || learningLang} />
+            ))}
+          </div>
+        )}
+
+        {status === 'wrong' && ex.correct_answer && exType !== 'matching' && (
           <div className="mt-6 rounded-2xl border-2 border-rose-300 bg-rose-50 p-4">
             <p className="text-xs font-extrabold uppercase tracking-widest text-rose-600 mb-1">
               {t('lesson.correctAnswer')}
@@ -829,9 +849,9 @@ export default function Lesson() {
         disabled={
           outOfHearts ||
           submitting ||
-          (status === 'none' && SELF_GRADED.includes(ex.type)) ||
-          (status === 'none' && ex.type === 'word-order' && wordBankAnswer.length === 0) ||
-          (status === 'none' && ex.type !== 'word-order' && selected === null) ||
+          (status === 'none' && SELF_GRADED.includes(exType)) ||
+          (status === 'none' && exType === 'word-order' && wordBankAnswer.length === 0) ||
+          (status === 'none' && exType !== 'word-order' && selected === null) ||
           (status === 'wrong' && hearts <= 0)
         }
       />

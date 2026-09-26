@@ -8,6 +8,7 @@ import { Challenge } from '../../components/lesson/Challenge';
 import { SlowAudioButton } from '../../components/lesson/SlowAudioButton';
 import { sounds } from '../../lib/sounds';
 import { cn } from '../../lib/utils';
+import HearItButton from '../../components/clips/HearItButton';
 
 /**
  * Spaced-repetition review of course vocabulary.
@@ -15,7 +16,7 @@ import { cn } from '../../lib/utils';
  * `embedded` renders without setting the page title (used inside the Review hub).
  */
 export function VocabReviewPanel({ courseId = null, embedded = false }) {
-  const { t } = useLocale();
+  const { t, learningLang } = useLocale();
   const nav = useNavigate();
   const [cards, setCards] = useState([]);
   const [i, setI] = useState(0);
@@ -118,6 +119,11 @@ export function VocabReviewPanel({ courseId = null, embedded = false }) {
         <p className="mt-4 text-center font-bold text-rose-700">
           {card.word} = {card.translation} {card.pronunciation ? `(${card.pronunciation})` : ''}
         </p>
+      )}
+      {status !== 'none' && (
+        <div className="mt-3 flex justify-center">
+          <HearItButton word={card.word} lang={learningLang} />
+        </div>
       )}
 
       <button
