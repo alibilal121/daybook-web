@@ -10,7 +10,7 @@ import { useSetPageTitle } from '../../contexts/PageTitleContext';
 const MODES = [
   {
     id: 'mistakes',
-    to: '/practice/mistakes',
+    to: '/review?tab=mistakes',
     icon: XCircle,
     iconColor: 'text-rose-600',
     iconBg: 'bg-rose-50',
@@ -94,7 +94,7 @@ export default function PracticeHub() {
           {/* Mistakes banner (if any) */}
           {mistakesCount > 0 && (
             <button
-              onClick={() => nav('/practice/mistakes')}
+              onClick={() => nav('/review?tab=mistakes')}
               className="w-full flex items-center gap-4 bg-rose-50 border border-rose-200 rounded-xl p-5 hover:bg-rose-100 transition text-left group"
             >
               <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shrink-0">

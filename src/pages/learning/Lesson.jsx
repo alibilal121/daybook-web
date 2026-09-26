@@ -11,6 +11,8 @@ import { Challenge } from '../../components/lesson/Challenge';
 import { SlowAudioButton } from '../../components/lesson/SlowAudioButton';
 import { sounds } from '../../lib/sounds';
 import { WordBank } from '../../components/lesson/WordBank';
+import { MatchingExercise } from '../../components/lesson/MatchingExercise';
+import { SpeakExercise } from '../../components/lesson/SpeakExercise';
 import {
   UnscrambleGame, SentenceBuilderGame, WordGuessGame,
   WordSearchGame, CrosswordGame, SpinWheelGame,
@@ -18,6 +20,19 @@ import {
 
 // Placeholder shown for the instant before /settings/game resolves.
 const DEFAULT_MAX_HEARTS = 5;
+
+// Exercise types that grade themselves and report through handleGameAnswer
+// instead of the footer's Check button.
+const SELF_GRADED = [
+  'unscramble', 'sentence-builder', 'word-guess', 'word-search', 'crossword', 'spin-wheel',
+  'matching', 'speak',
+];
+
+function parseMeta(raw) {
+  if (!raw) return {};
+  if (typeof raw === 'object') return raw;
+  try { return JSON.parse(raw) || {}; } catch { return {}; }
+}
 
 function toEmbedUrl(url) {
   if (!url) return '';
@@ -249,22 +264,16 @@ export default function Lesson() {
     }
   };
 
-  // Records a wrong answer against POST /practice/mistakes so it shows up in
-  // the practice hub's Mistakes list. Note: mounted at the router root in
-  // erydu-api (routes/index.js: router.use('/', require('./practiceRoutes'))),
-  // not under /learning like the GET list/summary routes used above.
-  const recordMistake = async (exercise, userAnswer) => {
-    if (!exercise?.id) return;
-    try {
-      await api.post('/practice/mistakes', {
-        exerciseId: exercise.id,
-        lessonId,
-        userAnswer: userAnswer ?? '',
-        correctAnswer: exercise.correct_answer ?? '',
-      });
-    } catch (e) {
-      console.warn('recordMistake failed:', e);
-    }
+  // Feeds the Mistakes list and pulls the exercise's words forward in the
+  // spaced-repetition review queue. Fire-and-forget.
+  const recordMistake = (userAnswer) => {
+    if (!ex) return;
+    api.post('/practice/mistakes', {
+      exerciseId: ex.id,
+      lessonId,
+      userAnswer: userAnswer ?? '',
+      correctAnswer: ex.correct_answer ?? '',
+    }).catch(() => {});
   };
 
   const loseHeart = async () => {
@@ -422,7 +431,7 @@ export default function Lesson() {
       } else {
         sounds.wrong();
         setStatus('wrong');
-        recordMistake(ex, chosenText);
+        recordMistake(chosenText);
         loseHeart();
       }
     } catch {
@@ -452,11 +461,25 @@ export default function Lesson() {
       } else {
         sounds.wrong();
         setStatus('wrong');
-        recordMistake(ex);
+        recordMistake('');
         loseHeart();
       }
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  // "Can't speak now": move on with no XP and no heart lost.
+  const skipExercise = async () => {
+    if (!ex || submitting) return;
+    setSelected(null);
+    setWordBankAnswer([]);
+    setStatus('none');
+    if (idx < totalEx - 1) {
+      setIdx(idx + 1);
+      await saveAttempt(idx + 1);
+    } else {
+      await finishLesson();
     }
   };
 
@@ -747,9 +770,29 @@ export default function Lesson() {
         {ex.type === 'spin-wheel' && (
           <SpinWheelGame exercise={ex} onComplete={handleGameAnswer} />
         )}
+        {ex.type === 'matching' && (
+          <MatchingExercise
+            key={ex.id}
+            options={ex.options || []}
+            onComplete={handleGameAnswer}
+            disabled={status !== 'none' || submitting}
+          />
+        )}
+        {ex.type === 'speak' && (
+          <SpeakExercise
+            key={ex.id}
+            target={ex.correct_answer}
+            lang={parseMeta(ex.metadata).lang || 'zh-CN'}
+            pinyin={parseMeta(ex.metadata).pinyin}
+            onComplete={handleGameAnswer}
+            onSkip={skipExercise}
+            disabled={status !== 'none' || submitting}
+            t={(k, f) => { const v = t(k); return v && v !== k ? v : f; }}
+          />
+        )}
 
         {/* Classic exercise formats */}
-        {ex.type === 'word-order' ? (
+        {SELF_GRADED.includes(ex.type) ? null : ex.type === 'word-order' ? (
           <WordBank
             options={options.map((o) => (typeof o === 'string' ? o : o.text ?? ''))}
             answer={wordBankAnswer}
@@ -768,7 +811,7 @@ export default function Lesson() {
           />
         )}
 
-        {status === 'wrong' && ex.correct_answer && (
+        {status === 'wrong' && ex.correct_answer && ex.type !== 'matching' && (
           <div className="mt-6 rounded-2xl border-2 border-rose-300 bg-rose-50 p-4">
             <p className="text-xs font-extrabold uppercase tracking-widest text-rose-600 mb-1">
               {t('lesson.correctAnswer')}
@@ -786,7 +829,7 @@ export default function Lesson() {
         disabled={
           outOfHearts ||
           submitting ||
-          ['unscramble','sentence-builder','word-guess','word-search','crossword','spin-wheel'].includes(ex.type) ||
+          (status === 'none' && SELF_GRADED.includes(ex.type)) ||
           (status === 'none' && ex.type === 'word-order' && wordBankAnswer.length === 0) ||
           (status === 'none' && ex.type !== 'word-order' && selected === null) ||
           (status === 'wrong' && hearts <= 0)

@@ -43,7 +43,10 @@ export default function MockExamList() {
 
   return (
     <div className="max-w-3xl mx-auto p-8" dir={rtl ? 'rtl' : 'ltr'}>
-      <Link to="/school" className="text-sm text-emerald-700 hover:underline mb-4 inline-block">← Back to school</Link>
+      <div className="mb-4 flex items-center justify-between">
+        <Link to="/school" className="text-sm text-emerald-700 hover:underline">← Back to school</Link>
+        <Link to="/school/exam-history" className="text-sm font-bold text-emerald-700 hover:underline">Exam history →</Link>
+      </div>
 
       <h1 className="text-3xl font-extrabold mb-2">📝 Mock exams</h1>
       <p className="text-slate mb-8">

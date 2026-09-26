@@ -8,15 +8,21 @@
    everything else in this file keeps working.
    ────────────────────────────────────────────────────────────────── */
 import {
-  Calendar, CalendarCheck, BookOpen, BookMarked, Languages, Sparkles,
-  GraduationCap, Repeat, Target, ClipboardList, History,
-  Puzzle, AlertCircle, Shuffle, MessagesSquare, Mic, Radio, Flag,
-  Compass, Swords, Backpack, Stamp, Trophy, ShoppingBag,
-  HeartPulse, Wallet, Briefcase, LayoutGrid,
-  Users, UserPlus, Rss,
+  Calendar, CalendarCheck, Library, BookOpen, BookMarked, Languages,
+  GraduationCap, RotateCcw, Target, ClipboardList,
+  Dumbbell, LayoutList, Mic, Drama, Shuffle, Radio, Flag,
+  Gamepad2, Compass, Swords, Backpack, Stamp,
+  TrendingUp, ListChecks, Medal, Trophy, Gem,
+  LayoutGrid, HeartPulse, Wallet, Briefcase, LayoutDashboard,
+  Users, HeartHandshake, UserPlus, Rss,
   MessageCircle, UserCircle, Settings,
 } from 'lucide-react';
 
+// Kept 1:1 with Flutter lib/screens/dashboard/dashboard_screen.dart.
+// Rules: no item reuses its group's icon, no two items share an icon,
+// and every destination appears once. Old routes that were folded in
+// (/school/review, /practice/mistakes, /school/exam-history, /learn/review)
+// still resolve — see the redirects in App.jsx.
 export const NAV_SECTIONS = [
   {
     kind: 'link', id: 'today', to: '/',
@@ -25,62 +31,61 @@ export const NAV_SECTIONS = [
   },
 
   {
-    kind: 'group', id: 'learn', label: 'Learn', labelKey: 'nav.learn', Icon: BookOpen,
+    kind: 'group', id: 'learning', label: 'Learning', labelKey: 'nav.learning', Icon: Library,
     items: [
-      { to: '/learn',              label: 'Overview',     labelKey: 'page.learn',         Icon: BookOpen },
-      { to: '/learn/vocabulary',   label: 'Vocabulary',   labelKey: 'page.vocabulary',    Icon: Languages },
-      { to: '/learn/stories',      label: 'Stories',      labelKey: 'page.stories',       Icon: BookMarked },
-      { to: '/learn/achievements', label: 'Achievements', labelKey: 'page.achievements',  Icon: Sparkles },
+      { to: '/learn',             label: 'Languages',  labelKey: 'nav.languages',   Icon: BookOpen },
+      { to: '/school',            label: 'School',     labelKey: 'dashboard.school', Icon: GraduationCap },
+      { to: '/review',            label: 'Review',     labelKey: 'page.review',     Icon: RotateCcw },
+      { to: '/learn/vocabulary',  label: 'Vocabulary', labelKey: 'page.vocabulary', Icon: Languages },
+      { to: '/learn/stories',     label: 'Stories',    labelKey: 'page.stories',    Icon: BookMarked },
+      { to: '/school/mock-exams', label: 'Mock exams', labelKey: 'page.mockExams',  Icon: ClipboardList },
+      { to: '/school/mastery',    label: 'Mastery',    labelKey: 'page.mastery',    Icon: Target },
     ],
   },
   {
-    kind: 'group', id: 'school', label: 'School', labelKey: 'dashboard.school', Icon: GraduationCap,
+    kind: 'group', id: 'practice', label: 'Practice', labelKey: 'page.practice', Icon: Dumbbell,
     items: [
-      { to: '/school',              label: 'Courses',      labelKey: 'page.school',      Icon: GraduationCap },
-      { to: '/school/review',       label: 'Review',       labelKey: 'page.review',      Icon: Repeat },
-      { to: '/school/mastery',      label: 'Mastery',      labelKey: 'page.mastery',     Icon: Target },
-      { to: '/school/mock-exams',   label: 'Mock exams',   labelKey: 'page.mockExams',   Icon: ClipboardList },
-      { to: '/school/exam-history', label: 'Exam history', labelKey: 'page.examHistory', Icon: History },
+      { to: '/practice',          label: 'All practice', labelKey: 'nav.allPractice', Icon: LayoutList },
+      { to: '/practice/speaking', label: 'Speaking',     labelKey: 'page.speaking',   Icon: Mic },
+      { to: '/practice/roleplay', label: 'Roleplay',     labelKey: 'page.roleplay',   Icon: Drama },
+      { to: '/practice/match',    label: 'Match',        labelKey: 'page.match',      Icon: Shuffle },
+      { to: '/practice/radio',    label: 'Radio',        labelKey: 'page.radio',      Icon: Radio },
+      { to: '/practice/quests',   label: 'Challenges',   labelKey: 'nav.challenges',  Icon: Flag },
     ],
   },
   {
-    kind: 'group', id: 'practice', label: 'Practice', labelKey: 'page.practice', Icon: Puzzle,
+    kind: 'group', id: 'play', label: 'Play', labelKey: 'nav.play', Icon: Gamepad2,
     items: [
-      { to: '/practice',           label: 'Overview',    labelKey: 'page.practice',   Icon: Puzzle },
-      { to: '/practice/mistakes',  label: 'Mistakes',    labelKey: 'page.mistakes',   Icon: AlertCircle },
-      { to: '/practice/match',     label: 'Match',       labelKey: 'page.match',      Icon: Shuffle },
-      { to: '/practice/roleplay',  label: 'Roleplay',    labelKey: 'page.roleplay',   Icon: MessagesSquare },
-      { to: '/practice/speaking',  label: 'Speaking',    labelKey: 'page.speaking',   Icon: Mic },
-      { to: '/practice/radio',     label: 'Radio',       labelKey: 'page.radio',      Icon: Radio },
-      { to: '/practice/quests',    label: 'Side quests', labelKey: 'page.sideQuests', Icon: Flag },
+      { to: '/adventure',           label: 'Adventure',        labelKey: 'page.adventure',     Icon: Compass },
+      { to: '/adventure/quests',    label: 'Adventure quests', labelKey: 'nav.adventureQuests', Icon: Swords },
+      { to: '/adventure/inventory', label: 'Inventory',        labelKey: 'page.inventory',     Icon: Backpack },
+      { to: '/adventure/passport',  label: 'Passport',         labelKey: 'page.passport',      Icon: Stamp },
     ],
   },
   {
-    kind: 'group', id: 'play', label: 'Play', labelKey: 'nav.play', Icon: Compass,
+    kind: 'group', id: 'progress', label: 'Progress', labelKey: 'nav.progress', Icon: TrendingUp,
     items: [
-      { to: '/adventure',                label: 'Adventure',   labelKey: 'page.adventure',   Icon: Compass },
-      { to: '/adventure/quests',         label: 'Quests',      labelKey: 'page.quests',      Icon: Swords },
-      { to: '/adventure/inventory',      label: 'Inventory',   labelKey: 'page.inventory',   Icon: Backpack },
-      { to: '/adventure/passport',       label: 'Passport',    labelKey: 'page.passport',    Icon: Stamp },
-      { to: '/gamification/leaderboard', label: 'Leaderboard', labelKey: 'page.leaderboard', Icon: Trophy },
-      { to: '/gamification/shop',        label: 'Shop',        labelKey: 'page.shop',        Icon: ShoppingBag },
+      { to: '/gamification/quests',      label: 'Daily quests', labelKey: 'nav.dailyQuests',  Icon: ListChecks },
+      { to: '/learn/achievements',       label: 'Achievements', labelKey: 'page.achievements', Icon: Medal },
+      { to: '/gamification/leaderboard', label: 'Leaderboard',  labelKey: 'page.leaderboard',  Icon: Trophy },
+      { to: '/gamification/shop',        label: 'Shop',         labelKey: 'page.shop',         Icon: Gem },
     ],
   },
   {
     kind: 'group', id: 'life', label: 'Life', labelKey: 'nav.life', Icon: LayoutGrid,
     items: [
-      { to: '/body',    label: 'Body',    labelKey: 'page.body',    Icon: HeartPulse, tone: 'sky' },
-      { to: '/ledger',  label: 'Ledger',  labelKey: 'page.ledger',  Icon: Wallet,     tone: 'amber' },
-      { to: '/work',    label: 'Work',    labelKey: 'page.work',    Icon: Briefcase,  tone: 'violet' },
-      { to: '/widgets', label: 'Widgets', labelKey: 'page.widgets', Icon: LayoutGrid },
+      { to: '/body',    label: 'Body',    labelKey: 'page.body',    Icon: HeartPulse,      tone: 'sky' },
+      { to: '/ledger',  label: 'Ledger',  labelKey: 'page.ledger',  Icon: Wallet,          tone: 'amber' },
+      { to: '/work',    label: 'Work',    labelKey: 'page.work',    Icon: Briefcase,       tone: 'violet' },
+      { to: '/widgets', label: 'Widgets', labelKey: 'page.widgets', Icon: LayoutDashboard },
     ],
   },
   {
     kind: 'group', id: 'people', label: 'People', labelKey: 'nav.people', Icon: Users,
     items: [
-      { to: '/social',         label: 'Social',  labelKey: 'page.social',  Icon: Users },
-      { to: '/social/friends', label: 'Friends', labelKey: 'page.friends', Icon: UserPlus },
-      { to: '/social/feed',    label: 'Feed',    labelKey: 'page.feed',    Icon: Rss },
+      { to: '/social',         label: 'Community', labelKey: 'nav.community', Icon: HeartHandshake },
+      { to: '/social/friends', label: 'Friends',   labelKey: 'page.friends',  Icon: UserPlus },
+      { to: '/social/feed',    label: 'Feed',      labelKey: 'page.feed',     Icon: Rss },
     ],
   },
 
@@ -92,11 +97,11 @@ export const NAV_SECTIONS = [
 /* The five that earn a thumb-sized tab. `covers` keeps the tab lit while
    the person is deeper in that part of the app. */
 export const MOBILE_TABS = [
-  { id: 'home',    to: '/',        labelKey: 'common.home',       label: 'Home',    Icon: Calendar,      ActiveIcon: CalendarCheck, exact: true },
-  { id: 'learn',   to: '/learn',   labelKey: 'nav.learn',         label: 'Learn',   Icon: BookOpen,      covers: ['/practice'] },
-  { id: 'school',  to: '/school',  labelKey: 'dashboard.school',  label: 'School',  Icon: GraduationCap },
-  { id: 'chat',    to: '/chat',    labelKey: 'nav.chat',          label: 'Chat',    Icon: MessageCircle, badge: 'chat' },
-  { id: 'profile', to: '/profile', labelKey: 'dashboard.profile', label: 'You',     Icon: UserCircle,    covers: ['/settings', '/social', '/gamification'] },
+  { id: 'home',     to: '/',        labelKey: 'common.home',       label: 'Home',     Icon: Calendar,      ActiveIcon: CalendarCheck, exact: true },
+  { id: 'learning', to: '/learn',   labelKey: 'nav.learning',      label: 'Learning', Icon: BookOpen,      covers: ['/school', '/practice'] },
+  { id: 'review',   to: '/review',  labelKey: 'page.review',       label: 'Review',   Icon: RotateCcw },
+  { id: 'chat',     to: '/chat',    labelKey: 'nav.chat',          label: 'Chat',     Icon: MessageCircle, badge: 'chat' },
+  { id: 'profile',  to: '/profile', labelKey: 'dashboard.profile', label: 'You',      Icon: UserCircle,    covers: ['/settings', '/social', '/gamification'] },
 ];
 
 /** Every leaf item, flattened — for search and active-route resolution. */
@@ -139,7 +144,7 @@ export function loadOpenGroups() {
     const raw = localStorage.getItem(GROUPS_KEY);
     if (raw) return new Set(JSON.parse(raw));
   } catch { /* storage blocked — fall through to defaults */ }
-  return new Set(['learn', 'school']);
+  return new Set(['learning']);
 }
 
 export function saveOpenGroups(set) {

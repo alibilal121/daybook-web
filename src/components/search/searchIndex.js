@@ -15,7 +15,7 @@ export const SEARCH_INDEX = [
   { section: 'search.sectionLanguage', label: 'learn.stories',            to: '/learn/stories',         keywords: 'reading stories' },
   { section: 'search.sectionLanguage', label: 'profile.achievements',     to: '/learn/achievements',    keywords: 'badges achievements' },
   { section: 'search.sectionLanguage', label: 'nav.practice',             to: '/practice',              keywords: 'practice drills' },
-  { section: 'search.sectionLanguage', label: 'practice.mistakes',        to: '/practice/mistakes',     keywords: 'errors mistakes review' },
+  { section: 'search.sectionLanguage', label: 'practice.mistakes',        to: '/review?tab=mistakes',  keywords: 'errors mistakes review' },
   { section: 'search.sectionLanguage', label: 'game.matchMadness',        to: '/practice/match',        keywords: 'matching game quick reflex' },
   { section: 'search.sectionLanguage', label: 'practice.speaking',        to: '/practice/speaking',     keywords: 'speak speech voice' },
   { section: 'search.sectionLanguage', label: 'practice.roleplay',        to: '/practice/roleplay',     keywords: 'roleplay scenarios chat' },
@@ -23,7 +23,7 @@ export const SEARCH_INDEX = [
 
   // ── School ──
   { section: 'search.sectionSchool', label: 'nav.school',           to: '/school',                keywords: 'school curriculum grade subject' },
-  { section: 'search.sectionSchool', label: 'page.review',          to: '/school/review',         keywords: 'school review srs spaced' },
+  { section: 'search.sectionSchool', label: 'page.review',          to: '/review?tab=school',    keywords: 'school review srs spaced' },
   { section: 'search.sectionSchool', label: 'school.mockExams',     to: '/school/mock-exams',     keywords: 'exam mock test practice' },
   { section: 'search.sectionSchool', label: 'page.examHistory',     to: '/school/exam-history',   keywords: 'exam history results attempts' },
   { section: 'search.sectionSchool', label: 'school.mastery',       to: '/school/mastery',        keywords: 'mastery skills progress' },

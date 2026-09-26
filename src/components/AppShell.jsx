@@ -12,6 +12,7 @@ import SearchPalette from './search/SearchPalette';
 
 // Fullscreen ALWAYS (desktop + mobile) — the page brings its own chrome.
 const FULLSCREEN_ALWAYS = [
+  '/lesson/',            // language lesson runner (brings its own header + footer)
   '/school/lessons/',    // lesson viewer
   '/school/mock-exams/', // exam runner + result
   '/adventure',          // adventure map
