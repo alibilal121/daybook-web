@@ -6,6 +6,7 @@ import {
 import api from '../../api/client';
 
 import { useLocale } from '../../contexts/LocaleContext';
+import HearItButton from '../../components/clips/HearItButton';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
 export default function Vocabulary() {
   const { t } = useLocale();
@@ -115,7 +116,7 @@ export default function Vocabulary() {
 }
 
 function WordCard({ word, onSpeak }) {
-  const { t } = useLocale();
+  const { t, learningLang } = useLocale();
   return (
     <div className="group bg-white rounded-xl border border-zinc-200 p-5 hover:border-zinc-300 hover:shadow-sm transition-all flex flex-col">
       <div className="flex items-start justify-between gap-3 mb-2">
@@ -129,6 +130,7 @@ function WordCard({ word, onSpeak }) {
         >
           <Volume2 size={16} strokeWidth={2} />
         </button>
+        <HearItButton word={word.word} lang={learningLang} variant="icon" className="shrink-0" />
       </div>
 
       {word.pronunciation && (

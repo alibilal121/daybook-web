@@ -32,6 +32,7 @@ const TITLES_EXACT = {
   '/practice': 'page.practice',
   '/practice/mistakes': 'page.mistakes',
   '/review': 'page.review',
+  '/learn/hear-it': 'nav.hearIt',
   '/practice/match': 'page.match',
   '/practice/roleplay': 'page.roleplay',
   '/practice/speaking': 'page.speaking',

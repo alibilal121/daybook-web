@@ -9,7 +9,7 @@
    ────────────────────────────────────────────────────────────────── */
 import {
   Calendar, CalendarCheck, Library, BookOpen, BookMarked, Languages,
-  GraduationCap, RotateCcw, Target, ClipboardList,
+  GraduationCap, RotateCcw, Target, ClipboardList, Ear,
   Dumbbell, LayoutList, Mic, Drama, Shuffle, Radio, Flag,
   Gamepad2, Compass, Swords, Backpack, Stamp,
   TrendingUp, ListChecks, Medal, Trophy, Gem,
@@ -36,6 +36,7 @@ export const NAV_SECTIONS = [
       { to: '/learn',             label: 'Languages',  labelKey: 'nav.languages',   Icon: BookOpen },
       { to: '/school',            label: 'School',     labelKey: 'dashboard.school', Icon: GraduationCap },
       { to: '/review',            label: 'Review',     labelKey: 'page.review',     Icon: RotateCcw },
+      { to: '/learn/hear-it',     label: 'Hear it',    labelKey: 'nav.hearIt',      Icon: Ear },
       { to: '/learn/vocabulary',  label: 'Vocabulary', labelKey: 'page.vocabulary', Icon: Languages },
       { to: '/learn/stories',     label: 'Stories',    labelKey: 'page.stories',    Icon: BookMarked },
       { to: '/school/mock-exams', label: 'Mock exams', labelKey: 'page.mockExams',  Icon: ClipboardList },
