@@ -58,6 +58,8 @@ function formatCountdown(ms) {
   return `${m}m ${sec}s`;
 }
 
+const TYPE_ALIASES = { match: 'matching', speaking: 'speak' };
+
 export default function Lesson() {
   const { lessonId } = useParams();
   const nav = useNavigate();
@@ -114,7 +116,10 @@ export default function Lesson() {
         if (cancelled) return;
 
         const lessonData = lRes.data || null;
-        const exList = Array.isArray(eRes.data) ? eRes.data : eRes.data?.exercises || [];
+        const rawList = Array.isArray(eRes.data) ? eRes.data : eRes.data?.exercises || [];
+        // Lesson Studio saves 'match' and 'speaking'; the renderers know them
+        // as 'matching' and 'speak'.
+        const exList = rawList.map((e) => (TYPE_ALIASES[e?.type] ? { ...e, type: TYPE_ALIASES[e.type] } : e));
         setLesson(lessonData);
         setExercises(exList);
 
