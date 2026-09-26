@@ -65,8 +65,6 @@ function formatCountdown(ms) {
   return `${m}m ${sec}s`;
 }
 
-const TYPE_ALIASES = { match: 'matching', speaking: 'speak' };
-
 export default function Lesson() {
   const { lessonId } = useParams();
   const nav = useNavigate();
