@@ -31,6 +31,7 @@ const TITLES_EXACT = {
   '/settings/blocked': 'page.blocked',
   '/practice': 'page.practice',
   '/practice/mistakes': 'page.mistakes',
+  '/review': 'page.review',
   '/practice/match': 'page.match',
   '/practice/roleplay': 'page.roleplay',
   '/practice/speaking': 'page.speaking',

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useLocale } from './contexts/LocaleContext';
 import PrivateRoute from './components/PrivateRoute';
 import PublicRoute from './components/PublicRoute';
@@ -25,7 +25,6 @@ const Lesson = lazy(() => import('./pages/learning/Lesson'));
 const PurchasedBookHome = lazy(() => import('./pages/school/PurchasedBookHome'));
 
 const PracticeHub = lazy(() => import('./pages/practice/PracticeHub'));
-const Mistakes = lazy(() => import('./pages/practice/Mistakes'));
 const MatchMadness = lazy(() => import('./pages/practice/MatchMadness'));
 const SideQuests = lazy(() => import('./pages/practice/SideQuests'));
 const Radio = lazy(() => import('./pages/practice/Radio'));
@@ -49,7 +48,7 @@ const Leaderboard = lazy(() => import('./pages/gamification/Leaderboard'));
 const QuestsPage = lazy(() => import('./pages/gamification/Quests'));
 const ShopPage = lazy(() => import('./pages/gamification/Shop'));
 const Vocabulary = lazy(() => import('./pages/learning/Vocabulary'));
-const VocabReview = lazy(() => import('./pages/learning/VocabReview'));
+const ReviewHub = lazy(() => import('./pages/review/ReviewHub'));
 const Stories = lazy(() => import('./pages/learning/Stories'));
 const Achievements = lazy(() => import('./pages/learning/Achievements'));
 const Guidebook = lazy(() => import('./pages/learning/Guidebook'));
@@ -66,7 +65,6 @@ const MockExamResult = lazy(() => import('./pages/school/MockExamResult'));
 const AssessmentHistory = lazy(() => import('./pages/school/AssessmentHistory'));
 const SkillDetail = lazy(() => import('./pages/school/SkillDetail'));
 const MasteryDashboard = lazy(() => import('./pages/school/MasteryDashboard'));
-const ReviewQueue = lazy(() => import('./pages/school/ReviewQueue'));
 const AdventureWorld = lazy(() => import('./pages/adventure/AdventureWorld'));
 const GateChallenge = lazy(() => import('./pages/adventure/GateChallenge'));
 const AvatarSelect = lazy(() => import('./pages/adventure/AvatarSelect'));
@@ -74,6 +72,16 @@ const AvatarCustomize = lazy(() => import('./pages/adventure/AvatarCustomize'));
 const QuestLog = lazy(() => import('./pages/adventure/QuestLog'));
 const Inventory = lazy(() => import('./pages/adventure/Inventory'));
 const Passport = lazy(() => import('./pages/adventure/Passport'));
+
+// Old review URLs now live in the Review hub; keep bookmarks and
+// notification links working (query string is carried over).
+function ToReview({ tab }) {
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  if (tab) params.set('tab', tab);
+  const qs = params.toString();
+  return <Navigate to={`/review${qs ? `?${qs}` : ''}`} replace />;
+}
 
 function RequireLanguage({ children }) {
   const { needsOnboarding } = useLocale();
@@ -123,7 +131,7 @@ export default function App() {
 
         {/* Practice */}
         <Route path="/practice" element={<PracticeHub />} />
-        <Route path="/practice/mistakes" element={<Mistakes />} />
+        <Route path="/practice/mistakes" element={<ToReview tab="mistakes" />} />
         <Route path="/practice/match" element={<MatchMadness />} />
         <Route path="/practice/quests" element={<SideQuests />} />
         <Route path="/practice/radio" element={<Radio />} />
@@ -152,7 +160,8 @@ export default function App() {
         <Route path="/gamification/shop" element={<ShopPage />} />
 
         <Route path="/learn/vocabulary" element={<Vocabulary />} />
-        <Route path="/learn/review" element={<VocabReview />} />
+        <Route path="/review" element={<ReviewHub />} />
+        <Route path="/learn/review" element={<ToReview />} />
         <Route path="/learn/stories" element={<Stories />} />
         <Route path="/learn/stories/:storyId" element={<StoryReader />} />
         <Route path="/learn/achievements" element={<Achievements />} />
@@ -175,7 +184,7 @@ export default function App() {
           <Route path="/school/subjects/:gradeId/:subjectId" element={<PrivateRoute><SubjectHome /></PrivateRoute>} />
           <Route path="/school/books/:bookId" element={<PurchasedBookHome />} />
           <Route path="/school/lessons/:lessonId"        element={<SchoolLesson />} />
-          <Route path="/school/review" element={<PrivateRoute><ReviewQueue /></PrivateRoute>} />
+          <Route path="/school/review" element={<ToReview tab="school" />} />
                     <Route path="/school/mock-exams"                     element={<PrivateRoute><MockExamList /></PrivateRoute>} />
           <Route path="/school/mock-exams/:assessmentId/runner" element={<PrivateRoute><MockExamRunner /></PrivateRoute>} />
           <Route path="/school/mock-exams/:assessmentId/result" element={<PrivateRoute><MockExamResult />
