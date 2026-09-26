@@ -32,6 +32,12 @@ export default {
         sky:    token('--c-sky'),     // Body
         amber:  token('--c-amber'),   // Ledger
         violet: token('--c-violet'),  // Work
+        // Semantic, shared with the app (lib/theme/tokens.dart)
+        success: token('--c-success'),
+        warning: token('--c-warning'),
+        danger:  token('--c-danger'),
+        info:    token('--c-info'),
+        accent:  token('--c-accent'),
         // legacy aliases, so existing pages keep compiling
         trackToday:   token('--c-pine'),
         trackBody:    token('--c-sky'),
