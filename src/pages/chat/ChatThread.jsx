@@ -1086,8 +1086,13 @@ export default function ChatThread() {
                 </div>
                 {group.messages.map((m, idx) => {
                   const prev = group.messages[idx - 1];
+                  const next = group.messages[idx + 1];
                   const startsUnread = m.id === unreadStartId;
                   const sameSender = prev && prev.senderId === m.senderId && !startsUnread;
+                  // Last message in a consecutive run from this sender --
+                  // that's the one that gets the avatar, matching Telegram.
+                  const isLastInRun = !next || next.senderId !== m.senderId;
+                  const msgSender = conversation?.participants?.find((p) => p.id === m.senderId);
                   return (
                     <Fragment key={m.id}>
                     {startsUnread && (
@@ -1107,6 +1112,9 @@ export default function ChatThread() {
                       isGroup={isGroup}
                       otherParticipantCount={otherParticipantCount}
                       sameSender={sameSender}
+                      showAvatar={isLastInRun}
+                      senderAvatar={msgSender?.avatar}
+                      senderName={msgSender?.username || m.senderUsername || ''}
                       myId={user?.id}
                       searchHighlight={inChatMatchIds.has(m.id)}
                       selectMode={selectMode}

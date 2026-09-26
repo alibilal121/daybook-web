@@ -16,6 +16,12 @@ export default function CourseDetail() {
   const [course, setCourse] = useState(null);
   const [units, setUnits] = useState([]);
   const [loading, setLoading] = useState(true);
+  // Keyed by unit id -- undefined while that unit's lessons haven't loaded
+  // yet, [] once loaded with no lessons. Lifted up here (rather than each
+  // UnitSection fetching its own) so a unit's lock state can depend on
+  // whether the *previous* unit is fully complete -- Duolingo-style
+  // progression gating, not just lesson-by-lesson within one unit.
+  const [lessonsByUnit, setLessonsByUnit] = useState({});
 
   // Show course name + flag in shared AppBar with a back link to /learn
   useSetPageTitle(course ? {
@@ -40,9 +46,15 @@ export default function CourseDetail() {
       api.get(`/learning/courses/${courseId}/units`),
     ]).then(([c, u]) => {
       setCourse(c.data);
-      setUnits(u.data || []);
+      const unitList = u.data || [];
+      setUnits(unitList);
       // Cache the course ID so /learn redirects here instantly next time
       if (c.data?.id) setLearningCourseId(c.data.id);
+      for (const unit of unitList) {
+        api.get(`/learning/units/${unit.id}/lessons`)
+          .then(r => setLessonsByUnit(prev => ({ ...prev, [unit.id]: r.data || [] })))
+          .catch(() => setLessonsByUnit(prev => ({ ...prev, [unit.id]: [] })));
+      }
     }).catch(() => {})
       .finally(() => setLoading(false));
   }, [courseId]);
@@ -70,6 +82,11 @@ export default function CourseDetail() {
     );
   }
 
+  const isUnitComplete = (unit) => {
+    const ls = lessonsByUnit[unit?.id];
+    return !!ls && ls.length > 0 && ls.every(l => l.completed);
+  };
+
   return (
     <div className="h-full flex flex-col bg-zinc-50">
       {/* Winding path */}
@@ -82,7 +99,13 @@ export default function CourseDetail() {
             </div>
           ) : (
             units.map((u, idx) => (
-              <UnitSection key={u.id} unit={u} order={idx + 1} />
+              <UnitSection
+                key={u.id}
+                unit={u}
+                order={idx + 1}
+                lessons={lessonsByUnit[u.id]}
+                locked={idx > 0 && !isUnitComplete(units[idx - 1])}
+              />
             ))
           )}
         </div>
@@ -91,30 +114,26 @@ export default function CourseDetail() {
   );
 }
 
-function UnitSection({ unit, order }) {
+function UnitSection({ unit, order, lessons, locked }) {
   const { t } = useLocale();
-  const [lessons, setLessons] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const loading = lessons === undefined;
+  const list = lessons || [];
 
-  useEffect(() => {
-    api.get(`/learning/units/${unit.id}/lessons`)
-      .then(r => setLessons(r.data || []))
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [unit.id]);
-
-  const completedCount = lessons.filter(l => l.completed).length;
-  const total = lessons.length;
-  // "Current" = first lesson that isn't completed
-  const currentIdx = lessons.findIndex(l => !l.completed);
+  const completedCount = list.filter(l => l.completed).length;
+  const total = list.length;
+  // "Current" = first lesson that isn't completed -- but never while the
+  // unit itself is locked, or its first lesson would show as reachable
+  // before the prior unit is even done.
+  const currentIdx = locked ? -1 : list.findIndex(l => !l.completed);
 
   return (
     <div className="mb-10">
       {/* Unit banner */}
       <div className="max-w-md mx-auto px-6">
-        <div className="rounded-2xl bg-emerald-600 text-white p-5 shadow-sm">
+        <div className={`rounded-2xl p-5 shadow-sm ${locked ? 'bg-zinc-300 text-zinc-600' : 'bg-emerald-600 text-white'}`}>
           <div className="flex items-center justify-between gap-3 mb-1">
-            <div className="text-[11px] font-semibold tracking-[0.15em] uppercase opacity-80">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.15em] uppercase opacity-80">
+              {locked && <Lock size={12} strokeWidth={2.5} />}
               {t('course.unitLabel')} {order}
             </div>
             {total > 0 && (
@@ -132,9 +151,9 @@ function UnitSection({ unit, order }) {
             </p>
           )}
           {total > 0 && (
-            <div className="h-1.5 bg-white/20 rounded-full mt-3 overflow-hidden">
+            <div className={`h-1.5 rounded-full mt-3 overflow-hidden ${locked ? 'bg-zinc-400/40' : 'bg-white/20'}`}>
               <div
-                className="h-full bg-white transition-all duration-500 rounded-full"
+                className={`h-full transition-all duration-500 rounded-full ${locked ? 'bg-zinc-500' : 'bg-white'}`}
                 style={{ width: `${(completedCount / total) * 100}%` }}
               />
             </div>
@@ -149,10 +168,10 @@ function UnitSection({ unit, order }) {
           <div className="space-y-3 py-4">
             <UnitPathSkeleton lessonCount={6} />
           </div>
-        ) : lessons.length === 0 ? (
+        ) : list.length === 0 ? (
           <div className="text-zinc-400 text-sm py-8">{t('auto.no_lessons_yet')}</div>
         ) : (
-          lessons.map((lesson, i) => (
+          list.map((lesson, i) => (
             <LessonNode
               key={lesson.id}
               lesson={lesson}

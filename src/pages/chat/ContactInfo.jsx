@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import {
   ArrowLeft, BellOff, Bell, Ban, Flag, Trash2, Image as ImageIcon,
-  FileText, Users, Star, Download, X, ChevronRight,
+  FileText, Users, Star, Download, X, ChevronRight, MoreVertical,
 } from 'lucide-react';
 import api from '../../api/client';
 import { useLocale } from '../../contexts/LocaleContext';
@@ -24,6 +24,8 @@ export default function ContactInfo() {
   const [mediaViewer, setMediaViewer] = useState(null);
   const [blockBusy, setBlockBusy] = useState(false);
   const [blockState, setBlockState] = useState({ blocked: false, blockedByThem: false });
+  const [openMemberMenu, setOpenMemberMenu] = useState(null);
+  const [memberBusy, setMemberBusy] = useState(false);
 
   useSetPageTitle({
     title: t('chat.menu.contactInfo') || 'Contact info',
@@ -110,6 +112,46 @@ export default function ContactInfo() {
     }
   };
 
+  // Role changes are owner-only on the backend and restricted to
+  // admin/member -- it never allows promoting to owner through this
+  // endpoint, matching the Flutter app's ManageMembersScreen.
+  const handleSetRole = async (userId, role) => {
+    setOpenMemberMenu(null);
+    if (memberBusy) return;
+    setMemberBusy(true);
+    try {
+      await api.put(`/chat/conversations/${id}/participants/${userId}/role`, { role });
+      setInfo(i => ({
+        ...i,
+        participants: i.participants.map(p => p.id === userId ? { ...p, role } : p),
+      }));
+    } catch (e) {
+      toast.error(e.response?.data?.error || t('chat.failed') || 'Failed');
+    } finally {
+      setMemberBusy(false);
+    }
+  };
+
+  const handleRemoveMember = async (userId, username) => {
+    setOpenMemberMenu(null);
+    const msg = (t('auto.remove_member') || 'Remove member') + `: ${username}?`;
+    if (!window.confirm(msg)) return;
+    if (memberBusy) return;
+    setMemberBusy(true);
+    try {
+      await api.delete(`/chat/conversations/${id}/participants/${userId}`);
+      setInfo(i => ({
+        ...i,
+        participants: i.participants.filter(p => p.id !== userId),
+        counts: { ...i.counts, members: i.counts.members - 1 },
+      }));
+    } catch (e) {
+      toast.error(e.response?.data?.error || t('chat.failed') || 'Failed');
+    } finally {
+      setMemberBusy(false);
+    }
+  };
+
   const handleDelete = async () => {
     const msg = info?.conversation?.type === 'group'
       ? (t('chat.deleteGroupConfirm') || 'Delete this group?')
@@ -148,6 +190,8 @@ export default function ContactInfo() {
 
   const { conversation, participants, counts } = info;
   const isGroup = conversation.type === 'group';
+  const myRole = participants.find(p => p.isMe)?.role || 'member';
+  const canManageMembers = myRole === 'owner' || myRole === 'admin';
   const directOther = !isGroup ? participants.find(p => !p.isMe) : null;
   const title = conversation.title || directOther?.username || 'Chat';
 
@@ -246,26 +290,69 @@ export default function ContactInfo() {
               <div className="px-4 pt-4 pb-2 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#8696a0]">
                 {counts.members} {(t('chat.members') || 'members').replace('{n}','').trim()}
               </div>
-              {participants.map(p => (
-                <button
-                  key={p.id}
-                  onClick={() => nav(`/u/${p.id}`)}
-                  className="flex w-full items-center gap-3 px-4 py-2.5 text-start transition-colors hover:bg-zinc-50 dark:hover:bg-[#202c33]"
-                >
-                  <ChatAvatar name={p.username || '?'} type="direct" size="md" src={p.avatarUrl} />
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium text-zinc-900 dark:text-[#e9edef]">
-                      {p.username} {p.isMe && <span className="text-zinc-500 dark:text-[#8696a0]">({t('chat.you') || 'you'})</span>}
-                    </div>
-                    {p.role && p.role !== 'member' && (
-                      <div className="mt-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#00a884]">
-                        {p.role}
+              {participants.map(p => {
+                const showMenu = canManageMembers && !p.isMe && p.role !== 'owner';
+                return (
+                <div key={p.id} className="relative flex w-full items-center gap-3 px-4 py-2.5 hover:bg-zinc-50 dark:hover:bg-[#202c33]">
+                  <button
+                    onClick={() => nav(`/u/${p.id}`)}
+                    className="flex min-w-0 flex-1 items-center gap-3 text-start"
+                  >
+                    <ChatAvatar name={p.username || '?'} type="direct" size="md" src={p.avatarUrl} />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-sm font-medium text-zinc-900 dark:text-[#e9edef]">
+                        {p.username} {p.isMe && <span className="text-zinc-500 dark:text-[#8696a0]">({t('chat.you') || 'you'})</span>}
                       </div>
-                    )}
-                  </div>
-                  <ChevronRight size={16} className="shrink-0 text-zinc-300 dark:text-[#8696a0]" />
-                </button>
-              ))}
+                      {p.role && p.role !== 'member' && (
+                        <div className="mt-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#00a884]">
+                          {p.role}
+                        </div>
+                      )}
+                    </div>
+                  </button>
+                  {showMenu ? (
+                    <button
+                      onClick={() => setOpenMemberMenu(openMemberMenu === p.id ? null : p.id)}
+                      disabled={memberBusy}
+                      className="shrink-0 rounded-full p-1.5 text-zinc-400 transition-colors hover:bg-zinc-200 dark:text-[#8696a0] dark:hover:bg-[#2a3942]"
+                    >
+                      <MoreVertical size={18} />
+                    </button>
+                  ) : (
+                    <ChevronRight size={16} className="shrink-0 text-zinc-300 dark:text-[#8696a0]" />
+                  )}
+                  {openMemberMenu === p.id && (
+                    <>
+                      <div className="fixed inset-0 z-10" onClick={() => setOpenMemberMenu(null)} />
+                      <div className="absolute end-4 top-11 z-20 w-48 overflow-hidden rounded-xl border border-zinc-200 bg-white py-1 shadow-lg dark:border-[#2a3942] dark:bg-[#233138]">
+                        {myRole === 'owner' && p.role !== 'admin' && (
+                          <button
+                            onClick={() => handleSetRole(p.id, 'admin')}
+                            className="block w-full px-3.5 py-2 text-start text-sm text-zinc-700 hover:bg-zinc-50 dark:text-[#e9edef] dark:hover:bg-[#2a3942]"
+                          >
+                            Make admin
+                          </button>
+                        )}
+                        {myRole === 'owner' && p.role === 'admin' && (
+                          <button
+                            onClick={() => handleSetRole(p.id, 'member')}
+                            className="block w-full px-3.5 py-2 text-start text-sm text-zinc-700 hover:bg-zinc-50 dark:text-[#e9edef] dark:hover:bg-[#2a3942]"
+                          >
+                            Remove as admin
+                          </button>
+                        )}
+                        <button
+                          onClick={() => handleRemoveMember(p.id, p.username)}
+                          className="block w-full px-3.5 py-2 text-start text-sm text-red-600 hover:bg-zinc-50 dark:text-[#f15c6d] dark:hover:bg-[#2a3942]"
+                        >
+                          {t('common.remove') || 'Remove'}
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+                );
+              })}
             </div>
           )}
 

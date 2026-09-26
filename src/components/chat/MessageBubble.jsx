@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import ResultCard from './ResultCard';
 import EmojiPicker from './EmojiPicker';
+import ChatAvatar from './ChatAvatar';
 import { useLocale } from '../../contexts/LocaleContext';
 import { mediaUrl } from '../../lib/mediaUrl';
 
@@ -117,7 +118,7 @@ function FileAttachment({ src, isMe }) {
 
 const LONG_THRESHOLD = 400;
 
-export function MessageBubble({ msg, isGroup, otherParticipantCount = 1, sameSender, onDelete, onReply, onReact, onForward, onPin, isPinned = false, onStar, isStarred = false, myId, searchHighlight = false, selectMode = false, selected = false, onToggleSelect }) {
+export function MessageBubble({ msg, isGroup, otherParticipantCount = 1, sameSender, showAvatar = false, senderAvatar = null, senderName = '', onDelete, onReply, onReact, onForward, onPin, isPinned = false, onStar, isStarred = false, myId, searchHighlight = false, selectMode = false, selected = false, onToggleSelect }) {
   const { t } = useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
@@ -194,6 +195,16 @@ export function MessageBubble({ msg, isGroup, otherParticipantCount = 1, sameSen
     >
       {/* Selection checkbox — left of received bubbles, right of sent ones */}
       {selectMode && !msg.deleted && !msg.isMe && checkbox}
+
+      {/* Group sender avatar — Telegram-style: shown once at the bottom of
+          each consecutive run from that sender, with an invisible spacer of
+          the same width on the other lines in the run so the bubble column
+          stays aligned either way. */}
+      {isGroup && !msg.isMe && (
+        showAvatar
+          ? <ChatAvatar name={senderName} src={senderAvatar} size="sm" />
+          : <div className="w-8 shrink-0" />
+      )}
 
       <div className="relative w-fit max-w-[min(78%,560px)]">
 
