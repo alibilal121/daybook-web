@@ -98,11 +98,11 @@ export const NAV_SECTIONS = [
 /* The five that earn a thumb-sized tab. `covers` keeps the tab lit while
    the person is deeper in that part of the app. */
 export const MOBILE_TABS = [
-  { id: 'home',     to: '/',        labelKey: 'common.home',       label: 'Home',     Icon: Calendar,      ActiveIcon: CalendarCheck, exact: true },
-  { id: 'learning', to: '/learn',   labelKey: 'nav.learning',      label: 'Learning', Icon: BookOpen,      covers: ['/school', '/practice'] },
-  { id: 'review',   to: '/review',  labelKey: 'page.review',       label: 'Review',   Icon: RotateCcw },
-  { id: 'chat',     to: '/chat',    labelKey: 'nav.chat',          label: 'Chat',     Icon: MessageCircle, badge: 'chat' },
-  { id: 'profile',  to: '/profile', labelKey: 'dashboard.profile', label: 'You',      Icon: UserCircle,    covers: ['/settings', '/social', '/gamification'] },
+  { id: 'home',     to: '/',        labelKey: 'common.home',       label: 'Home',     Icon: Calendar,       ActiveIcon: CalendarCheck, exact: true },
+  { id: 'learning', to: '/learn',   labelKey: 'nav.learning',      label: 'Learning', Icon: BookOpen,       covers: ['/practice'] },
+  { id: 'school',   to: '/school',  labelKey: 'dashboard.school',  label: 'School',   Icon: GraduationCap },
+  { id: 'chat',     to: '/chat',    labelKey: 'nav.chat',          label: 'Chat',     Icon: MessageCircle,  badge: 'chat' },
+  { id: 'profile',  to: '/profile', labelKey: 'dashboard.profile', label: 'You',      Icon: UserCircle,     covers: ['/settings', '/social', '/gamification'] },
 ];
 
 /** Every leaf item, flattened — for search and active-route resolution. */
