@@ -27,6 +27,12 @@
     --c-sky:    62 154 216;    /* Body   */
     --c-amber:  198 128 20;    /* Ledger */
     --c-violet: 106 76 232;    /* Work   */
+    /* Semantic (same values as the Flutter app's tokens.dart) */
+    --c-success: 22 163 74;    /* #16A34A */
+    --c-warning: 245 158 11;   /* #F59E0B */
+    --c-danger:  225 29 72;    /* #E11D48 */
+    --c-info:    14 165 233;   /* #0EA5E9 */
+    --c-accent:  249 115 22;   /* #F97316 streak / XP */
 
     --sheet-dir: -1;           /* drawers enter from the start edge */
     color-scheme: light;
@@ -50,6 +56,11 @@
     --c-sky:    109 182 234;
     --c-amber:  240 183 96;
     --c-violet: 164 143 255;
+    --c-success: 22 163 74;
+    --c-warning: 245 158 11;
+    --c-danger:  225 29 72;
+    --c-info:    14 165 233;
+    --c-accent:  251 146 60;   /* #FB923C */
     color-scheme: dark;
   }
 
