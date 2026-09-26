@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useRewards } from '../../hooks/useRewards';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { Star, Check, Lock, Crown, Play, Globe } from 'lucide-react';
+import { Star, Check, Lock, Crown, Play, Globe, RotateCcw } from 'lucide-react';
 import api from '../../api/client';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
@@ -16,6 +16,7 @@ export default function CourseDetail() {
   const [course, setCourse] = useState(null);
   const [units, setUnits] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [reviewDue, setReviewDue] = useState(0);
 
   // Show course name + flag in shared AppBar with a back link to /learn
   useSetPageTitle(course ? {
@@ -47,6 +48,13 @@ export default function CourseDetail() {
       .finally(() => setLoading(false));
   }, [courseId]);
 
+  // Spaced-repetition words due in this course (0 when not signed in / none yet).
+  useEffect(() => {
+    api.get('/learning/review/count', { params: { courseId } })
+      .then((r) => setReviewDue(Number(r.data?.due) || 0))
+      .catch(() => setReviewDue(0));
+  }, [courseId]);
+
   if (loading) {
     return (
       <div className="h-full flex flex-col">
@@ -75,6 +83,17 @@ export default function CourseDetail() {
       {/* Winding path */}
       <main className="flex-1 overflow-y-auto">
         <div className="py-8 pb-32">
+          {reviewDue > 0 && (
+            <div className="max-w-md mx-auto px-6 mb-6">
+              <Link
+                to={`/learn/review?courseId=${encodeURIComponent(courseId)}`}
+                className="flex items-center justify-between rounded-2xl border-2 border-sky-200 bg-sky-50 px-4 py-3 font-extrabold text-sky-700 hover:bg-sky-100"
+              >
+                <span className="inline-flex items-center gap-2"><RotateCcw size={18} /> {t('review.words') !== 'review.words' ? t('review.words') : 'Word review'}</span>
+                <span className="rounded-full bg-sky-600 px-2.5 py-0.5 text-sm text-white">{reviewDue}</span>
+              </Link>
+            </div>
+          )}
           {units.length === 0 ? (
             <div className="max-w-md mx-auto px-6 py-16 text-center">
               <div className="text-4xl mb-3">📚</div>

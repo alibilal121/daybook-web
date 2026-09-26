@@ -49,6 +49,7 @@ const Leaderboard = lazy(() => import('./pages/gamification/Leaderboard'));
 const QuestsPage = lazy(() => import('./pages/gamification/Quests'));
 const ShopPage = lazy(() => import('./pages/gamification/Shop'));
 const Vocabulary = lazy(() => import('./pages/learning/Vocabulary'));
+const VocabReview = lazy(() => import('./pages/learning/VocabReview'));
 const Stories = lazy(() => import('./pages/learning/Stories'));
 const Achievements = lazy(() => import('./pages/learning/Achievements'));
 const Guidebook = lazy(() => import('./pages/learning/Guidebook'));
@@ -151,6 +152,7 @@ export default function App() {
         <Route path="/gamification/shop" element={<ShopPage />} />
 
         <Route path="/learn/vocabulary" element={<Vocabulary />} />
+        <Route path="/learn/review" element={<VocabReview />} />
         <Route path="/learn/stories" element={<Stories />} />
         <Route path="/learn/stories/:storyId" element={<StoryReader />} />
         <Route path="/learn/achievements" element={<Achievements />} />
