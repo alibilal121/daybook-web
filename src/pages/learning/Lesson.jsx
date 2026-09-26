@@ -249,6 +249,24 @@ export default function Lesson() {
     }
   };
 
+  // Records a wrong answer against POST /practice/mistakes so it shows up in
+  // the practice hub's Mistakes list. Note: mounted at the router root in
+  // erydu-api (routes/index.js: router.use('/', require('./practiceRoutes'))),
+  // not under /learning like the GET list/summary routes used above.
+  const recordMistake = async (exercise, userAnswer) => {
+    if (!exercise?.id) return;
+    try {
+      await api.post('/practice/mistakes', {
+        exerciseId: exercise.id,
+        lessonId,
+        userAnswer: userAnswer ?? '',
+        correctAnswer: exercise.correct_answer ?? '',
+      });
+    } catch (e) {
+      console.warn('recordMistake failed:', e);
+    }
+  };
+
   const loseHeart = async () => {
     // Optimistic, then reconciled with the server's authoritative count.
     let optimistic = hearts;
@@ -404,6 +422,7 @@ export default function Lesson() {
       } else {
         sounds.wrong();
         setStatus('wrong');
+        recordMistake(ex, chosenText);
         loseHeart();
       }
     } catch {
@@ -433,6 +452,7 @@ export default function Lesson() {
       } else {
         sounds.wrong();
         setStatus('wrong');
+        recordMistake(ex);
         loseHeart();
       }
     } finally {
