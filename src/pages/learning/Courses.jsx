@@ -2,8 +2,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import {
   GraduationCap, BookOpen, ChevronRight,
-  Flag, Trophy, BarChart3, Store,
-} from 'lucide-react';
+  Flag, Trophy, BarChart3, Store, Languages } from 'lucide-react';
 import api from '../../api/client';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
@@ -97,9 +96,13 @@ export default function Courses() {
     return (
       <button
         onClick={() => setLearningLang(null)}
-        className="text-xs font-medium text-emerald-700 hover:text-emerald-800 transition px-2"
+        aria-label={t('auto.change_language')}
+        title={t('auto.change_language')}
+        className="flex items-center gap-1 text-xs font-medium text-emerald-700 hover:text-emerald-800 transition px-2"
       >
-        {t('auto.change_language')}
+        {/* Icon only on phones: with the text the toolbar is wider than 360px and the page scrolls sideways. */}
+        <Languages size={18} className="sm:hidden" />
+        <span className="hidden sm:inline">{t('auto.change_language')}</span>
       </button>
     );
   }, [learningLang, setLearningLang, t]);
