@@ -389,6 +389,14 @@ export default function Register() {
               {Form}
               <OAuthButtons
                 onSuccess={async (data) => {
+                  if (data?.requires2FA) {
+                    // Existing account with 2FA on: finish on the login page.
+                    toast(t('auth.twoFactorContinueOnLogin') !== 'auth.twoFactorContinueOnLogin'
+                      ? t('auth.twoFactorContinueOnLogin')
+                      : 'This account has two-factor sign-in. Log in to enter your code.');
+                    nav('/login');
+                    return;
+                  }
                   if (data?.token) {
                     await completeLogin(data);
                     toast.success(t('auth.welcome'));

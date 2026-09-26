@@ -448,6 +448,11 @@ export default function Login() {
               {Form}
               <OAuthButtons
                 onSuccess={async (data) => {
+                  if (data?.requires2FA) {
+                    // Google/Apple account with 2FA on: same code prompt as password login.
+                    setTwoFA({ open: true, tempToken: data.tempToken, username: data.username });
+                    return;
+                  }
                   if (data?.token) {
                     await completeLogin(data);
                     toast.success(t('auth.welcomeBack'));
