@@ -234,9 +234,14 @@ export function ChatProvider({ children }) {
   }, [socket]);
 
   const markRead = useCallback((conversationId, messageId) => {
-    if (!socket?.connected) return;
-    socket.emit('chat:read', { conversationId, messageId });
-    // Also do REST to be safe
+    // The socket emit is the fast path, but it's not the only path — this
+    // REST call must fire whether or not the socket happens to be connected
+    // right now, or a momentary disconnect (far more common on a resized/
+    // device-emulated viewport than a stable desktop tab) silently drops
+    // the read receipt with no fallback at all.
+    if (socket?.connected) {
+      socket.emit('chat:read', { conversationId, messageId });
+    }
     api.post(`/chat/conversations/${conversationId}/read`, { messageId }).catch(() => {});
     refreshConversations();
   }, [socket, refreshConversations]);
