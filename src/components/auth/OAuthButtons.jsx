@@ -14,10 +14,13 @@ export default function OAuthButtons({ onSuccess }) {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([
-      api.get('/auth/providers').catch(() => ({ data: {} })),
-      api.get('/admin/integrations/apple').catch(() => ({ data: {} })), // public info not needed, skip
-    ]).then(([pRes]) => {
+    // Used to also call the admin-only /admin/integrations/apple endpoint
+    // here — its own comment said "public info not needed, skip" but the
+    // call was never actually removed. From a logged-out page that 401s,
+    // and the API client's global interceptor treats any 401 as a dead
+    // session and hard-redirects to /login — which is what was bouncing
+    // people straight off the register page.
+    api.get('/auth/providers').catch(() => ({ data: {} })).then((pRes) => {
       if (cancelled) return;
       setProviders(pRes.data || { google: { enabled: false }, apple: { enabled: false } });
     });

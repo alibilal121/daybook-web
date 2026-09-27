@@ -429,6 +429,11 @@ export default function Login() {
         alignItems: 'center',
         justifyContent: 'center',
         padding: '32px 24px 28px',
+        // Centering + minHeight clips content taller than the visible
+        // viewport (e.g. mobile browser chrome eating into 100vh) with no
+        // way to scroll to it — that's what was hiding the "Create an
+        // account" link at the bottom of this form on small screens.
+        overflowY: 'auto',
       }}
     >
       <div style={{ maxWidth: 420, width: '100%' }}>
