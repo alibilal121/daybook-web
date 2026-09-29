@@ -1,0 +1,163 @@
+{
+ "version": 1,
+ "note": "Branch name must be agent/<agent-id>/<topic>. The scope check fails a PR whose files fall outside that agent's allow list.",
+ "common_allow": [
+  "docs/agents/reports/{agent}/**"
+ ],
+ "forbidden_for_agents": [
+  {
+   "glob": ".env*",
+   "except": []
+  },
+  {
+   "glob": "**/*.pem",
+   "except": []
+  },
+  {
+   "glob": "**/*.key",
+   "except": []
+  },
+  {
+   "glob": ".github/**",
+   "except": [
+    "ci-builder"
+   ]
+  },
+  {
+   "glob": "AGENTS.md",
+   "except": []
+  },
+  {
+   "glob": "CLAUDE.md",
+   "except": []
+  },
+  {
+   "glob": "docs/agents/scopes.json",
+   "except": []
+  },
+  {
+   "glob": "package.json",
+   "except": [
+    "owner-web"
+   ]
+  },
+  {
+   "glob": "package-lock.json",
+   "except": [
+    "owner-web"
+   ]
+  },
+  {
+   "glob": "vite.config.js",
+   "except": [
+    "owner-web"
+   ]
+  },
+  {
+   "glob": "index.html",
+   "except": [
+    "owner-web"
+   ]
+  },
+  {
+   "glob": "src/api/**",
+   "except": [
+    "owner-web"
+   ]
+  },
+  {
+   "glob": "src/components/**",
+   "except": [
+    "owner-web"
+   ]
+  },
+  {
+   "glob": "src/App.jsx",
+   "except": [
+    "owner-web"
+   ]
+  },
+  {
+   "glob": "src/contexts/**",
+   "except": [
+    "owner-web"
+   ]
+  }
+ ],
+ "agents": {
+  "owner-web": {
+   "allow": [
+    "src/**",
+    "public/**",
+    "index.html",
+    "vite.config.js",
+    "package.json",
+    "package-lock.json"
+   ]
+  },
+  "ci-builder": {
+   "allow": [
+    ".github/**"
+   ]
+  },
+  "test-automation": {
+   "allow": [
+    "src/**/*.test.*",
+    "test/**"
+   ]
+  },
+  "f08-adventure": {
+   "allow": [
+    "src/pages/adventure/**"
+   ]
+  },
+  "f01-accounts-security": {
+   "allow": [
+    "src/pages/auth/**",
+    "src/pages/profile/**"
+   ]
+  },
+  "f10-chat-social": {
+   "allow": [
+    "src/pages/chat/**",
+    "src/pages/social/**"
+   ]
+  },
+  "f06-economy-gamification": {
+   "allow": [
+    "src/pages/gamification/**"
+   ]
+  },
+  "f02-language-learning": {
+   "allow": [
+    "src/pages/learning/**",
+    "src/pages/onboarding/**"
+   ]
+  },
+  "f12-i18n-design": {
+   "allow": [
+    "src/pages/legal/**"
+   ]
+  },
+  "f05-practice": {
+   "allow": [
+    "src/pages/practice/**"
+   ]
+  },
+  "f04-review-srs": {
+   "allow": [
+    "src/pages/review/**"
+   ]
+  },
+  "f07-school-curriculum": {
+   "allow": [
+    "src/pages/school/**"
+   ]
+  },
+  "f15-admin-ops": {
+   "allow": [
+    "src/pages/settings/**"
+   ]
+  }
+ }
+}
