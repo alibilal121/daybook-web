@@ -65,10 +65,37 @@ function formatCountdown(ms) {
   return `${m}m ${sec}s`;
 }
 
+// A key on the lesson id gives every lesson a fresh player. Without it, moving from one lesson
+// straight to the next would reuse the finished lesson's state (completed screen, question number).
 export default function Lesson() {
+  const { lessonId } = useParams();
+  return <LessonPlayer key={lessonId} />;
+}
+
+const byOrder = (a, b) => (Number(a?.order_number) || 0) - (Number(b?.order_number) || 0);
+
+/** The lesson after `lesson`: the next one in its unit, else the first lesson of the next unit. */
+async function findNextLesson(lesson) {
+  if (!lesson || !lesson.unit_id) return null;
+  const inUnit = [...((await api.get(`/learning/units/${lesson.unit_id}/lessons`)).data || [])].sort(byOrder);
+  const i = inUnit.findIndex((l) => l.id === lesson.id);
+  if (i >= 0 && inUnit[i + 1]) return inUnit[i + 1];
+  const unit = (await api.get(`/learning/units/${lesson.unit_id}`)).data;
+  if (!unit || !unit.course_id) return null;
+  const units = [...((await api.get(`/learning/courses/${unit.course_id}/units`)).data || [])].sort(byOrder);
+  const u = units.findIndex((x) => x.id === unit.id);
+  const nextUnit = u >= 0 ? units[u + 1] : null;
+  if (!nextUnit) return null;
+  const first = [...((await api.get(`/learning/units/${nextUnit.id}/lessons`)).data || [])].sort(byOrder)[0];
+  return first || null;
+}
+
+function LessonPlayer() {
   const { lessonId } = useParams();
   const nav = useNavigate();
   const { t, learningLang } = useLocale();
+  // t() returns the key itself when a translation is missing; show a readable English fallback instead.
+  const label = (key, fallback) => { const v = t(key); return v && v !== key ? v : fallback; };
 
   const [lesson, setLesson] = useState(null);
   const [exercises, setExercises] = useState([]);
@@ -83,6 +110,8 @@ export default function Lesson() {
   const [xpEarned, setXpEarned] = useState(0);
   const [watchingVideo, setWatchingVideo] = useState(false);
   const [completed, setCompleted] = useState(false);
+  const [nextLesson, setNextLesson] = useState(null); // { id, title } once found
+  const [progressSaved, setProgressSaved] = useState(false);
   const [outOfHearts, setOutOfHearts] = useState(false);
   const [resumed, setResumed] = useState(false);
   const [refilling, setRefilling] = useState(false);
@@ -367,6 +396,16 @@ export default function Lesson() {
     setSelected(id);
   };
 
+  // When the lesson is finished, look up what comes next so the learner can go straight on.
+  useEffect(() => {
+    if (!completed || !lesson) return undefined;
+    let cancelled = false;
+    findNextLesson(lesson)
+      .then((next) => { if (!cancelled) setNextLesson(next ? { id: next.id, title: next.title } : null); })
+      .catch(() => { if (!cancelled) setNextLesson(null); });
+    return () => { cancelled = true; };
+  }, [completed, lesson]);
+
   const finishLesson = async () => {
     sounds.lessonComplete();
     setCompleted(true);
@@ -375,6 +414,8 @@ export default function Lesson() {
       await api.post(`/learning/progress/lesson/${lessonId}`, {});
     } catch (e) {
       console.warn('progress save failed:', e);
+    } finally {
+      setProgressSaved(true);
     }
   };
 
@@ -691,12 +732,24 @@ export default function Lesson() {
             />
           </div>
 
+          {nextLesson && (
+            <button
+              onClick={() => nav(`/lesson/${nextLesson.id}`, { replace: true })}
+              disabled={!progressSaved}
+              className="w-full h-14 rounded-2xl bg-emerald-600 text-white text-base font-extrabold
+                         uppercase tracking-wide shadow-[0_4px_0_0_#047857] mb-3
+                         hover:bg-emerald-700 active:translate-y-[4px] active:shadow-none transition
+                         disabled:opacity-60 disabled:cursor-wait"
+            >{label('lesson.nextLesson', 'Next lesson')}</button>
+          )}
           <button
             onClick={() => nav(-1)}
-            className="w-full h-14 rounded-2xl bg-emerald-600 text-white text-base font-extrabold
-                       uppercase tracking-wide shadow-[0_4px_0_0_#047857]
-                       hover:bg-emerald-700 active:translate-y-[4px] active:shadow-none transition"
-          >{t('auto.continue')}</button>
+            className={nextLesson
+              ? 'w-full h-12 rounded-2xl border-2 border-line bg-white text-ink text-sm font-extrabold uppercase tracking-wide hover:bg-zinc-50 transition'
+              : `w-full h-14 rounded-2xl bg-emerald-600 text-white text-base font-extrabold
+                 uppercase tracking-wide shadow-[0_4px_0_0_#047857]
+                 hover:bg-emerald-700 active:translate-y-[4px] active:shadow-none transition`}
+          >{nextLesson ? label('lesson.backToUnit', 'Back') : t('auto.continue')}</button>
         </main>
       </div>
     );
