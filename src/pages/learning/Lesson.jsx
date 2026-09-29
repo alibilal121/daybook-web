@@ -9,6 +9,7 @@ import { QuestionBubble } from '../../components/lesson/QuestionBubble';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Challenge } from '../../components/lesson/Challenge';
 import { SlowAudioButton } from '../../components/lesson/SlowAudioButton';
+import { tOr } from '../../lib/tOr';
 import { sounds } from '../../lib/sounds';
 import { WordBank } from '../../components/lesson/WordBank';
 import { MatchingExercise } from '../../components/lesson/MatchingExercise';
@@ -94,8 +95,7 @@ function LessonPlayer() {
   const { lessonId } = useParams();
   const nav = useNavigate();
   const { t, learningLang } = useLocale();
-  // t() returns the key itself when a translation is missing; show a readable English fallback instead.
-  const label = (key, fallback) => { const v = t(key); return v && v !== key ? v : fallback; };
+  const label = (key, fallback, vars) => tOr(t, key, fallback, vars);
 
   const [lesson, setLesson] = useState(null);
   const [exercises, setExercises] = useState([]);
@@ -360,13 +360,13 @@ function LessonPlayer() {
       // Instant refill is disabled — hearts regen on a timer.
       if (data.disabled) {
         setNextRefillAt(data.nextRefillAt ?? null);
-        toast.info(data.message || 'Hearts refill automatically over time.');
+        toast.info(data.message || label('lesson.heartsRefillAuto', 'Hearts refill automatically over time.'));
         return;
       }
 
       // Not enough XP for a paid refill.
       if (data.insufficientXp) {
-        toast.info(data.message || 'Not enough XP to refill.');
+        toast.info(data.message || label('lesson.notEnoughXp', 'Not enough XP to refill.'));
         return;
       }
 
@@ -377,14 +377,14 @@ function LessonPlayer() {
       setSelected(null);
       setStatus('none');
       if (game.hearts_refill_cost_xp > 0 && data.xpSpent) {
-        toast.success(`Hearts refilled — ${data.xpSpent} XP spent`);
+        toast.success(label('lesson.heartsRefilled', 'Hearts refilled — {xp} XP spent', { xp: data.xpSpent }));
       }
     } catch (e) {
       const msg =
         e?.response?.data?.error ||
         e?.response?.data?.message ||
         e?.message ||
-        'Could not refill hearts';
+        label('lesson.refillFailed', 'Could not refill hearts');
       toast.error(msg);
     } finally {
       setRefilling(false);
@@ -609,7 +609,7 @@ function LessonPlayer() {
                            disabled:opacity-60 disabled:cursor-not-allowed
                            disabled:active:translate-y-0 disabled:active:shadow-[0_4px_0_0_#047857]"
               >
-                {refilling ? 'Refilling…' : `♥ Refill now — ${game.hearts_refill_cost_xp} XP`}
+                {refilling ? label('lesson.refilling', 'Refilling…') : label('lesson.refillNow', '♥ Refill now — {xp} XP', { xp: game.hearts_refill_cost_xp })}
               </button>
             )}
 
@@ -624,12 +624,12 @@ function LessonPlayer() {
 
           {!paidRefill && (
             <p className="text-xs text-slate font-bold mt-6">
-              Hearts refill automatically over time — no XP needed.
+              {label('lesson.heartsRefillFree', 'Hearts refill automatically over time — no XP needed.')}
             </p>
           )}
           {paidRefill && (
             <p className="text-xs text-slate font-bold mt-6">
-              Or wait {countdown || 'a bit'} for your next free heart.
+              {label('lesson.waitForHeart', 'Or wait {time} for your next free heart.', { time: countdown || label('lesson.aBit', 'a bit') })}
             </p>
           )}
         </div>
@@ -659,7 +659,7 @@ function LessonPlayer() {
           <div className="mb-6">
             <p className="text-xs font-extrabold uppercase tracking-widest text-slate mb-2">{t('auto.lesson_video')}</p>
             <h1 className="text-2xl lg:text-3xl font-extrabold text-ink">
-              {lesson?.title || 'Lesson'}
+              {lesson?.title || label('lesson.untitled', 'Lesson')}
             </h1>
             <p className="text-slate font-bold mt-1">{t('auto.watch_the_video_then_practice')}</p>
           </div>
@@ -668,7 +668,7 @@ function LessonPlayer() {
             <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
               <iframe
                 src={embedUrl}
-                title={lesson?.title || 'Lesson video'}
+                title={lesson?.title || label('lesson.videoTitle', 'Lesson video')}
                 className="absolute inset-0 w-full h-full"
                 frameBorder="0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -702,7 +702,7 @@ function LessonPlayer() {
   if (completed) {
     const accuracy = totalEx > 0 ? (correctCount / totalEx) * 100 : 0;
     const emoji = accuracy === 100 ? '🏆' : accuracy >= 70 ? '🎉' : '👍';
-    const title = accuracy === 100 ? 'Perfect!' : accuracy >= 70 ? 'Great job!' : 'Nice work!';
+    const title = accuracy === 100 ? label('lesson.perfect', 'Perfect!') : accuracy >= 70 ? label('lesson.greatJob', 'Great job!') : label('lesson.niceWork', 'Nice work!');
 
     return (
       <div className="min-h-screen bg-paper">
@@ -722,12 +722,12 @@ function LessonPlayer() {
               label={t('profile.shareResult')}
               payload={{
                 kind: 'lesson',
-                title: (typeof lesson !== 'undefined' && lesson?.title) || 'Lesson result',
+                title: (typeof lesson !== 'undefined' && lesson?.title) || label('lesson.lessonResult', 'Lesson result'),
                 score: correctCount,
                 total: totalEx,
                 lessonId,
                 url: `/learn/lesson/${lessonId}`,
-                message: `I scored ${correctCount}/${totalEx} on this lesson!`,
+                message: label('lesson.shareMessage', 'I scored {correct}/{total} on this lesson!', { correct: correctCount, total: totalEx }),
               }}
             />
           </div>
@@ -749,7 +749,7 @@ function LessonPlayer() {
               : `w-full h-14 rounded-2xl bg-emerald-600 text-white text-base font-extrabold
                  uppercase tracking-wide shadow-[0_4px_0_0_#047857]
                  hover:bg-emerald-700 active:translate-y-[4px] active:shadow-none transition`}
-          >{nextLesson ? label('lesson.backToUnit', 'Back') : t('auto.continue')}</button>
+          >{nextLesson ? label('lesson.backToUnit', 'Back') : label('lesson.btnContinue', 'Continue')}</button>
         </main>
       </div>
     );
