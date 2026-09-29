@@ -189,9 +189,9 @@ export default function App() {
           <Route path="/school/review" element={<ToReview tab="school" />} />
                     <Route path="/school/mock-exams"                     element={<PrivateRoute><MockExamList /></PrivateRoute>} />
           <Route path="/school/mock-exams/:assessmentId/runner" element={<PrivateRoute><MockExamRunner /></PrivateRoute>} />
-          <Route path="/school/mock-exams/:assessmentId/result" element={<PrivateRoute><MockExamResult />
+          <Route path="/school/mock-exams/:assessmentId/result" element={<PrivateRoute><MockExamResult /></PrivateRoute>} />
           <Route path="/school/exam-history" element={<PrivateRoute><AssessmentHistory /></PrivateRoute>} />
-          <Route path="/school/skills/:skillId" element={<PrivateRoute><SkillDetail /></PrivateRoute>} /></PrivateRoute>} />
+          <Route path="/school/skills/:skillId" element={<PrivateRoute><SkillDetail /></PrivateRoute>} />
           <Route path="/school/mastery"                  element={<PrivateRoute><MasteryDashboard /></PrivateRoute>} />
 
           {/* Adventure game.
