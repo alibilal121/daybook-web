@@ -453,7 +453,7 @@ function LessonPlayer() {
 
     let chosenText;
     if (exType === 'word-order') {
-      chosenText = wordBankAnswer.map((i) => options[i]).join('');
+      chosenText = wordBankAnswer.map((i) => options[i]?.text ?? options[i]).join('');
     } else {
       const chosen = options.find((o) => o.id === selected) ?? options[selected];
       chosenText = chosen?.text ?? chosen;
