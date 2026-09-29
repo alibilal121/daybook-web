@@ -3,7 +3,7 @@ import { cn } from '../../lib/utils';
 import { sounds } from '../../lib/sounds';
 
 /**
- * Tap-to-pair matching exercise.
+ * Tap-to-pair matching exercise: tap any card, then its partner on the other side.
  * `options` is the flat [left1, right1, left2, right2, …] array the API
  * stores (same format Flutter's MatchingExercise reads). Wrong taps shake
  * but cost nothing; `onComplete(true)` fires once every pair is matched.
@@ -24,25 +24,40 @@ export function MatchingExercise({ options = [], onComplete, disabled }) {
     return a;
   }, [pairs]);
 
-  const [pickedLeft, setPickedLeft] = useState(null);
+  // The learner can start from either column: `picked` is the first card tapped.
+  // Tapping a card on the other side makes the pair; tapping the same side switches the pick;
+  // tapping the picked card again drops it.
+  const [picked, setPicked] = useState(null); // { side: 'l' | 'r', id }
   const [matched, setMatched] = useState(() => new Set());
-  const [wrongRight, setWrongRight] = useState(null);
+  const [wrong, setWrong] = useState(null); // { l, r } flashed red for a moment
 
-  const tapRight = (id) => {
-    if (disabled || pickedLeft === null || matched.has(id)) return;
-    if (id === pickedLeft) {
-      const next = new Set(matched).add(id);
+  const tap = (side, id) => {
+    if (disabled || matched.has(id) || wrong) return;
+    if (!picked || picked.side === side) {
+      setPicked(picked && picked.side === side && picked.id === id ? null : { side, id });
+      return;
+    }
+    const l = side === 'l' ? id : picked.id;
+    const r = side === 'r' ? id : picked.id;
+    setPicked(null);
+    if (l === r) {
+      const next = new Set(matched).add(l);
       setMatched(next);
-      setPickedLeft(null);
       sounds.correct();
       if (next.size === pairs.length) setTimeout(() => onComplete?.(true), 400);
     } else {
-      setWrongRight(id);
-      setTimeout(() => setWrongRight(null), 450);
+      setWrong({ l, r });
+      setTimeout(() => setWrong(null), 450);
     }
   };
 
   const cell = 'w-full rounded-2xl border-2 px-4 py-3 font-bold text-lg transition shadow-[0_3px_0_0_rgba(0,0,0,0.08)] disabled:cursor-default';
+  const look = (side, id) => {
+    if (matched.has(id)) return 'border-emerald-300 bg-emerald-50 text-emerald-600 opacity-60 shadow-none';
+    if (wrong && wrong[side] === id) return 'border-rose-400 bg-rose-50 text-rose-700';
+    if (picked && picked.side === side && picked.id === id) return 'border-sky-500 bg-sky-50 text-sky-700';
+    return 'border-line bg-white text-ink hover:bg-paper';
+  };
 
   return (
     <div className="mx-auto grid max-w-[560px] grid-cols-2 gap-3">
@@ -52,13 +67,9 @@ export function MatchingExercise({ options = [], onComplete, disabled }) {
             key={`l${p.id}`}
             type="button"
             disabled={disabled || matched.has(p.id)}
-            onClick={() => setPickedLeft(p.id)}
-            className={cn(
-              cell,
-              matched.has(p.id) && 'border-emerald-300 bg-emerald-50 text-emerald-600 opacity-60 shadow-none',
-              !matched.has(p.id) && pickedLeft === p.id && 'border-sky-500 bg-sky-50 text-sky-700',
-              !matched.has(p.id) && pickedLeft !== p.id && 'border-line bg-white text-ink hover:bg-paper',
-            )}
+            aria-pressed={!!picked && picked.side === 'l' && picked.id === p.id}
+            onClick={() => tap('l', p.id)}
+            className={cn(cell, look('l', p.id))}
           >
             {p.left}
           </button>
@@ -72,14 +83,9 @@ export function MatchingExercise({ options = [], onComplete, disabled }) {
               key={`r${id}`}
               type="button"
               disabled={disabled || matched.has(id)}
-              onClick={() => tapRight(id)}
-              className={cn(
-                cell,
-                'text-base',
-                matched.has(id) && 'border-emerald-300 bg-emerald-50 text-emerald-600 opacity-60 shadow-none',
-                wrongRight === id && 'border-rose-400 bg-rose-50 text-rose-700',
-                !matched.has(id) && wrongRight !== id && 'border-line bg-white text-ink hover:bg-paper',
-              )}
+              aria-pressed={!!picked && picked.side === 'r' && picked.id === id}
+              onClick={() => tap('r', id)}
+              className={cn(cell, 'text-base', look('r', id))}
             >
               {p.right}
             </button>
