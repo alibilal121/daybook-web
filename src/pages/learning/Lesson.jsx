@@ -453,7 +453,10 @@ function LessonPlayer() {
 
     let chosenText;
     if (exType === 'word-order') {
-      chosenText = wordBankAnswer.map((i) => options[i]?.text ?? options[i]).join('');
+      // Languages that separate words with spaces (English, Spanish...) store the answer with spaces;
+      // Chinese does not. The server ignores spacing for word order, this keeps the offline fallback right.
+      const spaced = String(ex.correct_answer ?? '').includes(' ');
+      chosenText = wordBankAnswer.map((i) => options[i]?.text ?? options[i]).join(spaced ? ' ' : '');
     } else {
       const chosen = options.find((o) => o.id === selected) ?? options[selected];
       chosenText = chosen?.text ?? chosen;
