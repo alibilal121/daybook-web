@@ -2,7 +2,8 @@
 // Pale blue at the top, warm cream through the middle, gold at the horizon.
 // No purple, no deep navy — this is sunrise, not night.
 
-export const API = '/api';
+const API_URL = import.meta.env.VITE_API_URL || '/api';
+export const API = API_URL.replace(/\/$/, '');
 export const DRIFT_ACCEL = 320;
 export const DRIFT_DAMP  = 1.8;
 export const MAX_SPEED   = 260;
