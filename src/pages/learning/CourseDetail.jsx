@@ -153,19 +153,19 @@ function UnitSection({ unit, order, lessons, locked }) {
           <div className="flex items-center justify-between gap-3 mb-1">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.15em] uppercase opacity-80">
               {locked && <Lock size={12} strokeWidth={2.5} />}
-              {t('course.unitLabel')} {order}
+              <span>{t('course.unitLabel')}</span> <bdi>{order}</bdi>
             </div>
             {total > 0 && (
-              <div className="text-[11px] font-semibold opacity-80 tabular-nums">
+              <div dir="ltr" className="text-[11px] font-semibold opacity-80 tabular-nums">
                 {completedCount} / {total}
               </div>
             )}
           </div>
-          <div className="text-lg font-bold tracking-tight leading-tight">
+          <div dir="auto" className="text-lg font-bold tracking-tight leading-tight">
             {unit.title}
           </div>
           {unit.description && (
-            <p className="text-[13px] opacity-90 mt-1.5 leading-relaxed">
+            <p dir="auto" className="text-[13px] opacity-90 mt-1.5 leading-relaxed">
               {unit.description}
             </p>
           )}
@@ -260,6 +260,7 @@ function LessonNode({ lesson, index, total, isCurrent, isLast }) {
 
       {/* Lesson title below */}
       <div
+        dir="auto"
         className={`mt-2 text-center text-[11px] font-medium max-w-[130px] truncate ${
           locked ? 'text-zinc-400' : 'text-zinc-600'
         }`}
@@ -270,7 +271,7 @@ function LessonNode({ lesson, index, total, isCurrent, isLast }) {
       {/* XP hint for current */}
       {isCurrent && lesson.xp_reward > 0 && (
         <div className="text-[10px] font-semibold text-emerald-600 mt-0.5">
-          +{rewards.get('lesson_complete', lesson.xp_reward)} XP
+          <bdi dir="ltr">+{rewards.get('lesson_complete', lesson.xp_reward)}</bdi>{' '}<bdi>{t('game.xp')}</bdi>
         </div>
       )}
     </div>

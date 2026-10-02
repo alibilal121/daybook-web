@@ -148,12 +148,12 @@ export default function AppBar({ compact = false, onOpenMenu, onOpenSearch } = {
           )}
 
           <div className="flex min-w-0 items-center gap-3">
-            <h1 className="truncate text-lg font-extrabold tracking-tight text-ink md:text-xl">
+            <h1 dir="auto" className="truncate text-lg font-extrabold tracking-tight text-ink md:text-xl">
               {title}
             </h1>
 
             {customSubtitle && (
-              <span className="hidden shrink-0 rounded-full bg-raised px-2.5 py-0.5 text-[11px] font-bold text-mute tabular-nums sm:inline-block">
+              <span dir="auto" className="hidden shrink-0 rounded-full bg-raised px-2.5 py-0.5 text-[11px] font-bold text-mute tabular-nums sm:inline-block">
                 {customSubtitle}
               </span>
             )}
