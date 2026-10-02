@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "Branch name must be agent/<agent-id>/<topic>. The scope check fails a PR whose files fall outside that agent's allow list.",
+ "note": "Branch name must be agent/<agent-id>/<topic>. The scope check fails a PR whose files fall outside that agent's allow list. Super-agent school-lesson-author (owner-granted, Oct 2026): allow ** except secrets, .github, AGENTS.md/CLAUDE.md, scopes.json.",
  "common_allow": [
   "docs/agents/reports/{agent}/**"
  ],
@@ -38,49 +38,57 @@
   {
    "glob": "package.json",
    "except": [
-    "owner-web"
+    "owner-web",
+    "school-lesson-author"
    ]
   },
   {
    "glob": "package-lock.json",
    "except": [
-    "owner-web"
+    "owner-web",
+    "school-lesson-author"
    ]
   },
   {
    "glob": "vite.config.js",
    "except": [
-    "owner-web"
+    "owner-web",
+    "school-lesson-author"
    ]
   },
   {
    "glob": "index.html",
    "except": [
-    "owner-web"
+    "owner-web",
+    "school-lesson-author"
    ]
   },
   {
    "glob": "src/api/**",
    "except": [
-    "owner-web"
+    "owner-web",
+    "school-lesson-author"
    ]
   },
   {
    "glob": "src/components/**",
    "except": [
-    "owner-web"
+    "owner-web",
+    "school-lesson-author"
    ]
   },
   {
    "glob": "src/App.jsx",
    "except": [
-    "owner-web"
+    "owner-web",
+    "school-lesson-author"
    ]
   },
   {
    "glob": "src/contexts/**",
    "except": [
-    "owner-web"
+    "owner-web",
+    "school-lesson-author"
    ]
   }
  ],
@@ -157,6 +165,11 @@
   "f15-admin-ops": {
    "allow": [
     "src/pages/settings/**"
+   ]
+  },
+  "school-lesson-author": {
+   "allow": [
+    "**"
    ]
   }
  }
