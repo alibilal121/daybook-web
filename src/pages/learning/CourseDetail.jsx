@@ -1,3 +1,5 @@
+import { TopicIllustration } from '../../components/lesson/TopicIllustration';
+import { unitScene } from '../../lib/courseVisuals';
 import { useEffect, useState } from 'react';
 import { useRewards } from '../../hooks/useRewards';
 import { Link, useParams, useNavigate } from 'react-router-dom';
@@ -167,6 +169,7 @@ function UnitSection({ unit, order, lessons, locked }) {
               </div>
             )}
           </div>
+          <TopicIllustration scene={unitScene(unit.id)} className="w-full mb-4 rounded-xl" />
           <div dir="auto" className="text-lg font-bold tracking-tight leading-tight">
             {unit.title}
           </div>

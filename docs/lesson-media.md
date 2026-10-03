@@ -43,13 +43,20 @@ Translation keys: `lesson.optionAudioOn`, `lesson.optionAudioOff`,
 `lesson.optionAudioFailed`. Arabic and English fallback labels are included;
 other interface languages require translations in the existing i18n service.
 
-## Remaining imagery work
+## Unit illustrations
 
-Course and lesson scene illustrations are still pending. Use original reusable
-assets with a consistent style, explicit lesson-topic mapping, localized alt
-text, and a fluent review of cultural/semantic accuracy. Do not show a correct
-answer through an illustration in a graded question. Keep target words
-separate from interface-language titles and explanatory text.
+Fifteen original vector scene designs cover 105 known unit IDs: the shared
+12-unit Spanish/Turkish/French/German/Arabic/Japanese/Korean syllabi, plus the
+older 10-unit English and 11-unit HSK1 sequences. The mapping is explicit in
+`src/lib/courseVisuals.js`; unknown and advanced units receive no guessed art.
+The visuals sit in unit banners outside graded questions. Existing localized
+unit titles provide their meaning, so the SVGs are decorative for accessibility.
+They contain no embedded text, flags, generated audio or purchased assets.
+
+All 15 scenes were rendered and visually inspected in a contact sheet. Their
+fluent/cultural review, authenticated production layout and mobile device
+checks remain unverified. Individual lesson-specific illustrations are still
+pending; these covers provide unit-topic context, not 48 distinct lesson scenes.
 
 ## Verification limits
 
