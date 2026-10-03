@@ -4,7 +4,8 @@ import {
   makeAudioCtx, sfxCorrect, sfxWrong, sfxOver, sfxMilestone,
   vibrate, roundRect, rand, normalizeStatements,
 } from './gameShared.js';
-import { drawCharacter, authHeaders } from '../../../pages/adventure/engine/index.js';
+import { drawCharacter } from '../../../pages/adventure/engine/index.js';
+import api from '../../../api/client.js';
 import { useLocale } from '../../../contexts/LocaleContext';
 
 const HS_KEY = 'catcher_best_v2';
@@ -76,8 +77,8 @@ function Inner({ props, onAnswer, locked, replay }) {
   useEffect(() => {
     if (!isAdventure) return;
     let alive = true;
-    fetch('/api/adventure/hearts', { headers: authHeaders() })
-      .then(r => r.ok ? r.json() : null)
+    api.get('/adventure/hearts')
+      .then(r => r.data)
       .then(d => {
         if (!alive || !d) return;
         const max = d.hearts_max || 5;
@@ -97,8 +98,8 @@ function Inner({ props, onAnswer, locked, replay }) {
   useEffect(() => {
     if (!isAdventure) return;
     let alive = true;
-    fetch('/api/adventure/hearts', { headers: authHeaders() })
-      .then(r => r.ok ? r.json() : null)
+    api.get('/adventure/hearts')
+      .then(r => r.data)
       .then(d => {
         if (!alive || !d) return;
         setHeartsMax(d.hearts_max || 5);
@@ -300,23 +301,13 @@ function Inner({ props, onAnswer, locked, replay }) {
           s.power = Math.max(0, s.power - 1);
       // Persist the loss to the shared hearts system.
       if (isAdventure) {
-        fetch('/api/adventure/hearts/lose', {
-          method: 'POST',
-          headers: { ...authHeaders(), 'Content-Type': 'application/json' },
-          body: JSON.stringify({ amount: 1 }),
-        })
-          .then(r => r.ok ? r.json() : null)
+        api.post('/adventure/hearts/lose', { amount: 1 })
           .then(d => { if (d) setHeartsLive(d.hearts); })
           .catch(() => {});
       }
       // Persist the loss to the shared hearts system.
       if (isAdventure) {
-        fetch('/api/adventure/hearts/lose', {
-          method: 'POST',
-          headers: { ...authHeaders(), 'Content-Type': 'application/json' },
-          body: JSON.stringify({ amount: 1 }),
-        })
-          .then(r => r.ok ? r.json() : null)
+        api.post('/adventure/hearts/lose', { amount: 1 })
           .then(d => { if (d) setHeartsLive(d.hearts); })
           .catch(() => {});
       }
