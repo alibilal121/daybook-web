@@ -15,18 +15,20 @@ const RTL_SCRIPT = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
  *   status   — 'none' | 'correct' | 'wrong'
  *   disabled — true after checking
  */
-export function WordBank({ options, answer, onChange, status, disabled }) {
+export function WordBank({ options, answer, onChange, status, disabled, onPronounce }) {
   const { t } = useLocale();
   const usedIndices = new Set(answer);
   const dir = options.some((w) => RTL_SCRIPT.test(String(w))) ? 'rtl' : 'ltr';
 
   const addChip = (idx) => {
     if (disabled || usedIndices.has(idx)) return;
+    onPronounce?.(idx);
     onChange([...answer, idx]);
   };
 
   const removeChip = (position) => {
     if (disabled) return;
+    onPronounce?.(answer[position]);
     const next = [...answer];
     next.splice(position, 1);
     onChange(next);

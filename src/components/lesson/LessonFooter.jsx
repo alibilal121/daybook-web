@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { CheckCircle2, XCircle } from 'lucide-react';
+import { FeedbackSticker } from './FeedbackSticker';
 import { cn } from '../../lib/utils';
 
 import { useLocale } from '../../contexts/LocaleContext';
@@ -47,17 +47,17 @@ export function LessonFooter({ onCheck, status, disabled }) {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-6">
 
           {/* Feedback message */}
-          <div className="flex-1 min-h-[32px] flex items-center">
+          <div className="flex-1 min-h-[32px] flex items-center" role="status" aria-live="polite">
             {isCorrect && (
               <div className="flex items-center gap-2 text-emerald-700">
-                <CheckCircle2 className="w-6 h-6 lg:w-7 lg:h-7 fill-emerald-500 text-white shrink-0" />
+                <FeedbackSticker state="correct" className="w-14 h-14 shrink-0" />
                 <span className="text-base lg:text-lg font-extrabold">{t('auto.nicely_done')}</span>
               </div>
             )}
 
             {isWrong && (
               <div className="flex items-center gap-2 text-rose-700">
-                <XCircle className="w-6 h-6 lg:w-7 lg:h-7 fill-rose-500 text-white shrink-0" />
+                <FeedbackSticker state="wrong" className="w-14 h-14 shrink-0" />
                 <span className="text-base lg:text-lg font-extrabold">{t('auto.not_quite_try_again')}</span>
               </div>
             )}
