@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import ShareResultButton from '../../components/chat/ShareResultButton';
 import { toast } from 'react-toastify';
 import api from '../../api/client';
+import {localizeMatchSupport, isUnavailableListening} from '../../api/exerciseSupport';
 import { LessonHeader } from '../../components/lesson/LessonHeader';
 import { LessonFooter } from '../../components/lesson/LessonFooter';
 import { QuestionBubble } from '../../components/lesson/QuestionBubble';
@@ -94,7 +95,7 @@ async function findNextLesson(lesson) {
 function LessonPlayer() {
   const { lessonId } = useParams();
   const nav = useNavigate();
-  const { t, learningLang } = useLocale();
+  const { t, learningLang, lang } = useLocale();
   const label = (key, fallback, vars) => tOr(t, key, fallback, vars);
 
   const [lesson, setLesson] = useState(null);
@@ -153,7 +154,7 @@ function LessonPlayer() {
         const rawList = Array.isArray(eRes.data) ? eRes.data : eRes.data?.exercises || [];
         // Lesson Studio saves 'match' and 'speaking'; the renderers know them
         // as 'matching' and 'speak'.
-        const exList = rawList.map((e) => (TYPE_ALIASES[e?.type] ? { ...e, type: TYPE_ALIASES[e.type] } : e));
+        const exList = rawList.map(e => localizeMatchSupport(e, lang)).map((e) => (TYPE_ALIASES[e?.type] ? { ...e, type: TYPE_ALIASES[e.type] } : e));
         setLesson(lessonData);
         setExercises(exList);
 
@@ -285,6 +286,7 @@ function LessonPlayer() {
   const ex = exercises[idx];
   const exType = typeOf(ex);
   const exMeta = parseMeta(ex?.metadata);
+  const audioUnavailable = isUnavailableListening(ex);
   const totalEx = exercises.length;
   const embedUrl = lesson?.video_url ? toEmbedUrl(lesson.video_url) : '';
 
@@ -420,7 +422,7 @@ function LessonPlayer() {
   };
 
   const handleCheck = async () => {
-    if (outOfHearts) return;
+    if (outOfHearts || audioUnavailable) return;
 
     if (status === 'correct') {
       if (idx < totalEx - 1) {
@@ -800,6 +802,13 @@ function LessonPlayer() {
           {t('lesson.question')} {idx + 1} {t('lesson.of')} {totalEx}
         </div>
 
+        {audioUnavailable ? (
+          <section role="status" className="mx-auto max-w-[520px] rounded-2xl border-2 border-amber-200 bg-amber-50 p-6 text-center">
+            <h2 className="font-bold text-amber-900">{label('lesson.audioPendingTitle', lang === 'ar' ? 'الصوت غير متاح بعد' : 'Audio is not available yet')}</h2>
+            <p className="mt-2 text-sm text-amber-900">{label('lesson.audioPendingBody', lang === 'ar' ? 'يمكنك تجاوز هذا السؤال ومتابعة التدريب. لن تخسر قلوبًا ولن تحصل على نقاط لهذا السؤال.' : 'Skip this question to continue practicing. You will not lose hearts or earn XP for this question.')}</p>
+            <button type="button" onClick={skipExercise} disabled={submitting} className="mt-5 rounded-xl bg-amber-800 px-5 py-3 font-bold text-white disabled:opacity-50">{label('lesson.skipPendingAudio', lang === 'ar' ? 'تجاوز سؤال الصوت' : 'Skip audio question')}</button>
+          </section>
+        ) : (<>
         <QuestionBubble question={ex.question} />
 
         {ex.audio_url && (
@@ -900,9 +909,10 @@ function LessonPlayer() {
             </p>
           </div>
         )}
+        </>)}
       </main>
 
-      <LessonFooter
+      {!audioUnavailable && <LessonFooter
         onCheck={handleCheck}
         status={status}
         disabled={
@@ -913,7 +923,7 @@ function LessonPlayer() {
           (status === 'none' && exType !== 'word-order' && selected === null) ||
           (status === 'wrong' && hearts <= 0)
         }
-      />
+      />}
     </div>
   );
 }
