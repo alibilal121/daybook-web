@@ -8,7 +8,7 @@ export function useRecordedAudio(identity) {
   const player = useRef(null);
   if (!player.current) player.current = createOptionPlayer();
   const sequence = useRef(0);
-  const [allowed, setAllowed] = useState(false);
+  const [allowed, setAllowed] = useState(true); // on unless the account setting says sound is off
   const [gameMuted, setGameMuted] = useState(() => {
     try { return localStorage.getItem('gb-muted') === '1'; } catch { return false; }
   });
@@ -23,7 +23,7 @@ export function useRecordedAudio(identity) {
   useEffect(() => {
     let mounted = true;
     api.get('/settings').then(({ data }) => {
-      if (mounted) setAllowed(!!data && typeof data === 'object' && data.sound !== false);
+      if (mounted) setAllowed(!(data && typeof data === 'object' && data.sound === false));
     }).catch(() => {});
     return () => { mounted = false; sequence.current++; player.current.stop(); };
   }, []);
