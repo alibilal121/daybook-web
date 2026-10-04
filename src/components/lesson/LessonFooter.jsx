@@ -3,6 +3,7 @@ import { CheckCircle2, XCircle } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 import { useLocale } from '../../contexts/LocaleContext';
+import { tOr } from '../../lib/tOr';
 export function LessonFooter({ onCheck, status, disabled }) {
   const { t } = useLocale();
   // Enter key shortcut
@@ -22,12 +23,12 @@ export function LessonFooter({ onCheck, status, disabled }) {
   const isCompleted = status === 'completed';
 
   const buttonLabel = isCorrect
-    ? 'Continue'
+    ? tOr(t, 'lesson.btnContinue', 'Continue')
     : isWrong
-    ? 'Got it'
+    ? tOr(t, 'lesson.btnGotIt', 'Got it')
     : isCompleted
-    ? 'Finish'
-    : 'Check';
+    ? tOr(t, 'lesson.btnFinish', 'Finish')
+    : tOr(t, 'lesson.btnCheck', 'Check');
 
   const buttonColor = isWrong
     ? 'bg-rose-500 hover:bg-rose-600 shadow-[0_4px_0_0_#9f1239]'

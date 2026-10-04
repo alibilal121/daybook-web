@@ -3,12 +3,14 @@ import { useParams, useNavigate } from 'react-router-dom';
 import ShareResultButton from '../../components/chat/ShareResultButton';
 import { toast } from 'react-toastify';
 import api from '../../api/client';
+import {localizeMatchSupport, isUnavailableListening} from '../../api/exerciseSupport';
 import { LessonHeader } from '../../components/lesson/LessonHeader';
 import { LessonFooter } from '../../components/lesson/LessonFooter';
 import { QuestionBubble } from '../../components/lesson/QuestionBubble';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Challenge } from '../../components/lesson/Challenge';
 import { SlowAudioButton } from '../../components/lesson/SlowAudioButton';
+import { tOr } from '../../lib/tOr';
 import { sounds } from '../../lib/sounds';
 import { WordBank } from '../../components/lesson/WordBank';
 import { MatchingExercise } from '../../components/lesson/MatchingExercise';
@@ -65,10 +67,36 @@ function formatCountdown(ms) {
   return `${m}m ${sec}s`;
 }
 
+// A key on the lesson id gives every lesson a fresh player. Without it, moving from one lesson
+// straight to the next would reuse the finished lesson's state (completed screen, question number).
 export default function Lesson() {
   const { lessonId } = useParams();
+  return <LessonPlayer key={lessonId} />;
+}
+
+const byOrder = (a, b) => (Number(a?.order_number) || 0) - (Number(b?.order_number) || 0);
+
+/** The lesson after `lesson`: the next one in its unit, else the first lesson of the next unit. */
+async function findNextLesson(lesson) {
+  if (!lesson || !lesson.unit_id) return null;
+  const inUnit = [...((await api.get(`/learning/units/${lesson.unit_id}/lessons`)).data || [])].sort(byOrder);
+  const i = inUnit.findIndex((l) => l.id === lesson.id);
+  if (i >= 0 && inUnit[i + 1]) return inUnit[i + 1];
+  const unit = (await api.get(`/learning/units/${lesson.unit_id}`)).data;
+  if (!unit || !unit.course_id) return null;
+  const units = [...((await api.get(`/learning/courses/${unit.course_id}/units`)).data || [])].sort(byOrder);
+  const u = units.findIndex((x) => x.id === unit.id);
+  const nextUnit = u >= 0 ? units[u + 1] : null;
+  if (!nextUnit) return null;
+  const first = [...((await api.get(`/learning/units/${nextUnit.id}/lessons`)).data || [])].sort(byOrder)[0];
+  return first || null;
+}
+
+function LessonPlayer() {
+  const { lessonId } = useParams();
   const nav = useNavigate();
-  const { t, learningLang } = useLocale();
+  const { t, learningLang, lang } = useLocale();
+  const label = (key, fallback, vars) => tOr(t, key, fallback, vars);
 
   const [lesson, setLesson] = useState(null);
   const [exercises, setExercises] = useState([]);
@@ -83,6 +111,8 @@ export default function Lesson() {
   const [xpEarned, setXpEarned] = useState(0);
   const [watchingVideo, setWatchingVideo] = useState(false);
   const [completed, setCompleted] = useState(false);
+  const [nextLesson, setNextLesson] = useState(null); // { id, title } once found
+  const [progressSaved, setProgressSaved] = useState(false);
   const [outOfHearts, setOutOfHearts] = useState(false);
   const [resumed, setResumed] = useState(false);
   const [refilling, setRefilling] = useState(false);
@@ -124,7 +154,7 @@ export default function Lesson() {
         const rawList = Array.isArray(eRes.data) ? eRes.data : eRes.data?.exercises || [];
         // Lesson Studio saves 'match' and 'speaking'; the renderers know them
         // as 'matching' and 'speak'.
-        const exList = rawList.map((e) => (TYPE_ALIASES[e?.type] ? { ...e, type: TYPE_ALIASES[e.type] } : e));
+        const exList = rawList.map(e => localizeMatchSupport(e, lang)).map((e) => (TYPE_ALIASES[e?.type] ? { ...e, type: TYPE_ALIASES[e.type] } : e));
         setLesson(lessonData);
         setExercises(exList);
 
@@ -256,6 +286,7 @@ export default function Lesson() {
   const ex = exercises[idx];
   const exType = typeOf(ex);
   const exMeta = parseMeta(ex?.metadata);
+  const audioUnavailable = isUnavailableListening(ex);
   const totalEx = exercises.length;
   const embedUrl = lesson?.video_url ? toEmbedUrl(lesson.video_url) : '';
 
@@ -331,13 +362,13 @@ export default function Lesson() {
       // Instant refill is disabled — hearts regen on a timer.
       if (data.disabled) {
         setNextRefillAt(data.nextRefillAt ?? null);
-        toast.info(data.message || 'Hearts refill automatically over time.');
+        toast.info(data.message || label('lesson.heartsRefillAuto', 'Hearts refill automatically over time.'));
         return;
       }
 
       // Not enough XP for a paid refill.
       if (data.insufficientXp) {
-        toast.info(data.message || 'Not enough XP to refill.');
+        toast.info(data.message || label('lesson.notEnoughXp', 'Not enough XP to refill.'));
         return;
       }
 
@@ -348,14 +379,14 @@ export default function Lesson() {
       setSelected(null);
       setStatus('none');
       if (game.hearts_refill_cost_xp > 0 && data.xpSpent) {
-        toast.success(`Hearts refilled — ${data.xpSpent} XP spent`);
+        toast.success(label('lesson.heartsRefilled', 'Hearts refilled — {xp} XP spent', { xp: data.xpSpent }));
       }
     } catch (e) {
       const msg =
         e?.response?.data?.error ||
         e?.response?.data?.message ||
         e?.message ||
-        'Could not refill hearts';
+        label('lesson.refillFailed', 'Could not refill hearts');
       toast.error(msg);
     } finally {
       setRefilling(false);
@@ -367,6 +398,16 @@ export default function Lesson() {
     setSelected(id);
   };
 
+  // When the lesson is finished, look up what comes next so the learner can go straight on.
+  useEffect(() => {
+    if (!completed || !lesson) return undefined;
+    let cancelled = false;
+    findNextLesson(lesson)
+      .then((next) => { if (!cancelled) setNextLesson(next ? { id: next.id, title: next.title } : null); })
+      .catch(() => { if (!cancelled) setNextLesson(null); });
+    return () => { cancelled = true; };
+  }, [completed, lesson]);
+
   const finishLesson = async () => {
     sounds.lessonComplete();
     setCompleted(true);
@@ -375,11 +416,13 @@ export default function Lesson() {
       await api.post(`/learning/progress/lesson/${lessonId}`, {});
     } catch (e) {
       console.warn('progress save failed:', e);
+    } finally {
+      setProgressSaved(true);
     }
   };
 
   const handleCheck = async () => {
-    if (outOfHearts) return;
+    if (outOfHearts || audioUnavailable) return;
 
     if (status === 'correct') {
       if (idx < totalEx - 1) {
@@ -412,7 +455,10 @@ export default function Lesson() {
 
     let chosenText;
     if (exType === 'word-order') {
-      chosenText = wordBankAnswer.map((i) => options[i]).join('');
+      // Languages that separate words with spaces (English, Spanish...) store the answer with spaces;
+      // Chinese does not. The server ignores spacing for word order, this keeps the offline fallback right.
+      const spaced = String(ex.correct_answer ?? '').includes(' ');
+      chosenText = wordBankAnswer.map((i) => options[i]?.text ?? options[i]).join(spaced ? ' ' : '');
     } else {
       const chosen = options.find((o) => o.id === selected) ?? options[selected];
       chosenText = chosen?.text ?? chosen;
@@ -568,7 +614,7 @@ export default function Lesson() {
                            disabled:opacity-60 disabled:cursor-not-allowed
                            disabled:active:translate-y-0 disabled:active:shadow-[0_4px_0_0_#047857]"
               >
-                {refilling ? 'Refilling…' : `♥ Refill now — ${game.hearts_refill_cost_xp} XP`}
+                {refilling ? label('lesson.refilling', 'Refilling…') : label('lesson.refillNow', '♥ Refill now — {xp} XP', { xp: game.hearts_refill_cost_xp })}
               </button>
             )}
 
@@ -583,12 +629,12 @@ export default function Lesson() {
 
           {!paidRefill && (
             <p className="text-xs text-slate font-bold mt-6">
-              Hearts refill automatically over time — no XP needed.
+              {label('lesson.heartsRefillFree', 'Hearts refill automatically over time — no XP needed.')}
             </p>
           )}
           {paidRefill && (
             <p className="text-xs text-slate font-bold mt-6">
-              Or wait {countdown || 'a bit'} for your next free heart.
+              {label('lesson.waitForHeart', 'Or wait {time} for your next free heart.', { time: countdown || label('lesson.aBit', 'a bit') })}
             </p>
           )}
         </div>
@@ -618,7 +664,7 @@ export default function Lesson() {
           <div className="mb-6">
             <p className="text-xs font-extrabold uppercase tracking-widest text-slate mb-2">{t('auto.lesson_video')}</p>
             <h1 className="text-2xl lg:text-3xl font-extrabold text-ink">
-              {lesson?.title || 'Lesson'}
+              {lesson?.title || label('lesson.untitled', 'Lesson')}
             </h1>
             <p className="text-slate font-bold mt-1">{t('auto.watch_the_video_then_practice')}</p>
           </div>
@@ -627,7 +673,7 @@ export default function Lesson() {
             <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
               <iframe
                 src={embedUrl}
-                title={lesson?.title || 'Lesson video'}
+                title={lesson?.title || label('lesson.videoTitle', 'Lesson video')}
                 className="absolute inset-0 w-full h-full"
                 frameBorder="0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -661,7 +707,7 @@ export default function Lesson() {
   if (completed) {
     const accuracy = totalEx > 0 ? (correctCount / totalEx) * 100 : 0;
     const emoji = accuracy === 100 ? '🏆' : accuracy >= 70 ? '🎉' : '👍';
-    const title = accuracy === 100 ? 'Perfect!' : accuracy >= 70 ? 'Great job!' : 'Nice work!';
+    const title = accuracy === 100 ? label('lesson.perfect', 'Perfect!') : accuracy >= 70 ? label('lesson.greatJob', 'Great job!') : label('lesson.niceWork', 'Nice work!');
 
     return (
       <div className="min-h-screen bg-paper">
@@ -681,22 +727,34 @@ export default function Lesson() {
               label={t('profile.shareResult')}
               payload={{
                 kind: 'lesson',
-                title: (typeof lesson !== 'undefined' && lesson?.title) || 'Lesson result',
+                title: (typeof lesson !== 'undefined' && lesson?.title) || label('lesson.lessonResult', 'Lesson result'),
                 score: correctCount,
                 total: totalEx,
                 lessonId,
                 url: `/learn/lesson/${lessonId}`,
-                message: `I scored ${correctCount}/${totalEx} on this lesson!`,
+                message: label('lesson.shareMessage', 'I scored {correct}/{total} on this lesson!', { correct: correctCount, total: totalEx }),
               }}
             />
           </div>
 
+          {nextLesson && (
+            <button
+              onClick={() => nav(`/lesson/${nextLesson.id}`, { replace: true })}
+              disabled={!progressSaved}
+              className="w-full h-14 rounded-2xl bg-emerald-600 text-white text-base font-extrabold
+                         uppercase tracking-wide shadow-[0_4px_0_0_#047857] mb-3
+                         hover:bg-emerald-700 active:translate-y-[4px] active:shadow-none transition
+                         disabled:opacity-60 disabled:cursor-wait"
+            >{label('lesson.nextLesson', 'Next lesson')}</button>
+          )}
           <button
             onClick={() => nav(-1)}
-            className="w-full h-14 rounded-2xl bg-emerald-600 text-white text-base font-extrabold
-                       uppercase tracking-wide shadow-[0_4px_0_0_#047857]
-                       hover:bg-emerald-700 active:translate-y-[4px] active:shadow-none transition"
-          >{t('auto.continue')}</button>
+            className={nextLesson
+              ? 'w-full h-12 rounded-2xl border-2 border-line bg-white text-ink text-sm font-extrabold uppercase tracking-wide hover:bg-zinc-50 transition'
+              : `w-full h-14 rounded-2xl bg-emerald-600 text-white text-base font-extrabold
+                 uppercase tracking-wide shadow-[0_4px_0_0_#047857]
+                 hover:bg-emerald-700 active:translate-y-[4px] active:shadow-none transition`}
+          >{nextLesson ? label('lesson.backToUnit', 'Back') : label('lesson.btnContinue', 'Continue')}</button>
         </main>
       </div>
     );
@@ -744,6 +802,13 @@ export default function Lesson() {
           {t('lesson.question')} {idx + 1} {t('lesson.of')} {totalEx}
         </div>
 
+        {audioUnavailable ? (
+          <section role="status" className="mx-auto max-w-[520px] rounded-2xl border-2 border-amber-200 bg-amber-50 p-6 text-center">
+            <h2 className="font-bold text-amber-900">{label('lesson.audioPendingTitle', lang === 'ar' ? 'الصوت غير متاح بعد' : 'Audio is not available yet')}</h2>
+            <p className="mt-2 text-sm text-amber-900">{label('lesson.audioPendingBody', lang === 'ar' ? 'يمكنك تجاوز هذا السؤال ومتابعة التدريب. لن تخسر قلوبًا ولن تحصل على نقاط لهذا السؤال.' : 'Skip this question to continue practicing. You will not lose hearts or earn XP for this question.')}</p>
+            <button type="button" onClick={skipExercise} disabled={submitting} className="mt-5 rounded-xl bg-amber-800 px-5 py-3 font-bold text-white disabled:opacity-50">{label('lesson.skipPendingAudio', lang === 'ar' ? 'تجاوز سؤال الصوت' : 'Skip audio question')}</button>
+          </section>
+        ) : (<>
         <QuestionBubble question={ex.question} />
 
         {ex.audio_url && (
@@ -844,9 +909,10 @@ export default function Lesson() {
             </p>
           </div>
         )}
+        </>)}
       </main>
 
-      <LessonFooter
+      {!audioUnavailable && <LessonFooter
         onCheck={handleCheck}
         status={status}
         disabled={
@@ -857,7 +923,7 @@ export default function Lesson() {
           (status === 'none' && exType !== 'word-order' && selected === null) ||
           (status === 'wrong' && hearts <= 0)
         }
-      />
+      />}
     </div>
   );
 }

@@ -5,10 +5,11 @@ import {
   ArrowLeft, BookOpen, Lightbulb, MessageSquare, Star,
 } from 'lucide-react';
 import api from '../../api/client';
+import { normalizeGuidebook } from '../../api/guidebookContent';
 
 import { useLocale } from '../../contexts/LocaleContext';
 export default function Guidebook() {
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const { unitId } = useParams();
   const nav = useNavigate();
   const [guide, setGuide] = useState(null);
@@ -17,11 +18,14 @@ export default function Guidebook() {
   useSetPageTitle({ title: t('auto.guidebook'), subtitle: guide?.unit_title });
 
   useEffect(() => {
-    api.get(`/learning/guidebook/${unitId}`)
-      .then(r => setGuide(r.data))
+    let active = true;
+    setLoading(true);
+    api.get(`/learning/guidebook/${unitId}`, { params: { lang } })
+      .then(r => { if (active) setGuide(normalizeGuidebook(r.data)); })
       .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [unitId]);
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [unitId, lang]);
 
   if (loading) {
     return (
@@ -55,7 +59,7 @@ export default function Guidebook() {
                   </div>
                   <div className="text-[11px] font-semibold tracking-[0.15em] uppercase opacity-80">{t('auto.unit_guidebook')}</div>
                 </div>
-                <h2 className="text-xl font-semibold tracking-tight mt-2">
+                <h2 dir="auto" className="text-xl font-semibold tracking-tight mt-2">
                   {guide.title || t('learn.grammarPhrases')}
                 </h2>
               </div>
@@ -80,11 +84,11 @@ export default function Guidebook() {
                     {guide.key_phrases.map((p, i) => (
                       <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-zinc-50">
                         <div className="flex-1 min-w-0">
-                          <div className="text-base font-semibold text-zinc-900">
+                          <div dir="auto" className="text-base font-semibold text-zinc-900">
                             {p.phrase || p.text}
                           </div>
                           {p.translation && (
-                            <div className="text-sm text-zinc-500 mt-0.5">
+                            <div dir="auto" className="text-sm text-zinc-500 mt-0.5">
                               {p.translation}
                             </div>
                           )}
@@ -106,7 +110,7 @@ export default function Guidebook() {
                     {guide.tips.map((t, i) => (
                       <li key={i} className="flex items-start gap-2 text-sm text-amber-900">
                         <span className="text-amber-600 mt-0.5">•</span>
-                        <span>{typeof t === 'string' ? t : t.text}</span>
+                        <span dir="auto" className="whitespace-pre-wrap">{typeof t === 'string' ? t : t.text}</span>
                       </li>
                     ))}
                   </ul>
@@ -139,7 +143,7 @@ function Section({ icon, title, content }) {
           {title}
         </h3>
       </div>
-      <div className="text-sm text-zinc-700 leading-relaxed whitespace-pre-wrap">
+      <div dir="auto" className="text-sm text-zinc-700 leading-relaxed whitespace-pre-wrap">
         {content}
       </div>
     </div>

@@ -8,7 +8,7 @@ export function QuestionBubble({ question }) {
 
       {/* Speech bubble */}
       <div className="relative flex-1 rounded-2xl border-2 border-line bg-white px-5 py-4 lg:px-6 lg:py-5">
-        <p className="text-base lg:text-lg font-bold text-ink leading-snug">
+        <p className="text-base lg:text-lg font-bold text-ink leading-snug [unicode-bidi:plaintext]">
           {question}
         </p>
 

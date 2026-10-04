@@ -3,6 +3,7 @@ import { Volume2, Turtle } from 'lucide-react';
 import { playAudio } from '../../lib/audio';
 import { cn } from '../../lib/utils';
 import { useLocale } from '../../contexts/LocaleContext';
+import { tOr } from '../../lib/tOr';
 
 /**
  * Two buttons for any exercise that has an audio_url:
@@ -36,7 +37,7 @@ export function SlowAudioButton({ audioUrl, className }) {
         aria-label={t('lesson.playAudio')}
       >
         <Volume2 size={16} strokeWidth={2.2} />
-        Play
+        {tOr(t, 'lesson.play', 'Play')}
       </button>
       <button
         type="button"
@@ -51,7 +52,7 @@ export function SlowAudioButton({ audioUrl, className }) {
         title={t('lesson.slowAudio')}
       >
         <Turtle size={16} strokeWidth={2.2} />
-        Slow
+        {tOr(t, 'lesson.slow', 'Slow')}
       </button>
     </div>
   );

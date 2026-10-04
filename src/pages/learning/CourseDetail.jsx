@@ -9,7 +9,7 @@ import { useSetPageTitle } from '../../contexts/PageTitleContext';
 import { UnitPathSkeleton } from '../../components/ui/Shimmer';
 export default function CourseDetail() {
   const rewards = useRewards();
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const { courseId } = useParams();
   const { setLearningCourseId } = useLocale();
   const nav = useNavigate();
@@ -27,6 +27,7 @@ export default function CourseDetail() {
   // Show course name + flag in shared AppBar with a back link to /learn
   useSetPageTitle(course ? {
     title: course.name,
+    subtitle: course.name_target && course.name_target !== course.name ? course.name_target : null,
     backTo: '/learn?browse=1',
     icon: course.icon || '📘',
     titleTrailing: (
@@ -42,23 +43,28 @@ export default function CourseDetail() {
   } : null);
 
   useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setLessonsByUnit({});
     Promise.all([
-      api.get(`/learning/courses/${courseId}`),
-      api.get(`/learning/courses/${courseId}/units`),
+      api.get(`/learning/courses/${courseId}`, { params: { lang } }),
+      api.get(`/learning/courses/${courseId}/units`, { params: { lang } }),
     ]).then(([c, u]) => {
+      if (!active) return;
       setCourse(c.data);
       const unitList = u.data || [];
       setUnits(unitList);
       // Cache the course ID so /learn redirects here instantly next time
       if (c.data?.id) setLearningCourseId(c.data.id);
       for (const unit of unitList) {
-        api.get(`/learning/units/${unit.id}/lessons`)
-          .then(r => setLessonsByUnit(prev => ({ ...prev, [unit.id]: r.data || [] })))
-          .catch(() => setLessonsByUnit(prev => ({ ...prev, [unit.id]: [] })));
+        api.get(`/learning/units/${unit.id}/lessons`, { params: { lang } })
+          .then(r => { if (active) setLessonsByUnit(prev => ({ ...prev, [unit.id]: r.data || [] })); })
+          .catch(() => { if (active) setLessonsByUnit(prev => ({ ...prev, [unit.id]: [] })); });
       }
     }).catch(() => {})
-      .finally(() => setLoading(false));
-  }, [courseId]);
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [courseId, lang]);
 
   // Spaced-repetition words due in this course (0 when not signed in / none yet).
   useEffect(() => {
@@ -164,6 +170,9 @@ function UnitSection({ unit, order, lessons, locked }) {
           <div dir="auto" className="text-lg font-bold tracking-tight leading-tight">
             {unit.title}
           </div>
+          {unit.title_target && unit.title_target !== unit.title && (
+            <div dir="auto" className="mt-1 text-xs opacity-80">{unit.title_target}</div>
+          )}
           {unit.description && (
             <p dir="auto" className="text-[13px] opacity-90 mt-1.5 leading-relaxed">
               {unit.description}
@@ -267,6 +276,10 @@ function LessonNode({ lesson, index, total, isCurrent, isLast }) {
       >
         {lesson.title}
       </div>
+
+      {lesson.title_target && lesson.title_target !== lesson.title && (
+        <div dir="auto" className="mt-0.5 max-w-[150px] text-center text-[10px] text-zinc-500">{lesson.title_target}</div>
+      )}
 
       {/* XP hint for current */}
       {isCurrent && lesson.xp_reward > 0 && (

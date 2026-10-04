@@ -6,22 +6,8 @@ import { cn } from '../../lib/utils';
 const Recognition =
   typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
 
-const DIGITS = { 0: '零', 1: '一', 2: '二', 3: '三', 4: '四', 5: '五', 6: '六', 7: '七', 8: '八', 9: '九', 10: '十' };
-
-// Strip spaces/punctuation (ASCII + CJK) and spell out numbers the
-// recogniser may return as digits, so "10" matches 十.
-export function normalizeSpeech(text = '') {
-  return String(text)
-    .replace(/\d+/g, (d) => DIGITS[Number(d)] ?? d)
-    .replace(/[\s.,!?;:'"。，！？；：、“”‘’()（）]/g, '')
-    .toLowerCase();
-}
-
-export function speechMatches(heard, target) {
-  const h = normalizeSpeech(heard);
-  const t = normalizeSpeech(target);
-  return Boolean(t) && (h === t || h.includes(t));
-}
+import {normalizeSpeech, speechMatches} from '../../lib/speechMatch';
+export {normalizeSpeech, speechMatches};
 
 /**
  * Graded pronunciation drill: the learner says `target`, the browser's
@@ -48,7 +34,7 @@ export function SpeakExercise({ target, lang = 'zh-CN', pinyin, onComplete, onSk
     rec.onresult = (e) => {
       const alts = Array.from(e.results[0] || []).map((a) => a.transcript);
       setHeard(alts[0] || '');
-      if (alts.some((a) => speechMatches(a, target))) {
+      if (alts.some((a) => speechMatches(a, target, lang))) {
         onComplete(true);
       } else {
         const next = misses + 1;

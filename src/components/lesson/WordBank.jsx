@@ -1,4 +1,10 @@
 import { cn } from '../../lib/utils';
+import { useLocale } from '../../contexts/LocaleContext';
+import { tOr } from '../../lib/tOr';
+
+// Right-to-left scripts (Arabic, Hebrew, ...). The app itself may be right-to-left (Arabic UI) while the
+// words being practised read left to right (Chinese, English), so the tile rows follow the WORDS, not the page.
+const RTL_SCRIPT = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
 
 /**
  * Duolingo-style word bank exercise.
@@ -10,7 +16,9 @@ import { cn } from '../../lib/utils';
  *   disabled — true after checking
  */
 export function WordBank({ options, answer, onChange, status, disabled }) {
+  const { t } = useLocale();
   const usedIndices = new Set(answer);
+  const dir = options.some((w) => RTL_SCRIPT.test(String(w))) ? 'rtl' : 'ltr';
 
   const addChip = (idx) => {
     if (disabled || usedIndices.has(idx)) return;
@@ -38,10 +46,10 @@ export function WordBank({ options, answer, onChange, status, disabled }) {
   return (
     <div className="space-y-4">
       {/* Answer zone */}
-      <div className={zoneClass}>
+      <div className={zoneClass} dir={dir}>
         {answer.length === 0 ? (
           <span className="text-slate text-sm font-bold py-3 px-2">
-            Tap words below to build the sentence
+            {tOr(t, 'lesson.wordBankHint', 'Tap words below to build the sentence')}
           </span>
         ) : (
           answer.map((idx, pos) => (
@@ -65,11 +73,11 @@ export function WordBank({ options, answer, onChange, status, disabled }) {
 
       {/* Divider / hint */}
       <div className="text-center text-[11px] uppercase tracking-widest font-extrabold text-slate">
-        Word bank
+        {tOr(t, 'lesson.wordBank', 'Word bank')}
       </div>
 
       {/* Chips zone */}
-      <div className="flex flex-wrap gap-2 justify-center">
+      <div className="flex flex-wrap gap-2 justify-center" dir={dir}>
         {options.map((word, idx) => {
           const used = usedIndices.has(idx);
           return (
