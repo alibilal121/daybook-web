@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  Search, ChevronRight, ChevronsLeft, Menu, Bookmark, FileText, Sun, Moon,
+  Search, ChevronRight, ChevronsLeft, Menu, Leaf, FileText, Sun, Moon,
 } from 'lucide-react';
 
 /* ── project wiring — keep your own paths if these differ ────────── */
@@ -318,8 +318,8 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
         {expanded ? (
           <>
             <Link to="/" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-1 py-1 hover:bg-raised">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[11px] bg-pine">
-                <Bookmark size={15} strokeWidth={0} className="fill-surface" />
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[11px] bg-[#254e41] text-[#dde8b6]">
+                <Leaf size={19} strokeWidth={1.6} aria-hidden="true" />
               </span>
               <span className="truncate text-[15px] font-extrabold tracking-tight text-ink">
                 {label('auto.daybook', 'Daybook')}
