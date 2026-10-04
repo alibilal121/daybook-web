@@ -1,3 +1,5 @@
+import { loadCourseVoices, resolveCourseRecording } from './courseVoices.js';
+
 const textOf = (option) => typeof option === 'string' ? option : option?.text;
 const normalized = (text) => typeof text === 'string' ? text.normalize('NFC').trim() : '';
 
@@ -36,6 +38,7 @@ export function optionRecordings(exercise, metadata) {
 
 let activeRecording = null;
 export function createOptionPlayer(makeAudio = (url) => new Audio(url)) {
+  if (typeof window !== 'undefined') loadCourseVoices().catch(() => {});
   let current = null;
   const stop = () => {
     if (current) {
@@ -52,7 +55,7 @@ export function createOptionPlayer(makeAudio = (url) => new Audio(url)) {
       let audio;
       try {
         if (activeRecording) { activeRecording.pause(); activeRecording = null; }
-        audio = makeAudio(url);
+        audio = makeAudio(resolveCourseRecording(url));
         current = audio;
         activeRecording = audio;
         audio.playbackRate = Number.isFinite(rate) && rate >= .25 && rate <= 4 ? rate : 1;
