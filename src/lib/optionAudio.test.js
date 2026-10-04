@@ -27,6 +27,7 @@ test('matching speaks target column, never translated meanings; true-false exclu
 test('rejects TTS, insecure protocols and non-recording URLs', () => {
   for (const url of ['https://api.streamelements.com/kappa/v2/speech?text=hola', 'javascript:alert(1)', 'http://example.org/a.mp3', '//example.org/a.mp3', 'https://example.org/tts.mp3', '/audio/a', 'https://user:pass@example.org/a.mp3']) assert.equal(recordingUrl(url), null);
   assert.equal(recordingUrl('https://cdn.example.org/audio/a.mp3'), 'https://cdn.example.org/audio/a.mp3');
+  assert.equal(recordingUrl('/audio/mitts.mp3'), '/audio/mitts.mp3');
 });
 test('new taps stop the previous clip; failures never affect answers', async () => {
   const clips = [];

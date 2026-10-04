@@ -8,7 +8,7 @@ export function recordingUrl(value) {
     const url = new URL(value, 'https://daybook.invalid');
     if (url.protocol !== 'https:' || url.username || url.password) return null;
     if (!value.startsWith('/') && !value.startsWith('https://')) return null;
-    if (value.startsWith('//') || /tts|streamelements/i.test(url.hostname + url.pathname)) return null;
+    if (value.startsWith('//') || /(^|\.)streamelements\.com$/i.test(url.hostname) || /(?:^|\/)tts(?:\/|\.|$)/i.test(url.pathname)) return null;
     if (!/\.(mp3|wav|ogg|m4a|webm)$/i.test(url.pathname)) return null;
     return value;
   } catch { return null; }
