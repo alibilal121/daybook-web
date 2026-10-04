@@ -7,7 +7,7 @@ export function useOptionAudio(exercise, metadata, disabled) {
   const player = useRef(null);
   const generation = useRef(0);
   if (!player.current) player.current = createOptionPlayer();
-  const [allowed, setAllowed] = useState(false);
+  const [allowed, setAllowed] = useState(true); // on unless the account setting says sound is off
   const [gameMuted, setGameMuted] = useState(() => {
     try { return localStorage.getItem('gb-muted') === '1'; } catch { return false; }
   });
@@ -26,7 +26,7 @@ export function useOptionAudio(exercise, metadata, disabled) {
   useEffect(() => {
     let active = true;
     api.get('/settings').then(({ data }) => {
-      if (active) setAllowed(!!data && typeof data === 'object' && data.sound !== false);
+      if (active) setAllowed(!(data && typeof data === 'object' && data.sound === false));
     }).catch(() => {});
     return () => { active = false; generation.current++; player.current.stop(); };
   }, []);
@@ -39,7 +39,8 @@ export function useOptionAudio(exercise, metadata, disabled) {
   return {
     stop() { generation.current++; player.current.stop(); },
     ready: !!urls,
-    allowed: allowed && !gameMuted && !sounds.isMuted(),
+    // The switch itself only follows the account setting; mutes silence playback in pronounce().
+    allowed,
     enabled,
     failed,
     toggle() { generation.current++; player.current.stop(); setEnabled((value) => !value); },
