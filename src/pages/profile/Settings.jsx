@@ -218,9 +218,9 @@ export default function Settings() {
   if (loading) {
     return (
       <div className="h-full flex flex-col">
-        <header className="h-16 border-b border-zinc-200 bg-white shrink-0" />
+        <header className="h-16 border-b border-line bg-surface shrink-0" />
         <div className="flex-1 flex items-center justify-center">
-          <div className="w-6 h-6 border-2 border-zinc-200 border-t-emerald-600 rounded-full animate-spin" />
+          <div className="w-6 h-6 border-2 border-line border-t-emerald-600 rounded-full animate-spin" />
         </div>
       </div>
     );
@@ -237,7 +237,7 @@ export default function Settings() {
             <Row
               icon={pushGranted ? <BellRing size={18} className="text-emerald-600" />
                   : pushDenied ? <BellOff size={18} className="text-rose-500" />
-                  : <Bell size={18} className="text-zinc-400" />}
+                  : <Bell size={18} className="text-mute" />}
               label={t('settings.pushNotifications')}
               sub={
                 pushGranted
@@ -268,17 +268,17 @@ export default function Settings() {
           {/* ═══ Account ═══ */}
           <Section title={t('auto.account')}>
             <Row
-              icon={<User size={18} className="text-zinc-400" />}
+              icon={<User size={18} className="text-mute" />}
               label={t('settings.username')}
               sub={user?.username || '—'}
             />
             <Row
-              icon={<Mail size={18} className="text-zinc-400" />}
+              icon={<Mail size={18} className="text-mute" />}
               label={t('settings.email')}
               sub={user?.email || '—'}
             />
             <ActionRow
-              icon={<Lock size={18} className="text-zinc-400" />}
+              icon={<Lock size={18} className="text-mute" />}
               label={t('settings.changePassword')}
               sub={t('settings.changePasswordSub')}
               onClick={() => nav('/forgot-password')}
@@ -290,7 +290,7 @@ export default function Settings() {
             <ToggleRow
               icon={settings.sound
                 ? <Volume2 size={18} className="text-emerald-600" />
-                : <VolumeX size={18} className="text-zinc-400" />}
+                : <VolumeX size={18} className="text-mute" />}
               label={t('settings.soundEffects')}
               sub={settings.sound ? t('settings.soundOnSub') : t('settings.soundOffSub')}
               value={settings.sound}
@@ -299,12 +299,12 @@ export default function Settings() {
 
             <div className="p-4">
               <div className="flex items-start gap-3 mb-3">
-                <div className="w-9 h-9 rounded-lg bg-zinc-50 flex items-center justify-center shrink-0">
-                  <Target size={18} className="text-zinc-400" />
+                <div className="w-9 h-9 rounded-lg bg-paper flex items-center justify-center shrink-0">
+                  <Target size={18} className="text-mute" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-semibold text-zinc-900">{t('auto.daily_goal')}</div>
-                  <div className="text-xs text-zinc-500 mt-0.5">{t('auto.lessons_to_complete_each_day')}</div>
+                  <div className="text-sm font-semibold text-ink">{t('auto.daily_goal')}</div>
+                  <div className="text-xs text-slate mt-0.5">{t('auto.lessons_to_complete_each_day')}</div>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -315,7 +315,7 @@ export default function Settings() {
                     className={`flex-1 h-10 rounded-lg border-2 text-sm font-semibold transition ${
                       dailyGoalInput === n
                         ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
-                        : 'border-zinc-200 text-zinc-600 hover:border-zinc-300'
+                        : 'border-line text-slate hover:border-line'
                     }`}
                   >
                     {n}
@@ -337,7 +337,7 @@ export default function Settings() {
           {/* ═══ Privacy ═══ */}
           <Section title={t('settings.privacy')}>
             <SelectRow
-              icon={<MessageCircle size={18} className="text-zinc-400" />}
+              icon={<MessageCircle size={18} className="text-mute" />}
               label={t('settings.whoCanMessage')}
               sub={t('settings.whoCanMessageSub')}
               value={privacy.whoCanMessage}
@@ -347,7 +347,7 @@ export default function Settings() {
               }}
             />
             <SelectRow
-              icon={<Search size={18} className="text-zinc-400" />}
+              icon={<Search size={18} className="text-mute" />}
               label={t('settings.whoCanSearch')}
               sub={t('settings.whoCanSearchSub')}
               value={privacy.whoCanSearch}
@@ -357,7 +357,7 @@ export default function Settings() {
               }}
             />
             <ToggleRow
-              icon={<Eye size={18} className="text-zinc-400" />}
+              icon={<Eye size={18} className="text-mute" />}
               label={t('settings.showInSearch')}
               sub={t('settings.showInSearchSub')}
               value={privacy.showInSearch}
@@ -368,7 +368,7 @@ export default function Settings() {
               }}
             />
             <SelectRow
-              icon={<BarChart2 size={18} className="text-zinc-400" />}
+              icon={<BarChart2 size={18} className="text-mute" />}
               label={t('settings.whoCanSeeStats')}
               sub={t('settings.whoCanSeeStatsSub')}
               value={privacy.whoCanSeeStats}
@@ -378,7 +378,7 @@ export default function Settings() {
               }}
             />
             <ToggleRow
-              icon={<Circle size={18} className="text-zinc-400" />}
+              icon={<Circle size={18} className="text-mute" />}
               label="Show online status"
               sub="Let others see when you're online and your last seen time"
               value={privacy.showOnlineStatus}
@@ -393,14 +393,14 @@ export default function Settings() {
           {/* ═══ Language ═══ */}
           <Section title={t('auto.language')}>
             <Row
-              icon={<Globe size={18} className="text-zinc-400" />}
+              icon={<Globe size={18} className="text-mute" />}
               label={t('settings.interfaceLanguage')}
               sub={lang === 'ar' ? 'العربية' : 'English'}
               right={
                 <select
                   value={lang}
                   onChange={e => setLang(e.target.value)}
-                  className="text-sm font-medium text-zinc-700 bg-zinc-50 border border-zinc-200 rounded-lg px-3 h-9 focus:border-emerald-600 focus:outline-none"
+                  className="text-sm font-medium text-ink bg-paper border border-line rounded-lg px-3 h-9 focus:border-emerald-600 focus:outline-none"
                 >
                   <option value="en">{t('auto.english')}</option>
                   <option value="ar">العربية</option>
@@ -408,7 +408,7 @@ export default function Settings() {
               }
             />
             <ActionRow
-              icon={<Sparkles size={18} className="text-zinc-400" />}
+              icon={<Sparkles size={18} className="text-mute" />}
               label={t('settings.learningLanguage')}
               sub={learningLang || t('settings.notSet')}
               onClick={() => nav('/change-language')}
@@ -418,7 +418,7 @@ export default function Settings() {
           {/* ═══ Appearance ═══ */}
           <Section title={t('auto.appearance')}>
             <div className="p-4">
-              <div className="text-sm font-semibold text-zinc-900 mb-3">{t('auto.theme')}</div>
+              <div className="text-sm font-semibold text-ink mb-3">{t('auto.theme')}</div>
               <div className="grid grid-cols-3 gap-2">
                 {[
                   { id: 'light',  Icon: Sun,     label: t('settings.themeLight') },
@@ -431,7 +431,7 @@ export default function Settings() {
                     className={`flex flex-col items-center gap-1.5 py-3 rounded-lg border-2 transition ${
                       themeMode === id
                         ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
-                        : 'border-zinc-200 text-zinc-600 hover:border-zinc-300'
+                        : 'border-line text-slate hover:border-line'
                     }`}
                   >
                     <Icon size={18} strokeWidth={1.75} />
@@ -440,18 +440,18 @@ export default function Settings() {
                 ))}
               </div>
             </div>
-            <div className="flex items-center gap-3 p-4 border-t border-zinc-100">
-              <div className="w-9 h-9 rounded-lg bg-zinc-50 flex items-center justify-center shrink-0">
-                <Clock size={18} className="text-zinc-400" />
+            <div className="flex items-center gap-3 p-4 border-t border-line">
+              <div className="w-9 h-9 rounded-lg bg-paper flex items-center justify-center shrink-0">
+                <Clock size={18} className="text-mute" />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-semibold text-zinc-900">Time format</div>
-                <div className="text-xs text-zinc-500 mt-0.5">How message times are displayed</div>
+                <div className="text-sm font-semibold text-ink">Time format</div>
+                <div className="text-xs text-slate mt-0.5">How message times are displayed</div>
               </div>
               <select
                 value={timeFormat}
                 onChange={e => setTimeFormat(e.target.value)}
-                className="text-sm font-medium text-zinc-700 bg-zinc-50 border border-zinc-200 rounded-lg px-3 h-9 focus:border-emerald-600 focus:outline-none"
+                className="text-sm font-medium text-ink bg-paper border border-line rounded-lg px-3 h-9 focus:border-emerald-600 focus:outline-none"
               >
                 <option value="24h">24-hour</option>
                 <option value="12h">12-hour</option>
@@ -465,14 +465,14 @@ export default function Settings() {
               if (open && step === 'grade') { setOpen(false); }
               else { setOpen(true); setStep('grade'); setPendingGrade(null); }
             }}
-            className="w-full flex items-center gap-3 px-5 py-4 text-start transition-colors hover:bg-zinc-50"
+            className="w-full flex items-center gap-3 px-5 py-4 text-start transition-colors hover:bg-paper"
           >
             <GraduationCap size={18} className="text-emerald-600 shrink-0" />
             <div className="flex-1 min-w-0">
-              <div className="text-sm font-medium text-zinc-800">
+              <div className="text-sm font-medium text-ink">
                 {lang === 'ar' ? 'المرحلة الحالية' : 'Current level'}
               </div>
-              <div className="text-xs text-zinc-500 mt-0.5">
+              <div className="text-xs text-slate mt-0.5">
                 {currentGrade
                   ? [
                       lang === 'ar' ? currentGrade.name_ar : currentGrade.name_en,
@@ -483,16 +483,16 @@ export default function Settings() {
             </div>
             <ChevronDown
               size={18}
-              className={`text-zinc-400 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+              className={`text-mute shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
             />
           </button>
 
           {open && (
-            <div className="border-t border-zinc-100 bg-zinc-50/70">
+            <div className="border-t border-line bg-paper/70">
               {step === 'grade' && (
                 <ul className="py-1">
                   {(!grades || grades.length === 0) && (
-                    <li className="px-5 py-6 text-center text-xs text-zinc-400">
+                    <li className="px-5 py-6 text-center text-xs text-mute">
                       {lang === 'ar' ? 'لا توجد مراحل متاحة' : 'No levels available'}
                     </li>
                   )}
@@ -514,10 +514,10 @@ export default function Settings() {
                               await submitEnroll(g.id, null);
                             }
                           }}
-                          className={`w-full flex items-center gap-3 px-5 py-3 text-start transition hover:bg-white disabled:opacity-50 ${isCurrent ? 'bg-emerald-50/60' : ''}`}
+                          className={`w-full flex items-center gap-3 px-5 py-3 text-start transition hover:bg-surface disabled:opacity-50 ${isCurrent ? 'bg-emerald-50/60' : ''}`}
                         >
                           <div className="flex-1 min-w-0 flex items-center gap-2 flex-wrap">
-                            <span className={`text-sm ${isCurrent ? 'font-semibold text-emerald-800' : 'font-medium text-zinc-800'}`}>
+                            <span className={`text-sm ${isCurrent ? 'font-semibold text-emerald-800' : 'font-medium text-ink'}`}>
                               {lang === 'ar' ? g.name_ar : g.name_en}
                             </span>
                             {hasBranch && (
@@ -531,7 +531,7 @@ export default function Settings() {
                               </span>
                             )}
                           </div>
-                          <ChevronRight size={14} className="text-zinc-300 shrink-0" />
+                          <ChevronRight size={14} className="text-mute shrink-0" />
                         </button>
                       </li>
                     );
@@ -544,7 +544,7 @@ export default function Settings() {
                   <li>
                     <button
                       onClick={() => { setStep('grade'); setPendingGrade(null); }}
-                      className="w-full flex items-center gap-2 px-5 py-2.5 text-start text-xs text-zinc-500 hover:text-zinc-800 hover:bg-white transition"
+                      className="w-full flex items-center gap-2 px-5 py-2.5 text-start text-xs text-slate hover:text-ink hover:bg-surface transition"
                     >
                       <ChevronLeft size={14} />
                       {lang === 'ar' ? 'رجوع' : 'Back'}
@@ -557,12 +557,12 @@ export default function Settings() {
                         <button
                           disabled={changingGrade}
                           onClick={() => submitEnroll(pendingGrade, b.id)}
-                          className={`w-full flex items-center gap-3 px-5 py-3 text-start transition hover:bg-white disabled:opacity-50 ${isCurrentB ? 'bg-emerald-50/60' : ''}`}
+                          className={`w-full flex items-center gap-3 px-5 py-3 text-start transition hover:bg-surface disabled:opacity-50 ${isCurrentB ? 'bg-emerald-50/60' : ''}`}
                         >
-                          <div className={`flex-1 text-sm ${isCurrentB ? 'font-semibold text-emerald-800' : 'font-medium text-zinc-800'}`}>
+                          <div className={`flex-1 text-sm ${isCurrentB ? 'font-semibold text-emerald-800' : 'font-medium text-ink'}`}>
                             {lang === 'ar' ? b.name_ar : b.name_en}
                           </div>
-                          <ChevronRight size={14} className="text-zinc-300 shrink-0" />
+                          <ChevronRight size={14} className="text-mute shrink-0" />
                         </button>
                       </li>
                     );
@@ -576,7 +576,7 @@ export default function Settings() {
 {/* ═══ About ═══ */}
           <Section title={t('auto.about')}>
             <Row
-              icon={<Info size={18} className="text-zinc-400" />}
+              icon={<Info size={18} className="text-mute" />}
               label={t('settings.version')}
               sub="Daybook Web v1.0"
             />
@@ -639,21 +639,21 @@ export default function Settings() {
           {/* ═══ Sign out ═══ */}
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-5 py-4 rounded-xl bg-white border border-zinc-200 text-left transition-colors hover:bg-red-50 group"
+            className="w-full flex items-center gap-3 px-5 py-4 rounded-xl bg-surface border border-line text-left transition-colors hover:bg-red-50 group"
           >
             <LogOut
               size={18}
               strokeWidth={1.75}
-              className="text-zinc-400 group-hover:text-red-600 transition-colors shrink-0"
+              className="text-mute group-hover:text-red-600 transition-colors shrink-0"
             />
             <div className="flex-1">
-              <div className="text-sm font-medium text-zinc-700 group-hover:text-red-700 transition-colors">{t('auto.sign_out')}</div>
-              <div className="text-xs text-zinc-400">{t('auto.youll_be_returned_to_the_login_page')}</div>
+              <div className="text-sm font-medium text-ink group-hover:text-red-700 transition-colors">{t('auto.sign_out')}</div>
+              <div className="text-xs text-mute">{t('auto.youll_be_returned_to_the_login_page')}</div>
             </div>
           </button>
 
           {/* Footer */}
-          <div className="text-center text-xs text-zinc-400 pt-2 pb-4">{t('auto.made_with_by_eryducom')}</div>
+          <div className="text-center text-xs text-mute pt-2 pb-4">{t('auto.made_with_by_eryducom')}</div>
 
         </div>
               
@@ -704,27 +704,27 @@ function DeleteAccountModal({ onClose, onDeleted }) {
 
   return (
     <div className="fixed inset-0 z-[9999] bg-black/50 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl w-full max-w-md" onClick={e => e.stopPropagation()}>
-        <div className="p-5 border-b border-zinc-200 flex items-center gap-3">
+      <div className="bg-surface rounded-2xl w-full max-w-md" onClick={e => e.stopPropagation()}>
+        <div className="p-5 border-b border-line flex items-center gap-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
             <AlertTriangle size={18} />
           </span>
           <div className="flex-1">
-            <h3 className="font-semibold text-lg text-zinc-900">
+            <h3 className="font-semibold text-lg text-ink">
               {t('auto.delete_account') || 'Delete account'}
             </h3>
-            <p className="text-xs text-zinc-500 mt-0.5">
+            <p className="text-xs text-slate mt-0.5">
               {t('auto.delete_account_grace') || '30-day grace period. Log in within 30 days to cancel.'}
             </p>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-zinc-100">
-            <X size={16} className="text-zinc-500" />
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-raised">
+            <X size={16} className="text-slate" />
           </button>
         </div>
 
         <form onSubmit={submit} className="p-5 space-y-4">
           <div>
-            <label className="text-[11px] font-semibold text-zinc-600 uppercase tracking-wider block mb-1">
+            <label className="text-[11px] font-semibold text-slate uppercase tracking-wider block mb-1">
               {t('auto.your_password') || 'Your password'}
             </label>
             <input
@@ -732,11 +732,11 @@ function DeleteAccountModal({ onClose, onDeleted }) {
               value={password}
               onChange={e => setPassword(e.target.value)}
               autoFocus
-              className="w-full h-10 px-3 border border-zinc-200 rounded-lg text-sm"
+              className="w-full h-10 px-3 border border-line rounded-lg text-sm"
             />
           </div>
           <div>
-            <label className="text-[11px] font-semibold text-zinc-600 uppercase tracking-wider block mb-1">
+            <label className="text-[11px] font-semibold text-slate uppercase tracking-wider block mb-1">
               {t('auto.type_delete') || 'Type DELETE to confirm'}
             </label>
             <input
@@ -744,7 +744,7 @@ function DeleteAccountModal({ onClose, onDeleted }) {
               value={confirm}
               onChange={e => setConfirm(e.target.value)}
               placeholder="DELETE"
-              className="w-full h-10 px-3 border border-zinc-200 rounded-lg text-sm font-mono tracking-widest"
+              className="w-full h-10 px-3 border border-line rounded-lg text-sm font-mono tracking-widest"
             />
           </div>
 
@@ -758,8 +758,8 @@ function DeleteAccountModal({ onClose, onDeleted }) {
           </div>
         </form>
 
-        <div className="p-4 border-t border-zinc-200 flex justify-end gap-2 bg-zinc-50/60 rounded-b-2xl">
-          <button onClick={onClose} className="px-4 h-10 rounded-lg border border-zinc-200 bg-white text-zinc-700 text-sm">
+        <div className="p-4 border-t border-line flex justify-end gap-2 bg-paper/60 rounded-b-2xl">
+          <button onClick={onClose} className="px-4 h-10 rounded-lg border border-line bg-surface text-ink text-sm">
             {t('common.cancel') || 'Cancel'}
           </button>
           <button
@@ -779,10 +779,10 @@ function DeleteAccountModal({ onClose, onDeleted }) {
 function Section({ title, children }) {
   return (
     <div>
-      <div className="text-xs font-medium tracking-[0.15em] uppercase text-zinc-400 mb-2 px-1">
+      <div className="text-xs font-medium tracking-[0.15em] uppercase text-mute mb-2 px-1">
         {title}
       </div>
-      <div className="bg-white rounded-xl border border-zinc-200 divide-y divide-zinc-100 overflow-hidden">
+      <div className="bg-surface rounded-xl border border-line divide-y divide-line overflow-hidden">
         {children}
       </div>
     </div>
@@ -792,12 +792,12 @@ function Section({ title, children }) {
 function Row({ icon, label, sub, right }) {
   return (
     <div className="flex items-center gap-3 p-4">
-      <div className="w-9 h-9 rounded-lg bg-zinc-50 flex items-center justify-center shrink-0">
+      <div className="w-9 h-9 rounded-lg bg-paper flex items-center justify-center shrink-0">
         {icon}
       </div>
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-semibold text-zinc-900">{label}</div>
-        {sub && <div className="text-xs text-zinc-500 mt-0.5 truncate">{sub}</div>}
+        <div className="text-sm font-semibold text-ink">{label}</div>
+        {sub && <div className="text-xs text-slate mt-0.5 truncate">{sub}</div>}
       </div>
       {right}
     </div>
@@ -808,24 +808,24 @@ function ActionRow({ icon, label, sub, onClick, external }) {
   return (
     <button
       onClick={onClick}
-      className="w-full flex items-center gap-3 p-4 hover:bg-zinc-50 transition text-left group"
+      className="w-full flex items-center gap-3 p-4 hover:bg-paper transition text-left group"
     >
-      <div className="w-9 h-9 rounded-lg bg-zinc-50 flex items-center justify-center shrink-0 group-hover:bg-white transition">
+      <div className="w-9 h-9 rounded-lg bg-paper flex items-center justify-center shrink-0 group-hover:bg-surface transition">
         {icon}
       </div>
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-semibold text-zinc-900">{label}</div>
-        {sub && <div className="text-xs text-zinc-500 mt-0.5 truncate">{sub}</div>}
+        <div className="text-sm font-semibold text-ink">{label}</div>
+        {sub && <div className="text-xs text-slate mt-0.5 truncate">{sub}</div>}
       </div>
       {external ? (
         <ExternalLink
           size={14}
-          className="text-zinc-300 group-hover:text-zinc-500 shrink-0 transition"
+          className="text-mute group-hover:text-slate shrink-0 transition"
         />
       ) : (
         <ChevronRight
           size={16}
-          className="text-zinc-300 group-hover:text-zinc-500 group-hover:translate-x-0.5 transition-all shrink-0"
+          className="text-mute group-hover:text-slate group-hover:translate-x-0.5 transition-all shrink-0"
         />
       )}
     </button>
@@ -835,23 +835,23 @@ function ActionRow({ icon, label, sub, onClick, external }) {
 function ToggleRow({ icon, label, sub, value, onToggle }) {
   return (
     <div className="flex items-center gap-3 p-4">
-      <div className="w-9 h-9 rounded-lg bg-zinc-50 flex items-center justify-center shrink-0">
+      <div className="w-9 h-9 rounded-lg bg-paper flex items-center justify-center shrink-0">
         {icon}
       </div>
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-semibold text-zinc-900">{label}</div>
-        {sub && <div className="text-xs text-zinc-500 mt-0.5">{sub}</div>}
+        <div className="text-sm font-semibold text-ink">{label}</div>
+        {sub && <div className="text-xs text-slate mt-0.5">{sub}</div>}
       </div>
       <button
         onClick={onToggle}
         aria-checked={value}
         role="switch"
         className={`w-11 h-6 rounded-full transition-colors shrink-0 relative ${
-          value ? 'bg-emerald-600' : 'bg-zinc-300'
+          value ? 'bg-emerald-600' : 'bg-line'
         }`}
       >
         <span
-          className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${
+          className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-surface shadow-sm transition-transform ${
             value ? 'translate-x-5' : 'translate-x-0'
           }`}
         />
@@ -864,17 +864,17 @@ function SelectRow({ icon, label, sub, value, onChange }) {
   const { t } = useLocale();
   return (
     <div className="flex items-center gap-3 p-4">
-      <div className="w-9 h-9 rounded-lg bg-zinc-50 flex items-center justify-center shrink-0">
+      <div className="w-9 h-9 rounded-lg bg-paper flex items-center justify-center shrink-0">
         {icon}
       </div>
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-semibold text-zinc-900">{label}</div>
-        {sub && <div className="text-xs text-zinc-500 mt-0.5">{sub}</div>}
+        <div className="text-sm font-semibold text-ink">{label}</div>
+        {sub && <div className="text-xs text-slate mt-0.5">{sub}</div>}
       </div>
       <select
         value={value}
         onChange={e => onChange(e.target.value)}
-        className="text-sm font-medium text-zinc-700 bg-zinc-50 border border-zinc-200 rounded-lg px-3 h-9 focus:border-emerald-600 focus:outline-none"
+        className="text-sm font-medium text-ink bg-paper border border-line rounded-lg px-3 h-9 focus:border-emerald-600 focus:outline-none"
       >
         <option value="everyone">{t('settings.everyone')}</option>
         <option value="friends">{t('auto.friends')}</option>

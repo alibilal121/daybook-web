@@ -29,11 +29,11 @@ export function TrueFalseBlock({ props, onAnswer, locked, initialAnswer }) {
   const isRight = picked !== null && picked === answer;
 
   return (
-    <div className="my-5 rounded-xl border border-zinc-200 bg-white p-5">
-      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+    <div className="my-5 rounded-xl border border-line bg-surface p-5">
+      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-mute">
         True or False
       </div>
-      <p className="mb-4 text-base font-medium text-zinc-900">{question || '—'}</p>
+      <p className="mb-4 text-base font-medium text-ink">{question || '—'}</p>
       <div className="flex gap-2">
         <button
           type="button"
@@ -43,7 +43,7 @@ export function TrueFalseBlock({ props, onAnswer, locked, initialAnswer }) {
             'flex-1 rounded-lg border px-4 py-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed ' +
             (picked === true
               ? (isRight ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-rose-300 bg-rose-50 text-rose-800')
-              : 'border-zinc-200 text-zinc-700 hover:border-emerald-300 hover:bg-emerald-50/40 disabled:opacity-60')
+              : 'border-line text-ink hover:border-emerald-300 hover:bg-emerald-50/40 disabled:opacity-60')
           }
         >
           ✓ True
@@ -56,7 +56,7 @@ export function TrueFalseBlock({ props, onAnswer, locked, initialAnswer }) {
             'flex-1 rounded-lg border px-4 py-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed ' +
             (picked === false
               ? (isRight ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-rose-300 bg-rose-50 text-rose-800')
-              : 'border-zinc-200 text-zinc-700 hover:border-rose-300 hover:bg-rose-50/40 disabled:opacity-60')
+              : 'border-line text-ink hover:border-rose-300 hover:bg-rose-50/40 disabled:opacity-60')
           }
         >
           ✗ False
@@ -133,11 +133,11 @@ export function MatchingBlock({ props, onAnswer, locked, initialAnswer }) {
   if (pairs.length === 0) return null;
 
   return (
-    <div className="my-5 rounded-xl border border-zinc-200 bg-white p-5">
-      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+    <div className="my-5 rounded-xl border border-line bg-surface p-5">
+      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-mute">
         Matching
       </div>
-      {title && <p className="mb-3 text-sm font-medium text-zinc-800">{title}</p>}
+      {title && <p className="mb-3 text-sm font-medium text-ink">{title}</p>}
       <div className="grid grid-cols-2 gap-3">
         {/* Left column */}
         <div className="space-y-2">
@@ -159,7 +159,7 @@ export function MatchingBlock({ props, onAnswer, locked, initialAnswer }) {
                       ? 'border-rose-400 bg-rose-50 text-rose-800'
                       : isSelected
                         ? 'border-emerald-500 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-500/20'
-                        : 'border-zinc-200 text-zinc-700 hover:border-emerald-300 hover:bg-zinc-50')
+                        : 'border-line text-ink hover:border-emerald-300 hover:bg-paper')
                 }
               >
                 {p.left || '—'}
@@ -186,8 +186,8 @@ export function MatchingBlock({ props, onAnswer, locked, initialAnswer }) {
                     : isWrong
                       ? 'border-rose-400 bg-rose-50 text-rose-800'
                       : selectedLeft === null
-                        ? 'border-zinc-200 text-zinc-400'
-                        : 'border-zinc-200 text-zinc-700 hover:border-emerald-300 hover:bg-zinc-50')
+                        ? 'border-line text-mute'
+                        : 'border-line text-ink hover:border-emerald-300 hover:bg-paper')
                 }
               >
                 {p.right || '—'}
@@ -217,10 +217,10 @@ export function FlashcardsBlock({ props }) {
 
   return (
     <div className="my-5">
-      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-mute">
         Flashcards
       </div>
-      {title && <p className="mb-3 text-sm font-medium text-zinc-800">{title}</p>}
+      {title && <p className="mb-3 text-sm font-medium text-ink">{title}</p>}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         {cards.map((c, i) => {
           const isFlipped = !!flipped[i];
@@ -251,7 +251,7 @@ export function FlashcardsBlock({ props }) {
                     position: 'absolute',
                     inset: 0,
                   }}
-                  className="rounded-xl border border-zinc-200 bg-white flex items-center justify-center p-4 text-center text-sm font-medium text-zinc-900"
+                  className="rounded-xl border border-line bg-surface flex items-center justify-center p-4 text-center text-sm font-medium text-ink"
                 >
                   {c.front || '—'}
                 </div>
@@ -273,7 +273,7 @@ export function FlashcardsBlock({ props }) {
           );
         })}
       </div>
-      <p className="mt-2 text-xs text-zinc-400">Tap a card to reveal the other side.</p>
+      <p className="mt-2 text-xs text-mute">Tap a card to reveal the other side.</p>
     </div>
   );
 }
@@ -303,11 +303,11 @@ export function QuizBlock({ props, onAnswer, locked, initialAnswer }) {
   if (options.length === 0) return null;
 
   return (
-    <div className="my-5 rounded-xl border border-zinc-200 bg-white p-5">
-      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+    <div className="my-5 rounded-xl border border-line bg-surface p-5">
+      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-mute">
         Quiz
       </div>
-      <p className="mb-4 text-base font-medium text-zinc-900">{question || '—'}</p>
+      <p className="mb-4 text-base font-medium text-ink">{question || '—'}</p>
       <div className="space-y-2">
         {options.map((opt, i) => {
           const isPicked = picked === i;
@@ -326,10 +326,10 @@ export function QuizBlock({ props, onAnswer, locked, initialAnswer }) {
                   ? 'border-emerald-300 bg-emerald-50 text-emerald-900 font-medium'
                   : showWrong
                     ? 'border-rose-300 bg-rose-50 text-rose-900 font-medium'
-                    : 'border-zinc-200 text-zinc-800 hover:border-emerald-300 hover:bg-zinc-50')
+                    : 'border-line text-ink hover:border-emerald-300 hover:bg-paper')
               }
             >
-              <span className="inline-block w-5 text-zinc-400">{String.fromCharCode(65 + i)}.</span>
+              <span className="inline-block w-5 text-mute">{String.fromCharCode(65 + i)}.</span>
               {opt || '—'}
             </button>
           );
@@ -392,15 +392,15 @@ export function WritingBlock({ props, onAnswer, locked, initialAnswer, isAr }) {
   };
 
   return (
-    <div className="my-5 rounded-xl border border-zinc-200 bg-white p-5" dir={isAr ? 'rtl' : 'ltr'}>
-      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+    <div className="my-5 rounded-xl border border-line bg-surface p-5" dir={isAr ? 'rtl' : 'ltr'}>
+      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-mute">
         {isAr ? 'اكتب' : 'Write'}
       </div>
 
-      <p className="mb-3 text-base font-medium text-zinc-900">{prompt || '—'}</p>
+      <p className="mb-3 text-base font-medium text-ink">{prompt || '—'}</p>
 
       {hint && (
-        <p className="mb-2 text-xs text-zinc-500">
+        <p className="mb-2 text-xs text-slate">
           <span className="font-medium">{isAr ? 'تلميح' : 'Hint'}:</span> {hint}
         </p>
       )}
@@ -411,10 +411,10 @@ export function WritingBlock({ props, onAnswer, locked, initialAnswer, isAr }) {
         disabled={isLocked}
         rows={rows}
         placeholder={isAr ? 'اكتب هنا…' : 'Type here…'}
-        className="w-full rounded-lg border border-zinc-200 px-3 py-2 text-base text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 disabled:bg-zinc-50 disabled:text-zinc-600"
+        className="w-full rounded-lg border border-line px-3 py-2 text-base text-ink placeholder:text-mute focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 disabled:bg-paper disabled:text-slate"
       />
 
-      <div className="mt-2 flex items-center justify-between text-xs text-zinc-500">
+      <div className="mt-2 flex items-center justify-between text-xs text-slate">
         <span className="tabular-nums">{text.length} / {maxLength}</span>
         {!isLocked && (
           <button

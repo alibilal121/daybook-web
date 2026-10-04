@@ -27,7 +27,7 @@ function OptionCard({
 
         // Default
         !isCorrect && !isWrong && !isSelected &&
-          'bg-white border-line text-ink hover:bg-paper active:shadow-[0_1px_0_0_rgba(0,0,0,0.08)]',
+          'bg-surface border-line text-ink hover:bg-paper active:shadow-[0_1px_0_0_rgba(0,0,0,0.08)]',
 
         // Selected (before checking)
         isSelected &&

@@ -56,7 +56,7 @@ export default function MockExamResult() {
 
       {/* Skill breakdown */}
       {skills.length > 0 && (
-        <div className="bg-white rounded-2xl border border-line p-6 mb-6">
+        <div className="bg-surface rounded-2xl border border-line p-6 mb-6">
           <h2 className="text-sm font-bold text-slate-500 uppercase tracking-wide mb-4">
             By skill
           </h2>
@@ -69,7 +69,7 @@ export default function MockExamResult() {
                     {s.percent}%
                   </span>
                 </div>
-                <div className="h-2 rounded-full bg-zinc-100 overflow-hidden">
+                <div className="h-2 rounded-full bg-raised overflow-hidden">
                   <div
                     className={`h-full ${
                       s.percent < 60 ? 'bg-rose-500' : s.percent < 80 ? 'bg-amber-500' : 'bg-emerald-500'
@@ -85,7 +85,7 @@ export default function MockExamResult() {
       )}
 
       {/* Per-item list (compact) */}
-      <details className="bg-white rounded-2xl border border-line p-5 mb-6">
+      <details className="bg-surface rounded-2xl border border-line p-5 mb-6">
         <summary className="cursor-pointer font-bold text-sm text-slate-700">
           Show all {result.report?.per_item?.length || 0} questions
         </summary>
@@ -97,7 +97,7 @@ export default function MockExamResult() {
                 {p.correct ? '✅' : '❌'}
               </span>
               <span className="font-mono text-slate-600 flex-1 truncate">{p.code}</span>
-              <span className="px-2 py-0.5 bg-zinc-100 rounded font-mono">{p.template_code}</span>
+              <span className="px-2 py-0.5 bg-raised rounded font-mono">{p.template_code}</span>
             </div>
           ))}
         </div>
@@ -106,7 +106,7 @@ export default function MockExamResult() {
       <div className="flex gap-3">
         <button
           onClick={() => nav(`/school/mock-exams/${assessmentId}/runner`)}
-          className="flex-1 h-12 rounded-2xl border-2 border-line font-bold text-ink hover:bg-zinc-50"
+          className="flex-1 h-12 rounded-2xl border-2 border-line font-bold text-ink hover:bg-paper"
         >
           Retake exam
         </button>

@@ -40,15 +40,15 @@ export function SingleBlock({ block: b, itemsById, answered, onExerciseAnswer, l
       const lvl = b.props?.level || 1;
       const Tag = `h${lvl}`;
       const cls =
-        lvl === 1 ? 'mt-6 mb-3 text-3xl font-bold tracking-tight text-zinc-900'
-        : lvl === 2 ? 'mt-5 mb-2 text-2xl font-semibold tracking-tight text-zinc-900'
-                    : 'mt-4 mb-2 text-xl font-semibold text-zinc-900';
+        lvl === 1 ? 'mt-6 mb-3 text-3xl font-bold tracking-tight text-ink'
+        : lvl === 2 ? 'mt-5 mb-2 text-2xl font-semibold tracking-tight text-ink'
+                    : 'mt-4 mb-2 text-xl font-semibold text-ink';
       return <Tag className={cls}>{renderRichText(b.content?.[0]?.text || '')}</Tag>;
     }
 
     case 'paragraph':
       return (
-        <p className="my-3 whitespace-pre-wrap text-base leading-relaxed text-zinc-800">
+        <p className="my-3 whitespace-pre-wrap text-base leading-relaxed text-ink">
           {renderRichText(b.content?.[0]?.text || '')}
         </p>
       );
@@ -66,7 +66,7 @@ export function SingleBlock({ block: b, itemsById, answered, onExerciseAnswer, l
           <img src={abs(b.props.url)} alt={b.props.caption || ''}
                className="mx-auto max-w-full rounded-xl" loading="lazy" />
           {b.props.caption && (
-            <figcaption className="mt-2 text-center text-sm text-zinc-500">
+            <figcaption className="mt-2 text-center text-sm text-slate">
               {b.props.caption}
             </figcaption>
           )}
@@ -79,7 +79,7 @@ export function SingleBlock({ block: b, itemsById, answered, onExerciseAnswer, l
         <figure className="my-5">
           <video src={abs(b.props.url)} controls className="w-full rounded-xl" preload="metadata" />
           {b.props.caption && (
-            <figcaption className="mt-2 text-center text-sm text-zinc-500">
+            <figcaption className="mt-2 text-center text-sm text-slate">
               {b.props.caption}
             </figcaption>
           )}
@@ -92,7 +92,7 @@ export function SingleBlock({ block: b, itemsById, answered, onExerciseAnswer, l
         <figure className="my-5">
           <audio src={abs(b.props.url)} controls className="w-full" />
           {b.props.caption && (
-            <figcaption className="mt-2 text-center text-sm text-zinc-500">
+            <figcaption className="mt-2 text-center text-sm text-slate">
               {b.props.caption}
             </figcaption>
           )}
@@ -118,8 +118,8 @@ export function SingleBlock({ block: b, itemsById, answered, onExerciseAnswer, l
       const item = itemId && itemsById ? itemsById.get(itemId) : null;
       if (!item) {
         return (
-          <div className="my-4 rounded-xl border border-dashed border-zinc-300 p-4 text-sm text-zinc-500">
-            Exercise <span className="font-mono text-zinc-700">{itemId || '—'}</span> not available.
+          <div className="my-4 rounded-xl border border-dashed border-line p-4 text-sm text-slate">
+            Exercise <span className="font-mono text-ink">{itemId || '—'}</span> not available.
           </div>
         );
       }
@@ -127,15 +127,15 @@ export function SingleBlock({ block: b, itemsById, answered, onExerciseAnswer, l
       const locked = !!answered?.[item.id];
       if (!Renderer) {
         return (
-          <div className="my-4 rounded-xl border border-zinc-200 bg-white p-6 text-center text-slate">
+          <div className="my-4 rounded-xl border border-line bg-surface p-6 text-center text-slate">
             <div className="text-3xl mb-2">🎯</div>
             <div className="text-sm">{t('lesson.exerciseTemplate')} <code>{item.template_code}</code> {t('lesson.notBuiltYet')}</div>
           </div>
         );
       }
       return (
-        <div className="my-5 rounded-xl border border-zinc-200 bg-white p-5">
-          <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-zinc-400">{t('lesson.exercise')}</div>
+        <div className="my-5 rounded-xl border border-line bg-surface p-5">
+          <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-mute">{t('lesson.exercise')}</div>
           <Renderer
             key={item.id}
             payload={item.payload}
@@ -241,11 +241,11 @@ export function SingleBlock({ block: b, itemsById, answered, onExerciseAnswer, l
       return <MysteryBoxesBlock props={b.props} locked={!!answered?.[b.id]} onAnswer={gameAnswer(b.id, onExerciseAnswer)} />;
 
     case 'divider':
-      return <hr className="my-6 border-zinc-200" />;
+      return <hr className="my-6 border-line" />;
 
     default:
       return (
-        <div className="my-2 rounded border border-dashed border-zinc-300 bg-zinc-50 p-2 text-xs text-zinc-500">
+        <div className="my-2 rounded border border-dashed border-line bg-paper p-2 text-xs text-slate">
           Unknown block type: <code>{b.type}</code>
         </div>
       );

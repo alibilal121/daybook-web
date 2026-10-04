@@ -56,7 +56,7 @@ export const HotspotBlock = makeGame(function Hotspot({ props, onAnswer, locked,
     <GameShell type={type} title={props.title} result={result} onRetry={replay}
       onReveal={result && result.ratio < 1 && !reveal ? () => setReveal(true) : null}
       stats={<><Stat label={t('game.found')}>{found.size}/{targets.length}</Stat><Stat label={t('game.now')}>🎯 {cur ? cur.label : '—'}</Stat></>}>
-      <div className="relative select-none overflow-hidden rounded-xl border-2 border-zinc-200" onClick={handleClick}>
+      <div className="relative select-none overflow-hidden rounded-xl border-2 border-line" onClick={handleClick}>
         <img ref={imgRef} src={props.imageUrl} alt="" className="block w-full cursor-crosshair" draggable={false} />
         {targets.map((t, i) => {
           const isFound = found.has(i);
@@ -131,7 +131,7 @@ export const LabelDiagramBlock = makeGame(function LabelDiagram({ props, onAnswe
         </PrimaryBtn>
       )}>
       {dd.ghost}
-      <div className="relative mb-4 overflow-hidden rounded-xl border-2 border-zinc-200">
+      <div className="relative mb-4 overflow-hidden rounded-xl border-2 border-line">
         <img src={props.imageUrl} alt="" className="block w-full" draggable={false} />
         {pins.map((p, i) => {
           const labelId = placed[i];
@@ -146,7 +146,7 @@ export const LabelDiagramBlock = makeGame(function LabelDiagram({ props, onAnswe
                 if (state === 'ok') return 'border-emerald-500 bg-emerald-50 text-emerald-900';
                 if (state === 'bad') return 'border-rose-500 bg-rose-50 text-rose-900';
                 if (state === 'sel') return 'border-sky-500 bg-sky-50 text-sky-900';
-                return 'border-dashed border-zinc-400 bg-white text-zinc-400';
+                return 'border-dashed border-mute bg-surface text-mute';
               })()}`}>
                 {labelText || `#${i + 1}`}
               </span>
@@ -154,7 +154,7 @@ export const LabelDiagramBlock = makeGame(function LabelDiagram({ props, onAnswe
           );
         })}
       </div>
-      <div data-drop="bank" className="flex flex-wrap gap-2 rounded-xl border-2 border-dashed border-zinc-200 bg-zinc-50 p-3">
+      <div data-drop="bank" className="flex flex-wrap gap-2 rounded-xl border-2 border-dashed border-line bg-paper p-3">
         {labels.filter(l => !usedLabelIds.has(l.id)).map(l => (
           <Tile key={l.id} theme={theme} state={active === l.id ? 'sel' : 'idle'}
             className="touch-none cursor-grab px-3 py-1.5 text-sm"
@@ -163,7 +163,7 @@ export const LabelDiagramBlock = makeGame(function LabelDiagram({ props, onAnswe
             {l.text}
           </Tile>
         ))}
-        {labels.filter(l => !usedLabelIds.has(l.id)).length === 0 && <span className="px-2 text-sm text-zinc-400">All labels placed ✓</span>}
+        {labels.filter(l => !usedLabelIds.has(l.id)).length === 0 && <span className="px-2 text-sm text-mute">All labels placed ✓</span>}
       </div>
     </GameShell>
   );

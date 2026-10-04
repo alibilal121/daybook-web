@@ -55,7 +55,7 @@ export default function NewChat() {
           <button
             onClick={() => nav(-1)}
             className="w-10 h-10 rounded-full flex items-center justify-center
-                       text-ink hover:bg-white active:scale-95 transition"
+                       text-ink hover:bg-surface active:scale-95 transition"
             aria-label={t('chat.back')}
           >
             <ArrowLeft size={20} strokeWidth={2.2} />
@@ -71,7 +71,7 @@ export default function NewChat() {
           <button
             onClick={() => nav('/chat/group')}
             className="flex items-center gap-1.5 px-3 h-10 rounded-xl border-2 border-line
-                       text-ink text-xs font-extrabold hover:bg-white transition"
+                       text-ink text-xs font-extrabold hover:bg-surface transition"
           >
             <Users size={14} strokeWidth={2.2} />
             {t('auto.new_group') || 'New group'}
@@ -90,7 +90,7 @@ export default function NewChat() {
             onChange={e => setSearch(e.target.value)}
             placeholder={t('auto.search_friends') || 'Search friends…'}
             autoFocus
-            className="w-full h-12 pl-11 pr-4 rounded-2xl border-2 border-line bg-white
+            className="w-full h-12 pl-11 pr-4 rounded-2xl border-2 border-line bg-surface
                        text-sm font-semibold text-ink placeholder:text-slate
                        focus:border-emerald-500 focus:outline-none transition"
           />
@@ -100,7 +100,7 @@ export default function NewChat() {
         {loading && (
           <div className="space-y-2">
             {[1, 2, 3].map(i => (
-              <div key={i} className="bg-white rounded-2xl border-2 border-line p-4 flex items-center gap-3">
+              <div key={i} className="bg-surface rounded-2xl border-2 border-line p-4 flex items-center gap-3">
                 <Shimmer className="w-12 h-12 rounded-full" />
                 <div className="flex-1 space-y-2">
                   <Shimmer className="h-3 w-1/3 rounded" />
@@ -113,7 +113,7 @@ export default function NewChat() {
 
         {/* Empty */}
         {!loading && filtered.length === 0 && (
-          <div className="bg-white rounded-2xl border-2 border-line px-6 py-16 text-center">
+          <div className="bg-surface rounded-2xl border-2 border-line px-6 py-16 text-center">
             <div className="w-16 h-16 rounded-full bg-emerald-50 flex items-center justify-center mx-auto mb-4">
               <UserPlus size={28} className="text-emerald-500" />
             </div>
@@ -149,7 +149,7 @@ export default function NewChat() {
                 key={f.id}
                 onClick={() => start(f)}
                 disabled={starting}
-                className="w-full bg-white rounded-2xl border-2 border-line p-4 flex items-center gap-3
+                className="w-full bg-surface rounded-2xl border-2 border-line p-4 flex items-center gap-3
                            hover:border-emerald-300 hover:bg-emerald-50/30 active:scale-[0.99] transition
                            text-left disabled:opacity-50"
               >

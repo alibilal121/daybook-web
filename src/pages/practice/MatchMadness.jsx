@@ -92,9 +92,9 @@ export default function MatchMadness() {
   if (loading) {
     return (
       <div className="h-full flex flex-col">
-        <header className="h-16 border-b border-zinc-200 bg-white shrink-0" />
+        <header className="h-16 border-b border-line bg-surface shrink-0" />
         <div className="flex-1 flex items-center justify-center">
-          <div className="w-6 h-6 border-2 border-zinc-200 border-t-emerald-600 rounded-full animate-spin" />
+          <div className="w-6 h-6 border-2 border-line border-t-emerald-600 rounded-full animate-spin" />
         </div>
       </div>
     );
@@ -103,16 +103,16 @@ export default function MatchMadness() {
   if (pairs.length === 0) {
     return (
       <div className="h-full flex flex-col">
-        <header className="h-16 border-b border-zinc-200 bg-white shrink-0 px-4 flex items-center">
-          <button onClick={() => nav('/practice')} className="w-9 h-9 rounded-lg text-zinc-500 hover:bg-zinc-100 transition flex items-center justify-center">
+        <header className="h-16 border-b border-line bg-surface shrink-0 px-4 flex items-center">
+          <button onClick={() => nav('/practice')} className="w-9 h-9 rounded-lg text-slate hover:bg-raised transition flex items-center justify-center">
             <ArrowLeft size={18} strokeWidth={2} />
           </button>
         </header>
         <main className="flex-1 flex items-center justify-center">
           <div className="text-center">
             <Zap size={48} className="text-zinc-200 mx-auto mb-4" />
-            <div className="text-base font-semibold text-zinc-900 mb-1">{t('practice.noPairs')}</div>
-            <div className="text-sm text-zinc-500 mb-5">{t('practice.notEnoughVocab')}</div>
+            <div className="text-base font-semibold text-ink mb-1">{t('practice.noPairs')}</div>
+            <div className="text-sm text-slate mb-5">{t('practice.notEnoughVocab')}</div>
             <button onClick={() => nav('/practice')} className="px-4 h-10 rounded-lg bg-emerald-600 text-white text-sm font-medium">{t('practice.backToPractice')}</button>
           </div>
         </main>
@@ -123,12 +123,12 @@ export default function MatchMadness() {
   // ── Victory screen ──
   if (done) {
     return (
-      <div className="h-full flex flex-col bg-zinc-50">
+      <div className="h-full flex flex-col bg-paper">
         <main className="flex-1 flex items-center justify-center p-6">
           <div className="max-w-md w-full text-center">
             <div className="text-[80px] leading-none mb-4">⚡</div>
-            <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 mb-2">{t('auto.match_complete')}</h1>
-            <p className="text-sm text-zinc-500 mb-8">{t('practice.niceReflexes')}</p>
+            <h1 className="text-3xl font-semibold tracking-tight text-ink mb-2">{t('auto.match_complete')}</h1>
+            <p className="text-sm text-slate mb-8">{t('practice.niceReflexes')}</p>
 
             <div className="grid grid-cols-2 gap-3 mb-8">
               <ResultStat icon={<Zap size={18} className="text-amber-500" />} label={t('game.score')} value={score} />
@@ -138,7 +138,7 @@ export default function MatchMadness() {
             <div className="space-y-2">
               <button onClick={restart} className="w-full h-12 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 flex items-center justify-center gap-2">
                 <RotateCcw size={16} strokeWidth={2} />{t('auto.play_again')}</button>
-              <button onClick={() => nav('/practice')} className="w-full h-12 rounded-lg border border-zinc-200 bg-white text-sm font-medium text-zinc-700 hover:bg-zinc-50 flex items-center justify-center gap-2">
+              <button onClick={() => nav('/practice')} className="w-full h-12 rounded-lg border border-line bg-surface text-sm font-medium text-ink hover:bg-paper flex items-center justify-center gap-2">
                 <Home size={16} strokeWidth={2} />{t('auto.back_to_practice')}</button>
             </div>
           </div>
@@ -149,11 +149,11 @@ export default function MatchMadness() {
 
   // ── Game board ──
   return (
-    <div className="h-full flex flex-col bg-zinc-50">
+    <div className="h-full flex flex-col bg-paper">
       {/* Top bar */}
-      <header className="h-16 border-b border-zinc-200 bg-white shrink-0">
+      <header className="h-16 border-b border-line bg-surface shrink-0">
         <div className="h-full px-4 lg:px-6 flex items-center justify-between">
-          <button onClick={() => nav('/practice')} className="w-9 h-9 rounded-lg text-zinc-500 hover:bg-zinc-100 transition flex items-center justify-center">
+          <button onClick={() => nav('/practice')} className="w-9 h-9 rounded-lg text-slate hover:bg-raised transition flex items-center justify-center">
             <ArrowLeft size={18} strokeWidth={2} />
           </button>
           <div className="flex items-center gap-5 text-sm font-semibold">
@@ -161,7 +161,7 @@ export default function MatchMadness() {
               <Zap size={15} strokeWidth={2.2} className="fill-amber-500 text-amber-500" />
               {score}
             </div>
-            <div className="flex items-center gap-1.5 text-zinc-600 tabular-nums">
+            <div className="flex items-center gap-1.5 text-slate tabular-nums">
               <Clock size={14} strokeWidth={2} />
               {elapsed}s
             </div>
@@ -170,7 +170,7 @@ export default function MatchMadness() {
       </header>
 
       {/* Progress bar */}
-      <div className="h-1 bg-zinc-100">
+      <div className="h-1 bg-raised">
         <div
           className="h-full bg-emerald-500 transition-all duration-300"
           style={{ width: `${(matched.size / pairs.length) * 100}%` }}
@@ -228,7 +228,7 @@ function MatchTile({ text, matched, selected, wrong, onClick }) {
           ? 'bg-rose-50 border-rose-300 text-rose-700 animate-[shake_0.3s_ease-out]'
           : selected
           ? 'bg-emerald-50 border-emerald-500 text-emerald-900'
-          : 'bg-white border-zinc-200 text-zinc-800 hover:border-zinc-400 active:scale-[0.98]'
+          : 'bg-surface border-line text-ink hover:border-mute active:scale-[0.98]'
       }`}
       style={{ borderBottomWidth: '4px' }}
     >
@@ -239,12 +239,12 @@ function MatchTile({ text, matched, selected, wrong, onClick }) {
 
 function ResultStat({ icon, label, value }) {
   return (
-    <div className="bg-white rounded-xl border border-zinc-200 p-5 text-center">
+    <div className="bg-surface rounded-xl border border-line p-5 text-center">
       <div className="flex justify-center mb-2">{icon}</div>
-      <div className="text-3xl font-semibold tracking-tight text-zinc-900 tabular-nums">
+      <div className="text-3xl font-semibold tracking-tight text-ink tabular-nums">
         {value}
       </div>
-      <div className="text-[10px] font-medium tracking-wide uppercase text-zinc-400 mt-1">
+      <div className="text-[10px] font-medium tracking-wide uppercase text-mute mt-1">
         {label}
       </div>
     </div>

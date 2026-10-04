@@ -4,7 +4,7 @@ import { schoolApi } from '../../api/school';
 import { useLocale } from '../../contexts/LocaleContext';
 
 const STATE_COLORS = {
-  unseen: 'bg-zinc-100 text-zinc-700',
+  unseen: 'bg-raised text-ink',
   learning: 'bg-amber-100 text-amber-800',
   practiced: 'bg-sky-100 text-sky-800',
   mastered: 'bg-emerald-100 text-emerald-800',
@@ -46,9 +46,9 @@ export default function MasteryDashboard() {
           Nothing yet. Complete a lesson to start tracking mastery.
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-line overflow-hidden">
+        <div className="bg-surface rounded-2xl border border-line overflow-hidden">
           <table className="w-full">
-            <thead className="bg-zinc-50 text-xs uppercase text-slate">
+            <thead className="bg-paper text-xs uppercase text-slate">
               <tr>
                 <th className="text-left px-4 py-3 font-bold">{t('common.skill')}</th>
                 <th className="text-left px-4 py-3 font-bold">{t('common.state')}</th>

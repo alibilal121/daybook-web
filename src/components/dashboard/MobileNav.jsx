@@ -20,7 +20,7 @@ export default function MobileNav() {
   return (
     <nav
       aria-label={label('nav.primary', 'Main')}
-      className="shrink-0 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
+      className="calm-mobile-nav shrink-0 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
     >
       <div className="flex h-[60px]">
         {MOBILE_TABS.map((tab) => {

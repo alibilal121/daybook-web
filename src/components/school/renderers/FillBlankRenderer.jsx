@@ -68,7 +68,7 @@ export default function FillBlankRenderer({ payload, lang, onAnswer, locked }) {
       )}
 
       {locked && payload.explanation && (
-        <div className="p-4 rounded-xl bg-zinc-50 border border-line text-sm text-slate-700">
+        <div className="p-4 rounded-xl bg-paper border border-line text-sm text-slate-700">
           💡 {payload.explanation}
         </div>
       )}

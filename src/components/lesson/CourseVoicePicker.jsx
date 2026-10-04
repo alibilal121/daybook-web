@@ -27,7 +27,7 @@ export function CourseVoicePicker({audioUrl,onChange}){
   if(signedIn){setSaving(true);try{await api.post('/settings',{key:'course_voice_'+choices.locale,value:id});}catch{setSaveFailed(true);}finally{setSaving(false);}}
  };
  return <label className="flex flex-wrap items-center gap-2 text-sm text-ink"><span>{label}</span>
-  <select aria-label={label} value={selected} disabled={saving} onChange={choose} className="h-11 max-w-full rounded-xl border-2 border-line bg-white px-3 font-semibold">
+  <select aria-label={label} value={selected} disabled={saving} onChange={choose} className="h-11 max-w-full rounded-xl border-2 border-line bg-surface px-3 font-semibold">
    {choices.voices.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}
   </select>
   {saveFailed&&<span role="status" className="text-xs text-slate">{tOr(t,'lesson.voiceSavedLocally',lang==='ar'?'تم حفظ الصوت على هذا الجهاز فقط.':'Voice saved on this device only.')}</span>}

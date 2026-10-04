@@ -45,7 +45,7 @@ export default function AssessmentHistory() {
                 onClick={() => nav(`/school/mock-exams/${r.assessment_id}/result`, {
                   state: { result: { score: r.score, max_score: r.max_score, percent: pct, report: {} }, attempt_id: r.attempt_id },
                 })}
-                className="w-full text-left bg-white rounded-2xl border-2 border-line p-5 hover:border-emerald-400 transition flex items-center gap-4"
+                className="w-full text-left bg-surface rounded-2xl border-2 border-line p-5 hover:border-emerald-400 transition flex items-center gap-4"
               >
                 <div className={`w-16 h-16 rounded-2xl flex items-center justify-center font-extrabold text-xl shrink-0 bg-${tone}-50 border-2 border-${tone}-200 text-${tone}-700`}>
                   {pct}%

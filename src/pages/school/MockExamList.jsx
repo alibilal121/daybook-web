@@ -62,7 +62,7 @@ export default function MockExamList() {
       ) : (
         <div className="space-y-4">
           {exams.map(e => (
-            <div key={e.id} className="bg-white rounded-2xl border-2 border-line p-6 hover:border-emerald-400 transition">
+            <div key={e.id} className="bg-surface rounded-2xl border-2 border-line p-6 hover:border-emerald-400 transition">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
                   <div className="text-xs font-bold text-slate uppercase tracking-wide mb-1">

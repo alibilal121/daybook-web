@@ -27,7 +27,7 @@ export default function NotificationBell() {
       <button
         onClick={handleOpen}
         className="relative w-10 h-10 rounded-full flex items-center justify-center
-                   text-slate hover:bg-zinc-100 transition"
+                   text-slate hover:bg-raised transition"
         aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
       >
         <Bell className="w-5 h-5" />

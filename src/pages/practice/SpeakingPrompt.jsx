@@ -105,9 +105,9 @@ export default function SpeakingPrompt() {
   if (loading) {
     return (
       <div className="h-full flex flex-col">
-        <header className="h-16 border-b border-zinc-200 bg-white shrink-0" />
+        <header className="h-16 border-b border-line bg-surface shrink-0" />
         <div className="flex-1 flex items-center justify-center">
-          <div className="w-6 h-6 border-2 border-zinc-200 border-t-violet-600 rounded-full animate-spin" />
+          <div className="w-6 h-6 border-2 border-line border-t-violet-600 rounded-full animate-spin" />
         </div>
       </div>
     );
@@ -116,8 +116,8 @@ export default function SpeakingPrompt() {
   if (submitted) {
     return (
       <div className="h-full flex flex-col">
-        <header className="h-16 border-b border-zinc-200 bg-white shrink-0 px-4 flex items-center">
-          <button onClick={() => nav('/practice/speaking')} className="w-9 h-9 rounded-lg text-zinc-500 hover:bg-zinc-100 transition flex items-center justify-center">
+        <header className="h-16 border-b border-line bg-surface shrink-0 px-4 flex items-center">
+          <button onClick={() => nav('/practice/speaking')} className="w-9 h-9 rounded-lg text-slate hover:bg-raised transition flex items-center justify-center">
             <ArrowLeft size={18} strokeWidth={2} />
           </button>
         </header>
@@ -126,11 +126,11 @@ export default function SpeakingPrompt() {
             <div className="w-20 h-20 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-5">
               <CheckCircle2 size={40} className="text-emerald-600" />
             </div>
-            <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 mb-2">{t('auto.submitted')}</h1>
-            <p className="text-sm text-zinc-500 mb-8">{t('auto.your_recording_is_waiting_for_review_youll_ge')}</p>
+            <h1 className="text-2xl font-semibold tracking-tight text-ink mb-2">{t('auto.submitted')}</h1>
+            <p className="text-sm text-slate mb-8">{t('auto.your_recording_is_waiting_for_review_youll_ge')}</p>
             <div className="space-y-2">
               <Link to="/practice/speaking" className="block w-full h-12 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 leading-[3rem]">{t('auto.back_to_speaking')}</Link>
-              <Link to="/practice" className="block w-full h-12 rounded-lg border border-zinc-200 bg-white text-sm font-medium text-zinc-700 hover:bg-zinc-50 leading-[3rem]">{t('auto.back_to_practice')}</Link>
+              <Link to="/practice" className="block w-full h-12 rounded-lg border border-line bg-surface text-sm font-medium text-ink hover:bg-paper leading-[3rem]">{t('auto.back_to_practice')}</Link>
             </div>
           </div>
         </main>
@@ -142,7 +142,7 @@ export default function SpeakingPrompt() {
     return (
       <div className="h-full flex items-center justify-center">
         <div className="text-center">
-          <p className="text-sm text-zinc-500 mb-4">{t('practice.promptNotFound')}</p>
+          <p className="text-sm text-slate mb-4">{t('practice.promptNotFound')}</p>
           <button onClick={() => nav('/practice/speaking')} className="px-4 h-10 rounded-lg bg-emerald-600 text-white text-sm font-medium">{t('auto.back')}</button>
         </div>
       </div>
@@ -150,16 +150,16 @@ export default function SpeakingPrompt() {
   }
 
   return (
-    <div className="h-full flex flex-col bg-zinc-50">
-      <header className="h-16 border-b border-zinc-200 bg-white shrink-0">
+    <div className="h-full flex flex-col bg-paper">
+      <header className="h-16 border-b border-line bg-surface shrink-0">
         <div className="h-full px-4 lg:px-6 flex items-center gap-3">
           <button
             onClick={() => nav('/practice/speaking')}
-            className="w-9 h-9 rounded-lg text-zinc-500 hover:bg-zinc-100 transition flex items-center justify-center shrink-0"
+            className="w-9 h-9 rounded-lg text-slate hover:bg-raised transition flex items-center justify-center shrink-0"
           >
             <ArrowLeft size={18} strokeWidth={2} />
           </button>
-          <h1 className="text-[17px] font-semibold tracking-tight text-zinc-900">{t('auto.speaking_practice')}</h1>
+          <h1 className="text-[17px] font-semibold tracking-tight text-ink">{t('auto.speaking_practice')}</h1>
         </div>
       </header>
 
@@ -167,26 +167,26 @@ export default function SpeakingPrompt() {
         <div className="px-6 lg:px-8 py-8 pb-32 max-w-xl mx-auto space-y-6">
 
           {/* Phrase card */}
-          <div className="bg-white rounded-2xl border border-zinc-200 p-8 text-center">
-            <div className="text-[11px] font-semibold tracking-[0.15em] uppercase text-zinc-400 mb-4">{t('auto.say_this')}</div>
-            <div className="text-3xl lg:text-4xl font-semibold tracking-tight text-zinc-900 leading-tight">
+          <div className="bg-surface rounded-2xl border border-line p-8 text-center">
+            <div className="text-[11px] font-semibold tracking-[0.15em] uppercase text-mute mb-4">{t('auto.say_this')}</div>
+            <div className="text-3xl lg:text-4xl font-semibold tracking-tight text-ink leading-tight">
               {prompt.text}
             </div>
             {prompt.translation && (
-              <div className="text-sm text-zinc-500 mt-4 italic">
+              <div className="text-sm text-slate mt-4 italic">
                 {prompt.translation}
               </div>
             )}
 
             <button
               onClick={playExample}
-              className="mt-6 inline-flex items-center gap-2 px-4 h-10 rounded-lg border border-zinc-200 text-zinc-700 text-sm font-medium hover:bg-zinc-50 transition"
+              className="mt-6 inline-flex items-center gap-2 px-4 h-10 rounded-lg border border-line text-ink text-sm font-medium hover:bg-paper transition"
             >
               <Volume2 size={15} strokeWidth={2} />{t('auto.hear_example')}</button>
           </div>
 
           {/* Recorder */}
-          <div className="bg-white rounded-2xl border border-zinc-200 p-8 text-center">
+          <div className="bg-surface rounded-2xl border border-line p-8 text-center">
 
             {!audioBlob && !recording && (
               <>
@@ -196,7 +196,7 @@ export default function SpeakingPrompt() {
                 >
                   <Mic size={36} strokeWidth={2} />
                 </button>
-                <p className="text-sm text-zinc-500 mt-5">{t('practice.tapToRecord')}</p>
+                <p className="text-sm text-slate mt-5">{t('practice.tapToRecord')}</p>
               </>
             )}
 
@@ -211,7 +211,7 @@ export default function SpeakingPrompt() {
                 <p className="text-sm text-rose-600 font-medium mt-5 tabular-nums">
                   Recording… {duration}s
                 </p>
-                <p className="text-xs text-zinc-400 mt-1">{t('practice.tapToStop')}</p>
+                <p className="text-xs text-mute mt-1">{t('practice.tapToStop')}</p>
               </>
             )}
 
@@ -220,12 +220,12 @@ export default function SpeakingPrompt() {
                 <div className="flex items-center justify-center gap-3">
                   <audio src={audioUrl} controls className="max-w-[260px]" />
                 </div>
-                <div className="text-xs text-zinc-500 mt-3 tabular-nums">
+                <div className="text-xs text-slate mt-3 tabular-nums">
                   Duration: {duration}s
                 </div>
                 <button
                   onClick={reset}
-                  className="mt-5 inline-flex items-center gap-2 px-4 h-10 rounded-lg border border-zinc-200 text-zinc-700 text-sm font-medium hover:bg-zinc-50 transition"
+                  className="mt-5 inline-flex items-center gap-2 px-4 h-10 rounded-lg border border-line text-ink text-sm font-medium hover:bg-paper transition"
                 >
                   <RotateCcw size={14} strokeWidth={2} />{t('auto.record_again')}</button>
               </>
@@ -242,7 +242,7 @@ export default function SpeakingPrompt() {
             {submitting ? t('practice.submitting') : t('practice.submitRecording')}
           </button>
 
-          <p className="text-xs text-zinc-400 text-center">{t('auto.your_recording_will_be_reviewed_by_a_teacher')}</p>
+          <p className="text-xs text-mute text-center">{t('auto.your_recording_will_be_reviewed_by_a_teacher')}</p>
 
         </div>
       </main>

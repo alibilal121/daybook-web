@@ -46,7 +46,7 @@ export default function StoryReader() {
     return (
       <div className="h-full flex flex-col">
         <div className="flex-1 flex items-center justify-center">
-          <div className="w-6 h-6 border-2 border-zinc-200 border-t-amber-500 rounded-full animate-spin" />
+          <div className="w-6 h-6 border-2 border-line border-t-amber-500 rounded-full animate-spin" />
         </div>
       </div>
     );
@@ -57,7 +57,7 @@ export default function StoryReader() {
       <div className="h-full flex items-center justify-center">
         <div className="text-center">
           <BookOpen size={48} className="text-zinc-200 mx-auto mb-4" />
-          <p className="text-sm text-zinc-500 mb-4">{t('learn.storyNotFound')}</p>
+          <p className="text-sm text-slate mb-4">{t('learn.storyNotFound')}</p>
           <button
             onClick={() => nav('/learn/stories')}
             className="px-4 h-10 rounded-lg bg-emerald-600 text-white text-sm font-medium"
@@ -68,7 +68,7 @@ export default function StoryReader() {
   }
 
   return (
-    <div className="h-full flex flex-col bg-zinc-50">
+    <div className="h-full flex flex-col bg-paper">
       {/* Header */}
 
       <main className="flex-1 overflow-y-auto">
@@ -84,9 +84,9 @@ export default function StoryReader() {
           {recordings.failed && <p role="status" className="text-sm text-slate">{tOr(t, 'lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل. يمكنك متابعة القراءة.' : 'Recording could not play. You can continue reading.')}</p>}
           {/* Lines */}
           {lines.length === 0 ? (
-            <div className="bg-white rounded-xl border border-zinc-200 px-6 py-16 text-center">
+            <div className="bg-surface rounded-xl border border-line px-6 py-16 text-center">
               <BookOpen size={48} className="text-zinc-200 mx-auto mb-4" />
-              <p className="text-sm text-zinc-500">{t('learn.noContentInStory')}</p>
+              <p className="text-sm text-slate">{t('learn.noContentInStory')}</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -139,7 +139,7 @@ function StoryLine({ line, index, showTranslation, onSpeak, canSpeak }) {
   const translation = line.line_translation || line.translation;
 
   return (
-    <div className="bg-white rounded-xl border border-zinc-200 p-5 hover:border-zinc-300 transition">
+    <div className="bg-surface rounded-xl border border-line p-5 hover:border-line transition">
       <div className="flex items-start gap-3">
         {/* Number */}
         <div className="w-7 h-7 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-semibold shrink-0">
@@ -153,11 +153,11 @@ function StoryLine({ line, index, showTranslation, onSpeak, canSpeak }) {
               {line.speaker}
             </div>
           )}
-          <div className="text-lg font-semibold tracking-tight text-zinc-900 leading-snug">
+          <div className="text-lg font-semibold tracking-tight text-ink leading-snug">
             {text}
           </div>
           {showTranslation && translation && (
-            <div className="text-sm text-zinc-500 mt-1.5 italic">
+            <div className="text-sm text-slate mt-1.5 italic">
               {translation}
             </div>
           )}

@@ -42,7 +42,7 @@ export default function StreakWagerCard() {
   if (wager && wager.status === 'active') {
     const pct = Math.min(100, (lessonsDone / wager.goal_lessons) * 100);
     return (
-      <div className="bg-white rounded-2xl border-2 border-amber-200 p-5 mb-6">
+      <div className="bg-surface rounded-2xl border-2 border-amber-200 p-5 mb-6">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <Flame className="w-5 h-5 text-amber-500" />
@@ -57,7 +57,7 @@ export default function StreakWagerCard() {
             <span>{lessonsDone} / {wager.goal_lessons} lessons</span>
             <span>Win {wager.bet_gems * 2} 💎</span>
           </div>
-          <div className="h-2 rounded-full bg-zinc-100 overflow-hidden">
+          <div className="h-2 rounded-full bg-raised overflow-hidden">
             <div
               className="h-full bg-amber-500 transition-all"
               style={{ width: `${pct}%` }}

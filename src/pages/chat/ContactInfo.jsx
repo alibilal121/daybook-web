@@ -168,17 +168,17 @@ export default function ContactInfo() {
 
   if (loading) {
     return (
-      <div className="flex h-full items-center justify-center bg-zinc-50 dark:bg-[#0b141a]">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-200 border-t-[#00a884] dark:border-[#2a3942]" />
+      <div className="flex h-full items-center justify-center bg-paper dark:bg-[#0b141a]">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-line border-t-[#00a884] dark:border-[#2a3942]" />
       </div>
     );
   }
 
   if (!info) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-4 bg-zinc-50 dark:bg-[#0b141a] p-6 text-center">
-        <Users size={48} className="text-zinc-300 dark:text-[#8696a0]" />
-        <p className="text-sm text-zinc-600 dark:text-[#8696a0]">
+      <div className="flex h-full flex-col items-center justify-center gap-4 bg-paper dark:bg-[#0b141a] p-6 text-center">
+        <Users size={48} className="text-mute dark:text-[#8696a0]" />
+        <p className="text-sm text-slate dark:text-[#8696a0]">
           {t('chat.notFound') || 'Not found'}
         </p>
         <button onClick={() => nav('/chat')} className="text-sm font-medium text-[#00a884] hover:underline">
@@ -196,35 +196,35 @@ export default function ContactInfo() {
   const title = conversation.title || directOther?.username || 'Chat';
 
   return (
-    <div className="flex h-full flex-col bg-zinc-50 dark:bg-[#0b141a]">
+    <div className="flex h-full flex-col bg-paper dark:bg-[#0b141a]">
       <main className="flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-2xl">
 
           {/* ── Hero: avatar + name ── */}
-          <div className="flex flex-col items-center gap-3 bg-white px-6 py-8 dark:bg-[#111b21]">
+          <div className="flex flex-col items-center gap-3 bg-surface px-6 py-8 dark:bg-[#111b21]">
             <ChatAvatar
               name={title}
               type={isGroup ? 'group' : 'direct'}
               size="lg"
               src={conversation.avatarUrl}
             />
-            <h1 className="text-xl font-semibold text-zinc-900 dark:text-[#e9edef]">
+            <h1 className="text-xl font-semibold text-ink dark:text-[#e9edef]">
               {title}
             </h1>
             {!isGroup && directOther?.username && (
-              <p className="text-sm text-zinc-500 dark:text-[#8696a0]">
+              <p className="text-sm text-slate dark:text-[#8696a0]">
                 @{directOther.username}
               </p>
             )}
             {isGroup && (
-              <p className="text-sm text-zinc-500 dark:text-[#8696a0]">
+              <p className="text-sm text-slate dark:text-[#8696a0]">
                 {(t('chat.members') || '{n} members').replace('{n}', counts.members)}
               </p>
             )}
           </div>
 
           {/* ── Shared media + counts strip ── */}
-          <div className="mt-2 grid grid-cols-3 divide-x divide-zinc-100 border-y border-zinc-100 bg-white dark:divide-[#222d34] dark:border-[#222d34] dark:bg-[#111b21]">
+          <div className="mt-2 grid grid-cols-3 divide-x divide-line border-y border-line bg-surface dark:divide-[#222d34] dark:border-[#222d34] dark:bg-[#111b21]">
             <CountCell
               icon={<ImageIcon size={20} className="text-[#00a884]" />}
               value={counts.images}
@@ -245,18 +245,18 @@ export default function ContactInfo() {
           </div>
 
           {/* ── Actions ── */}
-          <div className="mt-2 overflow-hidden bg-white dark:bg-[#111b21]">
+          <div className="mt-2 overflow-hidden bg-surface dark:bg-[#111b21]">
             <ActionRow
               icon={conversation.muted
-                ? <BellOff size={20} className="text-zinc-500 dark:text-[#aebac1]" />
-                : <Bell size={20} className="text-zinc-500 dark:text-[#aebac1]" />}
+                ? <BellOff size={20} className="text-slate dark:text-[#aebac1]" />
+                : <Bell size={20} className="text-slate dark:text-[#aebac1]" />}
               label={conversation.muted
                 ? (t('chat.menu.unmute') || 'Unmute notifications')
                 : (t('chat.menu.muteNotifications') || 'Mute notifications')}
               onClick={handleMuteToggle}
             />
             <ActionRow
-              icon={<Flag size={20} className="text-zinc-500 dark:text-[#aebac1]" />}
+              icon={<Flag size={20} className="text-slate dark:text-[#aebac1]" />}
               label={t('chat.menu.report') || 'Report'}
               onClick={handleReport}
             />
@@ -286,22 +286,22 @@ export default function ContactInfo() {
 
           {/* ── Group participants list ── */}
           {isGroup && participants.length > 0 && (
-            <div className="mt-2 bg-white dark:bg-[#111b21]">
-              <div className="px-4 pt-4 pb-2 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#8696a0]">
+            <div className="mt-2 bg-surface dark:bg-[#111b21]">
+              <div className="px-4 pt-4 pb-2 text-xs font-bold uppercase tracking-wider text-slate dark:text-[#8696a0]">
                 {counts.members} {(t('chat.members') || 'members').replace('{n}','').trim()}
               </div>
               {participants.map(p => {
                 const showMenu = canManageMembers && !p.isMe && p.role !== 'owner';
                 return (
-                <div key={p.id} className="relative flex w-full items-center gap-3 px-4 py-2.5 hover:bg-zinc-50 dark:hover:bg-[#202c33]">
+                <div key={p.id} className="relative flex w-full items-center gap-3 px-4 py-2.5 hover:bg-paper dark:hover:bg-[#202c33]">
                   <button
                     onClick={() => nav(`/u/${p.id}`)}
                     className="flex min-w-0 flex-1 items-center gap-3 text-start"
                   >
                     <ChatAvatar name={p.username || '?'} type="direct" size="md" src={p.avatarUrl} />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-medium text-zinc-900 dark:text-[#e9edef]">
-                        {p.username} {p.isMe && <span className="text-zinc-500 dark:text-[#8696a0]">({t('chat.you') || 'you'})</span>}
+                      <div className="truncate text-sm font-medium text-ink dark:text-[#e9edef]">
+                        {p.username} {p.isMe && <span className="text-slate dark:text-[#8696a0]">({t('chat.you') || 'you'})</span>}
                       </div>
                       {p.role && p.role !== 'member' && (
                         <div className="mt-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#00a884]">
@@ -314,21 +314,21 @@ export default function ContactInfo() {
                     <button
                       onClick={() => setOpenMemberMenu(openMemberMenu === p.id ? null : p.id)}
                       disabled={memberBusy}
-                      className="shrink-0 rounded-full p-1.5 text-zinc-400 transition-colors hover:bg-zinc-200 dark:text-[#8696a0] dark:hover:bg-[#2a3942]"
+                      className="shrink-0 rounded-full p-1.5 text-mute transition-colors hover:bg-line dark:text-[#8696a0] dark:hover:bg-[#2a3942]"
                     >
                       <MoreVertical size={18} />
                     </button>
                   ) : (
-                    <ChevronRight size={16} className="shrink-0 text-zinc-300 dark:text-[#8696a0]" />
+                    <ChevronRight size={16} className="shrink-0 text-mute dark:text-[#8696a0]" />
                   )}
                   {openMemberMenu === p.id && (
                     <>
                       <div className="fixed inset-0 z-10" onClick={() => setOpenMemberMenu(null)} />
-                      <div className="absolute end-4 top-11 z-20 w-48 overflow-hidden rounded-xl border border-zinc-200 bg-white py-1 shadow-lg dark:border-[#2a3942] dark:bg-[#233138]">
+                      <div className="absolute end-4 top-11 z-20 w-48 overflow-hidden rounded-xl border border-line bg-surface py-1 shadow-lg dark:border-[#2a3942] dark:bg-[#233138]">
                         {myRole === 'owner' && p.role !== 'admin' && (
                           <button
                             onClick={() => handleSetRole(p.id, 'admin')}
-                            className="block w-full px-3.5 py-2 text-start text-sm text-zinc-700 hover:bg-zinc-50 dark:text-[#e9edef] dark:hover:bg-[#2a3942]"
+                            className="block w-full px-3.5 py-2 text-start text-sm text-ink hover:bg-paper dark:text-[#e9edef] dark:hover:bg-[#2a3942]"
                           >
                             Make admin
                           </button>
@@ -336,14 +336,14 @@ export default function ContactInfo() {
                         {myRole === 'owner' && p.role === 'admin' && (
                           <button
                             onClick={() => handleSetRole(p.id, 'member')}
-                            className="block w-full px-3.5 py-2 text-start text-sm text-zinc-700 hover:bg-zinc-50 dark:text-[#e9edef] dark:hover:bg-[#2a3942]"
+                            className="block w-full px-3.5 py-2 text-start text-sm text-ink hover:bg-paper dark:text-[#e9edef] dark:hover:bg-[#2a3942]"
                           >
                             Remove as admin
                           </button>
                         )}
                         <button
                           onClick={() => handleRemoveMember(p.id, p.username)}
-                          className="block w-full px-3.5 py-2 text-start text-sm text-red-600 hover:bg-zinc-50 dark:text-[#f15c6d] dark:hover:bg-[#2a3942]"
+                          className="block w-full px-3.5 py-2 text-start text-sm text-red-600 hover:bg-paper dark:text-[#f15c6d] dark:hover:bg-[#2a3942]"
                         >
                           {t('common.remove') || 'Remove'}
                         </button>
@@ -357,8 +357,8 @@ export default function ContactInfo() {
           )}
 
           {/* ── Media tabs ── */}
-          <div className="mt-2 bg-white dark:bg-[#111b21]">
-            <div className="flex border-b border-zinc-100 dark:border-[#222d34]">
+          <div className="mt-2 bg-surface dark:bg-[#111b21]">
+            <div className="flex border-b border-line dark:border-[#222d34]">
               <TabBtn active={tab === 'media'} onClick={() => setTab('media')}>
                 {t('chat.photo') || 'Media'} ({counts.images})
               </TabBtn>
@@ -370,14 +370,14 @@ export default function ContactInfo() {
             {/* Media grid */}
             {tab === 'media' && (
               media.length === 0 ? (
-                <EmptyRow icon={<ImageIcon size={32} className="text-zinc-300 dark:text-[#8696a0]" />} label={t('chat.noMessagesFound') || 'No media yet'} />
+                <EmptyRow icon={<ImageIcon size={32} className="text-mute dark:text-[#8696a0]" />} label={t('chat.noMessagesFound') || 'No media yet'} />
               ) : (
                 <div className="grid grid-cols-3 gap-0.5 p-0.5">
                   {media.map(m => (
                     <button
                       key={m.id}
                       onClick={() => setMediaViewer(m)}
-                      className="aspect-square overflow-hidden bg-zinc-100 dark:bg-[#202c33]"
+                      className="aspect-square overflow-hidden bg-raised dark:bg-[#202c33]"
                     >
                       <img
                         src={mediaUrl(m.attachmentUrl)}
@@ -394,9 +394,9 @@ export default function ContactInfo() {
             {/* Files list */}
             {tab === 'files' && (
               files.length === 0 ? (
-                <EmptyRow icon={<FileText size={32} className="text-zinc-300 dark:text-[#8696a0]" />} label={t('chat.noMessagesFound') || 'No files yet'} />
+                <EmptyRow icon={<FileText size={32} className="text-mute dark:text-[#8696a0]" />} label={t('chat.noMessagesFound') || 'No files yet'} />
               ) : (
-                <div className="divide-y divide-zinc-100 dark:divide-[#222d34]">
+                <div className="divide-y divide-line dark:divide-[#222d34]">
                   {files.map(f => (
                     <a
                       key={f.id}
@@ -404,20 +404,20 @@ export default function ContactInfo() {
                       target="_blank"
                       rel="noreferrer"
                       download
-                      className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-zinc-50 dark:hover:bg-[#202c33]"
+                      className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-paper dark:hover:bg-[#202c33]"
                     >
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#00a884]/10 text-[#00a884]">
                         <FileText size={18} />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-sm font-medium text-zinc-900 dark:text-[#e9edef]">
+                        <div className="truncate text-sm font-medium text-ink dark:text-[#e9edef]">
                           {(f.attachmentUrl || '').split('/').pop()}
                         </div>
-                        <div className="text-[11px] text-zinc-500 dark:text-[#8696a0]">
+                        <div className="text-[11px] text-slate dark:text-[#8696a0]">
                           {f.senderUsername} · {new Date(f.createdAt).toLocaleDateString()}
                         </div>
                       </div>
-                      <Download size={16} className="shrink-0 text-zinc-400 dark:text-[#8696a0]" />
+                      <Download size={16} className="shrink-0 text-mute dark:text-[#8696a0]" />
                     </a>
                   ))}
                 </div>
@@ -459,10 +459,10 @@ export default function ContactInfo() {
 function CountCell({ icon, value, label, onClick }) {
   const Tag = onClick ? 'button' : 'div';
   return (
-    <Tag onClick={onClick} className="flex flex-col items-center gap-1 py-4 text-center transition-colors hover:bg-zinc-50 dark:hover:bg-[#202c33]">
+    <Tag onClick={onClick} className="flex flex-col items-center gap-1 py-4 text-center transition-colors hover:bg-paper dark:hover:bg-[#202c33]">
       {icon}
-      <div className="text-lg font-semibold tabular-nums text-zinc-900 dark:text-[#e9edef]">{value}</div>
-      <div className="text-[11px] uppercase tracking-wide text-zinc-500 dark:text-[#8696a0]">{label}</div>
+      <div className="text-lg font-semibold tabular-nums text-ink dark:text-[#e9edef]">{value}</div>
+      <div className="text-[11px] uppercase tracking-wide text-slate dark:text-[#8696a0]">{label}</div>
     </Tag>
   );
 }
@@ -475,12 +475,12 @@ function ActionRow({ icon, label, onClick, danger = false }) {
       className={`flex w-full items-center gap-3 px-4 py-3.5 text-start text-sm font-medium transition-colors ${
         danger
           ? 'text-red-600 hover:bg-red-50 dark:text-[#f15c6d] dark:hover:bg-[#2a3942]'
-          : 'text-zinc-800 hover:bg-zinc-50 dark:text-[#e9edef] dark:hover:bg-[#202c33]'
+          : 'text-ink hover:bg-paper dark:text-[#e9edef] dark:hover:bg-[#202c33]'
       }`}
     >
       {icon}
       <span className="flex-1">{label}</span>
-      <ChevronRight size={16} className="shrink-0 text-zinc-300 dark:text-[#8696a0]" />
+      <ChevronRight size={16} className="shrink-0 text-mute dark:text-[#8696a0]" />
     </button>
   );
 }
@@ -493,7 +493,7 @@ function TabBtn({ active, onClick, children }) {
       className={`flex-1 border-b-2 px-4 py-3 text-xs font-bold uppercase tracking-wider transition-colors ${
         active
           ? 'border-[#00a884] text-[#00a884]'
-          : 'border-transparent text-zinc-500 hover:text-zinc-900 dark:text-[#8696a0] dark:hover:text-[#e9edef]'
+          : 'border-transparent text-slate hover:text-ink dark:text-[#8696a0] dark:hover:text-[#e9edef]'
       }`}
     >
       {children}
@@ -505,7 +505,7 @@ function EmptyRow({ icon, label }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 px-6 py-12 text-center">
       {icon}
-      <p className="text-xs text-zinc-500 dark:text-[#8696a0]">{label}</p>
+      <p className="text-xs text-slate dark:text-[#8696a0]">{label}</p>
     </div>
   );
 }

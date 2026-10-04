@@ -49,19 +49,19 @@ export default function StarredMessages() {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50">
-      <header className="sticky top-0 z-20 border-b border-zinc-200 bg-white">
+    <div className="min-h-screen bg-paper">
+      <header className="sticky top-0 z-20 border-b border-line bg-surface">
         <div className="mx-auto flex h-16 max-w-3xl items-center gap-3 px-4 sm:px-6">
           <button
             onClick={() => nav(-1)}
             aria-label={t('chat.back')}
-            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900"
+            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate transition-colors hover:bg-raised hover:text-ink"
           >
             <ArrowLeft className="h-5 w-5" strokeWidth={2} />
           </button>
           <div className="flex-1">
-            <h1 className="text-sm font-semibold text-zinc-900">{t('chat.starredMessages')}</h1>
-            <p className="text-xs text-zinc-500">{rows.length} saved</p>
+            <h1 className="text-sm font-semibold text-ink">{t('chat.starredMessages')}</h1>
+            <p className="text-xs text-slate">{rows.length} saved</p>
           </div>
         </div>
       </header>
@@ -70,22 +70,22 @@ export default function StarredMessages() {
         {loading ? (
           <div className="space-y-2">
             {[1,2,3].map(i => (
-              <div key={i} className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-3.5">
-                <div className="h-10 w-10 animate-pulse rounded-full bg-zinc-200/70" />
+              <div key={i} className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3.5">
+                <div className="h-10 w-10 animate-pulse rounded-full bg-line/70" />
                 <div className="flex-1 space-y-2">
-                  <div className="h-3 w-1/3 animate-pulse rounded bg-zinc-200/70" />
-                  <div className="h-3 w-3/4 animate-pulse rounded bg-zinc-200/70" />
+                  <div className="h-3 w-1/3 animate-pulse rounded bg-line/70" />
+                  <div className="h-3 w-3/4 animate-pulse rounded bg-line/70" />
                 </div>
               </div>
             ))}
           </div>
         ) : rows.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-16 text-center">
-            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-zinc-100">
-              <Star className="h-6 w-6 text-zinc-400" strokeWidth={1.75} />
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-surface px-6 py-16 text-center">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-raised">
+              <Star className="h-6 w-6 text-mute" strokeWidth={1.75} />
             </div>
-            <p className="text-sm font-medium text-zinc-800">{t('chat.noStarredMessages')}</p>
-            <p className="mt-1 max-w-xs text-xs text-zinc-500">
+            <p className="text-sm font-medium text-ink">{t('chat.noStarredMessages')}</p>
+            <p className="mt-1 max-w-xs text-xs text-slate">
               Star messages in any chat to save them here.
             </p>
           </div>
@@ -95,7 +95,7 @@ export default function StarredMessages() {
               <button
                 key={m.id}
                 onClick={() => nav(`/chat/${m.conversationId}?messageId=${m.id}`)}
-                className="group flex w-full items-start gap-3 rounded-xl border border-zinc-200 bg-white p-3.5 text-left transition-all hover:border-zinc-300 hover:shadow-sm"
+                className="group flex w-full items-start gap-3 rounded-xl border border-line bg-surface p-3.5 text-left transition-all hover:border-line hover:shadow-sm"
               >
                 <ChatAvatar
                   name={m.conversationTitle || m.senderUsername || 'Chat'}
@@ -105,16 +105,16 @@ export default function StarredMessages() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-1.5">
-                      <span className="truncate text-sm font-semibold text-zinc-900">
+                      <span className="truncate text-sm font-semibold text-ink">
                         {m.conversationTitle || m.senderUsername || 'Chat'}
                       </span>
-                      <span className="shrink-0 text-xs text-zinc-400">· {m.senderUsername}</span>
+                      <span className="shrink-0 text-xs text-mute">· {m.senderUsername}</span>
                     </div>
-                    <span className="shrink-0 text-[11px] tabular-nums text-zinc-400">
+                    <span className="shrink-0 text-[11px] tabular-nums text-mute">
                       {timeAgo(m.createdAt)}
                     </span>
                   </div>
-                  <p className="mt-0.5 line-clamp-2 break-words text-xs text-zinc-600 [overflow-wrap:anywhere]">
+                  <p className="mt-0.5 line-clamp-2 break-words text-xs text-slate [overflow-wrap:anywhere]">
                     {m.body || (m.attachmentType === 'image' ? '📷 Photo'
                       : m.attachmentType === 'audio' ? '🎤 Voice message'
                       : m.attachmentType === 'result' ? '🏆 Shared result'

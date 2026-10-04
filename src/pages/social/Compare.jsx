@@ -74,7 +74,7 @@ export default function Compare() {
     return (
       <div className="h-full flex flex-col">
         <div className="flex-1 flex items-center justify-center">
-          <div className="w-6 h-6 border-2 border-zinc-200 border-t-emerald-600 rounded-full animate-spin" />
+          <div className="w-6 h-6 border-2 border-line border-t-emerald-600 rounded-full animate-spin" />
         </div>
       </div>
     );
@@ -85,7 +85,7 @@ export default function Compare() {
       <div className="h-full flex items-center justify-center">
         <div className="text-center">
           <Users size={48} className="text-zinc-200 mx-auto mb-4" />
-          <p className="text-sm text-zinc-500 mb-4">{error || 'Comparison unavailable'}</p>
+          <p className="text-sm text-slate mb-4">{error || 'Comparison unavailable'}</p>
           <button
             onClick={() => nav('/social/friends')}
             className="px-4 h-10 rounded-lg bg-emerald-600 text-white text-sm font-medium"
@@ -112,22 +112,22 @@ export default function Compare() {
         <div className="px-6 lg:px-8 py-6 pb-24 max-w-3xl mx-auto space-y-5">
 
           {/* Versus header */}
-          <div className="bg-white rounded-2xl border border-zinc-200 p-6">
+          <div className="bg-surface rounded-2xl border border-line p-6">
             <div className="grid grid-cols-3 items-center gap-3">
               {/* Me */}
               <div className="flex flex-col items-center">
                 <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-semibold text-xl mb-2">
                   {(me.username?.[0] || '?').toUpperCase()}
                 </div>
-                <div className="text-sm font-semibold text-zinc-900 truncate max-w-full">{t('auto.you')}</div>
-                <div className="text-xs text-zinc-500 font-medium mt-0.5">
+                <div className="text-sm font-semibold text-ink truncate max-w-full">{t('auto.you')}</div>
+                <div className="text-xs text-slate font-medium mt-0.5">
                   {me.username}
                 </div>
               </div>
 
               {/* VS */}
               <div className="flex flex-col items-center">
-                <div className="text-2xl font-semibold tracking-tight text-zinc-300">
+                <div className="text-2xl font-semibold tracking-tight text-mute">
                   vs
                 </div>
               </div>
@@ -137,16 +137,16 @@ export default function Compare() {
                 <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-semibold text-xl mb-2">
                   {(friend.username?.[0] || '?').toUpperCase()}
                 </div>
-                <div className="text-sm font-semibold text-zinc-900 truncate max-w-full">
+                <div className="text-sm font-semibold text-ink truncate max-w-full">
                   {friend.username}
                 </div>
-                <div className="text-xs text-zinc-500 font-medium mt-0.5">{t('auto.friend')}</div>
+                <div className="text-xs text-slate font-medium mt-0.5">{t('auto.friend')}</div>
               </div>
             </div>
           </div>
 
           {/* Stats rows */}
-          <div className="bg-white rounded-xl border border-zinc-200 divide-y divide-zinc-100 overflow-hidden">
+          <div className="bg-surface rounded-xl border border-line divide-y divide-line overflow-hidden">
             {ROWS.map(row => (
               <CompareRow
                 key={row.key}
@@ -166,13 +166,13 @@ export default function Compare() {
             return (
               <div className={`rounded-2xl p-6 ${
                 lead === 'me' ? 'bg-emerald-50 border border-emerald-200'
-                : lead === 'friend' ? 'bg-zinc-50 border border-zinc-200'
+                : lead === 'friend' ? 'bg-paper border border-line'
                 : 'bg-amber-50 border border-amber-200'
               }`}>
                 <div className="flex items-center gap-3">
                   <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
                     lead === 'me' ? 'bg-emerald-100 text-emerald-700'
-                    : lead === 'friend' ? 'bg-zinc-100 text-zinc-700'
+                    : lead === 'friend' ? 'bg-raised text-ink'
                     : 'bg-amber-100 text-amber-700'
                   }`}>
                     <Sparkles size={20} />
@@ -180,7 +180,7 @@ export default function Compare() {
                   <div className="flex-1">
                     <div className={`text-base font-semibold tracking-tight ${
                       lead === 'me' ? 'text-emerald-900'
-                      : lead === 'friend' ? 'text-zinc-900'
+                      : lead === 'friend' ? 'text-ink'
                       : 'text-amber-900'
                     }`}>
                       {lead === 'me'
@@ -189,7 +189,7 @@ export default function Compare() {
                         ? `${friend.username} leads ${theirWins} to ${myWins}`
                         : `It's a tie — ${myWins} to ${theirWins}`}
                     </div>
-                    <div className="text-xs mt-0.5 opacity-80 text-zinc-600">
+                    <div className="text-xs mt-0.5 opacity-80 text-slate">
                       {ties > 0 ? `${ties} tied stat${ties === 1 ? '' : 's'}` : t('compare.noTies')}
                     </div>
                   </div>
@@ -213,7 +213,7 @@ function CompareRow({ row, me, friend }) {
     <div className="grid grid-cols-3 items-center gap-3 p-4">
       {/* My value */}
       <div className={`text-right tabular-nums ${
-        iWin ? 'text-emerald-700 font-semibold' : 'text-zinc-700'
+        iWin ? 'text-emerald-700 font-semibold' : 'text-ink'
       }`}>
         <div className="text-base font-semibold tracking-tight inline-flex items-center gap-1">
           {iWin && <span className="text-emerald-500 text-xs">▲</span>}
@@ -224,14 +224,14 @@ function CompareRow({ row, me, friend }) {
       {/* Label + icon */}
       <div className="flex flex-col items-center text-center">
         <Icon size={16} className={row.color} strokeWidth={1.75} />
-        <div className="text-[11px] font-medium tracking-wide uppercase text-zinc-500 mt-1">
+        <div className="text-[11px] font-medium tracking-wide uppercase text-slate mt-1">
           {row.label}
         </div>
       </div>
 
       {/* Friend value */}
       <div className={`tabular-nums ${
-        theyWin ? 'text-emerald-700 font-semibold' : 'text-zinc-700'
+        theyWin ? 'text-emerald-700 font-semibold' : 'text-ink'
       }`}>
         <div className="text-base font-semibold tracking-tight inline-flex items-center gap-1">
           {friend.toLocaleString()}

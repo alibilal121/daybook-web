@@ -89,17 +89,17 @@ export default function EditGroupModal({ open, conv, onClose, onSaved }) {
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-zinc-900/50 p-4" onClick={() => !busy && !uploading && onClose()}>
-      <div className="w-full max-w-md rounded-xl border border-zinc-200 bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-4">
+      <div className="w-full max-w-md rounded-xl border border-line bg-surface shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <div>
-            <h2 className="text-sm font-semibold text-zinc-900">{t('chat.editGroup')}</h2>
-            <p className="mt-0.5 text-xs text-zinc-500">{t('chat.changeNameOrAvatar')}</p>
+            <h2 className="text-sm font-semibold text-ink">{t('chat.editGroup')}</h2>
+            <p className="mt-0.5 text-xs text-slate">{t('chat.changeNameOrAvatar')}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             disabled={busy || uploading}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-50"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-mute transition-colors hover:bg-raised hover:text-ink disabled:opacity-50"
           >
             <X size={16} />
           </button>
@@ -119,7 +119,7 @@ export default function EditGroupModal({ open, conv, onClose, onSaved }) {
               type="button"
               onClick={pickFile}
               disabled={uploading || busy}
-              className="group relative flex h-24 w-24 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-zinc-300 bg-zinc-50 transition-colors hover:border-emerald-500 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-60"
+              className="group relative flex h-24 w-24 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-line bg-paper transition-colors hover:border-emerald-500 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {avatar ? (
                 <>
@@ -131,13 +131,13 @@ export default function EditGroupModal({ open, conv, onClose, onSaved }) {
               ) : uploading ? (
                 <Loader2 className="h-6 w-6 animate-spin text-emerald-600" />
               ) : (
-                <div className="flex flex-col items-center gap-1 text-zinc-500">
+                <div className="flex flex-col items-center gap-1 text-slate">
                   <Upload className="h-5 w-5" strokeWidth={1.75} />
                   <span className="text-[10px] font-medium">{t('chat.upload')}</span>
                 </div>
               )}
             </button>
-            <p className="mt-2 text-xs text-zinc-500">
+            <p className="mt-2 text-xs text-slate">
               {avatar ? 'Click to change' : 'Click to pick from device'}
             </p>
             {avatar && (
@@ -153,23 +153,23 @@ export default function EditGroupModal({ open, conv, onClose, onSaved }) {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-zinc-700">{t('chat.groupName')}</label>
+            <label className="mb-1.5 block text-xs font-medium text-ink">{t('chat.groupName')}</label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               maxLength={80}
-              className="h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 transition-colors focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+              className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink placeholder:text-mute transition-colors focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
             />
           </div>
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-zinc-200 px-5 py-3">
+        <div className="flex justify-end gap-2 border-t border-line px-5 py-3">
           <button
             type="button"
             onClick={onClose}
             disabled={busy || uploading}
-            className="cursor-pointer rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-50"
+            className="cursor-pointer rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-paper disabled:opacity-50"
           >
             Cancel
           </button>

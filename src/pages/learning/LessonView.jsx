@@ -93,7 +93,7 @@ export default function LessonView() {
           {ex.options.map((opt, i) => (
             <button key={i} onClick={() => setAnswer(opt)}
               className={`w-full text-left p-4 rounded-xl border-2 transition ${
-                answer === opt ? 'border-pine bg-emerald-50' : 'border-line bg-white hover:border-pine'
+                answer === opt ? 'border-pine bg-emerald-50' : 'border-line bg-surface hover:border-pine'
               }`}>
               {opt}
             </button>

@@ -43,8 +43,8 @@ export default function StepSolverRenderer({ payload, lang, onAnswer, locked }) 
             <div key={i} className={`rounded-2xl border-2 p-4 ${
               state === 'correct' ? 'border-emerald-300 bg-emerald-50'
               : state === 'wrong' ? 'border-rose-300 bg-rose-50'
-              : canEdit ? 'border-sky-200 bg-white'
-              : 'border-line bg-zinc-50 opacity-60'
+              : canEdit ? 'border-sky-200 bg-surface'
+              : 'border-line bg-paper opacity-60'
             }`}>
               <div className="flex items-center gap-2 mb-2">
                 <span className="w-7 h-7 rounded-full bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center">
@@ -101,14 +101,14 @@ export default function StepSolverRenderer({ payload, lang, onAnswer, locked }) 
       {!locked && anyWrong && stepState[stepState.length - 1] !== 'correct' && (
         <button
           onClick={finish}
-          className="w-full h-10 rounded-xl border-2 border-line text-sm text-slate-600 hover:bg-zinc-50"
+          className="w-full h-10 rounded-xl border-2 border-line text-sm text-slate-600 hover:bg-paper"
         >
           Give up and continue
         </button>
       )}
 
       {locked && payload.explanation && (
-        <div className="p-4 rounded-xl bg-zinc-50 border border-line text-sm text-slate-700">
+        <div className="p-4 rounded-xl bg-paper border border-line text-sm text-slate-700">
           💡 {payload.explanation}
         </div>
       )}

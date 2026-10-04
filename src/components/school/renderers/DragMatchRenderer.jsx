@@ -56,10 +56,10 @@ export default function DragMatchRenderer({ payload, lang, onAnswer, locked }) {
                   locked
                     ? isRight ? 'bg-emerald-100 border-2 border-emerald-500'
                               : linked ? 'bg-rose-100 border-2 border-rose-500'
-                              : 'bg-white border-2 border-line'
+                              : 'bg-surface border-2 border-line'
                     : pickLeft === i ? 'bg-sky-100 border-2 border-sky-500'
                     : linked ? 'bg-emerald-50 border-2 border-emerald-300'
-                    : 'bg-white border-2 border-line hover:border-sky-300'
+                    : 'bg-surface border-2 border-line hover:border-sky-300'
                 }`}
               >
                 {l}
@@ -79,7 +79,7 @@ export default function DragMatchRenderer({ payload, lang, onAnswer, locked }) {
                 onClick={() => pickR(j)}
                 disabled={used && !locked}
                 className={`w-full px-3 py-2 rounded-xl text-sm font-medium text-left transition ${
-                  used ? 'bg-zinc-100 text-slate-400 border-2 border-line' : 'bg-white border-2 border-line hover:border-emerald-300'
+                  used ? 'bg-raised text-slate-400 border-2 border-line' : 'bg-surface border-2 border-line hover:border-emerald-300'
                 }`}
               >
                 {r}
@@ -100,7 +100,7 @@ export default function DragMatchRenderer({ payload, lang, onAnswer, locked }) {
       )}
 
       {locked && payload.explanation && (
-        <div className="p-4 rounded-xl bg-zinc-50 border border-line text-sm text-slate-700">
+        <div className="p-4 rounded-xl bg-paper border border-line text-sm text-slate-700">
           💡 {payload.explanation}
         </div>
       )}

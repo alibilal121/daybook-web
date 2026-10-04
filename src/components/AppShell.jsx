@@ -52,7 +52,7 @@ export default function AppShell() {
   // ── Fullscreen: no chrome ──
   if (isFullscreenAlways(loc.pathname) || (isMobile && isFullscreenMobileOnly(loc.pathname))) {
     return (
-      <div className="h-screen w-screen overflow-y-auto overflow-x-hidden bg-paper">
+      <div data-calm-section={loc.pathname.split('/')[1] || 'home'} className="calm-app h-screen w-screen overflow-y-auto overflow-x-hidden bg-paper">
         <Outlet />
       </div>
     );
@@ -61,7 +61,7 @@ export default function AppShell() {
   // ── Phone: bar on top, tabs at the bottom, everything else in the drawer ──
   if (isMobile) {
     return (
-      <div className="flex h-[100dvh] flex-col bg-paper">
+      <div data-calm-section={loc.pathname.split('/')[1] || 'home'} className="calm-app flex h-[100dvh] flex-col bg-paper">
         <AppBar
           compact
           onOpenMenu={() => setMenuOpen(true)}
@@ -69,8 +69,8 @@ export default function AppShell() {
         />
 
         <DeleteAccountBanner />
-        <main className="flex-1 overflow-y-auto overscroll-contain">
-          <div key={loc.pathname} className="page-enter h-full">
+        <main className="calm-content flex-1 overflow-y-auto overscroll-contain">
+          <div key={loc.pathname} className="calm-screen page-enter h-full">
             <Outlet />
           </div>
         </main>
@@ -88,7 +88,7 @@ export default function AppShell() {
 
   // ── Desktop: sidebar + bar ──
   return (
-    <div className="flex h-screen overflow-hidden bg-paper">
+    <div data-calm-section={loc.pathname.split('/')[1] || 'home'} className="calm-app flex h-screen overflow-hidden bg-paper">
       <Sidebar
         expanded={expanded}
         onToggle={() => setExpanded((v) => !v)}
@@ -98,8 +98,8 @@ export default function AppShell() {
         <AppBar onOpenSearch={() => setSearchOpen(true)} />
 
         <DeleteAccountBanner />
-        <main className="flex-1 overflow-y-auto">
-          <div key={loc.pathname} className="page-enter h-full">
+        <main className="calm-content flex-1 overflow-y-auto">
+          <div key={loc.pathname} className="calm-screen page-enter h-full">
             <Outlet />
           </div>
         </main>

@@ -160,14 +160,14 @@ export default function BookMap() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-zinc-400 text-sm">
+      <div className="min-h-screen flex items-center justify-center text-mute text-sm">
         {isAr ? 'جارٍ تحميل الخريطة…' : 'Loading map…'}
       </div>
     );
   }
   if (err || !data) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-3 text-zinc-500 text-sm">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3 text-slate text-sm">
         <div>{err || (isAr ? 'لم يتم العثور على الكتاب' : 'Book not found')}</div>
         <button onClick={() => nav('/adventure')} className="text-xs text-emerald-700 hover:underline">
           {isAr ? 'العودة إلى العالم' : 'Back to world'}
@@ -183,21 +183,21 @@ export default function BookMap() {
   const termLabel = isAr ? book.term_name_ar : book.term_name_en;
 
   return (
-    <div className="min-h-screen bg-zinc-50 pb-28">
+    <div className="min-h-screen bg-paper pb-28">
       {/* ── Header ── */}
-      <div className="sticky top-0 z-30 bg-white border-b border-zinc-200 px-4 py-3 flex items-center gap-3">
+      <div className="sticky top-0 z-30 bg-surface border-b border-line px-4 py-3 flex items-center gap-3">
         <button
           onClick={() => nav('/adventure')}
-          className="p-1.5 -my-1.5 rounded-lg hover:bg-zinc-100 transition"
+          className="p-1.5 -my-1.5 rounded-lg hover:bg-raised transition"
           aria-label={isAr ? 'رجوع' : 'Back'}
         >
-          <ArrowLeft size={20} className="text-zinc-600" />
+          <ArrowLeft size={20} className="text-slate" />
         </button>
         <div className="flex-1 min-w-0">
-          <div className="text-sm font-semibold text-zinc-800 truncate">
-            {title}{termLabel ? <span className="text-zinc-400 font-normal"> · {termLabel}</span> : null}
+          <div className="text-sm font-semibold text-ink truncate">
+            {title}{termLabel ? <span className="text-mute font-normal"> · {termLabel}</span> : null}
           </div>
-          <div className="text-xs text-zinc-500">
+          <div className="text-xs text-slate">
             {isAr
               ? `${progress.passed} من ${progress.total} · ${pct}%`
               : `${progress.passed} / ${progress.total} passed · ${pct}%`}
@@ -213,7 +213,7 @@ export default function BookMap() {
 
       {/* ── Progress bar ── */}
       <div className="px-4 pt-4">
-        <div className="h-1.5 bg-zinc-200 rounded-full overflow-hidden">
+        <div className="h-1.5 bg-line rounded-full overflow-hidden">
           <div
             className="h-full rounded-full transition-all duration-500"
             style={{ width: `${Math.max(pct, 0)}%`, background: book.subject_color || '#10b981' }}
@@ -242,7 +242,7 @@ export default function BookMap() {
         ))}
 
         {gateGroups.length === 0 && (
-          <div className="text-center text-sm text-zinc-400 py-12">
+          <div className="text-center text-sm text-mute py-12">
             {isAr ? 'لا توجد دروس في هذا الكتاب بعد.' : 'No lessons in this book yet.'}
           </div>
         )}
@@ -265,7 +265,7 @@ export default function BookMap() {
               <ChevronRight size={16} className={isAr ? 'rotate-180' : ''} />
             </button>
           ) : (
-            <div className="w-full flex items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-zinc-200 bg-white px-4 py-3.5 text-zinc-400 text-xs">
+            <div className="w-full flex items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line bg-surface px-4 py-3.5 text-mute text-xs">
               <Lock size={13} />
               {isAr
                 ? `أكمل ${Math.round(nextTerm.unlock_percent * 100)}٪ من هذا الفصل لفتح ${nextTerm.term_name_ar || 'الفصل الثاني'}`
@@ -276,7 +276,7 @@ export default function BookMap() {
       )}
 
       {/* ── Footer hint ── */}
-      <div className="px-4 pb-4 text-center text-[11px] text-zinc-400">
+      <div className="px-4 pb-4 text-center text-[11px] text-mute">
         {balance?.is_target
           ? (isAr
               ? '⭐ هذا الكتاب متأخر — إكماله يوازن تقدمك.'
@@ -306,7 +306,7 @@ export function UnitBand({
     <section>
       {/* ── Unit banner — informational only, gates nothing ── */}
       <div className="flex items-center gap-3 mb-4 px-4">
-        <div className="text-[11px] font-bold uppercase tracking-widest text-zinc-500 truncate">
+        <div className="text-[11px] font-bold uppercase tracking-widest text-slate truncate">
           {unitTitle}
         </div>
         {unit.complete && (
@@ -315,8 +315,8 @@ export function UnitBand({
             {isAr ? 'مكتمل' : 'COMPLETE'}
           </span>
         )}
-        <div className="flex-1 h-px bg-zinc-200" />
-        <div className="text-[10px] font-medium text-zinc-400 shrink-0">
+        <div className="flex-1 h-px bg-line" />
+        <div className="text-[10px] font-medium text-mute shrink-0">
           {unit.passed_count ?? gates.filter(g => g.passed).length} / {unit.gate_count ?? gates.length}
         </div>
       </div>
@@ -382,8 +382,8 @@ export function GateTile({
     icon = <Play size={15} className="text-amber-900 fill-amber-900" />;
     z = 2;                                  // current → between
   } else {
-    tone = 'bg-zinc-200 border-zinc-300 text-zinc-400 shadow-zinc-100';
-    icon = <Lock size={15} className="text-zinc-400" />;
+    tone = 'bg-line border-line text-mute shadow-zinc-100';
+    icon = <Lock size={15} className="text-mute" />;
     z = 3;                                  // locked → in front
   }
 
@@ -443,7 +443,7 @@ export function GateTile({
         <span className="mt-0.5">{icon}</span>
       </button>
 
-      <div className="mt-1.5 w-[84px] text-center text-[10px] leading-tight text-zinc-500 line-clamp-2">
+      <div className="mt-1.5 w-[84px] text-center text-[10px] leading-tight text-slate line-clamp-2">
         {label}
       </div>
     </div>
@@ -463,7 +463,7 @@ export function CharacterSprite({ avatar, isAr }) {
           style={{ imageRendering: 'pixelated' }}
         />
       ) : (
-        <div className="w-9 h-9 rounded-full bg-white border-2 border-amber-400 flex items-center justify-center text-lg">
+        <div className="w-9 h-9 rounded-full bg-surface border-2 border-amber-400 flex items-center justify-center text-lg">
           🧑‍🎓
         </div>
       )}

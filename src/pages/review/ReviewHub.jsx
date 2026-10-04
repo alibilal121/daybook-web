@@ -28,8 +28,8 @@ export default function ReviewHub() {
   useSetPageTitle({ title: tr('page.review', 'Review') });
 
   return (
-    <div className="flex h-full flex-col bg-zinc-50">
-      <div className="shrink-0 border-b border-line bg-white px-4">
+    <div className="flex h-full flex-col bg-paper">
+      <div className="shrink-0 border-b border-line bg-surface px-4">
         <div role="tablist" className="mx-auto flex max-w-[640px] gap-1">
           {TABS.map((x) => (
             <button

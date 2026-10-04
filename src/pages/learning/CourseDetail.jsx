@@ -78,7 +78,7 @@ export default function CourseDetail() {
   if (loading) {
     return (
       <div className="h-full flex flex-col">
-        <header className="h-16 border-b border-zinc-200 bg-white shrink-0" />
+        <header className="h-16 border-b border-line bg-surface shrink-0" />
         <div className="flex-1 p-4 max-w-2xl mx-auto w-full"><UnitPathSkeleton lessonCount={6} /></div>
       </div>
     );
@@ -88,7 +88,7 @@ export default function CourseDetail() {
     return (
       <div className="h-full flex items-center justify-center">
         <div className="text-center">
-          <p className="text-zinc-500 mb-4">{t('auto.course_not_found')}</p>
+          <p className="text-slate mb-4">{t('auto.course_not_found')}</p>
           <button
             onClick={() => nav('/learn')}
             className="px-4 h-10 rounded-lg bg-emerald-600 text-white text-sm font-medium"
@@ -104,7 +104,7 @@ export default function CourseDetail() {
   };
 
   return (
-    <div className="h-full flex flex-col bg-zinc-50">
+    <div className="h-full flex flex-col bg-paper">
       {/* Winding path */}
       <main className="flex-1 overflow-y-auto">
         <div className="py-8 pb-32">
@@ -122,7 +122,7 @@ export default function CourseDetail() {
           {units.length === 0 ? (
             <div className="max-w-md mx-auto px-6 py-16 text-center">
               <div className="text-4xl mb-3">📚</div>
-              <p className="text-sm text-zinc-500">{t('auto.no_units_yet')}</p>
+              <p className="text-sm text-slate">{t('auto.no_units_yet')}</p>
             </div>
           ) : (
             units.map((u, idx) => (
@@ -157,7 +157,7 @@ function UnitSection({ unit, order, lessons, locked }) {
     <div className="mb-10">
       {/* Unit banner */}
       <div className="max-w-md mx-auto px-6">
-        <div className={`rounded-2xl p-5 shadow-sm ${locked ? 'bg-zinc-300 text-zinc-600' : 'bg-emerald-600 text-white'}`}>
+        <div className={`rounded-2xl p-5 shadow-sm ${locked ? 'bg-line text-slate' : 'bg-emerald-600 text-white'}`}>
           <div className="flex items-center justify-between gap-3 mb-1">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.15em] uppercase opacity-80">
               {locked && <Lock size={12} strokeWidth={2.5} />}
@@ -184,7 +184,7 @@ function UnitSection({ unit, order, lessons, locked }) {
           {total > 0 && (
             <div className={`h-1.5 rounded-full mt-3 overflow-hidden ${locked ? 'bg-zinc-400/40' : 'bg-white/20'}`}>
               <div
-                className={`h-full transition-all duration-500 rounded-full ${locked ? 'bg-zinc-500' : 'bg-white'}`}
+                className={`h-full transition-all duration-500 rounded-full ${locked ? 'bg-zinc-500' : 'bg-surface'}`}
                 style={{ width: `${(completedCount / total) * 100}%` }}
               />
             </div>
@@ -200,7 +200,7 @@ function UnitSection({ unit, order, lessons, locked }) {
             <UnitPathSkeleton lessonCount={6} />
           </div>
         ) : list.length === 0 ? (
-          <div className="text-zinc-400 text-sm py-8">{t('auto.no_lessons_yet')}</div>
+          <div className="text-mute text-sm py-8">{t('auto.no_lessons_yet')}</div>
         ) : (
           list.map((lesson, i) => (
             <LessonNode
@@ -237,7 +237,7 @@ function LessonNode({ lesson, index, total, isCurrent, isLast }) {
     ? 'bg-emerald-500 border-b-[5px] border-emerald-700 text-white hover:bg-emerald-600'
     : isCurrent
     ? 'bg-emerald-600 border-b-[5px] border-emerald-800 text-white hover:bg-emerald-700'
-    : 'bg-zinc-200 border-b-[5px] border-zinc-300 text-zinc-400 cursor-not-allowed';
+    : 'bg-line border-b-[5px] border-line text-mute cursor-not-allowed';
 
   const handleClick = () => {
     if (locked) return;
@@ -252,7 +252,7 @@ function LessonNode({ lesson, index, total, isCurrent, isLast }) {
       {/* "START" bubble for current */}
       {isCurrent && (
         <div className="absolute -top-10 z-10 animate-bounce">
-          <div className="relative bg-white border-2 border-emerald-200 text-emerald-700 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1.5 rounded-xl shadow-sm">{t('auto.start')}<div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rotate-45 bg-white border-r-2 border-b-2 border-emerald-200" />
+          <div className="relative bg-surface border-2 border-emerald-200 text-emerald-700 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1.5 rounded-xl shadow-sm">{t('auto.start')}<div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rotate-45 bg-surface border-r-2 border-b-2 border-emerald-200" />
           </div>
         </div>
       )}
@@ -274,14 +274,14 @@ function LessonNode({ lesson, index, total, isCurrent, isLast }) {
       <div
         dir="auto"
         className={`mt-2 text-center text-[11px] font-medium max-w-[130px] truncate ${
-          locked ? 'text-zinc-400' : 'text-zinc-600'
+          locked ? 'text-mute' : 'text-slate'
         }`}
       >
         {lesson.title}
       </div>
 
       {lesson.title_target && lesson.title_target !== lesson.title && (
-        <div dir="auto" className="mt-0.5 max-w-[150px] text-center text-[10px] text-zinc-500">{lesson.title_target}</div>
+        <div dir="auto" className="mt-0.5 max-w-[150px] text-center text-[10px] text-slate">{lesson.title_target}</div>
       )}
 
       {/* XP hint for current */}

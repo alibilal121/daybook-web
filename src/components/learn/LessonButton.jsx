@@ -55,7 +55,7 @@ export function LessonButton({
         {current ? (
           <div className="relative h-[102px] w-[102px]">
             {/* "START" tooltip */}
-            <div className="absolute -top-6 left-2.5 z-10 animate-bounce rounded-xl border-2 border-line bg-white px-3 py-2 text-xs font-extrabold uppercase tracking-wide text-green-500">{t('auto.start')}<div
+            <div className="absolute -top-6 left-2.5 z-10 animate-bounce rounded-xl border-2 border-line bg-surface px-3 py-2 text-xs font-extrabold uppercase tracking-wide text-green-500">{t('auto.start')}<div
                 className="absolute -bottom-2 left-1/2 h-0 w-0 -translate-x-1/2 transform border-x-8 border-t-8 border-x-transparent border-t-white"
                 aria-hidden
               />
@@ -88,7 +88,7 @@ export function LessonButton({
               className={cn(
                 'h-10 w-10',
                 locked
-                  ? 'fill-neutral-300 stroke-neutral-400 text-neutral-400'
+                  ? 'fill-neutral-300 stroke-neutral-400 text-mute'
                   : isCompleted
                   ? 'fill-none stroke-[4] text-green-500'
                   : 'fill-yellow-500 text-yellow-500'

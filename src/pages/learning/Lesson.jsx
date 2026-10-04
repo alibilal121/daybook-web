@@ -550,7 +550,7 @@ function LessonPlayer() {
   // ── Loading ──────────────────────────────
   if (loading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="min-h-screen bg-surface flex items-center justify-center">
         <div className="w-8 h-8 border-4 border-line border-t-emerald-500 rounded-full animate-spin" />
       </div>
     );
@@ -592,7 +592,7 @@ function LessonPlayer() {
 
           {/* Timer card (always shown when hearts regen) */}
           {waiting && (
-            <div className="mb-8 rounded-2xl border-2 border-line bg-white px-5 py-4">
+            <div className="mb-8 rounded-2xl border-2 border-line bg-surface px-5 py-4">
               <div className="text-xs font-extrabold uppercase tracking-widest text-slate">
                 Next heart in
               </div>
@@ -626,7 +626,7 @@ function LessonPlayer() {
 
             <button
               onClick={() => nav(-1)}
-              className="w-full h-14 rounded-2xl bg-white border-2 border-line text-slate
+              className="w-full h-14 rounded-2xl bg-surface border-2 border-line text-slate
                          text-base font-extrabold uppercase tracking-wide
                          shadow-[0_4px_0_0_rgba(0,0,0,0.08)]
                          hover:bg-paper active:translate-y-[4px] active:shadow-none transition"
@@ -656,7 +656,7 @@ function LessonPlayer() {
           <button
             onClick={() => setWatchingVideo(false)}
             className="w-9 h-9 lg:w-10 lg:h-10 rounded-full flex items-center justify-center
-                       text-slate hover:bg-white active:scale-95 transition text-xl font-bold"
+                       text-slate hover:bg-surface active:scale-95 transition text-xl font-bold"
             aria-label={t('lesson.closeVideo')}
           >
             ✕
@@ -699,7 +699,7 @@ function LessonPlayer() {
             </button>
             <button
               onClick={() => setWatchingVideo(false)}
-              className="h-14 rounded-2xl bg-white border-2 border-line text-slate text-base font-extrabold
+              className="h-14 rounded-2xl bg-surface border-2 border-line text-slate text-base font-extrabold
                          uppercase tracking-wide shadow-[0_4px_0_0_rgba(0,0,0,0.08)]
                          hover:bg-paper active:translate-y-[4px] active:shadow-none transition"
             >{t('auto.skip_video')}</button>
@@ -755,7 +755,7 @@ function LessonPlayer() {
           <button
             onClick={() => nav(-1)}
             className={nextLesson
-              ? 'w-full h-12 rounded-2xl border-2 border-line bg-white text-ink text-sm font-extrabold uppercase tracking-wide hover:bg-zinc-50 transition'
+              ? 'w-full h-12 rounded-2xl border-2 border-line bg-surface text-ink text-sm font-extrabold uppercase tracking-wide hover:bg-paper transition'
               : `w-full h-14 rounded-2xl bg-emerald-600 text-white text-base font-extrabold
                  uppercase tracking-wide shadow-[0_4px_0_0_#047857]
                  hover:bg-emerald-700 active:translate-y-[4px] active:shadow-none transition`}
@@ -768,7 +768,7 @@ function LessonPlayer() {
   // ── No exercises ─────────────────────────
   if (!ex) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center px-6">
+      <div className="min-h-screen bg-surface flex items-center justify-center px-6">
         <div className="text-center">
           <div className="text-6xl mb-4">📭</div>
           <p className="text-lg font-extrabold text-ink mb-6">{t('auto.no_exercises_in_this_lesson')}</p>
@@ -787,7 +787,7 @@ function LessonPlayer() {
   const percentage = ((idx + (status === 'correct' ? 1 : 0)) / totalEx) * 100;
 
   return (
-    <div className="min-h-screen bg-white pb-[180px] sm:pb-[140px]">
+    <div className="min-h-screen bg-surface pb-[180px] sm:pb-[140px]">
       <LessonHeader
         hearts={hearts}
         percentage={percentage}
@@ -959,7 +959,7 @@ function StatCard({ label, value, color }) {
     <div
       className={
         'rounded-2xl border-2 p-4 ' +
-        (isAmber ? 'bg-amber-50 border-amber-200' : 'bg-white border-line')
+        (isAmber ? 'bg-amber-50 border-amber-200' : 'bg-surface border-line')
       }
     >
       <div className={'text-2xl font-extrabold ' + (isAmber ? 'text-amber-600' : 'text-ink')}>

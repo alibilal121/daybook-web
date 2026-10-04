@@ -67,7 +67,7 @@ export function SpeakExercise({ target, lang = 'zh-CN', pinyin, onComplete, onSk
         <button
           type="button"
           onClick={onSkip}
-          className="h-12 px-6 rounded-2xl border-2 border-line bg-white font-extrabold uppercase tracking-wide text-slate hover:bg-zinc-50"
+          className="h-12 px-6 rounded-2xl border-2 border-line bg-surface font-extrabold uppercase tracking-wide text-slate hover:bg-paper"
         >
           {t('lesson.speakSkip', "Can't speak now — skip")}
         </button>

@@ -65,14 +65,14 @@ export default function Vocabulary() {
             <div className="relative">
               <Search
                 size={16}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none"
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-mute pointer-events-none"
               />
               <input
                 type="text"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder={t('auto.search_words_or_translations')}
-                className="w-full h-11 pl-10 pr-4 rounded-lg border border-zinc-200 bg-white text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                className="w-full h-11 pl-10 pr-4 rounded-lg border border-line bg-surface text-sm text-ink placeholder:text-mute focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
               />
             </div>
           )}
@@ -83,14 +83,14 @@ export default function Vocabulary() {
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {[1,2,3,4].map(i => (
-                <div key={i} className="h-28 bg-white rounded-xl border border-zinc-200 animate-pulse" />
+                <div key={i} className="h-28 bg-surface rounded-xl border border-line animate-pulse" />
               ))}
             </div>
           ) : words.length === 0 ? (
-            <div className="bg-white rounded-xl border border-zinc-200 px-6 py-16 text-center">
+            <div className="bg-surface rounded-xl border border-line px-6 py-16 text-center">
               <BookMarked size={48} className="text-zinc-200 mx-auto mb-4" />
-              <div className="text-base font-semibold text-zinc-900 mb-1">{t('auto.no_words_yet')}</div>
-              <div className="text-sm text-zinc-500 mb-5">{t('auto.start_a_course_to_build_your_vocabulary')}</div>
+              <div className="text-base font-semibold text-ink mb-1">{t('auto.no_words_yet')}</div>
+              <div className="text-sm text-slate mb-5">{t('auto.start_a_course_to_build_your_vocabulary')}</div>
               <button
                 onClick={() => nav('/learn')}
                 className="inline-flex items-center gap-2 px-4 h-10 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700"
@@ -98,7 +98,7 @@ export default function Vocabulary() {
             </div>
           ) : filtered.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-sm text-zinc-500">No words match "{search}"</p>
+              <p className="text-sm text-slate">No words match "{search}"</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -117,9 +117,9 @@ export default function Vocabulary() {
 function WordCard({ word, onSpeak, canSpeak }) {
   const { t, learningLang } = useLocale();
   return (
-    <div className="group bg-white rounded-xl border border-zinc-200 p-5 hover:border-zinc-300 hover:shadow-sm transition-all flex flex-col">
+    <div className="group bg-surface rounded-xl border border-line p-5 hover:border-line hover:shadow-sm transition-all flex flex-col">
       <div className="flex items-start justify-between gap-3 mb-2">
-        <div dir="auto" className="text-2xl font-semibold tracking-tight text-zinc-900">
+        <div dir="auto" className="text-2xl font-semibold tracking-tight text-ink">
           {word.word}
         </div>
         <button
@@ -136,17 +136,17 @@ function WordCard({ word, onSpeak, canSpeak }) {
       </div>
 
       {word.pronunciation && (
-        <div className="text-xs text-zinc-500 font-medium mb-2">
+        <div className="text-xs text-slate font-medium mb-2">
           {word.pronunciation}
         </div>
       )}
 
-      <div dir="auto" className="text-sm text-zinc-700 font-medium flex-1">
+      <div dir="auto" className="text-sm text-ink font-medium flex-1">
         {word.translation}
       </div>
 
       {word.example_sentence && (
-        <div dir="auto" className="text-xs text-zinc-500 italic mt-3 pt-3 border-t border-zinc-100">
+        <div dir="auto" className="text-xs text-slate italic mt-3 pt-3 border-t border-line">
           {word.example_sentence}
         </div>
       )}

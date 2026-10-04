@@ -120,7 +120,7 @@ export default function MockExamRunner() {
   return (
     <div className="max-w-2xl mx-auto p-6 pb-32" dir={rtl ? 'rtl' : 'ltr'}>
       {/* Sticky header with timer */}
-      <div className="sticky top-0 z-20 bg-white rounded-2xl border-2 border-line p-4 mb-6 flex items-center gap-4">
+      <div className="sticky top-0 z-20 bg-surface rounded-2xl border-2 border-line p-4 mb-6 flex items-center gap-4">
         <button
           onClick={() => { if (confirm('Leave the exam? Progress is saved.')) nav('/school/mock-exams'); }}
           className="text-slate hover:text-slate-900 text-2xl"
@@ -149,7 +149,7 @@ export default function MockExamRunner() {
                   ? 'bg-emerald-600 text-white ring-2 ring-emerald-300'
                   : ans
                     ? 'bg-emerald-100 text-emerald-800'
-                    : 'bg-zinc-100 text-slate-600 hover:bg-zinc-200'
+                    : 'bg-raised text-slate-600 hover:bg-line'
               }`}
             >
               {i + 1}
@@ -159,7 +159,7 @@ export default function MockExamRunner() {
       </div>
 
       {/* Question */}
-      <div className="bg-white rounded-2xl border border-line p-6 mb-4">
+      <div className="bg-surface rounded-2xl border border-line p-6 mb-4">
         <div className="mb-4 text-xs font-bold text-slate-400 uppercase tracking-wide">
           Question {index + 1} of {attempt.items.length}
         </div>
@@ -178,12 +178,12 @@ export default function MockExamRunner() {
       </div>
 
       {/* Prev / Next / Submit */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t-2 border-line p-4 z-10">
+      <div className="fixed bottom-0 left-0 right-0 bg-surface border-t-2 border-line p-4 z-10">
         <div className="max-w-2xl mx-auto flex gap-3">
           <button
             onClick={() => setIndex(i => Math.max(0, i - 1))}
             disabled={index === 0}
-            className="h-12 px-6 rounded-xl border-2 border-line font-bold text-ink disabled:opacity-30 hover:bg-zinc-50"
+            className="h-12 px-6 rounded-xl border-2 border-line font-bold text-ink disabled:opacity-30 hover:bg-paper"
           >
             ← Prev
           </button>

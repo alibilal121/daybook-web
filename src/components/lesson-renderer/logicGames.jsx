@@ -60,14 +60,14 @@ export const SortOrderBlock = makeGame(function SortOrder({ props, onAnswer, loc
       footer={!locked && !result && (
         <>
           <PrimaryBtn theme={theme} onClick={check}>{t('lesson.checkOrder')}</PrimaryBtn>
-          <span className="text-sm text-zinc-500">{t('lesson.dragToReorder')}</span>
+          <span className="text-sm text-slate">{t('lesson.dragToReorder')}</span>
         </>
       )}>
-      {props.instruction && <p className="mb-3 text-sm text-zinc-600" dir="auto">{props.instruction}</p>}
+      {props.instruction && <p className="mb-3 text-sm text-slate" dir="auto">{props.instruction}</p>}
       <ul className="space-y-2">
         {items.map((it, i) => {
           const cls = !result
-            ? 'border-zinc-200 bg-white'
+            ? 'border-line bg-surface'
             : rightPlace(it, i)
               ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
               : 'border-rose-500 bg-rose-50 text-rose-900';
@@ -77,9 +77,9 @@ export const SortOrderBlock = makeGame(function SortOrder({ props, onAnswer, loc
               onDragOver={onDragOver}
               onDrop={(e) => onDrop(e, i)}
               className={`flex items-center gap-3 rounded-xl border-2 px-3 py-2.5 cursor-grab active:cursor-grabbing ${cls}`}>
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-zinc-100 text-sm font-bold tabular-nums text-zinc-700">{i + 1}</span>
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-raised text-sm font-bold tabular-nums text-ink">{i + 1}</span>
               <span className="flex-1 text-base font-medium" dir="auto">{it.text}</span>
-              <svg viewBox="0 0 24 24" width="18" height="18" className="text-zinc-300" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" className="text-mute" aria-hidden="true">
                 <circle cx="9" cy="6" r="1.5" fill="currentColor" /><circle cx="15" cy="6" r="1.5" fill="currentColor" />
                 <circle cx="9" cy="12" r="1.5" fill="currentColor" /><circle cx="15" cy="12" r="1.5" fill="currentColor" />
                 <circle cx="9" cy="18" r="1.5" fill="currentColor" /><circle cx="15" cy="18" r="1.5" fill="currentColor" />
@@ -139,11 +139,11 @@ export const CategorizeBlock = makeGame(function Categorize({ props, onAnswer, l
       footer={!locked && !result && (
         <>
           <PrimaryBtn theme={theme} disabled={!allPlaced} onClick={check}>{t('lesson.checkAnswers')}</PrimaryBtn>
-          <span className="text-sm text-zinc-500">{t('lesson.dragToGroup')}</span>
+          <span className="text-sm text-slate">{t('lesson.dragToGroup')}</span>
         </>
       )}>
       {dd.ghost}
-      <div className="mb-4 flex flex-wrap gap-2 rounded-xl border-2 border-dashed border-zinc-200 bg-zinc-50 p-3 min-h-[3rem]" data-drop="bank" dir="auto">
+      <div className="mb-4 flex flex-wrap gap-2 rounded-xl border-2 border-dashed border-line bg-paper p-3 min-h-[3rem]" data-drop="bank" dir="auto">
         {bankItems.map(it => {
           const hot = active === it.id || dd.over === 'bank';
           return (
@@ -155,7 +155,7 @@ export const CategorizeBlock = makeGame(function Categorize({ props, onAnswer, l
             </Tile>
           );
         })}
-        {bankItems.length === 0 && <span className="px-2 text-sm text-zinc-400">All items placed ✓</span>}
+        {bankItems.length === 0 && <span className="px-2 text-sm text-mute">All items placed ✓</span>}
       </div>
       <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${Math.min(groups.length, 3)}, minmax(0, 1fr))` }}>
         {groups.map((g, gi) => {
@@ -176,7 +176,7 @@ export const CategorizeBlock = makeGame(function Categorize({ props, onAnswer, l
                 {inGroup.map(it => {
                   const good = !result ? null : (it.group === gi);
                   const cls = !result
-                    ? 'border-zinc-200 bg-white'
+                    ? 'border-line bg-surface'
                     : good
                       ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
                       : 'border-rose-500 bg-rose-50 text-rose-900';
@@ -190,7 +190,7 @@ export const CategorizeBlock = makeGame(function Categorize({ props, onAnswer, l
                     </li>
                   );
                 })}
-                {inGroup.length === 0 && <li className="px-2 text-xs text-zinc-400">{t('lesson.dropHere')}</li>}
+                {inGroup.length === 0 && <li className="px-2 text-xs text-mute">{t('lesson.dropHere')}</li>}
               </ul>
             </div>
           );
@@ -232,16 +232,16 @@ export const OddOneOutBlock = makeGame(function OddOneOut({ props, onAnswer, loc
   };
 
   const cls = (i) => {
-    if (picked == null) return 'border-zinc-200 bg-white hover:border-zinc-300';
+    if (picked == null) return 'border-line bg-surface hover:border-line';
     if (isOdd(i)) return 'border-emerald-500 bg-emerald-50 text-emerald-900 ring-4 ring-emerald-200';
     if (picked === i) return 'border-rose-500 bg-rose-50 text-rose-900';
-    return 'opacity-40 border-zinc-200';
+    return 'opacity-40 border-line';
   };
 
   return (
     <GameShell type={type} title={props.title} result={result} onRetry={replay}
       stats={<><Stat label={t('game.round')}>{ri + 1}/{rounds.length}</Stat><Stat label={t('game.score')}>★ {score}</Stat></>}>
-      <p className="mb-4 text-center text-base text-zinc-600" dir="auto">Tap the one that doesn't belong.</p>
+      <p className="mb-4 text-center text-base text-slate" dir="auto">Tap the one that doesn't belong.</p>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-2">
         {ordered.map((o, i) => (
           <button key={i} type="button" disabled={locked || !!result || picked != null} onClick={() => choose(i)}
@@ -252,7 +252,7 @@ export const OddOneOutBlock = makeGame(function OddOneOut({ props, onAnswer, loc
         ))}
       </div>
       {picked != null && cur.why && (
-        <p className="gb-pop mt-4 rounded-xl bg-zinc-50 p-4 text-sm text-zinc-700" dir="auto">
+        <p className="gb-pop mt-4 rounded-xl bg-paper p-4 text-sm text-ink" dir="auto">
           <strong>Why:</strong> {cur.why}
         </p>
       )}
@@ -325,17 +325,17 @@ export const MemoryBlock = makeGame(function Memory({ props, onAnswer, locked, r
               aria-label={up ? c.text : 'Hidden card'}>
               <span className={`gb-card absolute inset-0 ${up ? 'is-open' : ''}`}>
                 {/* back (face down) */}
-                <span className="gb-face absolute inset-0 grid place-items-center rounded-xl border-2 border-zinc-300 bg-gradient-to-br from-zinc-100 to-zinc-200">
-                  <svg viewBox="0 0 24 24" width="32" height="32" className="text-zinc-400" aria-hidden="true">
+                <span className="gb-face absolute inset-0 grid place-items-center rounded-xl border-2 border-line bg-gradient-to-br from-zinc-100 to-zinc-200">
+                  <svg viewBox="0 0 24 24" width="32" height="32" className="text-mute" aria-hidden="true">
                     <path fill="currentColor" d="M12 2 3 7v10l9 5 9-5V7z" opacity=".3" />
                     <path fill="currentColor" d="M12 7 7 10v4l5 3 5-3v-4z" />
                   </svg>
                 </span>
                 {/* front (face up) */}
-                <span className="gb-face gb-face-front grid place-items-center rounded-xl border-2 border-sky-500 bg-white p-2 text-center">
+                <span className="gb-face gb-face-front grid place-items-center rounded-xl border-2 border-sky-500 bg-surface p-2 text-center">
                   {isImageUrl(c.text)
                     ? <img src={c.text} alt="" className="max-h-full max-w-full object-contain" draggable={false} />
-                    : <span className="text-sm font-semibold text-zinc-800" dir="auto">{c.text}</span>}
+                    : <span className="text-sm font-semibold text-ink" dir="auto">{c.text}</span>}
                 </span>
               </span>
             </button>

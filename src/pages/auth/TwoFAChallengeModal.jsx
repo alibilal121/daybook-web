@@ -44,19 +44,19 @@ export default function TwoFAChallengeModal({ open, tempToken, username, onVerif
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-zinc-900/60 p-4">
-      <div className="w-full max-w-sm rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl">
+      <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 shadow-xl">
         <div className="mb-5 text-center">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50">
             <ShieldCheck className="h-6 w-6 text-emerald-700" strokeWidth={2} />
           </div>
-          <h2 className="text-lg font-semibold text-zinc-900">Two-factor verification</h2>
-          <p className="mt-1 text-xs text-zinc-500">
+          <h2 className="text-lg font-semibold text-ink">Two-factor verification</h2>
+          <p className="mt-1 text-xs text-slate">
             {useBackup
               ? 'Enter one of your backup codes'
               : `Enter the 6-digit code from your authenticator app`}
           </p>
           {username && (
-            <p className="mt-2 text-xs text-zinc-400">Signed in as {username}</p>
+            <p className="mt-2 text-xs text-mute">Signed in as {username}</p>
           )}
         </div>
 
@@ -68,9 +68,9 @@ export default function TwoFAChallengeModal({ open, tempToken, username, onVerif
             onChange={(e) => setCode(e.target.value.replace(/\s/g, '').slice(0, useBackup ? 12 : 6))}
             placeholder={useBackup ? 'BACKUP CODE' : '000000'}
             maxLength={useBackup ? 12 : 6}
-            className={`w-full rounded-lg border border-zinc-200 bg-white px-4 py-3 text-center ${
+            className={`w-full rounded-lg border border-line bg-surface px-4 py-3 text-center ${
               useBackup ? 'text-base font-mono uppercase tracking-widest' : 'text-2xl font-mono tracking-widest'
-            } text-zinc-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20`}
+            } text-ink focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20`}
           />
 
           <button
@@ -94,7 +94,7 @@ export default function TwoFAChallengeModal({ open, tempToken, username, onVerif
             <button
               type="button"
               onClick={onCancel}
-              className="cursor-pointer font-medium text-zinc-500 hover:text-zinc-700"
+              className="cursor-pointer font-medium text-slate hover:text-ink"
             >
               Cancel
             </button>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  Search, ChevronRight, ChevronsLeft, Menu, Bookmark, FileText, Sun, Moon,
+  Search, ChevronRight, ChevronsLeft, Menu, Leaf, FileText, Sun, Moon,
 } from 'lucide-react';
 
 /* ── project wiring — keep your own paths if these differ ────────── */
@@ -14,8 +14,8 @@ import {
   NAV_SECTIONS, isActiveItem, loadOpenGroups, saveOpenGroups, pickTitle,
 } from './navModel';
 
-const W_EXPANDED = 244;
-const W_RAIL = 76;
+const W_EXPANDED = 264;
+const W_RAIL = 80;
 
 /** Your `t()` returns the key itself when a string is missing, so fall
  *  back to the English label rather than printing `page.vocabulary`. */
@@ -64,7 +64,7 @@ function NavRow({ item, active, unread, nested = false }) {
         to={item.to}
         aria-current={active ? 'page' : undefined}
         className={[
-          'group relative flex items-center gap-2.5 rounded-xl py-[7px] transition-colors duration-150',
+          'calm-nav-row group relative flex items-center gap-2.5 rounded-xl py-[7px] transition-colors duration-150',
           nested ? 'ps-3 pe-2.5' : 'px-2.5',
           active
             ? 'bg-pine/[0.09] text-ink font-bold'
@@ -99,7 +99,7 @@ function Group({ section, open, onToggle, loc, unread }) {
         onClick={onToggle}
         aria-expanded={open}
         className={[
-          'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-[7px] text-start transition-colors duration-150',
+          'calm-nav-group flex w-full items-center gap-2.5 rounded-xl px-2.5 py-[7px] text-start transition-colors duration-150',
           holdsActive && !open ? 'text-ink' : 'text-slate hover:text-ink',
           'hover:bg-raised',
         ].join(' ')}
@@ -302,17 +302,17 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
   return (
     <aside
       style={{ width: expanded ? W_EXPANDED : W_RAIL }}
-      className="flex shrink-0 flex-col border-e border-line bg-surface transition-[width] duration-200 ease-out"
+      className="calm-sidebar flex shrink-0 flex-col border-e border-line bg-surface transition-[width] duration-200 ease-out"
     >
       {/* ── Brand ── */}
-      <div className={`flex h-16 shrink-0 items-center gap-2 border-b border-line ${expanded ? 'px-3' : 'px-2'}`}>
+      <div className={`calm-sidebar-brand flex h-16 shrink-0 items-center gap-2 border-b border-line ${expanded ? 'px-3' : 'px-2'}`}>
         {expanded ? (
           <>
             <Link to="/" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-1 py-1 hover:bg-raised">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[11px] bg-pine">
-                <Bookmark size={15} strokeWidth={0} className="fill-surface" />
+              <span className="calm-brand-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-[11px] bg-pine">
+                <Leaf size={19} strokeWidth={1.6} aria-hidden="true" />
               </span>
-              <span className="truncate text-[15px] font-extrabold tracking-tight text-ink">
+              <span className="calm-sidebar-brand-name truncate text-[15px] font-extrabold tracking-tight text-ink">
                 {label('auto.daybook', 'Daybook')}
               </span>
             </Link>
@@ -343,7 +343,7 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
           <button
             type="button"
             onClick={onOpenSearch}
-            className="flex w-full items-center gap-2 rounded-xl border border-line bg-raised px-2.5 py-2 text-slate transition-colors hover:border-pine/40 hover:text-ink"
+            className="calm-sidebar-search flex w-full items-center gap-2 rounded-xl border border-line bg-raised px-2.5 py-2 text-slate transition-colors hover:border-pine/40 hover:text-ink"
           >
             <Search size={15} strokeWidth={2} className="shrink-0 text-mute" />
             <span className="flex-1 truncate text-start text-sm font-semibold">
@@ -410,7 +410,7 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
                           to={'/legal/' + p.slug}
                           aria-current={active ? 'page' : undefined}
                           className={[
-                            'group relative flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-colors',
+                            'calm-nav-row group relative flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-colors',
                             active ? 'text-ink' : 'text-mute hover:bg-raised hover:text-slate',
                           ].join(' ')}
                         >
@@ -465,7 +465,7 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
       </nav>
 
       {/* ── Appearance ── */}
-      <div className={`shrink-0 border-t border-line py-3 ${expanded ? 'px-3' : 'px-2'}`}>
+      <div className={`calm-sidebar-footer shrink-0 border-t border-line py-3 ${expanded ? 'px-3' : 'px-2'}`}>
         <ThemeToggle expanded={expanded} />
       </div>
     </aside>

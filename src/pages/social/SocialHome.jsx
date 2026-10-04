@@ -98,7 +98,7 @@ export default function SocialHome() {
               to="/social/friends"
               className="flex items-center gap-4 bg-amber-50 border border-amber-200 rounded-xl p-5 hover:bg-amber-100 transition"
             >
-              <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-lg bg-surface flex items-center justify-center shrink-0">
                 <UserPlus size={20} className="text-amber-600" />
               </div>
               <div className="flex-1 min-w-0">
@@ -119,14 +119,14 @@ export default function SocialHome() {
 
 function StatCard({ icon, label, value, badge }) {
   return (
-    <div className="bg-white rounded-xl border border-zinc-200 p-4 relative">
+    <div className="bg-surface rounded-xl border border-line p-4 relative">
       <div className="flex items-center gap-1.5">
         {icon}
-        <span className="text-[11px] font-medium tracking-wide uppercase text-zinc-400">
+        <span className="text-[11px] font-medium tracking-wide uppercase text-mute">
           {label}
         </span>
       </div>
-      <div className="text-xl font-semibold tracking-tight text-zinc-900 mt-2 tabular-nums">
+      <div className="text-xl font-semibold tracking-tight text-ink mt-2 tabular-nums">
         {value}
       </div>
       {badge && (
@@ -140,20 +140,20 @@ function NavCard({ to, icon, iconBg, title, subtitle }) {
   return (
     <Link
       to={to}
-      className="group bg-white rounded-xl border border-zinc-200 p-5 hover:border-zinc-300 hover:shadow-sm transition-all flex items-center gap-4"
+      className="group bg-surface rounded-xl border border-line p-5 hover:border-line hover:shadow-sm transition-all flex items-center gap-4"
     >
       <div className={`w-11 h-11 rounded-xl ${iconBg} flex items-center justify-center shrink-0`}>
         {icon}
       </div>
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-semibold tracking-tight text-zinc-900">
+        <div className="text-sm font-semibold tracking-tight text-ink">
           {title}
         </div>
-        <div className="text-xs text-zinc-500 truncate mt-0.5">{subtitle}</div>
+        <div className="text-xs text-slate truncate mt-0.5">{subtitle}</div>
       </div>
       <ChevronRight
         size={18}
-        className="text-zinc-300 group-hover:text-zinc-500 group-hover:translate-x-0.5 transition-all shrink-0"
+        className="text-mute group-hover:text-slate group-hover:translate-x-0.5 transition-all shrink-0"
       />
     </Link>
   );

@@ -123,7 +123,7 @@ export default function AppBar({ compact = false, onOpenMenu, onOpenSearch } = {
   const title = customTitle || fallback;
 
   return (
-    <header className="z-30 h-14 shrink-0 border-b border-line bg-surface md:h-16">
+    <header className="calm-appbar z-30 h-14 shrink-0 border-b border-line bg-surface md:h-16">
       <div className="flex h-full items-center justify-between gap-3 px-3 md:px-7">
 
         {/* Left — where you are */}

@@ -54,7 +54,7 @@ function StatPill({ icon, label, value, accent, progress }) {
         {value}
       </div>
       {typeof progress === 'number' && (
-        <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-zinc-100">
+        <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-raised">
           <div
             className="h-full rounded-full bg-amber-500 transition-[width] duration-500"
             style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
@@ -192,10 +192,10 @@ export default function Courses() {
           </div>
 
           {filtered.length === 0 ? (
-            <div className="bg-white rounded-xl border border-zinc-200 px-6 py-16 text-center max-w-lg mx-auto">
+            <div className="bg-surface rounded-xl border border-line px-6 py-16 text-center max-w-lg mx-auto">
               <GraduationCap size={48} className="text-zinc-200 mx-auto mb-4" />
-              <div className="text-base font-semibold text-zinc-900 mb-1">{t('auto.no_courses_available')}</div>
-              <div className="text-sm text-zinc-500">
+              <div className="text-base font-semibold text-ink mb-1">{t('auto.no_courses_available')}</div>
+              <div className="text-sm text-slate">
                 {learningLang ? t('learn.comingSoon', { lang: learningLang }) : t('learn.checkBackSoon')}
               </div>
             </div>
@@ -217,34 +217,34 @@ function CourseCard({ course }) {
   return (
     <Link
       to={`/learn/${course.id}`}
-      className="group bg-white rounded-xl border border-zinc-200 p-5 hover:border-zinc-300 hover:shadow-sm transition-all flex flex-col"
+      className="group bg-surface rounded-xl border border-line p-5 hover:border-line hover:shadow-sm transition-all flex flex-col"
     >
       <div className="flex items-start gap-3 mb-4">
         <div className="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-2xl shrink-0">
           {course.icon || '📘'}
         </div>
         <div className="flex-1 min-w-0">
-          <div className="text-base font-semibold tracking-tight text-zinc-900 truncate">
+          <div className="text-base font-semibold tracking-tight text-ink truncate">
             {course.name}
           </div>
-          <div className="text-xs text-zinc-500 font-medium mt-0.5">
+          <div className="text-xs text-slate font-medium mt-0.5">
             {course.language} · {course.level}
           </div>
         </div>
       </div>
       {course.description && (
-        <p className="text-sm text-zinc-500 line-clamp-2 mb-4 flex-1">
+        <p className="text-sm text-slate line-clamp-2 mb-4 flex-1">
           {course.description}
         </p>
       )}
-      <div className="flex items-center justify-between pt-3 border-t border-zinc-100">
-        <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-500">
+      <div className="flex items-center justify-between pt-3 border-t border-line">
+        <div className="flex items-center gap-1.5 text-xs font-medium text-slate">
           <BookOpen size={13} strokeWidth={1.75} />
           {t('learn.unitsCount', { n: course.units_count || 0 })}
         </div>
         <ChevronRight
           size={16}
-          className="text-zinc-300 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all"
+          className="text-mute group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all"
         />
       </div>
     </Link>

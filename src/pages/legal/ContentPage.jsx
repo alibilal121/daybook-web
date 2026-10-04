@@ -40,7 +40,7 @@ export default function ContentPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-3xl px-6 py-16 text-zinc-500" dir={wrapDir}>
+      <div className="mx-auto max-w-3xl px-6 py-16 text-slate" dir={wrapDir}>
         {isAr ? 'جارٍ التحميل…' : 'Loading…'}
       </div>
     );
@@ -49,10 +49,10 @@ export default function ContentPage() {
   if (err === 'notfound') {
     return (
       <div className="mx-auto max-w-3xl px-6 py-16" dir={wrapDir}>
-        <h1 className="text-2xl font-semibold text-zinc-900">
+        <h1 className="text-2xl font-semibold text-ink">
           {isAr ? 'الصفحة غير موجودة' : 'Page not found'}
         </h1>
-        <p className="mt-2 text-sm text-zinc-600">
+        <p className="mt-2 text-sm text-slate">
           {isAr ? 'لم نتمكن من العثور على الصفحة المطلوبة.' : "We couldn't find that page."}
         </p>
         <Link to="/" className="mt-6 inline-block text-sm font-medium text-emerald-700 hover:underline">
@@ -65,10 +65,10 @@ export default function ContentPage() {
   if (err || !page) {
     return (
       <div className="mx-auto max-w-3xl px-6 py-16" dir={wrapDir}>
-        <h1 className="text-2xl font-semibold text-zinc-900">
+        <h1 className="text-2xl font-semibold text-ink">
           {isAr ? 'حدث خطأ' : 'Something went wrong'}
         </h1>
-        <p className="mt-2 text-sm text-zinc-600">
+        <p className="mt-2 text-sm text-slate">
           {isAr ? 'تعذّر تحميل الصفحة. حاول مرة أخرى.' : 'Could not load the page. Try again.'}
         </p>
       </div>
@@ -82,18 +82,18 @@ export default function ContentPage() {
     <article className="mx-auto max-w-3xl px-6 py-12" dir={wrapDir}>
       <Link
         to="/"
-        className="mb-6 inline-block text-xs font-medium text-zinc-500 hover:text-emerald-700"
+        className="mb-6 inline-block text-xs font-medium text-slate hover:text-emerald-700"
       >
         {isAr ? '← الرئيسية' : '← Home'}
       </Link>
       <h1 className={
-        'text-3xl font-semibold tracking-tight text-zinc-900 ' +
+        'text-3xl font-semibold tracking-tight text-ink ' +
         (isAr ? 'text-right' : 'text-left')
       }>
         {title}
       </h1>
       {page.updated_at && (
-        <p className={'mt-2 text-xs text-zinc-500 ' + (isAr ? 'text-right' : 'text-left')}>
+        <p className={'mt-2 text-xs text-slate ' + (isAr ? 'text-right' : 'text-left')}>
           {isAr
             ? `آخر تحديث: ${new Date(page.updated_at).toLocaleDateString('ar')}`
             : `Last updated: ${new Date(page.updated_at).toLocaleDateString()}`}

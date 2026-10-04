@@ -26,7 +26,7 @@ export default function SkillDetail() {
   const state = mastery?.state || 'unseen';
 
   const stateColors = {
-    unseen: 'bg-zinc-100 text-zinc-700',
+    unseen: 'bg-raised text-ink',
     learning: 'bg-amber-100 text-amber-800',
     practiced: 'bg-sky-100 text-sky-800',
     mastered: 'bg-emerald-100 text-emerald-800',
@@ -48,13 +48,13 @@ export default function SkillDetail() {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-line p-6 mb-6">
+      <div className="bg-surface rounded-2xl border border-line p-6 mb-6">
         <div className="text-xs font-bold text-slate uppercase tracking-wide mb-3">{t('school.mastery')}</div>
         <div className="flex items-end gap-4 mb-3">
           <div className="text-5xl font-extrabold text-ink tabular-nums">{score}%</div>
           <div className="text-sm text-slate pb-2">{stats.correct} / {stats.attempts} correct</div>
         </div>
-        <div className="h-3 rounded-full bg-zinc-100 overflow-hidden">
+        <div className="h-3 rounded-full bg-raised overflow-hidden">
           <div className={`h-full ${score >= 80 ? 'bg-emerald-500' : score >= 60 ? 'bg-sky-500' : 'bg-amber-500'}`} style={{ width: `${score}%` }} />
         </div>
         {stats.last_attempt && (
@@ -63,7 +63,7 @@ export default function SkillDetail() {
       </div>
 
       {review && (
-        <div className="bg-white rounded-2xl border border-line p-6 mb-6">
+        <div className="bg-surface rounded-2xl border border-line p-6 mb-6">
           <div className="text-xs font-bold text-slate uppercase tracking-wide mb-3">{t('school.reviewSchedule')}</div>
           <div className="flex items-center justify-between">
             <div>
@@ -76,7 +76,7 @@ export default function SkillDetail() {
       )}
 
       {lessons.length > 0 && (
-        <div className="bg-white rounded-2xl border border-line p-6 mb-6">
+        <div className="bg-surface rounded-2xl border border-line p-6 mb-6">
           <div className="text-xs font-bold text-slate uppercase tracking-wide mb-3">{t('school.lessonsTeachSkill')}</div>
           <div className="space-y-2">
             {lessons.map(l => (
@@ -91,7 +91,7 @@ export default function SkillDetail() {
       )}
 
       {items.length > 0 && (
-        <details className="bg-white rounded-2xl border border-line p-5">
+        <details className="bg-surface rounded-2xl border border-line p-5">
           <summary className="cursor-pointer font-bold text-sm text-slate-700">Practice items for this skill ({items.length})</summary>
           <div className="mt-4 space-y-2">
             {items.map(i => (

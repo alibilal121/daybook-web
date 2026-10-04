@@ -61,7 +61,7 @@ export default function Shop() {
   };
 
   return (
-    <div className="h-full flex flex-col bg-zinc-50">
+    <div className="h-full flex flex-col bg-paper">
       <main className="flex-1 overflow-y-auto">
         <div className="w-full px-4 sm:px-6 lg:px-10 py-6 pb-24 max-w-[1600px] mx-auto">
 
@@ -96,7 +96,7 @@ export default function Shop() {
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-3">
               {[1,2,3,4].map(i => (
-                <div key={i} className="h-44 bg-white rounded-2xl border border-zinc-200 animate-pulse" />
+                <div key={i} className="h-44 bg-surface rounded-2xl border border-line animate-pulse" />
               ))}
             </div>
           ) : (
@@ -138,7 +138,7 @@ function ShopCard({ item, gems, buying, onBuy, t }) {
   const affordable = gems >= item.price;
 
   return (
-    <div className="bg-white rounded-2xl border border-zinc-200 p-5 flex flex-col transition-all hover:border-zinc-300 hover:shadow-sm">
+    <div className="bg-surface rounded-2xl border border-line p-5 flex flex-col transition-all hover:border-line hover:shadow-sm">
       {/* Icon */}
       <div className={`w-14 h-14 rounded-xl ${item.bg} ${item.color} flex items-center justify-center mb-4`}>
         <Icon size={24} strokeWidth={2} />
@@ -146,19 +146,19 @@ function ShopCard({ item, gems, buying, onBuy, t }) {
 
       {/* Name + description */}
       <div className="flex-1 min-w-0">
-        <div className="text-[15px] font-bold tracking-tight text-zinc-900 mb-1">
+        <div className="text-[15px] font-bold tracking-tight text-ink mb-1">
           {t(item.name)}
         </div>
         {item.desc && (
-          <div className="text-xs text-zinc-500 leading-relaxed line-clamp-2 mb-4">
+          <div className="text-xs text-slate leading-relaxed line-clamp-2 mb-4">
             {t(item.desc)}
           </div>
         )}
       </div>
 
       {/* Price + buy */}
-      <div className="flex items-center justify-between pt-3 border-t border-zinc-100 mt-3">
-        <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-800 tabular-nums">
+      <div className="flex items-center justify-between pt-3 border-t border-line mt-3">
+        <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink tabular-nums">
           <Gem size={14} className="text-emerald-600" />
           {item.price}
         </div>
@@ -168,7 +168,7 @@ function ShopCard({ item, gems, buying, onBuy, t }) {
           className={`px-4 h-9 rounded-lg text-xs font-semibold transition-all ${
             affordable
               ? 'bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.98]'
-              : 'bg-zinc-100 text-zinc-400 cursor-not-allowed'
+              : 'bg-raised text-mute cursor-not-allowed'
           } disabled:opacity-60`}
         >
           {buying

@@ -68,7 +68,7 @@ export default function ReviewQueue() {
       <div className="max-w-2xl mx-auto p-6" dir={rtl ? 'rtl' : 'ltr'}>
         <div className="flex items-center gap-4 mb-6">
           <button onClick={() => setSession(null)} className="text-slate hover:text-slate-900 text-2xl">✕</button>
-          <div className="flex-1 h-3 rounded-full bg-zinc-200 overflow-hidden">
+          <div className="flex-1 h-3 rounded-full bg-line overflow-hidden">
             <div className="h-full bg-violet-500 transition-all" style={{ width: `${pct}%` }} />
           </div>
           <div className="text-sm font-bold text-slate">{session.index + 1} / {session.items.length}</div>
@@ -76,7 +76,7 @@ export default function ReviewQueue() {
 
         <div className="mb-2 text-xs font-bold text-violet-500 uppercase tracking-wide">📅 Review</div>
 
-        <div className="bg-white rounded-2xl border border-line p-6 mb-4">
+        <div className="bg-surface rounded-2xl border border-line p-6 mb-4">
           {Renderer ? (
             <Renderer
               key={item.id + session.index}
@@ -138,7 +138,7 @@ export default function ReviewQueue() {
             <button
               key={r.skill_id}
               onClick={() => startSkill(r.skill_id)}
-              className="w-full text-left p-4 rounded-2xl border-2 border-line bg-white hover:border-violet-400 transition flex items-center justify-between"
+              className="w-full text-left p-4 rounded-2xl border-2 border-line bg-surface hover:border-violet-400 transition flex items-center justify-between"
             >
               <div>
                 <div className="font-bold text-ink">{r.title}</div>

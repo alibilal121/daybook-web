@@ -78,7 +78,7 @@ export const SpeedQuizBlock = makeGame(function SpeedQuiz({ props, onAnswer, loc
         </span>
       </>}>
       {/* timer bar */}
-      <div className="mb-4 h-2 w-full overflow-hidden rounded-full bg-zinc-100">
+      <div className="mb-4 h-2 w-full overflow-hidden rounded-full bg-raised">
         <div className={`h-full ${timerColor} transition-[width] duration-1000 ease-linear`} style={{ width: `${timePct}%` }} />
       </div>
       <p className="mb-5 text-center text-xl font-bold tabular-nums" dir="auto">{cur.q}</p>
@@ -86,10 +86,10 @@ export const SpeedQuizBlock = makeGame(function SpeedQuiz({ props, onAnswer, loc
         {orderedOptions.map((o, i) => {
           const correct = o.origIdx === 0;
           const cls = picked == null
-            ? 'border-zinc-200 bg-white hover:border-zinc-300'
+            ? 'border-line bg-surface hover:border-line'
             : correct ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
               : picked === i ? 'border-rose-500 bg-rose-50 text-rose-900'
-                : 'opacity-40 border-zinc-200';
+                : 'opacity-40 border-line';
           return (
             <button key={i} type="button" disabled={locked || !!result || picked != null} onClick={() => choose(i)}
               className={`gb-tile rounded-xl border-2 px-4 py-3 text-base font-semibold outline-none transition ${cls} focus-visible:ring-4 ${theme.ring}`}
@@ -167,7 +167,7 @@ export const BalloonPopBlock = makeGame(function BalloonPop({ props, onAnswer, l
     <GameShell type={type} title={props.title} result={result} onRetry={replay}
       onReveal={result && result.ratio < 1 && !reveal ? () => setReveal(true) : null}
       stats={<><Stat label={t('game.score')}>★ {score}/{correct.length}</Stat><Stat label={t('game.miss')}>✗ {misses}</Stat><Stat label={t('game.time')}>{time}s</Stat></>}>
-      <p className="mb-3 text-center text-base font-bold text-zinc-700" dir="auto">{props.prompt}</p>
+      <p className="mb-3 text-center text-base font-bold text-ink" dir="auto">{props.prompt}</p>
       <div className="relative h-[420px] overflow-hidden rounded-xl border-2 border-sky-200 bg-gradient-to-b from-sky-50 to-white">
         {bubbles.map(b => (
           <button key={b.id} type="button" onClick={() => pop(b)}

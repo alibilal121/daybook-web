@@ -102,7 +102,7 @@ export default function AvatarUploader({ current, name, onUploaded, size = 'lg' 
       <label
         htmlFor="avatar-file-input"
         aria-label={showImage ? 'Change avatar' : 'Upload avatar'}
-        className={`group relative flex ${sizeCls} shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-zinc-200 bg-emerald-100 transition-colors hover:border-emerald-400 ${uploading ? 'pointer-events-none opacity-70' : ''}`}
+        className={`group relative flex ${sizeCls} shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-line bg-emerald-100 transition-colors hover:border-emerald-400 ${uploading ? 'pointer-events-none opacity-70' : ''}`}
       >
         {showImage ? (
           <img
@@ -133,7 +133,7 @@ export default function AvatarUploader({ current, name, onUploaded, size = 'lg' 
         </label>
         {showImage && (
           <>
-            <span className="text-zinc-300">·</span>
+            <span className="text-mute">·</span>
             <button
               type="button"
               onClick={remove}

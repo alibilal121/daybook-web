@@ -46,10 +46,10 @@ function BookCover({ color, initial, className = '' }) {
 function SectionHeading({ title, count }) {
   return (
     <div className="mb-3 flex items-baseline gap-3">
-      <h2 className="text-sm font-semibold text-zinc-900">{title}</h2>
-      <span aria-hidden="true" className="h-px flex-1 bg-zinc-200" />
+      <h2 className="text-sm font-semibold text-ink">{title}</h2>
+      <span aria-hidden="true" className="h-px flex-1 bg-line" />
       {count != null && (
-        <span className="text-xs tabular-nums text-zinc-500">{count}</span>
+        <span className="text-xs tabular-nums text-slate">{count}</span>
       )}
     </div>
   );
@@ -63,16 +63,16 @@ function PurchasedBooksSection({ books, isAr }) {
       <div className="space-y-2">
         {books.map(b => (
           <Link key={b.id} to={'/school/books/' + b.id}
-            className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-3 hover:border-emerald-300 hover:shadow-sm transition group">
+            className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3 hover:border-emerald-300 hover:shadow-sm transition group">
             <BookCover color="#0ea5e9" initial={initialOf(b.title_ar || b.title_en)} className="h-14 w-11 text-lg" />
             <div className="min-w-0 flex-1">
               <div className="text-sm font-semibold truncate">{b.title_ar || b.title_en}</div>
-              {b.title_en && b.title_ar && <div className="text-xs text-zinc-500 truncate">{b.title_en}</div>}
-              <div className="text-[11px] text-zinc-400 mt-1">
+              {b.title_en && b.title_ar && <div className="text-xs text-slate truncate">{b.title_en}</div>}
+              <div className="text-[11px] text-mute mt-1">
                 {b.creator_name} · {b.unit_count} {isAr ? 'وحدة' : 'units'} · {b.lesson_count} {isAr ? 'درس' : 'lessons'}
               </div>
             </div>
-            <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-zinc-300 group-hover:text-emerald-600" />
+            <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-mute group-hover:text-emerald-600" />
           </Link>
         ))}
       </div>
@@ -134,11 +134,11 @@ export default function SchoolHome() {
   if (loading) {
     return (
       <div className="mx-auto max-w-6xl p-6 sm:p-8" dir={isRtl ? 'rtl' : 'ltr'}>
-        <div className="h-7 w-56 animate-pulse rounded bg-zinc-200 motion-reduce:animate-none" />
-        <div className="mt-2 h-4 w-72 animate-pulse rounded bg-zinc-100 motion-reduce:animate-none" />
+        <div className="h-7 w-56 animate-pulse rounded bg-line motion-reduce:animate-none" />
+        <div className="mt-2 h-4 w-72 animate-pulse rounded bg-raised motion-reduce:animate-none" />
         <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2, 3, 4, 5].map(i => (
-            <div key={i} className="h-24 animate-pulse rounded-xl bg-white motion-reduce:animate-none" />
+            <div key={i} className="h-24 animate-pulse rounded-xl bg-surface motion-reduce:animate-none" />
           ))}
         </div>
         <p className="sr-only" aria-live="polite">{isAr ? 'جارِ التحميل' : 'Loading'}</p>
@@ -150,19 +150,19 @@ export default function SchoolHome() {
   if (error) {
     return (
       <div className="mx-auto max-w-md p-6 sm:p-8" dir={isRtl ? 'rtl' : 'ltr'}>
-        <div className="rounded-xl border border-zinc-200 bg-white p-10 text-center">
+        <div className="rounded-xl border border-line bg-surface p-10 text-center">
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-600">
             <TriangleAlert aria-hidden="true" className="h-5 w-5" />
           </span>
-          <p className="mt-4 font-medium text-zinc-900">
+          <p className="mt-4 font-medium text-ink">
             {isAr ? 'تعذّر تحميل المنهج' : 'Couldn’t load your curriculum'}
           </p>
-          <p className="mt-1 text-sm text-zinc-500">{error}</p>
+          <p className="mt-1 text-sm text-slate">{error}</p>
           <button
             type="button"
             onClick={() => setReloadToken(n => n + 1)}
             className={cx(
-              'mt-5 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50',
+              'mt-5 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-paper',
               focusRing,
             )}
           >
@@ -183,10 +183,10 @@ export default function SchoolHome() {
             <GraduationCap aria-hidden="true" className="h-5 w-5" />
           </span>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
+            <h1 className="text-2xl font-semibold tracking-tight text-ink">
               {isAr ? 'المنهج الدراسي' : 'School curriculum'}
             </h1>
-            <p className="mt-1 text-sm text-zinc-500">
+            <p className="mt-1 text-sm text-slate">
               {isAr
                 ? 'اختر صفك لتبدأ الدراسة للامتحانات الوزارية.'
                 : 'Pick your grade to start studying for the ministerial exams.'}
@@ -201,11 +201,11 @@ export default function SchoolHome() {
         )}
 
         {grades.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-zinc-300 bg-white p-12 text-center">
-            <p className="font-medium text-zinc-900">
+          <div className="rounded-xl border border-dashed border-line bg-surface p-12 text-center">
+            <p className="font-medium text-ink">
               {isAr ? 'لا توجد صفوف متاحة' : 'No grades available yet'}
             </p>
-            <p className="mt-1 text-sm text-zinc-500">
+            <p className="mt-1 text-sm text-slate">
               {isAr ? 'تفقّد الصفحة لاحقاً.' : 'Please check back soon.'}
             </p>
           </div>
@@ -235,7 +235,7 @@ export default function SchoolHome() {
                     }
                   }}
                   className={cx(
-                    'group flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-5 text-start transition-colors',
+                    'group flex items-center gap-3 rounded-xl border border-line bg-surface p-5 text-start transition-colors',
                     focusRing,
                     enrolling === null
                       ? 'cursor-pointer hover:border-emerald-500 hover:bg-emerald-50/40'
@@ -246,7 +246,7 @@ export default function SchoolHome() {
                   <span
                     className={cx(
                       'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg',
-                      g.is_exam_year ? 'bg-amber-50 text-amber-600' : 'bg-zinc-100 text-zinc-500',
+                      g.is_exam_year ? 'bg-amber-50 text-amber-600' : 'bg-raised text-slate',
                     )}
                   >
                     {busy ? (
@@ -259,14 +259,14 @@ export default function SchoolHome() {
                   </span>
 
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium text-zinc-900">{g.name}</span>
+                    <span className="block truncate font-medium text-ink">{g.name}</span>
                     {g.is_exam_year && (
                       <span className="mt-1 inline-block rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-800">
                         {isAr ? 'سنة امتحانية' : 'Exam year'}
                       </span>
                     )}
                     {busy && (
-                      <span className="mt-1 block text-xs text-zinc-500">
+                      <span className="mt-1 block text-xs text-slate">
                         {isAr ? 'جارٍ التسجيل…' : 'Joining…'}
                       </span>
                     )}
@@ -274,7 +274,7 @@ export default function SchoolHome() {
 
                   <ChevronRight
                     aria-hidden="true"
-                    className="h-4 w-4 shrink-0 text-zinc-300 transition-transform group-hover:translate-x-0.5 group-hover:text-zinc-500 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+                    className="h-4 w-4 shrink-0 text-mute transition-transform group-hover:translate-x-0.5 group-hover:text-slate rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
                   />
                 </button>
               );
@@ -294,10 +294,10 @@ export default function SchoolHome() {
     <div className="mx-auto max-w-6xl p-6 sm:p-8" dir={isRtl ? 'rtl' : 'ltr'}>
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">
             {isAr ? 'المنهج الدراسي' : 'School curriculum'}
           </h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-slate">
             <span dir="auto">{gradeLabel}</span>
             {mastery.length > 0 && (
               <>
@@ -316,7 +316,7 @@ export default function SchoolHome() {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-label={isAr ? 'تقدم الإتقان' : 'Mastery progress'}
-              className="mt-3 h-1.5 w-48 overflow-hidden rounded-full bg-zinc-200"
+              className="mt-3 h-1.5 w-48 overflow-hidden rounded-full bg-line"
             >
               <div
                 className="h-full rounded-full bg-emerald-500 transition-[width] duration-500 motion-reduce:transition-none"
@@ -340,7 +340,7 @@ export default function SchoolHome() {
           <Link
             to="/school/mastery"
             className={cx(
-              'inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50',
+              'inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-paper',
               focusRing,
             )}
           >
@@ -386,11 +386,11 @@ export default function SchoolHome() {
       />
 
       {subjects.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-zinc-300 bg-white p-12 text-center">
-          <p className="font-medium text-zinc-900">
+        <div className="rounded-xl border border-dashed border-line bg-surface p-12 text-center">
+          <p className="font-medium text-ink">
             {isAr ? 'لا يوجد محتوى منشور بعد' : 'No published content yet'}
           </p>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-slate">
             {isAr
               ? 'جارٍ تجهيز محتوى صفك، تفقّد الصفحة لاحقاً.'
               : 'Check back soon — your grade’s content is being prepared.'}
@@ -403,7 +403,7 @@ export default function SchoolHome() {
               key={s.id}
               to={`/school/subjects/${curriculum.grade_id}/${s.id}`}
               className={cx(
-                'group flex items-center gap-4 rounded-xl border border-zinc-200 bg-white p-4 transition-colors hover:border-emerald-500 hover:bg-emerald-50/30',
+                'group flex items-center gap-4 rounded-xl border border-line bg-surface p-4 transition-colors hover:border-emerald-500 hover:bg-emerald-50/30',
                 focusRing,
               )}
             >
@@ -413,15 +413,15 @@ export default function SchoolHome() {
                 className="h-14 w-11 text-base"
               />
               <div className="min-w-0 flex-1">
-                <div className="truncate font-medium text-zinc-900">{s.name}</div>
-                <div className="mt-0.5 text-xs text-zinc-500">
+                <div className="truncate font-medium text-ink">{s.name}</div>
+                <div className="mt-0.5 text-xs text-slate">
                   {s.lesson_count || 0}{' '}
                   {isAr ? 'درس' : `lesson${s.lesson_count === 1 ? '' : 's'}`}
                 </div>
               </div>
               <ChevronRight
                 aria-hidden="true"
-                className="h-4 w-4 shrink-0 text-zinc-300 transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-600 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+                className="h-4 w-4 shrink-0 text-mute transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-600 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
               />
             </Link>
           ))}

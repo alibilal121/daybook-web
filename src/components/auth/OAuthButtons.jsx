@@ -79,8 +79,8 @@ export default function OAuthButtons({ onSuccess }) {
   return (
     <div className="mt-6 space-y-3">
       <div className="relative flex items-center justify-center">
-        <div className="absolute inset-x-0 top-1/2 h-px bg-zinc-200" />
-        <span className="relative bg-white px-3 text-xs text-zinc-500">or continue with</span>
+        <div className="absolute inset-x-0 top-1/2 h-px bg-line" />
+        <span className="relative bg-surface px-3 text-xs text-slate">or continue with</span>
       </div>
 
       {providers.google?.enabled && (

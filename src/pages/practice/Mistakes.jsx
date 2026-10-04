@@ -25,7 +25,7 @@ export default function Mistakes() {
   }, []);
 
   return (
-    <div className="h-full flex flex-col bg-zinc-50">
+    <div className="h-full flex flex-col bg-paper">
       <main className="flex-1 overflow-y-auto">
         <div className="w-full px-4 sm:px-6 lg:px-10 py-6 pb-24 max-w-[1600px] mx-auto">
 
@@ -62,10 +62,10 @@ export default function Mistakes() {
           {/* ─── Section header ─── */}
           {!loading && items.length > 0 && (
             <div className="flex items-center justify-between mb-3 px-1">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate">
                 {t('auto.all_mistakes') || 'All mistakes'}
               </h3>
-              <span className="text-xs font-semibold text-zinc-400 tabular-nums">
+              <span className="text-xs font-semibold text-mute tabular-nums">
                 {items.length}
               </span>
             </div>
@@ -75,18 +75,18 @@ export default function Mistakes() {
           {loading ? (
             <div className="grid gap-3 sm:grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3">
               {[1, 2, 3].map(i => (
-                <div key={i} className="h-36 bg-white rounded-2xl border border-zinc-200 animate-pulse" />
+                <div key={i} className="h-36 bg-surface rounded-2xl border border-line animate-pulse" />
               ))}
             </div>
           ) : items.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-zinc-200 px-6 py-16 text-center">
+            <div className="rounded-2xl bg-surface border border-line px-6 py-16 text-center">
               <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50">
                 <CheckCircle size={28} className="text-emerald-600" />
               </div>
-              <div className="text-base font-bold text-zinc-900 mb-1">
+              <div className="text-base font-bold text-ink mb-1">
                 {t('auto.all_clear') || 'All clear!'}
               </div>
-              <div className="text-sm text-zinc-500 mb-5">
+              <div className="text-sm text-slate mb-5">
                 {t('auto.no_mistakes_to_review_right_now') || 'No mistakes to review right now'}
               </div>
               <button
@@ -113,11 +113,11 @@ function MistakeCard({ mistake, index }) {
   const { t } = useLocale();
 
   return (
-    <div className="group relative w-full overflow-hidden rounded-2xl bg-white border border-zinc-200 p-4 lg:p-5 text-start transition-all hover:border-zinc-300 hover:shadow-sm">
+    <div className="group relative w-full overflow-hidden rounded-2xl bg-surface border border-line p-4 lg:p-5 text-start transition-all hover:border-line hover:shadow-sm">
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-mono font-bold text-zinc-400 tabular-nums">
+          <span className="text-[10px] font-mono font-bold text-mute tabular-nums">
             #{String(index).padStart(2, '0')}
           </span>
           {mistake.exercise_type && (
@@ -135,7 +135,7 @@ function MistakeCard({ mistake, index }) {
       </div>
 
       {/* Question */}
-      <div className="text-[15px] font-bold tracking-tight text-zinc-900 mb-3 leading-snug">
+      <div className="text-[15px] font-bold tracking-tight text-ink mb-3 leading-snug">
         {mistake.question || t('practice.questionNotAvailable')}
       </div>
 

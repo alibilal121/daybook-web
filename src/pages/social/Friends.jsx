@@ -159,7 +159,7 @@ export default function Friends() {
           </div>
 
           {/* Tabs */}
-          <div className="flex gap-1 bg-zinc-100 p-1 rounded-xl w-fit">
+          <div className="flex gap-1 bg-raised p-1 rounded-xl w-fit">
             <TabBtn active={activeTab === 'friends'} onClick={() => setActiveTab('friends')}>
               <Users size={15} strokeWidth={1.75} />{t('auto.friends')}</TabBtn>
             <TabBtn active={activeTab === 'requests'} onClick={() => setActiveTab('requests')}>
@@ -181,12 +181,12 @@ export default function Friends() {
               {loading ? (
                 <div className="space-y-2">
                   {[1, 2, 3].map(i => (
-                    <div key={i} className="h-20 bg-white rounded-xl border border-zinc-200 animate-pulse" />
+                    <div key={i} className="h-20 bg-surface rounded-xl border border-line animate-pulse" />
                   ))}
                 </div>
               ) : friends.length === 0 ? (
                 <EmptyState
-                  icon={<Users size={48} className="text-zinc-300" />}
+                  icon={<Users size={48} className="text-mute" />}
                   title={t('auto.no_friends_yet')}
                   subtitle={t('auto.add_friends_to_compare_progress_and_chat')}
                   action={
@@ -198,7 +198,7 @@ export default function Friends() {
                   }
                 />
               ) : (
-                <div className="bg-white rounded-xl border border-zinc-200 divide-y divide-zinc-100">
+                <div className="bg-surface rounded-xl border border-line divide-y divide-line">
                   {friends.map(f => (
                     <FriendRow key={f.id} friend={f} onChat={() => openChat(f)} onCompare={() => nav(`/social/compare/${f.id}`)} onProfile={() => nav(`/u/${f.id}`)} />
                   ))}
@@ -212,23 +212,23 @@ export default function Friends() {
             <div className="space-y-6">
               {/* Incoming */}
               <div>
-                <h3 className="text-xs font-medium tracking-[0.15em] uppercase text-zinc-400 mb-3">
+                <h3 className="text-xs font-medium tracking-[0.15em] uppercase text-mute mb-3">
                   Incoming ({requests.incoming.length})
                 </h3>
                 {requests.incoming.length === 0 ? (
-                  <div className="bg-white rounded-xl border border-zinc-200 px-5 py-10 text-center">
-                    <p className="text-sm text-zinc-500">{t('social.noIncoming')}</p>
+                  <div className="bg-surface rounded-xl border border-line px-5 py-10 text-center">
+                    <p className="text-sm text-slate">{t('social.noIncoming')}</p>
                   </div>
                 ) : (
-                  <div className="bg-white rounded-xl border border-zinc-200 divide-y divide-zinc-100">
+                  <div className="bg-surface rounded-xl border border-line divide-y divide-line">
                     {requests.incoming.map(r => (
                       <div key={r.id} className="p-4 flex items-center gap-3">
                         <Avatar name={r.username} />
                         <div className="flex-1 min-w-0">
-                          <div className="text-sm font-semibold text-zinc-900 truncate">
+                          <div className="text-sm font-semibold text-ink truncate">
                             {r.username}
                           </div>
-                          <div className="text-xs text-zinc-500 mt-0.5 flex items-center gap-2">
+                          <div className="text-xs text-slate mt-0.5 flex items-center gap-2">
                             <span className="inline-flex items-center gap-1">
                               <Flame size={11} className="text-orange-500" /> {r.streak || 0}
                             </span>
@@ -239,7 +239,7 @@ export default function Friends() {
                         </div>
                         <button
                           onClick={() => reject(r.id)}
-                          className="w-9 h-9 rounded-lg border border-zinc-200 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-700 transition flex items-center justify-center"
+                          className="w-9 h-9 rounded-lg border border-line text-slate hover:bg-raised hover:text-ink transition flex items-center justify-center"
                           title={t('auto.decline')}
                         >
                           <X size={16} strokeWidth={2.2} />
@@ -259,27 +259,27 @@ export default function Friends() {
 
               {/* Outgoing */}
               <div>
-                <h3 className="text-xs font-medium tracking-[0.15em] uppercase text-zinc-400 mb-3">
+                <h3 className="text-xs font-medium tracking-[0.15em] uppercase text-mute mb-3">
                   Sent ({requests.outgoing.length})
                 </h3>
                 {requests.outgoing.length === 0 ? (
-                  <div className="bg-white rounded-xl border border-zinc-200 px-5 py-10 text-center">
-                    <p className="text-sm text-zinc-500">{t('social.noPending')}</p>
+                  <div className="bg-surface rounded-xl border border-line px-5 py-10 text-center">
+                    <p className="text-sm text-slate">{t('social.noPending')}</p>
                   </div>
                 ) : (
-                  <div className="bg-white rounded-xl border border-zinc-200 divide-y divide-zinc-100">
+                  <div className="bg-surface rounded-xl border border-line divide-y divide-line">
                     {requests.outgoing.map(r => (
                       <div key={r.id} className="p-4 flex items-center gap-3">
                         <Avatar name={r.username} />
                         <div className="flex-1 min-w-0">
-                          <div className="text-sm font-semibold text-zinc-900 truncate">
+                          <div className="text-sm font-semibold text-ink truncate">
                             {r.username}
                           </div>
-                          <div className="text-xs text-zinc-500 mt-0.5">{t('social.pending')}</div>
+                          <div className="text-xs text-slate mt-0.5">{t('social.pending')}</div>
                         </div>
                         <button
                           onClick={() => cancelRequest(r.id)}
-                          className="px-3 h-8 rounded-lg border border-zinc-200 text-xs font-medium text-zinc-600 hover:bg-zinc-100 transition"
+                          className="px-3 h-8 rounded-lg border border-line text-xs font-medium text-slate hover:bg-raised transition"
                         >{t('auto.cancel')}</button>
                       </div>
                     ))}
@@ -295,7 +295,7 @@ export default function Friends() {
               <div className="relative mb-4">
                 <Search
                   size={16}
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none"
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-mute pointer-events-none"
                 />
                 <input
                   type="text"
@@ -303,24 +303,24 @@ export default function Friends() {
                   onChange={e => setSearch(e.target.value)}
                   placeholder={t('auto.search_by_username')}
                   autoFocus
-                  className="w-full h-11 pl-10 pr-4 rounded-lg border border-zinc-200 bg-white text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                  className="w-full h-11 pl-10 pr-4 rounded-lg border border-line bg-surface text-sm text-ink placeholder:text-mute focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
                 />
               </div>
 
               {searching && (
-                <div className="text-center py-8 text-sm text-zinc-400">{t('social.searching')}</div>
+                <div className="text-center py-8 text-sm text-mute">{t('social.searching')}</div>
               )}
 
               {!searching && results.length > 0 && (
-                <div className="bg-white rounded-xl border border-zinc-200 divide-y divide-zinc-100">
+                <div className="bg-surface rounded-xl border border-line divide-y divide-line">
                   {results.map(r => (
                     <div key={r.id} className="p-4 flex items-center gap-3">
                       <Avatar name={r.username} />
                       <div className="flex-1 min-w-0">
-                        <div className="text-sm font-semibold text-zinc-900 truncate">
+                        <div className="text-sm font-semibold text-ink truncate">
                           {r.username}
                         </div>
-                        <div className="text-xs text-zinc-500 mt-0.5 flex items-center gap-2">
+                        <div className="text-xs text-slate mt-0.5 flex items-center gap-2">
                           <span className="inline-flex items-center gap-1">
                             <Flame size={11} className="text-orange-500" /> {r.streak || 0}
                           </span>
@@ -332,7 +332,7 @@ export default function Friends() {
                       {r.isFriend ? (
                         <span className="text-xs font-medium text-emerald-700 px-2.5 py-1 bg-emerald-50 rounded-full">{t('auto.friends')}</span>
                       ) : r.alreadyRequested ? (
-                        <span className="text-xs font-medium text-zinc-500 px-2.5 py-1 bg-zinc-100 rounded-full">{t('auto.pending')}</span>
+                        <span className="text-xs font-medium text-slate px-2.5 py-1 bg-raised rounded-full">{t('auto.pending')}</span>
                       ) : (
                         <button
                           onClick={() => sendRequest(r.id)}
@@ -348,14 +348,14 @@ export default function Friends() {
               {!searching && search.length >= 2 && results.length === 0 && (
                 <div className="text-center py-12">
                   <div className="text-3xl mb-2">🔍</div>
-                  <p className="text-sm text-zinc-500">No users match "{search}"</p>
+                  <p className="text-sm text-slate">No users match "{search}"</p>
                 </div>
               )}
 
               {search.length < 2 && (
                 <div className="text-center py-12">
                   <UserPlus size={48} className="text-zinc-200 mx-auto mb-3" />
-                  <p className="text-sm text-zinc-500">{t('auto.type_a_username_to_search')}</p>
+                  <p className="text-sm text-slate">{t('auto.type_a_username_to_search')}</p>
                 </div>
               )}
             </div>
@@ -377,8 +377,8 @@ function TabBtn({ active, onClick, children }) {
       onClick={onClick}
       className={`flex items-center gap-1.5 px-3.5 h-9 rounded-lg text-xs font-medium transition ${
         active
-          ? 'bg-white text-zinc-900 shadow-sm'
-          : 'text-zinc-500 hover:text-zinc-700'
+          ? 'bg-surface text-ink shadow-sm'
+          : 'text-slate hover:text-ink'
       }`}
     >
       {children}
@@ -391,14 +391,14 @@ function FriendRow({ friend, onChat, onCompare, onProfile }) {
   return (
     <div
       onClick={() => onProfile?.()}
-      className="p-4 flex items-center gap-3 hover:bg-zinc-50 transition cursor-pointer"
+      className="p-4 flex items-center gap-3 hover:bg-paper transition cursor-pointer"
     >
       <Avatar name={friend.username} />
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-semibold text-zinc-900 truncate">
+        <div className="text-sm font-semibold text-ink truncate">
           {friend.username}
         </div>
-        <div className="text-xs text-zinc-500 mt-0.5 flex items-center gap-3">
+        <div className="text-xs text-slate mt-0.5 flex items-center gap-3">
           <span className="inline-flex items-center gap-1">
             <Flame size={11} className="text-orange-500" /> {friend.streak || 0}
           </span>
@@ -414,14 +414,14 @@ function FriendRow({ friend, onChat, onCompare, onProfile }) {
       </div>
       <button
         onClick={(e) => { e.stopPropagation(); onCompare?.(); }}
-        className="w-9 h-9 rounded-lg border border-zinc-200 text-zinc-500 hover:bg-zinc-100 hover:border-zinc-300 hover:text-emerald-600 transition flex items-center justify-center"
+        className="w-9 h-9 rounded-lg border border-line text-slate hover:bg-raised hover:border-line hover:text-emerald-600 transition flex items-center justify-center"
         title={t('auto.compare_progress')}
       >
         <BarChart size={15} strokeWidth={2} />
       </button>
       <button
         onClick={(e) => { e.stopPropagation(); onChat?.(); }}
-        className="flex items-center gap-1.5 px-3 h-9 rounded-lg border border-zinc-200 text-xs font-medium text-zinc-700 hover:bg-zinc-100 hover:border-zinc-300 transition"
+        className="flex items-center gap-1.5 px-3 h-9 rounded-lg border border-line text-xs font-medium text-ink hover:bg-raised hover:border-line transition"
       >
         <MessageCircle size={13} strokeWidth={2} />{t('auto.chat')}</button>
     </div>
@@ -449,10 +449,10 @@ function Avatar({ name }) {
 
 function EmptyState({ icon, title, subtitle, action }) {
   return (
-    <div className="bg-white rounded-xl border border-zinc-200 px-6 py-16 text-center">
+    <div className="bg-surface rounded-xl border border-line px-6 py-16 text-center">
       <div className="flex justify-center mb-4">{icon}</div>
-      <div className="text-base font-semibold text-zinc-900 mb-1">{title}</div>
-      <div className="text-sm text-zinc-500 mb-5 max-w-xs mx-auto">{subtitle}</div>
+      <div className="text-base font-semibold text-ink mb-1">{title}</div>
+      <div className="text-sm text-slate mb-5 max-w-xs mx-auto">{subtitle}</div>
       {action}
     </div>
   );

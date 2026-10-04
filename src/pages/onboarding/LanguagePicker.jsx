@@ -51,7 +51,7 @@ export default function LanguagePicker({ isOnboarding = true }) {
     : ['Chinese', 'Spanish', 'French'];
 
   return (
-    <div className="min-h-screen bg-zinc-50">
+    <div className="min-h-screen bg-paper">
       <div className="max-w-lg mx-auto px-6 py-12">
 
         {/* Brand */}
@@ -59,10 +59,10 @@ export default function LanguagePicker({ isOnboarding = true }) {
           <div className="w-12 h-12 mx-auto rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xl">
             D
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 mt-4">
+          <h1 className="text-2xl font-semibold tracking-tight text-ink mt-4">
             {isOnboarding ? "What do you want to learn?" : "Change learning language"}
           </h1>
-          <p className="text-sm text-zinc-500 mt-2">
+          <p className="text-sm text-slate mt-2">
             {isOnboarding
               ? 'Pick a language to begin. You can switch later.'
               : 'Pick a new language to study.'}
@@ -80,13 +80,13 @@ export default function LanguagePicker({ isOnboarding = true }) {
                 className={`w-full flex items-center gap-4 p-4 rounded-xl border-2 transition-all text-left ${
                   on
                     ? 'border-emerald-600 bg-emerald-50'
-                    : 'border-zinc-200 bg-white hover:border-zinc-300'
+                    : 'border-line bg-surface hover:border-line'
                 }`}
               >
                 <span className="text-3xl shrink-0">
                   {FLAGS[lang] || '🌐'}
                 </span>
-                <span className={`flex-1 font-semibold text-base ${on ? 'text-emerald-900' : 'text-zinc-900'}`}>
+                <span className={`flex-1 font-semibold text-base ${on ? 'text-emerald-900' : 'text-ink'}`}>
                   {lang}
                 </span>
                 {on && (
@@ -111,7 +111,7 @@ export default function LanguagePicker({ isOnboarding = true }) {
           {!isOnboarding && (
             <button
               onClick={() => nav(-1)}
-              className="w-full h-12 rounded-lg border border-zinc-200 bg-white text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition"
+              className="w-full h-12 rounded-lg border border-line bg-surface text-sm font-medium text-ink hover:bg-paper transition"
             >{t('auto.cancel')}</button>
           )}
         </div>

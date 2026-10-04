@@ -37,7 +37,7 @@ export default function SpeakingList() {
   const doneCount = prompts.length - pendingCount;
 
   return (
-    <div className="h-full flex flex-col bg-zinc-50">
+    <div className="h-full flex flex-col bg-paper">
       <main className="flex-1 overflow-y-auto">
         <div className="w-full px-4 sm:px-6 lg:px-10 py-6 pb-24 max-w-[1600px] mx-auto">
 
@@ -83,10 +83,10 @@ export default function SpeakingList() {
           {/* ─── Section header ─── */}
           {!loading && prompts.length > 0 && (
             <div className="flex items-center justify-between mb-3 px-1">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate">
                 {t('practice.all') || 'All prompts'}
               </h3>
-              <span className="text-xs font-semibold text-zinc-400 tabular-nums">
+              <span className="text-xs font-semibold text-mute tabular-nums">
                 {prompts.length}
               </span>
             </div>
@@ -96,18 +96,18 @@ export default function SpeakingList() {
           {loading ? (
             <div className="grid gap-3 sm:grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3">
               {[1, 2, 3].map(i => (
-                <div key={i} className="h-28 bg-white rounded-2xl border border-zinc-200 animate-pulse" />
+                <div key={i} className="h-28 bg-surface rounded-2xl border border-line animate-pulse" />
               ))}
             </div>
           ) : prompts.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-zinc-200 px-6 py-16 text-center">
+            <div className="rounded-2xl bg-surface border border-line px-6 py-16 text-center">
               <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50">
                 <Mic size={28} className="text-emerald-600" />
               </div>
-              <div className="text-base font-bold text-zinc-900 mb-1">
+              <div className="text-base font-bold text-ink mb-1">
                 {t('auto.no_prompts_yet') || 'No prompts yet'}
               </div>
-              <div className="text-sm text-zinc-500">
+              <div className="text-sm text-slate">
                 {t('auto.check_back_soon') || 'Check back soon'}
               </div>
             </div>
@@ -144,7 +144,7 @@ function PromptCard({ prompt, submitted, index, isAr, onClick }) {
   return (
     <button
       onClick={onClick}
-      className="group relative w-full overflow-hidden rounded-2xl bg-white border border-zinc-200 p-4 lg:p-5 text-start transition-all hover:border-zinc-300 hover:shadow-sm"
+      className="group relative w-full overflow-hidden rounded-2xl bg-surface border border-line p-4 lg:p-5 text-start transition-all hover:border-line hover:shadow-sm"
     >
       <div className="flex items-center gap-4">
         {/* Icon tile */}
@@ -155,7 +155,7 @@ function PromptCard({ prompt, submitted, index, isAr, onClick }) {
         }`}>
           <Mic size={24} strokeWidth={2.25} />
           {submitted && (
-            <span className="absolute -top-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full bg-white ring-2 ring-emerald-500">
+            <span className="absolute -top-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full bg-surface ring-2 ring-emerald-500">
               <CheckCircle2 size={12} className="text-emerald-600" strokeWidth={3} />
             </span>
           )}
@@ -164,7 +164,7 @@ function PromptCard({ prompt, submitted, index, isAr, onClick }) {
         {/* Content */}
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 mb-0.5">
-            <span className="text-[10px] font-mono font-bold text-zinc-400 tabular-nums">
+            <span className="text-[10px] font-mono font-bold text-mute tabular-nums">
               #{String(index).padStart(2, '0')}
             </span>
             {submitted && (
@@ -175,13 +175,13 @@ function PromptCard({ prompt, submitted, index, isAr, onClick }) {
           </div>
 
           {/* Main line: Chinese target */}
-          <div className="truncate text-base font-bold tracking-tight text-zinc-900 mb-0.5">
+          <div className="truncate text-base font-bold tracking-tight text-ink mb-0.5">
             {target}
           </div>
 
           {/* Secondary: translation (EN or AR) */}
           {translation && (
-            <div className="truncate text-xs text-zinc-500 mb-1">
+            <div className="truncate text-xs text-slate mb-1">
               {translation}
             </div>
           )}
@@ -211,7 +211,7 @@ function PromptCard({ prompt, submitted, index, isAr, onClick }) {
         </div>
 
         {/* Chevron */}
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-zinc-50 text-zinc-400 transition-all group-hover:bg-emerald-50 group-hover:text-emerald-600">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-paper text-mute transition-all group-hover:bg-emerald-50 group-hover:text-emerald-600">
           <ChevronRight
             size={18}
             strokeWidth={2.75}

@@ -106,7 +106,7 @@ export default function CoverUploader({ current, onUploaded, variant = 'banner' 
           type="button"
           onClick={pick}
           disabled={uploading}
-          className="flex items-center gap-1.5 bg-white/95 hover:bg-white text-zinc-900 text-xs font-bold px-2.5 py-1.5 rounded-lg shadow-md transition"
+          className="flex items-center gap-1.5 bg-white/95 hover:bg-surface text-ink text-xs font-bold px-2.5 py-1.5 rounded-lg shadow-md transition"
           title={src ? t('profile.changeCover') : t('profile.uploadCover')}
         >
           {uploading ? <Loader2 size={13} className="animate-spin" /> : <Camera size={13} />}
@@ -117,7 +117,7 @@ export default function CoverUploader({ current, onUploaded, variant = 'banner' 
             type="button"
             onClick={remove}
             disabled={uploading}
-            className="flex items-center gap-1.5 bg-white/95 hover:bg-white text-rose-600 text-xs font-bold px-2.5 py-1.5 rounded-lg shadow-md transition"
+            className="flex items-center gap-1.5 bg-white/95 hover:bg-surface text-rose-600 text-xs font-bold px-2.5 py-1.5 rounded-lg shadow-md transition"
             title={t('profile.removeCover')}
           >
             <Trash2 size={13} />

@@ -43,7 +43,7 @@ export default function MultipleChoiceRenderer({ payload, lang, onAnswer, locked
                 isCorrect ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
                 : isWrongPick ? 'border-rose-500 bg-rose-50 text-rose-900'
                 : isSelected ? 'border-sky-500 bg-sky-50'
-                : 'border-line bg-white hover:border-sky-300'
+                : 'border-line bg-surface hover:border-sky-300'
               }`}
             >
               <span className="inline-block w-6 font-bold text-slate-500">{String.fromCharCode(65 + i)}.</span>
@@ -66,7 +66,7 @@ export default function MultipleChoiceRenderer({ payload, lang, onAnswer, locked
       )}
 
       {locked && payload.explanation && (
-        <div className="mt-4 p-4 rounded-xl bg-zinc-50 border border-line text-sm text-slate-700">
+        <div className="mt-4 p-4 rounded-xl bg-paper border border-line text-sm text-slate-700">
           💡 {payload.explanation}
         </div>
       )}
