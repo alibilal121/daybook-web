@@ -37,6 +37,7 @@ export function useOptionAudio(exercise, metadata, disabled) {
     return () => player.current.stop();
   }, [identity, disabled, enabled]);
   return {
+    stop() { generation.current++; player.current.stop(); },
     ready: !!urls,
     allowed: allowed && !gameMuted && !sounds.isMuted(),
     enabled,
