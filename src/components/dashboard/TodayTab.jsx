@@ -35,6 +35,7 @@ function useCopy() {
 function useTodayData(locale) {
   const [data, setData] = useState({});
   const [loading, setLoading] = useState(true);
+  const [wagerPending, setWagerPending] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -52,6 +53,7 @@ function useTodayData(locale) {
       const resources = [
         ['summary', '/home-summary'],
         ['wallet', '/gamification/summary'],
+        ['wager', '/gamification/wager/today'],
         ['school', '/school/continue-lesson', { params: { lang: locale || 'en' } }],
         ['quests', '/gamification/quests'],
         ['words', '/learning/review/due', { params: { limit: 20 } }],
@@ -78,6 +80,7 @@ function useTodayData(locale) {
           if (active && key === 'summary') setError(!hasSummary.current);
         } finally {
           if (active && key === 'summary') setLoading(false);
+          if (active && key === 'wager') setWagerPending(false);
         }
       }));
       if (!active) return;
@@ -91,14 +94,14 @@ function useTodayData(locale) {
     return () => { active = false; window.clearInterval(timer); };
   }, [locale, revision]);
 
-  return { data, loading, refreshing, error, reload };
+  return { data, loading, wagerPending, refreshing, error, reload };
 }
 
 export default function TodayTab() {
   const { locale } = useLocale();
   const { user } = useAuth();
   const c = useCopy();
-  const { data, loading, error, reload } = useTodayData(locale);
+  const { data, loading, wagerPending, error, reload } = useTodayData(locale);
   const dir = /^(ar|fa|he|ur|ckb)([-_]|$)/i.test(locale || '') ? 'rtl' : undefined;
   if (loading) return <TodaySkeleton dir={dir} />;
   if (error || !data.summary) return <TodayError onRetry={reload} dir={dir} />;
@@ -125,7 +128,7 @@ export default function TodayTab() {
   return (
     <div className="today" dir={dir}>
       <Header progress={{ ...(summary.progress || {}), ...(data.wallet?.gems != null ? { gems: data.wallet.gems } : {}) }} username={user?.username || ''} />
-      <div className="today-notices"><StreakRepairBanner /><StreakWagerCard /></div>
+      <div className="today-notices"><StreakRepairBanner /><StreakWagerCard data={data.wager} pending={wagerPending} onReload={reload} /></div>
       <div className="today-layout">
         <div className="today-main">
           <section className="today-learning" aria-label={c('today.continue', 'Continue learning')}>

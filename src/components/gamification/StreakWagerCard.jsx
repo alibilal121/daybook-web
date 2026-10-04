@@ -7,10 +7,12 @@ import api from '../../api/client';
 import { cn } from '../../lib/utils';
 import { useLocale } from '../../contexts/LocaleContext';
 
-export default function StreakWagerCard() {
+export default function StreakWagerCard({ data, pending = false, onReload } = {}) {
   const { t } = useLocale();
   const [loading, setLoading] = useState(true);
-  const [state, setState] = useState(null);
+  const [localState, setState] = useState(null);
+  const state = onReload ? data : localState;
+  const isLoading = onReload ? pending : loading;
   const [bet, setBet] = useState(50);
   const [placing, setPlacing] = useState(false);
 
@@ -18,13 +20,14 @@ export default function StreakWagerCard() {
   const selectedBet = clampWager(bet, limits);
 
   const load = () => {
+    if (onReload) { onReload(); return; }
     api.get('/gamification/wager/today')
       .then((r) => setState(r.data))
       .catch(() => {})
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { if (!onReload) load(); }, [onReload]);
 
   const place = async () => {
     if (!limits.canBet || placing) return;
@@ -40,7 +43,15 @@ export default function StreakWagerCard() {
     }
   };
 
-  if (loading || !state) return null;
+  if (isLoading && !state) {
+    return <div className="bg-gradient-to-br from-amber-50 to-amber-100 rounded-2xl border-2 border-amber-200 p-5 mb-6" role="status" aria-busy="true" aria-label={t('wager.title')}>
+      <div className="flex items-center gap-2 mb-3"><TrendingUp className="w-5 h-5 text-amber-600" /><span className="text-sm font-extrabold text-amber-900">{t('wager.title')}</span></div>
+      <div className="h-4 w-3/4 rounded bg-amber-200/40 mb-4" />
+      <div className="h-5 rounded bg-amber-200/40 mb-4" />
+      <div className="h-11 rounded-xl bg-amber-200/40" />
+    </div>;
+  }
+  if (!state) return null;
 
   const { gems, wager, dailyGoal, lessonsDone, minBet, maxBet } = state;
 
