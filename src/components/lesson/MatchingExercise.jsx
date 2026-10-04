@@ -8,7 +8,7 @@ import { sounds } from '../../lib/sounds';
  * stores (same format Flutter's MatchingExercise reads). Wrong taps shake
  * but cost nothing; `onComplete(true)` fires once every pair is matched.
  */
-export function MatchingExercise({ options = [], onComplete, disabled }) {
+export function MatchingExercise({ options = [], onComplete, disabled, onPronounce }) {
   const pairs = useMemo(() => {
     const out = [];
     for (let i = 0; i + 1 < options.length; i += 2) out.push({ id: i / 2, left: options[i], right: options[i + 1] });
@@ -33,6 +33,7 @@ export function MatchingExercise({ options = [], onComplete, disabled }) {
 
   const tap = (side, id) => {
     if (disabled || matched.has(id) || wrong) return;
+    if (side === 'l') onPronounce?.(id * 2);
     if (!picked || picked.side === side) {
       setPicked(picked && picked.side === side && picked.id === id ? null : { side, id });
       return;

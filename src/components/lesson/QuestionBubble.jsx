@@ -1,10 +1,9 @@
+import { FeedbackSticker } from './FeedbackSticker';
+
 export function QuestionBubble({ question }) {
   return (
     <div className="mb-8 flex items-center gap-4">
-      {/* Owl */}
-      <div className="shrink-0 text-5xl lg:text-6xl select-none" aria-hidden>
-        🦉
-      </div>
+      <FeedbackSticker className="w-16 h-16 lg:w-20 lg:h-20 shrink-0" />
 
       {/* Speech bubble */}
       <div className="relative flex-1 rounded-2xl border-2 border-line bg-white px-5 py-4 lg:px-6 lg:py-5">

@@ -1,3 +1,5 @@
+import { useOptionAudio } from '../../components/lesson/useOptionAudio';
+import { FeedbackSticker } from '../../components/lesson/FeedbackSticker';
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import ShareResultButton from '../../components/chat/ShareResultButton';
@@ -286,6 +288,7 @@ function LessonPlayer() {
   const ex = exercises[idx];
   const exType = typeOf(ex);
   const exMeta = parseMeta(ex?.metadata);
+  const optionAudio = useOptionAudio(ex, exMeta, status !== 'none' || submitting || outOfHearts || completed);
   const audioUnavailable = isUnavailableListening(ex);
   const totalEx = exercises.length;
   const embedUrl = lesson?.video_url ? toEmbedUrl(lesson.video_url) : '';
@@ -396,6 +399,7 @@ function LessonPlayer() {
   const handleSelect = (id) => {
     if (status !== 'none' || outOfHearts) return;
     setSelected(id);
+    optionAudio.pronounce(options.findIndex((option) => option.id === id));
   };
 
   // When the lesson is finished, look up what comes next so the learner can go straight on.
@@ -706,13 +710,12 @@ function LessonPlayer() {
   // ── Completion ───────────────────────────
   if (completed) {
     const accuracy = totalEx > 0 ? (correctCount / totalEx) * 100 : 0;
-    const emoji = accuracy === 100 ? '🏆' : accuracy >= 70 ? '🎉' : '👍';
     const title = accuracy === 100 ? label('lesson.perfect', 'Perfect!') : accuracy >= 70 ? label('lesson.greatJob', 'Great job!') : label('lesson.niceWork', 'Nice work!');
 
     return (
       <div className="min-h-screen bg-paper">
         <main className="mx-auto w-full max-w-[600px] px-6 py-16 lg:py-24 text-center">
-          <div className="text-[100px] leading-none mb-6">{emoji}</div>
+          <FeedbackSticker state="completed" className="w-40 h-40 mx-auto mb-6" />
           <h1 className="text-3xl lg:text-4xl font-extrabold text-ink mb-2">{title}</h1>
           <p className="text-slate font-bold mb-10">{t('lesson.finished')}</p>
 
@@ -782,7 +785,7 @@ function LessonPlayer() {
   const percentage = ((idx + (status === 'correct' ? 1 : 0)) / totalEx) * 100;
 
   return (
-    <div className="min-h-screen bg-white pb-[140px]">
+    <div className="min-h-screen bg-white pb-[180px] sm:pb-[140px]">
       <LessonHeader
         hearts={hearts}
         percentage={percentage}
@@ -852,6 +855,7 @@ function LessonPlayer() {
             key={ex.id}
             options={ex.options || []}
             onComplete={handleGameAnswer}
+            onPronounce={optionAudio.pronounce}
             disabled={status !== 'none' || submitting}
           />
         )}
@@ -871,12 +875,25 @@ function LessonPlayer() {
           />
         )}
 
+        {optionAudio.ready && (
+          <div className="mb-4 text-sm">
+            <button type="button" onClick={optionAudio.toggle} disabled={!optionAudio.allowed}
+              aria-pressed={optionAudio.enabled} className="rounded-xl border border-line px-3 py-2 font-bold disabled:opacity-50">
+              {label(optionAudio.enabled ? 'lesson.optionAudioOn' : 'lesson.optionAudioOff', lang === 'ar'
+                ? (optionAudio.enabled ? 'نطق الخيارات: مفعّل' : 'نطق الخيارات: متوقف')
+                : (optionAudio.enabled ? 'Option pronunciation: on' : 'Option pronunciation: off'))}
+            </button>
+            {optionAudio.failed && <p role="status" className="mt-2 text-slate">{label('lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل. يمكنك متابعة التمرين.' : 'Recording could not play. You can continue the exercise.')}</p>}
+          </div>
+        )}
+
         {/* Classic exercise formats */}
         {SELF_GRADED.includes(exType) ? null : exType === 'word-order' ? (
           <WordBank
             options={options.map((o) => (typeof o === 'string' ? o : o.text ?? ''))}
             answer={wordBankAnswer}
             onChange={setWordBankAnswer}
+            onPronounce={optionAudio.pronounce}
             status={status}
             disabled={status !== 'none' || submitting}
           />
