@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useAuth } from '../../contexts/AuthContext';
 import {
-  ArrowRight, ArrowUpRight, Award, BookOpen, CalendarDays, Check,
+  ArrowRight, ArrowUpRight, Award, BookOpen, Check,
   CheckCircle2, ChevronRight, ClipboardList, Compass, Crosshair,
   Droplet, Ear, Flame, Footprints, Gem, GraduationCap, Heart,
   Languages, Leaf, Mic, Pill, Play, Plus, Radio, RotateCcw,
@@ -96,7 +96,7 @@ export default function TodayTab() {
   const { locale } = useLocale();
   const { user } = useAuth();
   const c = useCopy();
-  const { data, loading, refreshing, error, reload } = useTodayData(locale);
+  const { data, loading, error, reload } = useTodayData(locale);
   const dir = /^(ar|fa|he|ur|ckb)([-_]|$)/i.test(locale || '') ? 'rtl' : undefined;
   if (loading) return <TodaySkeleton dir={dir} />;
   if (error || !data.summary) return <TodayError onRetry={reload} dir={dir} />;
@@ -122,7 +122,7 @@ export default function TodayTab() {
 
   return (
     <div className="today" dir={dir}>
-      <Header progress={summary.progress || {}} username={user?.username || ''} locale={locale} refreshing={refreshing} reload={reload} />
+      <Header progress={summary.progress || {}} username={user?.username || ''} />
       <div className="today-notices"><StreakRepairBanner /><StreakWagerCard /></div>
       <div className="today-layout">
         <div className="today-main">
@@ -149,7 +149,7 @@ export default function TodayTab() {
   );
 }
 
-function Header({ progress, username, locale, refreshing, reload }) {
+function Header({ progress, username }) {
   const c = useCopy();
   const now = new Date();
   const hour = now.getHours();
@@ -163,7 +163,6 @@ function Header({ progress, username, locale, refreshing, reload }) {
   return (
     <header className="today-header">
       <div>
-        <div className="today-date"><CalendarDays size={14} aria-hidden="true" />{formatDate(now, locale, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
         <h1>{greeting}{name ? <>, <span>{name}.</span></> : '.'}</h1>
         <p>{c('today.calm.greeting', 'Make a little room for something new.')}</p>
       </div>
@@ -175,7 +174,6 @@ function Header({ progress, username, locale, refreshing, reload }) {
             </Link>
           ))}
         </div>
-        <button className="today-refresh" type="button" onClick={reload} disabled={refreshing} aria-label={c('today.calm.refresh', 'Refresh your day')} title={c('today.calm.refresh', 'Refresh your day')}><RotateCcw size={16} className={refreshing ? 'today-spinning' : ''} /></button>
       </div>
     </header>
   );

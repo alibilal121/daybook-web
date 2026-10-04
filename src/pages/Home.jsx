@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { CalendarDays, HeartPulse, TrendingUp, Leaf, LayoutGrid } from 'lucide-react';
 import TodayTab from '../components/dashboard/TodayTab';
 import BodyTab from '../components/dashboard/BodyTab';
@@ -27,9 +27,6 @@ export default function Home() {
   const selected = TABS.find((tab) => tab.to === pathname) || TABS[0];
   const Icon = selected.Icon;
   return <div className="calm-home">
-    <nav className="calm-home-tabs" aria-label={label('nav.life', 'Your day')}>
-      {TABS.map(({ to, key, fallback, Icon: TabIcon }) => <Link key={to} to={to} aria-current={pathname === to ? 'page' : undefined}><TabIcon size={15} aria-hidden="true" />{label(key, fallback)}</Link>)}
-    </nav>
     {pathname !== '/' && <header className="calm-tab-heading"><div><span className="calm-eyebrow">{label('calm.dailySpace', copy.eyebrow)}</span><h1>{label(selected.key, selected.fallback)}</h1><p>{label(`calm.${pathname.slice(1)}Description`, copy[pathname.slice(1)])}</p></div><span aria-hidden="true"><Icon size={25} strokeWidth={1.4} /></span></header>}
     {pathname === '/' && <TodayTab />}
     {pathname === '/body' && <BodyTab />}

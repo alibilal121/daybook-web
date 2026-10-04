@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Search, ChevronRight, ChevronsLeft, Menu, Bookmark, FileText, Sun, Moon,
@@ -240,6 +240,15 @@ function ThemeToggle({ expanded }) {
    Sidebar
    ───────────────────────────────────────────────────────────────── */
 export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
+  const [scrolling, setScrolling] = useState(false);
+  const scrollTimer = useRef(null);
+  useEffect(() => () => window.clearTimeout(scrollTimer.current), []);
+  const revealScroll = () => {
+    setScrolling(true);
+    window.clearTimeout(scrollTimer.current);
+    scrollTimer.current = window.setTimeout(() => setScrolling(false), 1000);
+  };
+
   const loc = useLocation();
   const label = useLabel();
   const { lang } = useLocale();
@@ -369,7 +378,9 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
       {/* ── Navigation ── */}
       <nav
         aria-label={label('nav.primary', 'Main')}
-        className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-3"
+        onScroll={revealScroll}
+        data-scrolling={scrolling || undefined}
+        className="sidebar-scroll flex-1 overflow-y-auto overflow-x-hidden px-2 py-3"
       >
         {expanded ? (
           <ul className="flex flex-col gap-px">

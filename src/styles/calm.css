@@ -215,3 +215,15 @@ html.dark .original-sidebar {
 .original-sidebar .rounded-xl { border-radius: 12px; }
 .original-sidebar .bg-pine.text-white { background-color: rgb(var(--c-pine)); }
 .original-sidebar :focus-visible { outline-color: rgb(var(--c-pine) / .62); }
+
+/* Keep sidebar navigation scrollable without a persistent scrollbar. */
+.sidebar-scroll { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.original-sidebar:hover .sidebar-scroll,
+.sidebar-scroll:focus-within,
+.sidebar-scroll[data-scrolling='true'] { scrollbar-color: rgb(var(--c-mute) / .45) transparent; }
+.sidebar-scroll::-webkit-scrollbar { width: 6px; }
+.sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+.sidebar-scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 8px; }
+.original-sidebar:hover .sidebar-scroll::-webkit-scrollbar-thumb,
+.sidebar-scroll:focus-within::-webkit-scrollbar-thumb,
+.sidebar-scroll[data-scrolling='true']::-webkit-scrollbar-thumb { background: rgb(var(--c-mute) / .45); }
