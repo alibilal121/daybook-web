@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 // pictureGames.jsx — tap hotspots on an image, drag labels to pins.
 import React, { useMemo, useRef, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
@@ -126,9 +127,7 @@ export const LabelDiagramBlock = makeGame(function LabelDiagram({ props, onAnswe
       stats={<Stat label={t('game.placed')}>{Object.keys(placed).length}/{pins.length}</Stat>}
       footer={!locked && !result && (
         <PrimaryBtn theme={theme} disabled={!allPlaced}
-          onClick={() => finish(pins.filter((_, pi) => isOk(pi)).length, pins.length)}>
-          Check answers
-        </PrimaryBtn>
+          onClick={() => finish(pins.filter((_, pi) => isOk(pi)).length, pins.length)}>{uiText("Check answers")}</PrimaryBtn>
       )}>
       {dd.ghost}
       <div className="relative mb-4 overflow-hidden rounded-xl border-2 border-line">
@@ -163,7 +162,7 @@ export const LabelDiagramBlock = makeGame(function LabelDiagram({ props, onAnswe
             {l.text}
           </Tile>
         ))}
-        {labels.filter(l => !usedLabelIds.has(l.id)).length === 0 && <span className="px-2 text-sm text-mute">All labels placed ✓</span>}
+        {labels.filter(l => !usedLabelIds.has(l.id)).length === 0 && <span className="px-2 text-sm text-mute">{uiText("All labels placed ✓")}</span>}
       </div>
     </GameShell>
   );

@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useRecordedAudio } from '../../components/lesson/useRecordedAudio';
 import { recordingUrl } from '../../lib/optionAudio';
 import { tOr } from '../../lib/tOr';
@@ -77,7 +78,7 @@ export default function Vocabulary() {
             </div>
           )}
 
-          {recordings.failed && <p role="status" className="text-sm text-slate">{tOr(t, 'lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل. يمكنك متابعة التعلم.' : 'Recording could not play. You can continue learning.')}</p>}
+          {recordings.failed && <p role="status" className="text-sm text-slate">{tOr(t, 'lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل. يمكنك متابعة التعلم.' : uiText("Recording could not play. You can continue learning."))}</p>}
 
           {/* List */}
           {loading ? (
@@ -98,7 +99,7 @@ export default function Vocabulary() {
             </div>
           ) : filtered.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-sm text-slate">No words match "{search}"</p>
+              <p className="text-sm text-slate">{uiText("No words match \"")}{search}"</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

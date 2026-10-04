@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useNavigate } from 'react-router-dom';
@@ -65,7 +66,7 @@ export default function NewChat() {
               {t('auto.new_chat') || 'New chat'}
             </h1>
             <p className="text-xs text-slate font-semibold">
-              {friends.length} {friends.length === 1 ? 'friend' : 'friends'}
+              {friends.length} {friends.length === 1 ? uiText("friend") : uiText("friends")}
             </p>
           </div>
           <button
@@ -124,7 +125,7 @@ export default function NewChat() {
             </h2>
             <p className="text-sm text-slate font-medium mb-6">
               {search
-                ? 'Try a different search'
+                ? uiText("Try a different search")
                 : (t('chat.addFriendsToStart') || 'Add friends to start chatting')}
             </p>
             {!search && (

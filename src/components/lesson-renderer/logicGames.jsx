@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 // logicGames.jsx — put in order, group sort, odd one out, memory match.
 import React, { useMemo, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
@@ -155,7 +156,7 @@ export const CategorizeBlock = makeGame(function Categorize({ props, onAnswer, l
             </Tile>
           );
         })}
-        {bankItems.length === 0 && <span className="px-2 text-sm text-mute">All items placed ✓</span>}
+        {bankItems.length === 0 && <span className="px-2 text-sm text-mute">{uiText("All items placed ✓")}</span>}
       </div>
       <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${Math.min(groups.length, 3)}, minmax(0, 1fr))` }}>
         {groups.map((g, gi) => {
@@ -241,7 +242,7 @@ export const OddOneOutBlock = makeGame(function OddOneOut({ props, onAnswer, loc
   return (
     <GameShell type={type} title={props.title} result={result} onRetry={replay}
       stats={<><Stat label={t('game.round')}>{ri + 1}/{rounds.length}</Stat><Stat label={t('game.score')}>★ {score}</Stat></>}>
-      <p className="mb-4 text-center text-base text-slate" dir="auto">Tap the one that doesn't belong.</p>
+      <p className="mb-4 text-center text-base text-slate" dir="auto">{uiText("Tap the one that doesn't belong.")}</p>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-2">
         {ordered.map((o, i) => (
           <button key={i} type="button" disabled={locked || !!result || picked != null} onClick={() => choose(i)}
@@ -253,7 +254,7 @@ export const OddOneOutBlock = makeGame(function OddOneOut({ props, onAnswer, loc
       </div>
       {picked != null && cur.why && (
         <p className="gb-pop mt-4 rounded-xl bg-paper p-4 text-sm text-ink" dir="auto">
-          <strong>Why:</strong> {cur.why}
+          <strong>{uiText("Why:")}</strong> {cur.why}
         </p>
       )}
     </GameShell>
@@ -322,7 +323,7 @@ export const MemoryBlock = makeGame(function Memory({ props, onAnswer, locked, r
             <button key={c.id} type="button" disabled={locked || !!result || up}
               onClick={() => flip(i)}
               className={`gb-persp relative aspect-[4/3] w-full outline-none`}
-              aria-label={up ? c.text : 'Hidden card'}>
+              aria-label={up ? c.text : uiText("Hidden card")}>
               <span className={`gb-card absolute inset-0 ${up ? 'is-open' : ''}`}>
                 {/* back (face down) */}
                 <span className="gb-face absolute inset-0 grid place-items-center rounded-xl border-2 border-line bg-gradient-to-br from-zinc-100 to-zinc-200">

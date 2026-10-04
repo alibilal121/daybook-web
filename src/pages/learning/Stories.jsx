@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BookOpen, ChevronRight, Sparkles, Clock, Star } from 'lucide-react';
@@ -139,14 +140,12 @@ function StoryCard({ story, index, onClick, isAr }) {
             {story.xp_reward > 0 && (
               <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                 <Sparkles size={10} strokeWidth={2.5} />
-                +{story.xp_reward} XP
-              </span>
+                +{story.xp_reward}{uiText(" XP")}</span>
             )}
             {story.duration && (
               <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                 <Clock size={10} strokeWidth={2.5} />
-                {story.duration}m
-              </span>
+                {story.duration}{uiText("m")}</span>
             )}
           </div>
         </div>

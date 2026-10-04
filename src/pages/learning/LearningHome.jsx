@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/client';
@@ -22,13 +23,13 @@ export default function LearningHome() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold mb-6">🎓 Learning</h1>
+      <h1 className="text-3xl font-bold mb-6">{uiText("🎓 Learning")}</h1>
 
       {progress && (
         <div className="grid grid-cols-3 gap-4 mb-6">
           <div className="card text-center">
             <div className="text-2xl font-bold text-purple-600">{progress.total_xp || 0}</div>
-            <div className="text-xs text-slate">XP</div>
+            <div className="text-xs text-slate">{uiText("XP")}</div>
           </div>
           <div className="card text-center">
             <div className="text-2xl font-bold text-orange-500">{progress.streak || 0} 🔥</div>

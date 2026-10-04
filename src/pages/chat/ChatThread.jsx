@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { Fragment, useEffect, useState, useRef, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -1039,7 +1040,7 @@ export default function ChatThread() {
                   >
                     <div className="text-xs font-semibold text-ink">{p.senderUsername}</div>
                     <div className="truncate text-[13px] text-slate">
-                      {p.body || (p.attachmentType === 'image' ? '📷 ' + (t('chat.photo') || 'Photo') : p.attachmentType === 'audio' ? '🎤 ' + (t('chat.voiceMessage') || 'Voice') : p.attachmentType === 'result' ? '🏆 Result' : '📎 File')}
+                      {p.body || (p.attachmentType === 'image' ? '📷 ' + (t('chat.photo') || 'Photo') : p.attachmentType === 'audio' ? '🎤 ' + (t('chat.voiceMessage') || 'Voice') : p.attachmentType === 'result' ? uiText("🏆 Result") : uiText("📎 File"))}
                     </div>
                   </button>
                   <button
@@ -1162,7 +1163,7 @@ export default function ChatThread() {
                   {t('chat.replyingTo') || 'Replying to'} {replyingTo.senderUsername}
                 </div>
                 <div className="truncate text-[13px] text-slate">
-                  {replyingTo.body || (replyingTo.attachmentType === 'image' ? 'Photo' : replyingTo.attachmentType === 'audio' ? 'Voice message' : 'Attachment')}
+                  {replyingTo.body || (replyingTo.attachmentType === 'image' ? uiText("Photo") : replyingTo.attachmentType === 'audio' ? uiText("Voice message") : uiText("Attachment"))}
                 </div>
               </div>
               <IconButton onClick={() => setReplyingTo(null)} label={t('chat.cancelReply')} size="sm">
@@ -1223,7 +1224,7 @@ export default function ChatThread() {
                   <button
                     type="button"
                     onClick={() => setComposerEmojiOpen((v) => !v)}
-                    aria-label="Emoji"
+                    aria-label={uiText("Emoji")}
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-150 hover:bg-line/60 hover:text-pine ${composerEmojiOpen ? 'text-pine' : 'text-mute'}`}
                   >
                     <Smile className="h-[22px] w-[22px]" strokeWidth={1.9} />

@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 // gameKit.jsx — shared foundation for every Lesson Studio game.
 import React, { Component, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -98,7 +99,7 @@ function SoundToggle() {
   useEffect(() => { const on = () => setM(muted); window.addEventListener('gb-mute', on); return () => window.removeEventListener('gb-mute', on); }, []);
   const toggle = () => { muted = !muted; try { localStorage.setItem('gb-muted', muted ? '1' : '0'); } catch (e) {} window.dispatchEvent(new Event('gb-mute')); };
   return (
-    <button type="button" onClick={toggle} aria-label={m ? 'Turn sound on' : 'Turn sound off'} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-white/90 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+    <button type="button" onClick={toggle} aria-label={m ? uiText("Turn sound on") : uiText("Turn sound off")} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-white/90 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" />
         {m ? <path d="m17 9 5 5m0-5-5 5" /> : <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />}
@@ -289,7 +290,7 @@ class GameErrorBoundary extends Component {
   constructor(p) { super(p); this.state = { err: null }; }
   static getDerivedStateFromError(err) { return { err }; }
   componentDidCatch(e) { console.error('[game block]', e); }
-  render() { if (this.state.err) return <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">This game couldn't load. Check its content in the editor.</div>; return this.props.children; }
+  render() { if (this.state.err) return <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{uiText("This game couldn't load. Check its content in the editor.")}</div>; return this.props.children; }
 }
 const propsKey = (p) => { try { return String(hashStr(JSON.stringify(p || {}))); } catch (e) { return '0'; } };
 

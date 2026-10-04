@@ -1,3 +1,4 @@
+import { uiText } from "../../../lib/uiText.js";
 import { useState } from 'react';
 
 export default function SortingRenderer({ payload, lang, onAnswer, locked }) {
@@ -32,7 +33,7 @@ export default function SortingRenderer({ payload, lang, onAnswer, locked }) {
   return (
     <div className="space-y-4" dir={rtl ? 'rtl' : 'ltr'}>
       <div className="text-sm text-slate">
-        {locked ? 'Result:' : 'Tap an item, then tap a category. Or drag between areas.'}
+        {locked ? uiText("Result:") : uiText("Tap an item, then tap a category. Or drag between areas.")}
       </div>
 
       {/* Unassigned pool */}
@@ -97,9 +98,7 @@ export default function SortingRenderer({ payload, lang, onAnswer, locked }) {
           onClick={check}
           disabled={Object.keys(assign).length !== items.length}
           className="w-full h-12 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 disabled:opacity-40"
-        >
-          Check
-        </button>
+        >{uiText("Check")}</button>
       )}
 
       {locked && payload.explanation && (

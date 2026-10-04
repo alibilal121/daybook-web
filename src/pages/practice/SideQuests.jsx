@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
 import { useRewards } from '../../hooks/useRewards';
@@ -150,8 +151,7 @@ function QuestCard({ quest, index, isAr, rewards, onClick }) {
             {quest.timeLimitSeconds && (
               <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                 <Clock size={10} strokeWidth={2.5} />
-                {quest.timeLimitSeconds}s
-              </span>
+                {quest.timeLimitSeconds}{uiText("s")}</span>
             )}
             {quest.exerciseCount && (
               <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
@@ -161,8 +161,7 @@ function QuestCard({ quest, index, isAr, rewards, onClick }) {
             )}
             <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
               <Sparkles size={10} strokeWidth={2.5} />
-              +{rewards.get('side_quest_base', quest.xpReward || 20)} XP
-            </span>
+              +{rewards.get('side_quest_base', quest.xpReward || 20)}{uiText(" XP")}</span>
           </div>
         </div>
 

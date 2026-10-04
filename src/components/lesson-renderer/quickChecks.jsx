@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { recordingUrl } from '../../lib/optionAudio';
 import { useRecordedAudio } from '../lesson/useRecordedAudio';
 import { tOr } from '../../lib/tOr';
@@ -110,9 +111,9 @@ export const EstimateBlock = makeGame(function Estimate({ props, onAnswer, locke
         </div>
         {result && (
           <div className={`mt-6 rounded-xl p-4 text-base ${ok ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-900'}`}>
-            <div className="font-bold">{ok ? 'Correct!' : 'Not quite'}</div>
-            <div className="mt-1 text-sm">Answer: <strong>{answer}{props.unit && ' ' + props.unit}</strong></div>
-            {tol > 0 && <div className="mt-0.5 text-xs opacity-80">±{tol} was allowed</div>}
+            <div className="font-bold">{ok ? uiText("Correct!") : uiText("Not quite")}</div>
+            <div className="mt-1 text-sm">{uiText("Answer: ")}<strong>{answer}{props.unit && ' ' + props.unit}</strong></div>
+            {tol > 0 && <div className="mt-0.5 text-xs opacity-80">±{tol}{uiText(" was allowed")}</div>}
           </div>
         )}
       </div>
@@ -177,9 +178,9 @@ export const ListenChooseBlock = makeGame(function ListenChoose({ props, onAnswe
         </button>
       </div>
       <p role="status" className="mb-4 text-center text-sm text-slate">{recordings.failed
-        ? tOr(t, 'lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل.' : 'Recording could not play.')
-        : playing ? tOr(t, 'auto.playing', lang === 'ar' ? 'جارٍ التشغيل…' : 'Playing…')
-        : tOr(t, 'lesson.tapToHear', lang === 'ar' ? 'اضغط للاستماع' : 'Tap to hear')}</p>
+        ? tOr(t, 'lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل.' : uiText("Recording could not play."))
+        : playing ? tOr(t, 'auto.playing', lang === 'ar' ? 'جارٍ التشغيل…' : uiText("Playing…"))
+        : tOr(t, 'lesson.tapToHear', lang === 'ar' ? 'اضغط للاستماع' : uiText("Tap to hear"))}</p>
       <ul className="space-y-2">
         {ordered.map((o, i) => (
           <li key={i}>

@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
@@ -103,7 +104,7 @@ export default function SocialHome() {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-semibold text-amber-900">
-                  {s.incomingRequests} pending friend {s.incomingRequests === 1 ? 'request' : 'requests'}
+                  {s.incomingRequests}{uiText(" pending friend ")}{s.incomingRequests === 1 ? uiText("request") : uiText("requests")}
                 </div>
                 <div className="text-xs text-amber-700 mt-0.5">{t('auto.tap_to_review_and_accept')}</div>
               </div>

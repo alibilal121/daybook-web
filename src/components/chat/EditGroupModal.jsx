@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useRef, useState } from 'react';
 import { X, Upload, Loader2 } from 'lucide-react';
 import api from '../../api/client';
@@ -39,11 +40,11 @@ export default function EditGroupModal({ open, conv, onClose, onSaved }) {
     e.target.value = '';
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      toast.error('Please pick an image');
+      toast.error(uiText("Please pick an image"));
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      toast.error('Image too big (max 5 MB)');
+      toast.error(uiText("Image too big (max 5 MB)"));
       return;
     }
 
@@ -60,24 +61,24 @@ export default function EditGroupModal({ open, conv, onClose, onSaved }) {
       if (!res.ok) throw new Error('Upload failed');
       const data = await res.json();
       setAvatar(data.url);
-      toast.success('Image uploaded');
+      toast.success(uiText("Image uploaded"));
     } catch (err) {
       console.error('avatar upload:', err);
-      toast.error('Upload failed');
+      toast.error(uiText("Upload failed"));
     } finally {
       setUploading(false);
     }
   };
 
   const submit = async () => {
-    if (!title.trim()) return toast.error('Group needs a title');
+    if (!title.trim()) return toast.error(uiText("Group needs a title"));
     setBusy(true);
     try {
       await api.put(`/chat/conversations/${conv.id}`, {
         title: title.trim(),
         avatar: avatar || null,
       });
-      toast.success('Group updated');
+      toast.success(uiText("Group updated"));
       onSaved?.();
       onClose();
     } catch (e) {
@@ -138,7 +139,7 @@ export default function EditGroupModal({ open, conv, onClose, onSaved }) {
               )}
             </button>
             <p className="mt-2 text-xs text-slate">
-              {avatar ? 'Click to change' : 'Click to pick from device'}
+              {avatar ? uiText("Click to change") : uiText("Click to pick from device")}
             </p>
             {avatar && (
               <button
@@ -146,9 +147,7 @@ export default function EditGroupModal({ open, conv, onClose, onSaved }) {
                 onClick={() => setAvatar('')}
                 disabled={busy || uploading}
                 className="mt-1 cursor-pointer text-xs font-medium text-rose-600 hover:text-rose-700 disabled:opacity-50"
-              >
-                Remove avatar
-              </button>
+              >{uiText("Remove avatar")}</button>
             )}
           </div>
 
@@ -170,16 +169,14 @@ export default function EditGroupModal({ open, conv, onClose, onSaved }) {
             onClick={onClose}
             disabled={busy || uploading}
             className="cursor-pointer rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-paper disabled:opacity-50"
-          >
-            Cancel
-          </button>
+          >{uiText("Cancel")}</button>
           <button
             type="button"
             onClick={submit}
             disabled={busy || uploading || !title.trim()}
             className="cursor-pointer rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
           >
-            {busy ? 'Saving…' : uploading ? 'Uploading…' : 'Save changes'}
+            {busy ? uiText("Saving…") : uploading ? uiText("Uploading…") : uiText("Save changes")}
           </button>
         </div>
       </div>

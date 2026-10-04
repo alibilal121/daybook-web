@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useRecordedAudio } from '../../components/lesson/useRecordedAudio';
 import { recordingUrl } from '../../lib/optionAudio';
 import { tOr } from '../../lib/tOr';
@@ -114,8 +115,8 @@ export default function RadioPlayer() {
             </div>
           </div>
 
-          {lines.length > 0 && !recordingUrl(lines[currentIdx]?.audio_url) && <p role="status" className="mb-4 text-sm text-slate">{tOr(t, 'lesson.audioPending', isAr ? 'التسجيل غير متاح بعد. يمكنك قراءة النص.' : 'Recording is not available yet. You can read the text.')}</p>}
-          {recordings.failed && <p role="status" className="mb-4 text-sm text-slate">{tOr(t, 'lesson.optionAudioFailed', isAr ? 'تعذّر تشغيل التسجيل. يمكنك متابعة القراءة.' : 'Recording could not play. You can continue reading.')}</p>}
+          {lines.length > 0 && !recordingUrl(lines[currentIdx]?.audio_url) && <p role="status" className="mb-4 text-sm text-slate">{tOr(t, 'lesson.audioPending', isAr ? 'التسجيل غير متاح بعد. يمكنك قراءة النص.' : uiText("Recording is not available yet. You can read the text."))}</p>}
+          {recordings.failed && <p role="status" className="mb-4 text-sm text-slate">{tOr(t, 'lesson.optionAudioFailed', isAr ? 'تعذّر تشغيل التسجيل. يمكنك متابعة القراءة.' : uiText("Recording could not play. You can continue reading."))}</p>}
           {/* ─── Progress ─── */}
           <div className="mb-6 px-1">
             <div className="flex items-center justify-between mb-2">
@@ -239,7 +240,7 @@ export default function RadioPlayer() {
                 <button
                   onClick={() => goTo(0)}
                   className="flex h-10 w-10 items-center justify-center rounded-xl text-slate hover:bg-raised transition"
-                  title="Restart"
+                  title={uiText("Restart")}
                 >
                   <RotateCcw size={16} />
                 </button>

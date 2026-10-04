@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
@@ -204,8 +205,7 @@ function PromptCard({ prompt, submitted, index, isAr, onClick }) {
             {prompt.xp_reward > 0 && (
               <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                 <Sparkles size={10} strokeWidth={2.5} />
-                +{prompt.xp_reward} XP
-              </span>
+                +{prompt.xp_reward}{uiText(" XP")}</span>
             )}
           </div>
         </div>

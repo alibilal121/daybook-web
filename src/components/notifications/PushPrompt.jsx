@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { Bell, X } from 'lucide-react';
 import { toast } from 'react-toastify';
@@ -88,9 +89,7 @@ export default function PushPrompt() {
 
         <div className="flex-1 min-w-0">
           <p className="text-sm font-extrabold text-ink mb-0.5">{t('auto.stay_in_the_loop')}</p>
-          <p className="text-xs text-slate leading-snug">
-            Get notified about friend requests, achievements, and streak reminders.
-          </p>
+          <p className="text-xs text-slate leading-snug">{uiText("Get notified about friend requests, achievements, and streak reminders.")}</p>
 
           <div className="flex gap-2 mt-3">
             <button
@@ -99,7 +98,7 @@ export default function PushPrompt() {
               className="h-9 px-4 rounded-lg bg-emerald-600 text-white text-xs font-extrabold
                          hover:bg-emerald-700 disabled:opacity-60 transition"
             >
-              {enabling ? 'Enabling…' : 'Enable'}
+              {enabling ? uiText("Enabling…") : uiText("Enable")}
             </button>
             <button
               onClick={handleDismiss}

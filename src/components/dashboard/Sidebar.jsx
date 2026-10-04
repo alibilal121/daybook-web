@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -359,7 +360,7 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
               {label('appbar.search', 'Search')}
             </span>
             <kbd className="shrink-0 rounded-md border border-line bg-surface px-1.5 py-0.5 text-2xs font-bold text-mute">
-              {IS_MAC ? '⌘K' : 'Ctrl K'}
+              {IS_MAC ? '⌘K' : uiText("Ctrl K")}
             </kbd>
           </button>
         ) : (

@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { Sun, Moon, Monitor } from 'lucide-react';
 import { useTheme } from '../../contexts/ThemeContext';
 
@@ -5,9 +6,9 @@ export default function ThemeToggle({ expanded = true }) {
   const { mode, setMode } = useTheme();
 
   const items = [
-    { id: 'light',  Icon: Sun,     label: 'Light' },
-    { id: 'dark',   Icon: Moon,    label: 'Dark' },
-    { id: 'system', Icon: Monitor, label: 'System' },
+    { id: 'light',  Icon: Sun,     get label() { return uiText("Light"); } },
+    { id: 'dark',   Icon: Moon,    get label() { return uiText("Dark"); } },
+    { id: 'system', Icon: Monitor, get label() { return uiText("System"); } },
   ];
 
   if (!expanded) {

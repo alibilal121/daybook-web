@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -60,12 +61,12 @@ export default function LanguagePicker({ isOnboarding = true }) {
             D
           </div>
           <h1 className="text-2xl font-semibold tracking-tight text-ink mt-4">
-            {isOnboarding ? "What do you want to learn?" : "Change learning language"}
+            {isOnboarding ? uiText("What do you want to learn?") : uiText("Change learning language")}
           </h1>
           <p className="text-sm text-slate mt-2">
             {isOnboarding
-              ? 'Pick a language to begin. You can switch later.'
-              : 'Pick a new language to study.'}
+              ? uiText("Pick a language to begin. You can switch later.")
+              : uiText("Pick a new language to study.")}
           </p>
         </div>
 
@@ -106,7 +107,7 @@ export default function LanguagePicker({ isOnboarding = true }) {
             disabled={!selected || loading}
             className="w-full h-12 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 active:scale-[0.99] transition disabled:opacity-40 disabled:pointer-events-none"
           >
-            {loading ? 'Starting…' : isOnboarding ? 'Start learning' : 'Save'}
+            {loading ? uiText("Starting…") : isOnboarding ? uiText("Start learning") : uiText("Save")}
           </button>
           {!isOnboarding && (
             <button

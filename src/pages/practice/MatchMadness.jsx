@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Zap, Trophy, Clock, RotateCcw, Home } from 'lucide-react';
@@ -163,8 +164,7 @@ export default function MatchMadness() {
             </div>
             <div className="flex items-center gap-1.5 text-slate tabular-nums">
               <Clock size={14} strokeWidth={2} />
-              {elapsed}s
-            </div>
+              {elapsed}{uiText("s")}</div>
           </div>
         </div>
       </header>

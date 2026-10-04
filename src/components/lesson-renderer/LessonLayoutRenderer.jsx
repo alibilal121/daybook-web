@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 // LessonLayoutRenderer.jsx — renders a lesson inside custom HTML+CSS.
 //
 // HTML uses <div data-block="b1"></div> placeholders. Each placeholder is
@@ -190,18 +191,13 @@ export default function LessonLayoutRenderer({
       <>
         <div ref={containerRef} />
         {!cssSafe && (
-          <div className="mx-2 my-2 rounded border border-rose-300 bg-rose-50 p-3 text-xs text-rose-800">
-            ⚠️ This lesson's CSS was rejected for safety (uses @import, expression(), or
-            javascript: URLs). The lesson is rendering without its custom styles.
-          </div>
+          <div className="mx-2 my-2 rounded border border-rose-300 bg-rose-50 p-3 text-xs text-rose-800">{uiText("⚠️ This lesson's CSS was rejected for safety (uses @import, expression(), or javascript: URLs). The lesson is rendering without its custom styles.")}</div>
         )}
         {Object.entries(targets).map(([id, node]) => {
           const block = byId.get(id);
           if (!block) {
             return createPortal(
-              <div className="mx-2 my-2 rounded border border-dashed border-amber-300 bg-amber-50 p-2 text-xs text-amber-800">
-                Layout references block <code className="font-mono">{id}</code> that no longer exists.
-              </div>,
+              <div className="mx-2 my-2 rounded border border-dashed border-amber-300 bg-amber-50 p-2 text-xs text-amber-800">{uiText("Layout references block ")}<code className="font-mono">{id}</code>{uiText(" that no longer exists.")}</div>,
               node,
               `missing-${id}`,
             );

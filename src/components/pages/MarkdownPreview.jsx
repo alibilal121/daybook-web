@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 // MarkdownPreview.jsx — minimal markdown renderer for the editor's live preview.
 // Supports: # ## ###, - list items, **bold**, *italic*, `code`, [label](url), paragraph breaks.
 
@@ -36,7 +37,7 @@ function renderInline(text) {
 }
 
 export default function MarkdownPreview({ text }) {
-  if (!text) return <div className="text-sm text-mute italic">Nothing to preview.</div>;
+  if (!text) return <div className="text-sm text-mute italic">{uiText("Nothing to preview.")}</div>;
   const lines = String(text).split('\n');
   const out = [];
   let listBuffer = [];

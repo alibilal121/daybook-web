@@ -1,9 +1,10 @@
+import { uiText } from "../lib/uiText.js";
 import { useLocale } from '../contexts/LocaleContext';
 const TRACKS = [
-  { label: 'Learn',  color: 'rgb(var(--c-violet))' },
-  { label: 'Work',   color: '#4d7258' },
-  { label: 'Health', color: 'rgb(var(--c-sky))' },
-  { label: 'Move',   color: 'rgb(var(--c-amber))' },
+  { get label() { return uiText("Learn"); },  color: 'rgb(var(--c-violet))' },
+  { get label() { return uiText("Work"); },   color: '#4d7258' },
+  { get label() { return uiText("Health"); }, color: 'rgb(var(--c-sky))' },
+  { get label() { return uiText("Move"); },   color: 'rgb(var(--c-amber))' },
 ];
 
 export default function DaybookTracks({ rowGap = 15, animate = true }) {

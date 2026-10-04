@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { Flame, Gem, TrendingUp, CheckCircle2, XCircle } from 'lucide-react';
@@ -49,13 +50,12 @@ export default function StreakWagerCard() {
             <span className="text-sm font-extrabold text-ink">{t('game.streakWager')}</span>
           </div>
           <div className="text-xs font-bold text-amber-600 bg-amber-50 px-2 py-1 rounded-lg">
-            {wager.bet_gems} 💎 riding
-          </div>
+            {wager.bet_gems}{uiText(" 💎 riding")}</div>
         </div>
         <div className="mb-3">
           <div className="flex justify-between text-xs font-bold text-slate mb-1.5">
-            <span>{lessonsDone} / {wager.goal_lessons} lessons</span>
-            <span>Win {wager.bet_gems * 2} 💎</span>
+            <span>{lessonsDone} / {wager.goal_lessons}{uiText(" lessons")}</span>
+            <span>{uiText("Win ")}{wager.bet_gems * 2} 💎</span>
           </div>
           <div className="h-2 rounded-full bg-raised overflow-hidden">
             <div
@@ -64,9 +64,7 @@ export default function StreakWagerCard() {
             />
           </div>
         </div>
-        <p className="text-xs text-slate font-bold">
-          Complete {wager.goal_lessons} lesson{wager.goal_lessons > 1 ? 's' : ''} today to win your bet back doubled.
-        </p>
+        <p className="text-xs text-slate font-bold">{uiText("Complete ")}{wager.goal_lessons}{uiText(" lesson")}{wager.goal_lessons > 1 ? uiText("s") : ''}{uiText(" today to win your bet back doubled.")}</p>
       </div>
     );
   }
@@ -78,12 +76,8 @@ export default function StreakWagerCard() {
         <div className="flex items-center gap-3">
           <CheckCircle2 className="w-8 h-8 text-emerald-600" />
           <div>
-            <div className="text-sm font-extrabold text-emerald-800">
-              Wager won!
-            </div>
-            <div className="text-xs text-emerald-700 font-bold">
-              You earned {wager.bet_gems * 2} gems. Come back tomorrow for a new one.
-            </div>
+            <div className="text-sm font-extrabold text-emerald-800">{uiText("Wager won!")}</div>
+            <div className="text-xs text-emerald-700 font-bold">{uiText("You earned ")}{wager.bet_gems * 2}{uiText(" gems. Come back tomorrow for a new one.")}</div>
           </div>
         </div>
       </div>
@@ -98,9 +92,7 @@ export default function StreakWagerCard() {
           <XCircle className="w-8 h-8 text-rose-600" />
           <div>
             <div className="text-sm font-extrabold text-rose-800">{t('game.wagerLost')}</div>
-            <div className="text-xs text-rose-700 font-bold">
-              Try again tomorrow — smaller bet, bigger chance.
-            </div>
+            <div className="text-xs text-rose-700 font-bold">{uiText("Try again tomorrow — smaller bet, bigger chance.")}</div>
           </div>
         </div>
       </div>
@@ -154,7 +146,7 @@ export default function StreakWagerCard() {
             'active:translate-y-[3px] active:shadow-none disabled:opacity-60'
           )}
         >
-          {placing ? 'Placing…' : `Bet ${bet} gems — win ${bet * 2}`}
+          {placing ? uiText("Placing…") : `Bet ${bet} gems — win ${bet * 2}`}
         </button>
       )}
     </div>

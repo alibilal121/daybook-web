@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -208,9 +209,7 @@ export default function SpeakingPrompt() {
                 >
                   <Square size={32} strokeWidth={2} className="fill-white" />
                 </button>
-                <p className="text-sm text-rose-600 font-medium mt-5 tabular-nums">
-                  Recording… {duration}s
-                </p>
+                <p className="text-sm text-rose-600 font-medium mt-5 tabular-nums">{uiText("Recording… ")}{duration}{uiText("s")}</p>
                 <p className="text-xs text-mute mt-1">{t('practice.tapToStop')}</p>
               </>
             )}
@@ -220,9 +219,7 @@ export default function SpeakingPrompt() {
                 <div className="flex items-center justify-center gap-3">
                   <audio src={audioUrl} controls className="max-w-[260px]" />
                 </div>
-                <div className="text-xs text-slate mt-3 tabular-nums">
-                  Duration: {duration}s
-                </div>
+                <div className="text-xs text-slate mt-3 tabular-nums">{uiText("Duration: ")}{duration}{uiText("s")}</div>
                 <button
                   onClick={reset}
                   className="mt-5 inline-flex items-center gap-2 px-4 h-10 rounded-lg border border-line text-ink text-sm font-medium hover:bg-paper transition"

@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useRecordedAudio } from '../../components/lesson/useRecordedAudio';
 import { recordingUrl } from '../../lib/optionAudio';
 import { tOr } from '../../lib/tOr';
@@ -81,7 +82,7 @@ export default function StoryReader() {
             </div>
           )}
 
-          {recordings.failed && <p role="status" className="text-sm text-slate">{tOr(t, 'lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل. يمكنك متابعة القراءة.' : 'Recording could not play. You can continue reading.')}</p>}
+          {recordings.failed && <p role="status" className="text-sm text-slate">{tOr(t, 'lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل. يمكنك متابعة القراءة.' : uiText("Recording could not play. You can continue reading."))}</p>}
           {/* Lines */}
           {lines.length === 0 ? (
             <div className="bg-surface rounded-xl border border-line px-6 py-16 text-center">
@@ -118,8 +119,7 @@ export default function StoryReader() {
               <div className="text-lg font-semibold tracking-tight text-emerald-900">{t('auto.story_complete')}</div>
               <div className="text-sm text-emerald-700 mt-1 flex items-center justify-center gap-2">
                 <Sparkles size={14} />
-                +{rewards.get('lesson_complete', story.xp_reward || 30)} XP
-              </div>
+                +{rewards.get('lesson_complete', story.xp_reward || 30)}{uiText(" XP")}</div>
               <button
                 onClick={() => nav('/learn/stories')}
                 className="mt-4 inline-block px-5 h-10 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700"

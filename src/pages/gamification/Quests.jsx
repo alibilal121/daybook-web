@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
 import { useRewards } from '../../hooks/useRewards';
@@ -46,11 +47,11 @@ export default function Quests() {
               <div className="flex items-center gap-4 mt-4 text-sm">
                 <div className="flex items-center gap-1.5">
                   <CheckCircle2 size={15} />
-                  <span className="font-medium">{completed} done</span>
+                  <span className="font-medium">{completed}{uiText(" done")}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Sparkles size={15} />
-                  <span className="font-medium">{totalXp} 💎 available</span>
+                  <span className="font-medium">{totalXp}{uiText(" 💎 available")}</span>
                 </div>
               </div>
             )}

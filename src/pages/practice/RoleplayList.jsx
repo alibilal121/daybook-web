@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Theater, ChevronRight, Sparkles, Target, Lock } from 'lucide-react';
@@ -151,8 +152,7 @@ function ScenarioCard({ scenario, index, onClick, isAr }) {
             {scenario.xp_reward > 0 && (
               <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                 <Sparkles size={10} strokeWidth={2.5} />
-                +{scenario.xp_reward} XP
-              </span>
+                +{scenario.xp_reward}{uiText(" XP")}</span>
             )}
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 // BookMap.jsx — the gate map for ONE book (subject × term).
 //
 // Layout (scroll-only for v1 — pinch-to-zoom is deliberately deferred):
@@ -161,16 +162,16 @@ export default function BookMap() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center text-mute text-sm">
-        {isAr ? 'جارٍ تحميل الخريطة…' : 'Loading map…'}
+        {isAr ? 'جارٍ تحميل الخريطة…' : uiText("Loading map…")}
       </div>
     );
   }
   if (err || !data) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-3 text-slate text-sm">
-        <div>{err || (isAr ? 'لم يتم العثور على الكتاب' : 'Book not found')}</div>
+        <div>{err || (isAr ? 'لم يتم العثور على الكتاب' : uiText("Book not found"))}</div>
         <button onClick={() => nav('/adventure')} className="text-xs text-emerald-700 hover:underline">
-          {isAr ? 'العودة إلى العالم' : 'Back to world'}
+          {isAr ? 'العودة إلى العالم' : uiText("Back to world")}
         </button>
       </div>
     );
@@ -189,7 +190,7 @@ export default function BookMap() {
         <button
           onClick={() => nav('/adventure')}
           className="p-1.5 -my-1.5 rounded-lg hover:bg-raised transition"
-          aria-label={isAr ? 'رجوع' : 'Back'}
+          aria-label={isAr ? 'رجوع' : uiText("Back")}
         >
           <ArrowLeft size={20} className="text-slate" />
         </button>
@@ -206,7 +207,7 @@ export default function BookMap() {
         {balance?.is_target && (
           <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider font-bold text-amber-700 bg-amber-100 px-2 py-1 rounded shrink-0">
             <Star size={11} className="fill-amber-500 text-amber-500" />
-            {isAr ? 'ركّز' : 'Focus'}
+            {isAr ? 'ركّز' : uiText("Focus")}
           </span>
         )}
         </div>
@@ -243,7 +244,7 @@ export default function BookMap() {
 
         {gateGroups.length === 0 && (
           <div className="text-center text-sm text-mute py-12">
-            {isAr ? 'لا توجد دروس في هذا الكتاب بعد.' : 'No lessons in this book yet.'}
+            {isAr ? 'لا توجد دروس في هذا الكتاب بعد.' : uiText("No lessons in this book yet.")}
           </div>
         )}
       </div>
@@ -280,10 +281,10 @@ export default function BookMap() {
         {balance?.is_target
           ? (isAr
               ? '⭐ هذا الكتاب متأخر — إكماله يوازن تقدمك.'
-              : '⭐ This book is behind — finishing it will balance your progress.')
+              : uiText("⭐ This book is behind — finishing it will balance your progress."))
           : (isAr
               ? 'واصل. كل بوابة تبني على ما قبلها.'
-              : 'Keep going. Every gate builds on the last.')}
+              : uiText("Keep going. Every gate builds on the last."))}
       </div>
     </div>
   );
@@ -312,7 +313,7 @@ export function UnitBand({
         {unit.complete && (
           <span className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 border border-emerald-200 px-1.5 py-0.5 rounded shrink-0">
             <Check size={9} strokeWidth={3} />
-            {isAr ? 'مكتمل' : 'COMPLETE'}
+            {isAr ? 'مكتمل' : uiText("COMPLETE")}
           </span>
         )}
         <div className="flex-1 h-px bg-line" />
@@ -425,7 +426,7 @@ export function GateTile({
         ref={node => registerTile(gate.lesson_id, node)}
         onClick={onTap}
         title={label}
-        aria-label={`${isAr ? 'بوابة' : 'Gate'} ${gate.index}: ${label}`}
+        aria-label={`${isAr ? 'بوابة' : uiText("Gate")} ${gate.index}: ${label}`}
         aria-current={isCurrent ? 'step' : undefined}
         className={`relative rounded-full border-[3px] flex flex-col items-center justify-center
                     transition shadow-lg ${tone}
@@ -458,7 +459,7 @@ export function CharacterSprite({ avatar, isAr }) {
       {src ? (
         <img
           src={src}
-          alt={isAr ? 'شخصيتك' : 'Your character'}
+          alt={isAr ? 'شخصيتك' : uiText("Your character")}
           className="w-10 h-10 object-contain"
           style={{ imageRendering: 'pixelated' }}
         />

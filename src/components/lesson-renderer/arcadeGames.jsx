@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 // arcadeGames.jsx — speed quiz with streak bonuses, balloon pop.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
@@ -99,7 +100,7 @@ export const SpeedQuizBlock = makeGame(function SpeedQuiz({ props, onAnswer, loc
           );
         })}
       </div>
-      {streak >= 2 && <p className="mt-4 text-center text-sm font-bold text-amber-600">🔥 {streak} in a row!</p>}
+      {streak >= 2 && <p className="mt-4 text-center text-sm font-bold text-amber-600">🔥 {streak}{uiText(" in a row!")}</p>}
     </GameShell>
   );
 }, 'SpeedQuizBlock');
@@ -166,7 +167,7 @@ export const BalloonPopBlock = makeGame(function BalloonPop({ props, onAnswer, l
   return (
     <GameShell type={type} title={props.title} result={result} onRetry={replay}
       onReveal={result && result.ratio < 1 && !reveal ? () => setReveal(true) : null}
-      stats={<><Stat label={t('game.score')}>★ {score}/{correct.length}</Stat><Stat label={t('game.miss')}>✗ {misses}</Stat><Stat label={t('game.time')}>{time}s</Stat></>}>
+      stats={<><Stat label={t('game.score')}>★ {score}/{correct.length}</Stat><Stat label={t('game.miss')}>✗ {misses}</Stat><Stat label={t('game.time')}>{time}{uiText("s")}</Stat></>}>
       <p className="mb-3 text-center text-base font-bold text-ink" dir="auto">{props.prompt}</p>
       <div className="relative h-[420px] overflow-hidden rounded-xl border-2 border-sky-200 bg-gradient-to-b from-sky-50 to-white">
         {bubbles.map(b => (

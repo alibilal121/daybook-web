@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -59,7 +60,7 @@ function PurchasedBooksSection({ books, isAr }) {
   if (!books || books.length === 0) return null;
   return (
     <section className="mt-10">
-      <SectionHeading title={isAr ? 'كتبي' : 'My books'} count={books.length} />
+      <SectionHeading title={isAr ? 'كتبي' : uiText("My books")} count={books.length} />
       <div className="space-y-2">
         {books.map(b => (
           <Link key={b.id} to={'/school/books/' + b.id}
@@ -69,7 +70,7 @@ function PurchasedBooksSection({ books, isAr }) {
               <div className="text-sm font-semibold truncate">{b.title_ar || b.title_en}</div>
               {b.title_en && b.title_ar && <div className="text-xs text-slate truncate">{b.title_en}</div>}
               <div className="text-[11px] text-mute mt-1">
-                {b.creator_name} · {b.unit_count} {isAr ? 'وحدة' : 'units'} · {b.lesson_count} {isAr ? 'درس' : 'lessons'}
+                {b.creator_name} · {b.unit_count} {isAr ? 'وحدة' : uiText("units")} · {b.lesson_count} {isAr ? 'درس' : uiText("lessons")}
               </div>
             </div>
             <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-mute group-hover:text-emerald-600" />
@@ -141,7 +142,7 @@ export default function SchoolHome() {
             <div key={i} className="h-24 animate-pulse rounded-xl bg-surface motion-reduce:animate-none" />
           ))}
         </div>
-        <p className="sr-only" aria-live="polite">{isAr ? 'جارِ التحميل' : 'Loading'}</p>
+        <p className="sr-only" aria-live="polite">{isAr ? 'جارِ التحميل' : uiText("Loading")}</p>
       </div>
     );
   }
@@ -155,7 +156,7 @@ export default function SchoolHome() {
             <TriangleAlert aria-hidden="true" className="h-5 w-5" />
           </span>
           <p className="mt-4 font-medium text-ink">
-            {isAr ? 'تعذّر تحميل المنهج' : 'Couldn’t load your curriculum'}
+            {isAr ? 'تعذّر تحميل المنهج' : uiText("Couldn’t load your curriculum")}
           </p>
           <p className="mt-1 text-sm text-slate">{error}</p>
           <button
@@ -167,7 +168,7 @@ export default function SchoolHome() {
             )}
           >
             <RotateCw aria-hidden="true" className="h-4 w-4" />
-            {isAr ? 'أعد المحاولة' : 'Try again'}
+            {isAr ? 'أعد المحاولة' : uiText("Try again")}
           </button>
         </div>
       </div>
@@ -184,12 +185,12 @@ export default function SchoolHome() {
           </span>
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-ink">
-              {isAr ? 'المنهج الدراسي' : 'School curriculum'}
+              {isAr ? 'المنهج الدراسي' : uiText("School curriculum")}
             </h1>
             <p className="mt-1 text-sm text-slate">
               {isAr
                 ? 'اختر صفك لتبدأ الدراسة للامتحانات الوزارية.'
-                : 'Pick your grade to start studying for the ministerial exams.'}
+                : uiText("Pick your grade to start studying for the ministerial exams.")}
             </p>
           </div>
         </div>
@@ -203,10 +204,10 @@ export default function SchoolHome() {
         {grades.length === 0 ? (
           <div className="rounded-xl border border-dashed border-line bg-surface p-12 text-center">
             <p className="font-medium text-ink">
-              {isAr ? 'لا توجد صفوف متاحة' : 'No grades available yet'}
+              {isAr ? 'لا توجد صفوف متاحة' : uiText("No grades available yet")}
             </p>
             <p className="mt-1 text-sm text-slate">
-              {isAr ? 'تفقّد الصفحة لاحقاً.' : 'Please check back soon.'}
+              {isAr ? 'تفقّد الصفحة لاحقاً.' : uiText("Please check back soon.")}
             </p>
           </div>
         ) : (
@@ -262,12 +263,12 @@ export default function SchoolHome() {
                     <span className="block truncate font-medium text-ink">{g.name}</span>
                     {g.is_exam_year && (
                       <span className="mt-1 inline-block rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-800">
-                        {isAr ? 'سنة امتحانية' : 'Exam year'}
+                        {isAr ? 'سنة امتحانية' : uiText("Exam year")}
                       </span>
                     )}
                     {busy && (
                       <span className="mt-1 block text-xs text-slate">
-                        {isAr ? 'جارٍ التسجيل…' : 'Joining…'}
+                        {isAr ? 'جارٍ التسجيل…' : uiText("Joining…")}
                       </span>
                     )}
                   </span>
@@ -295,7 +296,7 @@ export default function SchoolHome() {
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight text-ink">
-            {isAr ? 'المنهج الدراسي' : 'School curriculum'}
+            {isAr ? 'المنهج الدراسي' : uiText("School curriculum")}
           </h1>
           <p className="mt-1 text-sm text-slate">
             <span dir="auto">{gradeLabel}</span>
@@ -305,7 +306,7 @@ export default function SchoolHome() {
                 <span className="tabular-nums">
                   {masteredCount}/{mastery.length}
                 </span>{' '}
-                {isAr ? 'مهارة متقنة' : 'skills mastered'}
+                {isAr ? 'مهارة متقنة' : uiText("skills mastered")}
               </>
             )}
           </p>
@@ -315,7 +316,7 @@ export default function SchoolHome() {
               aria-valuenow={masteryPct}
               aria-valuemin={0}
               aria-valuemax={100}
-              aria-label={isAr ? 'تقدم الإتقان' : 'Mastery progress'}
+              aria-label={isAr ? 'تقدم الإتقان' : uiText("Mastery progress")}
               className="mt-3 h-1.5 w-48 overflow-hidden rounded-full bg-line"
             >
               <div
@@ -335,7 +336,7 @@ export default function SchoolHome() {
             )}
           >
             <FileText aria-hidden="true" className="h-4 w-4" />
-            {isAr ? 'امتحانات تجريبية' : 'Mock exams'}
+            {isAr ? 'امتحانات تجريبية' : uiText("Mock exams")}
           </Link>
           <Link
             to="/school/mastery"
@@ -345,7 +346,7 @@ export default function SchoolHome() {
             )}
           >
             <BarChart3 aria-hidden="true" className="h-4 w-4" />
-            {isAr ? 'إتقاني' : 'My mastery'}
+            {isAr ? 'إتقاني' : uiText("My mastery")}
           </Link>
         </div>
       </div>
@@ -364,12 +365,12 @@ export default function SchoolHome() {
               <div className="text-sm font-medium text-violet-900">
                 {isAr
                   ? `${reviewDue} مهارة بحاجة إلى مراجعة`
-                  : `${reviewDue} skill${reviewDue === 1 ? '' : 's'} due for review`}
+                  : `${reviewDue} skill${reviewDue === 1 ? '' : uiText("s")} due for review`}
               </div>
               <div className="mt-0.5 text-xs text-violet-700">
                 {isAr
                   ? 'حافظ على مهاراتك — ثلاث دقائق يومياً تكفي.'
-                  : 'Keep your mastered skills sharp — 3 minutes a day is enough.'}
+                  : uiText("Keep your mastered skills sharp — 3 minutes a day is enough.")}
               </div>
             </div>
           </div>
@@ -381,19 +382,19 @@ export default function SchoolHome() {
       )}
 
       <SectionHeading
-        title={isAr ? 'المواد' : 'Subjects'}
+        title={isAr ? 'المواد' : uiText("Subjects")}
         count={subjects.length > 0 ? subjects.length : null}
       />
 
       {subjects.length === 0 ? (
         <div className="rounded-xl border border-dashed border-line bg-surface p-12 text-center">
           <p className="font-medium text-ink">
-            {isAr ? 'لا يوجد محتوى منشور بعد' : 'No published content yet'}
+            {isAr ? 'لا يوجد محتوى منشور بعد' : uiText("No published content yet")}
           </p>
           <p className="mt-1 text-sm text-slate">
             {isAr
               ? 'جارٍ تجهيز محتوى صفك، تفقّد الصفحة لاحقاً.'
-              : 'Check back soon — your grade’s content is being prepared.'}
+              : uiText("Check back soon — your grade’s content is being prepared.")}
           </p>
         </div>
       ) : (
@@ -416,7 +417,7 @@ export default function SchoolHome() {
                 <div className="truncate font-medium text-ink">{s.name}</div>
                 <div className="mt-0.5 text-xs text-slate">
                   {s.lesson_count || 0}{' '}
-                  {isAr ? 'درس' : `lesson${s.lesson_count === 1 ? '' : 's'}`}
+                  {isAr ? 'درس' : `lesson${s.lesson_count === 1 ? '' : uiText("s")}`}
                 </div>
               </div>
               <ChevronRight

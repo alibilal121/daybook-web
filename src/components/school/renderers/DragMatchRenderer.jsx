@@ -1,3 +1,4 @@
+import { uiText } from "../../../lib/uiText.js";
 import { useState } from 'react';
 
 export default function DragMatchRenderer({ payload, lang, onAnswer, locked }) {
@@ -39,7 +40,7 @@ export default function DragMatchRenderer({ payload, lang, onAnswer, locked }) {
   return (
     <div className="space-y-4" dir={rtl ? 'rtl' : 'ltr'}>
       <div className="text-sm text-slate mb-2">
-        {locked ? 'Result:' : 'Tap a left item, then tap its match on the right.'}
+        {locked ? uiText("Result:") : uiText("Tap a left item, then tap its match on the right.")}
       </div>
 
       <div className="grid grid-cols-2 gap-4">
@@ -94,9 +95,7 @@ export default function DragMatchRenderer({ payload, lang, onAnswer, locked }) {
           onClick={check}
           disabled={Object.keys(matches).length === 0}
           className="w-full h-12 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 disabled:opacity-40"
-        >
-          Check
-        </button>
+        >{uiText("Check")}</button>
       )}
 
       {locked && payload.explanation && (

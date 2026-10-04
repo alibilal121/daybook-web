@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 // Passport.jsx — every book the player is enrolled in, unlocked or locked,
 // displayed as a curated collection.
 
@@ -61,7 +62,7 @@ export default function Passport() {
         }}>
           {isAr
             ? 'افتح المزيد من المواقع بإكمال الدروس'
-            : 'Unlock more locations by completing lessons'}
+            : uiText("Unlock more locations by completing lessons")}
         </div>
       </Panel>
 

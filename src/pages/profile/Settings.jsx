@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -445,21 +446,21 @@ export default function Settings() {
                 <Clock size={18} className="text-mute" />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-semibold text-ink">Time format</div>
-                <div className="text-xs text-slate mt-0.5">How message times are displayed</div>
+                <div className="text-sm font-semibold text-ink">{uiText("Time format")}</div>
+                <div className="text-xs text-slate mt-0.5">{uiText("How message times are displayed")}</div>
               </div>
               <select
                 value={timeFormat}
                 onChange={e => setTimeFormat(e.target.value)}
                 className="text-sm font-medium text-ink bg-paper border border-line rounded-lg px-3 h-9 focus:border-emerald-600 focus:outline-none"
               >
-                <option value="24h">24-hour</option>
-                <option value="12h">12-hour</option>
+                <option value="24h">{uiText("24-hour")}</option>
+                <option value="12h">{uiText("12-hour")}</option>
               </select>
             </div>
           </Section>
 
-                    <Section title={lang === 'ar' ? 'المرحلة الدراسية' : 'Study Level'}>
+                    <Section title={lang === 'ar' ? 'المرحلة الدراسية' : uiText("Study Level")}>
           <button
             onClick={() => {
               if (open && step === 'grade') { setOpen(false); }
@@ -470,7 +471,7 @@ export default function Settings() {
             <GraduationCap size={18} className="text-emerald-600 shrink-0" />
             <div className="flex-1 min-w-0">
               <div className="text-sm font-medium text-ink">
-                {lang === 'ar' ? 'المرحلة الحالية' : 'Current level'}
+                {lang === 'ar' ? 'المرحلة الحالية' : uiText("Current level")}
               </div>
               <div className="text-xs text-slate mt-0.5">
                 {currentGrade
@@ -478,7 +479,7 @@ export default function Settings() {
                       lang === 'ar' ? currentGrade.name_ar : currentGrade.name_en,
                       currentBranch ? (lang === 'ar' ? currentBranch.name_ar : currentBranch.name_en) : null
                     ].filter(Boolean).join(' · ')
-                  : (lang === 'ar' ? 'غير محدد — اضغط للاختيار' : 'Not set — tap to choose')}
+                  : (lang === 'ar' ? 'غير محدد — اضغط للاختيار' : uiText("Not set — tap to choose"))}
               </div>
             </div>
             <ChevronDown
@@ -493,7 +494,7 @@ export default function Settings() {
                 <ul className="py-1">
                   {(!grades || grades.length === 0) && (
                     <li className="px-5 py-6 text-center text-xs text-mute">
-                      {lang === 'ar' ? 'لا توجد مراحل متاحة' : 'No levels available'}
+                      {lang === 'ar' ? 'لا توجد مراحل متاحة' : uiText("No levels available")}
                     </li>
                   )}
                   {(grades || []).map(g => {
@@ -522,12 +523,12 @@ export default function Settings() {
                             </span>
                             {hasBranch && (
                               <span className="text-[9px] uppercase tracking-wider font-semibold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">
-                                {lang === 'ar' ? 'فرع' : 'Branch'}
+                                {lang === 'ar' ? 'فرع' : uiText("Branch")}
                               </span>
                             )}
                             {isCurrent && (
                               <span className="text-[9px] uppercase tracking-wider font-semibold text-emerald-600">
-                                {lang === 'ar' ? 'الحالية' : 'Current'}
+                                {lang === 'ar' ? 'الحالية' : uiText("Current")}
                               </span>
                             )}
                           </div>
@@ -547,7 +548,7 @@ export default function Settings() {
                       className="w-full flex items-center gap-2 px-5 py-2.5 text-start text-xs text-slate hover:text-ink hover:bg-surface transition"
                     >
                       <ChevronLeft size={14} />
-                      {lang === 'ar' ? 'رجوع' : 'Back'}
+                      {lang === 'ar' ? 'رجوع' : uiText("Back")}
                     </button>
                   </li>
                   {(branchesByGrade?.[pendingGrade] || []).map(b => {
@@ -603,7 +604,7 @@ export default function Settings() {
                             await api.post('/users/me/cancel-delete');
                             toast.success(t('auto.deletion_cancelled') || 'Deletion cancelled');
                             setDeletionStatus({ pending: false });
-                          } catch { toast.error('Failed to cancel'); }
+                          } catch { toast.error(uiText("Failed to cancel")); }
                         }}
                         className="mt-3 inline-flex items-center gap-1.5 px-3 h-8 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700"
                       >

@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { lazy, Suspense } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useLocale } from '../../contexts/LocaleContext';
@@ -9,9 +10,9 @@ const SchoolReview = lazy(() => import('../school/ReviewQueue'));
 const Mistakes = lazy(() => import('../practice/Mistakes'));
 
 const TABS = [
-  { id: 'words',    labelKey: 'review.words',    label: 'Words' },
-  { id: 'school',   labelKey: 'review.school',   label: 'School' },
-  { id: 'mistakes', labelKey: 'page.mistakes',   label: 'Mistakes' },
+  { id: 'words',    labelKey: 'review.words',    get label() { return uiText("Words"); } },
+  { id: 'school',   labelKey: 'review.school',   get label() { return uiText("School"); } },
+  { id: 'mistakes', labelKey: 'page.mistakes',   get label() { return uiText("Mistakes"); } },
 ];
 
 /**

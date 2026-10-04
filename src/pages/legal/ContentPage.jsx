@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { pagesApi } from '../../api/pages';
@@ -41,7 +42,7 @@ export default function ContentPage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-3xl px-6 py-16 text-slate" dir={wrapDir}>
-        {isAr ? 'جارٍ التحميل…' : 'Loading…'}
+        {isAr ? 'جارٍ التحميل…' : uiText("Loading…")}
       </div>
     );
   }
@@ -50,13 +51,13 @@ export default function ContentPage() {
     return (
       <div className="mx-auto max-w-3xl px-6 py-16" dir={wrapDir}>
         <h1 className="text-2xl font-semibold text-ink">
-          {isAr ? 'الصفحة غير موجودة' : 'Page not found'}
+          {isAr ? 'الصفحة غير موجودة' : uiText("Page not found")}
         </h1>
         <p className="mt-2 text-sm text-slate">
-          {isAr ? 'لم نتمكن من العثور على الصفحة المطلوبة.' : "We couldn't find that page."}
+          {isAr ? 'لم نتمكن من العثور على الصفحة المطلوبة.' : uiText("We couldn't find that page.")}
         </p>
         <Link to="/" className="mt-6 inline-block text-sm font-medium text-emerald-700 hover:underline">
-          {isAr ? '← العودة إلى الرئيسية' : '← Back to home'}
+          {isAr ? '← العودة إلى الرئيسية' : uiText("← Back to home")}
         </Link>
       </div>
     );
@@ -66,10 +67,10 @@ export default function ContentPage() {
     return (
       <div className="mx-auto max-w-3xl px-6 py-16" dir={wrapDir}>
         <h1 className="text-2xl font-semibold text-ink">
-          {isAr ? 'حدث خطأ' : 'Something went wrong'}
+          {isAr ? 'حدث خطأ' : uiText("Something went wrong")}
         </h1>
         <p className="mt-2 text-sm text-slate">
-          {isAr ? 'تعذّر تحميل الصفحة. حاول مرة أخرى.' : 'Could not load the page. Try again.'}
+          {isAr ? 'تعذّر تحميل الصفحة. حاول مرة أخرى.' : uiText("Could not load the page. Try again.")}
         </p>
       </div>
     );
@@ -84,7 +85,7 @@ export default function ContentPage() {
         to="/"
         className="mb-6 inline-block text-xs font-medium text-slate hover:text-emerald-700"
       >
-        {isAr ? '← الرئيسية' : '← Home'}
+        {isAr ? '← الرئيسية' : uiText("← Home")}
       </Link>
       <h1 className={
         'text-3xl font-semibold tracking-tight text-ink ' +

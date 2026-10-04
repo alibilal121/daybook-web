@@ -1,3 +1,4 @@
+import { uiText } from "../../../lib/uiText.js";
 import { useState } from 'react';
 
 export default function StepSolverRenderer({ payload, lang, onAnswer, locked }) {
@@ -68,21 +69,19 @@ export default function StepSolverRenderer({ payload, lang, onAnswer, locked }) 
                   }}
                   disabled={!canEdit && !(state === 'wrong')}
                   className="flex-1 h-11 px-3 rounded-xl border border-line font-mono text-sm focus:outline-none focus:border-sky-500"
-                  placeholder={canEdit ? 'Type your step…' : 'Complete previous step first'}
+                  placeholder={canEdit ? uiText("Type your step…") : uiText("Complete previous step first")}
                 />
                 {canEdit && state !== 'correct' && (
                   <button
                     onClick={() => checkStep(i)}
                     disabled={!values[i].trim()}
                     className="h-11 px-4 rounded-xl bg-sky-600 text-white font-bold hover:bg-sky-700 disabled:opacity-40"
-                  >
-                    Check
-                  </button>
+                  >{uiText("Check")}</button>
                 )}
               </div>
 
               {state === 'wrong' && step.hint && (
-                <div className="mt-2 text-xs text-rose-700">💡 Hint: {step.hint}</div>
+                <div className="mt-2 text-xs text-rose-700">{uiText("💡 Hint: ")}{step.hint}</div>
               )}
             </div>
           );
@@ -93,18 +92,14 @@ export default function StepSolverRenderer({ payload, lang, onAnswer, locked }) 
         <button
           onClick={finish}
           className="w-full h-12 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700"
-        >
-          Finish
-        </button>
+        >{uiText("Finish")}</button>
       )}
 
       {!locked && anyWrong && stepState[stepState.length - 1] !== 'correct' && (
         <button
           onClick={finish}
           className="w-full h-10 rounded-xl border-2 border-line text-sm text-slate-600 hover:bg-paper"
-        >
-          Give up and continue
-        </button>
+        >{uiText("Give up and continue")}</button>
       )}
 
       {locked && payload.explanation && (

@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, BookOpen } from 'lucide-react';
@@ -19,13 +20,13 @@ export default function PurchasedBookHome() {
       .finally(() => setLoading(false));
   }, [bookId]);
 
-  if (loading) return <div className="max-w-3xl mx-auto px-4 py-12 text-mute">Loading…</div>;
+  if (loading) return <div className="max-w-3xl mx-auto px-4 py-12 text-mute">{uiText("Loading…")}</div>;
   if (!book) return (
     <div className="max-w-3xl mx-auto px-4 py-12">
       <Link to="/school" className="text-sm text-slate hover:text-ink inline-flex items-center gap-1">
-        <ArrowLeft size={14} /> {isAr ? 'العودة' : 'Back'}
+        <ArrowLeft size={14} /> {isAr ? 'العودة' : uiText("Back")}
       </Link>
-      <div className="mt-6 text-rose-600">{isAr ? 'لم يتم العثور على الكتاب' : 'Book not found'}</div>
+      <div className="mt-6 text-rose-600">{isAr ? 'لم يتم العثور على الكتاب' : uiText("Book not found")}</div>
     </div>
   );
 
@@ -34,7 +35,7 @@ export default function PurchasedBookHome() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-6">
       <Link to="/school" className="inline-flex items-center gap-1 text-sm text-slate hover:text-ink mb-4">
-        <ArrowLeft size={14} /> {isAr ? 'المدرسة' : 'School'}
+        <ArrowLeft size={14} /> {isAr ? 'المدرسة' : uiText("School")}
       </Link>
 
       <div className="flex items-start gap-4 mb-6">
@@ -46,7 +47,7 @@ export default function PurchasedBookHome() {
           {book.title_en && <div className="text-sm text-slate mt-1">{book.title_en}</div>}
           <div className="text-xs text-mute mt-2">{isAr ? 'من' : 'by'} {book.creator_name}</div>
           <div className="text-xs text-slate mt-2">
-            {book.units?.length || 0} {isAr ? 'وحدة' : 'units'} · {lessons.length} {isAr ? 'درس' : 'lessons'}
+            {book.units?.length || 0} {isAr ? 'وحدة' : uiText("units")} · {lessons.length} {isAr ? 'درس' : uiText("lessons")}
           </div>
         </div>
       </div>
@@ -67,7 +68,7 @@ export default function PurchasedBookHome() {
               </Link>
             ))}
             {(!u.lessons || u.lessons.length === 0) && (
-              <div className="text-xs text-mute italic px-3 py-2">{isAr ? 'لا توجد دروس' : 'No lessons'}</div>
+              <div className="text-xs text-mute italic px-3 py-2">{isAr ? 'لا توجد دروس' : uiText("No lessons")}</div>
             )}
           </div>
         </section>

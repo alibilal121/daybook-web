@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useRef, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { schoolApi } from '../../api/school';
@@ -87,14 +88,12 @@ export default function MockExamRunner() {
     }
   };
 
-  if (loading) return <div className="p-10 text-center text-slate">Loading exam…</div>;
+  if (loading) return <div className="p-10 text-center text-slate">{uiText("Loading exam…")}</div>;
   if (error) return (
     <div className="p-10 text-center" dir={rtl ? 'rtl' : 'ltr'}>
       <div className="text-6xl mb-4">⚠️</div>
       <div className="font-bold text-ink">{error}</div>
-      <Link to="/school/mock-exams" className="inline-block mt-6 px-6 h-12 leading-[3rem] bg-emerald-600 text-white rounded-xl font-bold">
-        Back to exams
-      </Link>
+      <Link to="/school/mock-exams" className="inline-block mt-6 px-6 h-12 leading-[3rem] bg-emerald-600 text-white rounded-xl font-bold">{uiText("Back to exams")}</Link>
     </div>
   );
   if (!attempt || !attempt.items?.length) {
@@ -102,9 +101,7 @@ export default function MockExamRunner() {
       <div className="p-10 text-center" dir={rtl ? 'rtl' : 'ltr'}>
         <div className="text-6xl mb-4">📭</div>
         <div className="font-bold text-ink">{t('school.examNoItems')}</div>
-        <Link to="/school/mock-exams" className="inline-block mt-6 px-6 h-12 leading-[3rem] bg-emerald-600 text-white rounded-xl font-bold">
-          Back
-        </Link>
+        <Link to="/school/mock-exams" className="inline-block mt-6 px-6 h-12 leading-[3rem] bg-emerald-600 text-white rounded-xl font-bold">{uiText("Back")}</Link>
       </div>
     );
   }
@@ -128,8 +125,7 @@ export default function MockExamRunner() {
         <div className="flex-1">
           <div className="text-xs font-bold text-slate-400 uppercase tracking-wide">{t('school.mockExam')}</div>
           <div className="text-sm font-bold text-ink">
-            {answeredCount} / {attempt.items.length} answered
-          </div>
+            {answeredCount} / {attempt.items.length}{uiText(" answered")}</div>
         </div>
         <div className={`text-2xl font-extrabold tabular-nums ${lowTime ? 'text-rose-600 animate-pulse' : 'text-ink'}`}>
           ⏱ {mm}:{ss}
@@ -160,8 +156,7 @@ export default function MockExamRunner() {
 
       {/* Question */}
       <div className="bg-surface rounded-2xl border border-line p-6 mb-4">
-        <div className="mb-4 text-xs font-bold text-slate-400 uppercase tracking-wide">
-          Question {index + 1} of {attempt.items.length}
+        <div className="mb-4 text-xs font-bold text-slate-400 uppercase tracking-wide">{uiText("Question ")}{index + 1}{uiText(" of ")}{attempt.items.length}
         </div>
         {Renderer ? (
           <Renderer
@@ -173,7 +168,7 @@ export default function MockExamRunner() {
             examMode
           />
         ) : (
-          <div className="p-6 text-center text-slate">Template {item.template_code} not supported</div>
+          <div className="p-6 text-center text-slate">{uiText("Template ")}{item.template_code}{uiText(" not supported")}</div>
         )}
       </div>
 
@@ -184,24 +179,20 @@ export default function MockExamRunner() {
             onClick={() => setIndex(i => Math.max(0, i - 1))}
             disabled={index === 0}
             className="h-12 px-6 rounded-xl border-2 border-line font-bold text-ink disabled:opacity-30 hover:bg-paper"
-          >
-            ← Prev
-          </button>
+          >{uiText("← Prev")}</button>
           {isLast ? (
             <button
               onClick={() => handleSubmit(false)}
               disabled={submitting}
               className="flex-1 h-12 rounded-xl bg-emerald-600 text-white font-extrabold hover:bg-emerald-700 disabled:opacity-40"
             >
-              {submitting ? 'Submitting…' : 'Submit exam'}
+              {submitting ? uiText("Submitting…") : uiText("Submit exam")}
             </button>
           ) : (
             <button
               onClick={() => setIndex(i => i + 1)}
               className="flex-1 h-12 rounded-xl bg-emerald-600 text-white font-extrabold hover:bg-emerald-700"
-            >
-              Next →
-            </button>
+            >{uiText("Next →")}</button>
           )}
         </div>
       </div>

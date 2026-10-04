@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { Check, Crown, Star, Lock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { CircularProgressbarWithChildren } from 'react-circular-progressbar';
@@ -50,7 +51,7 @@ export function LessonButton({
         to={href}
         aria-disabled={locked}
         style={{ pointerEvents: locked ? 'none' : 'auto' }}
-        title={locked ? 'Complete the previous lesson to unlock' : title}
+        title={locked ? uiText("Complete the previous lesson to unlock") : title}
       >
         {current ? (
           <div className="relative h-[102px] w-[102px]">

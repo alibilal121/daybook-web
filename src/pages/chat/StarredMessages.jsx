@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Star, MessageSquare } from 'lucide-react';
@@ -61,7 +62,7 @@ export default function StarredMessages() {
           </button>
           <div className="flex-1">
             <h1 className="text-sm font-semibold text-ink">{t('chat.starredMessages')}</h1>
-            <p className="text-xs text-slate">{rows.length} saved</p>
+            <p className="text-xs text-slate">{rows.length}{uiText(" saved")}</p>
           </div>
         </div>
       </header>
@@ -85,9 +86,7 @@ export default function StarredMessages() {
               <Star className="h-6 w-6 text-mute" strokeWidth={1.75} />
             </div>
             <p className="text-sm font-medium text-ink">{t('chat.noStarredMessages')}</p>
-            <p className="mt-1 max-w-xs text-xs text-slate">
-              Star messages in any chat to save them here.
-            </p>
+            <p className="mt-1 max-w-xs text-xs text-slate">{uiText("Star messages in any chat to save them here.")}</p>
           </div>
         ) : (
           <div className="space-y-2">
@@ -115,10 +114,10 @@ export default function StarredMessages() {
                     </span>
                   </div>
                   <p className="mt-0.5 line-clamp-2 break-words text-xs text-slate [overflow-wrap:anywhere]">
-                    {m.body || (m.attachmentType === 'image' ? '📷 Photo'
-                      : m.attachmentType === 'audio' ? '🎤 Voice message'
-                      : m.attachmentType === 'result' ? '🏆 Shared result'
-                      : '📎 Attachment')}
+                    {m.body || (m.attachmentType === 'image' ? uiText("📷 Photo")
+                      : m.attachmentType === 'audio' ? uiText("🎤 Voice message")
+                      : m.attachmentType === 'result' ? uiText("🏆 Shared result")
+                      : uiText("📎 Attachment"))}
                   </p>
                 </div>
                 <button

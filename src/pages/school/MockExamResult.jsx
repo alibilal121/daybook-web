@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useParams, Link, useLocation, useNavigate } from 'react-router-dom';
 import { schoolApi } from '../../api/school';
@@ -16,10 +17,8 @@ export default function MockExamResult() {
   if (!result) {
     return (
       <div className="p-10 text-center">
-        <p className="text-slate">No result to show.</p>
-        <Link to="/school/mock-exams" className="inline-block mt-6 px-6 h-12 leading-[3rem] bg-emerald-600 text-white rounded-xl font-bold">
-          Back to exams
-        </Link>
+        <p className="text-slate">{uiText("No result to show.")}</p>
+        <Link to="/school/mock-exams" className="inline-block mt-6 px-6 h-12 leading-[3rem] bg-emerald-600 text-white rounded-xl font-bold">{uiText("Back to exams")}</Link>
       </div>
     );
   }
@@ -50,16 +49,14 @@ export default function MockExamResult() {
           {pct}%
         </div>
         <div className="text-xl font-bold text-slate">
-          {result.score} / {result.max_score} correct · Grade {grade}
+          {result.score} / {result.max_score}{uiText(" correct · Grade ")}{grade}
         </div>
       </div>
 
       {/* Skill breakdown */}
       {skills.length > 0 && (
         <div className="bg-surface rounded-2xl border border-line p-6 mb-6">
-          <h2 className="text-sm font-bold text-slate-500 uppercase tracking-wide mb-4">
-            By skill
-          </h2>
+          <h2 className="text-sm font-bold text-slate-500 uppercase tracking-wide mb-4">{uiText("By skill")}</h2>
           <div className="space-y-3">
             {skills.map(s => (
               <div key={s.id}>
@@ -77,7 +74,7 @@ export default function MockExamResult() {
                     style={{ width: `${s.percent}%` }}
                   />
                 </div>
-                <div className="text-xs text-slate mt-0.5">{s.correct} / {s.total} correct</div>
+                <div className="text-xs text-slate mt-0.5">{s.correct} / {s.total}{uiText(" correct")}</div>
               </div>
             ))}
           </div>
@@ -86,9 +83,7 @@ export default function MockExamResult() {
 
       {/* Per-item list (compact) */}
       <details className="bg-surface rounded-2xl border border-line p-5 mb-6">
-        <summary className="cursor-pointer font-bold text-sm text-slate-700">
-          Show all {result.report?.per_item?.length || 0} questions
-        </summary>
+        <summary className="cursor-pointer font-bold text-sm text-slate-700">{uiText("Show all ")}{result.report?.per_item?.length || 0}{uiText(" questions")}</summary>
         <div className="mt-4 space-y-2">
           {(result.report?.per_item || []).map((p, i) => (
             <div key={p.item_id} className="flex items-center gap-3 p-2 rounded-lg border border-line text-xs">
@@ -107,15 +102,11 @@ export default function MockExamResult() {
         <button
           onClick={() => nav(`/school/mock-exams/${assessmentId}/runner`)}
           className="flex-1 h-12 rounded-2xl border-2 border-line font-bold text-ink hover:bg-paper"
-        >
-          Retake exam
-        </button>
+        >{uiText("Retake exam")}</button>
         <Link
           to="/school/mock-exams"
           className="flex-1 h-12 rounded-2xl bg-emerald-600 text-white font-extrabold hover:bg-emerald-700 flex items-center justify-center"
-        >
-          More exams
-        </Link>
+        >{uiText("More exams")}</Link>
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -68,7 +69,7 @@ export default function BlockedUsers() {
                 <UserX size={13} />
                 <span className="text-sm font-semibold tabular-nums">{blocks.length}</span>
                 <span className="text-[10px] uppercase tracking-wider opacity-80">
-                  {blocks.length === 1 ? 'user' : 'users'}
+                  {blocks.length === 1 ? uiText("user") : uiText("users")}
                 </span>
               </div>
             )}

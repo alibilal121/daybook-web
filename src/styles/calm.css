@@ -89,7 +89,7 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .calm-mobile-nav a svg { stroke-width: 1.7; }
 /* Home's four companion tabs use the same page rhythm as Today. */
 .calm-home { max-width: 1440px; margin-inline: auto; padding: 28px 32px 70px; }
-.calm-home .today { padding: 28px 0 0; border-radius: 0; }
+.calm-home .today { padding: 18px 0 0; border-radius: 0; }
 .calm-home-tabs { display: flex; gap: 5px; align-items: center; width: fit-content; max-width: 100%; padding: 5px; background: rgb(var(--c-surface)); border: 1px solid rgb(var(--c-line)); border-radius: 14px; overflow-x: auto; scrollbar-width: none; }
 .calm-home-tabs a { display: flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; min-height: 35px; padding: 8px 14px; border-radius: 9px; font-size: 12px; font-weight: 500; color: rgb(var(--c-slate)); transition: background .18s; }
 .calm-home-tabs a:hover { background: rgb(var(--c-raised)); }
@@ -144,7 +144,7 @@ html.dark .chat-bubble-sent { background-image: none; background-color: #36503c;
 @media (max-width: 900px) { .calm-appbar { height: 64px; } .calm-appbar > div { padding-inline: 16px; } .calm-appbar h1 { font-size: 20px; } }
 @media (max-width: 600px) {
   .calm-home { padding: 18px 16px 40px; }
-  .calm-home .today { padding: 25px 0 0; }
+  .calm-home .today { padding: 18px 0 0; }
   .calm-home-tabs { width: 100%; }
   .calm-home-tabs a { flex: 1; padding: 8px 9px; font-size: 10px; gap: 5px; }
   .calm-home-tabs svg { width: 14px; height: 14px; }
@@ -227,3 +227,13 @@ html.dark .original-sidebar {
 .original-sidebar:hover .sidebar-scroll::-webkit-scrollbar-thumb,
 .sidebar-scroll:focus-within::-webkit-scrollbar-thumb,
 .sidebar-scroll[data-scrolling='true']::-webkit-scrollbar-thumb { background: rgb(var(--c-mute) / .45); }
+
+/* Arabic uses the same Rubik typeface and weights as the original sidebar. */
+html[lang='ar'] body,
+html[lang='ar'] body :where(div,span,p,a,button,input,select,textarea,label,h1,h2,h3,h4,h5,h6,li,td,th,strong,small,summary,figcaption) {
+  font-family: 'Rubik', 'Nunito', system-ui, sans-serif !important;
+  letter-spacing: 0 !important;
+}
+html[lang='ar'] body { font-weight: 500; }
+html[lang='ar'] :is(h1,h2,.font-extrabold) { font-weight: 800 !important; }
+html[lang='ar'] :is(h3,h4,.font-bold,strong) { font-weight: 700 !important; }

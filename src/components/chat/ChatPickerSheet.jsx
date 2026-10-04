@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { X, Search, Users, User as UserIcon } from 'lucide-react';
 import api from '../../api/client';
@@ -84,10 +85,10 @@ export default function ChatPickerSheet({ open, onClose, onSend }) {
 
         <div className="flex-1 overflow-y-auto py-1">
           {loading ? (
-            <div className="p-8 text-center text-sm text-mute">Loading…</div>
+            <div className="p-8 text-center text-sm text-mute">{uiText("Loading…")}</div>
           ) : filtered.length === 0 ? (
             <div className="p-12 text-center text-sm text-mute">
-              {conversations.length === 0 ? 'No chats yet — start one first' : 'No matches'}
+              {conversations.length === 0 ? uiText("No chats yet — start one first") : uiText("No matches")}
             </div>
           ) : (
             filtered.map((c) => {
@@ -105,7 +106,7 @@ export default function ChatPickerSheet({ open, onClose, onSend }) {
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-medium text-ink">{title}</div>
                     <div className="text-xs text-slate">
-                      {isGroup ? `${c.participants?.length || 0} members` : 'Direct message'}
+                      {isGroup ? `${c.participants?.length || 0} members` : uiText("Direct message")}
                     </div>
                   </div>
                   {isGroup ? (

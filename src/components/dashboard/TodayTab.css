@@ -45,7 +45,7 @@
 .today-tone-lavender { --td-tone: #837493; --td-tint: #eeeaf1; }
 .today-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 33px; }
 .today-date { display: flex; align-items: center; gap: 8px; color: var(--td-muted); font-size: 11px; font-weight: 500; letter-spacing: .035em; }
-.today-header h1 { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(29px, 3vw, 39px); line-height: 1.25; letter-spacing: -1.3px; font-weight: 400; margin-top: 10px; }
+.today-header h1 { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(29px, 3vw, 39px); line-height: 1.25; letter-spacing: -1.3px; font-weight: 400; margin-top: 0; }
 .today-header h1 span { color: var(--td-green); }
 .today-header p { color: var(--td-muted); margin-top: 8px; font-size: 13px; }
 .today-header-actions { display: flex; align-items: center; gap: 15px; }
@@ -323,7 +323,7 @@
   .today *, .today *::before, .today *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .today a:hover { transform: none !important; }
 }
-.today[dir='rtl'] { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+.today[dir='rtl'] { font-family: 'Rubik', 'Nunito', system-ui, sans-serif; }
 .today[dir='rtl'] .today-header h1, .today[dir='rtl'] .today-hero h2 { font-family: inherit; }
 .today[dir='rtl'] :is(.today-eyebrow, .today-hero-kicker) { letter-spacing: 0; }
 .today[dir='rtl'] :is(.lucide-arrow-right, .lucide-chevron-right) { transform: scaleX(-1); }

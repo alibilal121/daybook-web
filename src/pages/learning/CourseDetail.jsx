@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { TopicIllustration } from '../../components/lesson/TopicIllustration';
 import { unitScene } from '../../lib/courseVisuals';
 import { useEffect, useState } from 'react';
@@ -114,7 +115,7 @@ export default function CourseDetail() {
                 to={`/review?courseId=${encodeURIComponent(courseId)}`}
                 className="flex items-center justify-between rounded-2xl border-2 border-sky-200 bg-sky-50 px-4 py-3 font-extrabold text-sky-700 hover:bg-sky-100"
               >
-                <span className="inline-flex items-center gap-2"><RotateCcw size={18} /> {t('review.words') !== 'review.words' ? t('review.words') : 'Word review'}</span>
+                <span className="inline-flex items-center gap-2"><RotateCcw size={18} /> {t('review.words') !== 'review.words' ? t('review.words') : uiText("Word review")}</span>
                 <span className="rounded-full bg-sky-600 px-2.5 py-0.5 text-sm text-white">{reviewDue}</span>
               </Link>
             </div>

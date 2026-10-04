@@ -1,3 +1,4 @@
+import { uiText } from "../../../lib/uiText.js";
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { makeGame } from '../gameKit.jsx';
 import {
@@ -544,12 +545,12 @@ function Inner({ props, onAnswer, locked, replay }) {
             className="w-14 h-14 rounded-full bg-surface dark:bg-zinc-800 border border-line dark:border-zinc-700 shadow text-2xl"
             onTouchStart={(e) => { e.preventDefault(); sRef.current.keys.left = true; }}
             onTouchEnd={(e) => { e.preventDefault(); sRef.current.keys.left = false; }}
-            aria-label="left">{'\u2190'}</button>
+            aria-label={uiText("left")}>{'\u2190'}</button>
           <button
             className="w-14 h-14 rounded-full bg-surface dark:bg-zinc-800 border border-line dark:border-zinc-700 shadow text-2xl"
             onTouchStart={(e) => { e.preventDefault(); sRef.current.keys.right = true; }}
             onTouchEnd={(e) => { e.preventDefault(); sRef.current.keys.right = false; }}
-            aria-label="right">{'\u2192'}</button>
+            aria-label={uiText("right")}>{'\u2192'}</button>
         </div>
       )}
     </div>

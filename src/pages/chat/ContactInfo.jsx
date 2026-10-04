@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -329,17 +330,13 @@ export default function ContactInfo() {
                           <button
                             onClick={() => handleSetRole(p.id, 'admin')}
                             className="block w-full px-3.5 py-2 text-start text-sm text-ink hover:bg-paper dark:text-[#e9edef] dark:hover:bg-[#2a3942]"
-                          >
-                            Make admin
-                          </button>
+                          >{uiText("Make admin")}</button>
                         )}
                         {myRole === 'owner' && p.role === 'admin' && (
                           <button
                             onClick={() => handleSetRole(p.id, 'member')}
                             className="block w-full px-3.5 py-2 text-start text-sm text-ink hover:bg-paper dark:text-[#e9edef] dark:hover:bg-[#2a3942]"
-                          >
-                            Remove as admin
-                          </button>
+                          >{uiText("Remove as admin")}</button>
                         )}
                         <button
                           onClick={() => handleRemoveMember(p.id, p.username)}

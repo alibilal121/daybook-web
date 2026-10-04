@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
 import { useNavigate } from 'react-router-dom';
@@ -53,9 +54,7 @@ export default function Radio() {
             <h2 className="text-xl font-semibold tracking-tight mt-2">
               {t('auto.immerse_yourself') || 'Immerse yourself'}
             </h2>
-            <p className="text-sm opacity-90 mt-1 max-w-md">
-              Real conversations. Real speed. Perfect for practice on the go.
-            </p>
+            <p className="text-sm opacity-90 mt-1 max-w-md">{uiText("Real conversations. Real speed. Perfect for practice on the go.")}</p>
           </div>
 
           {/* ─── Section header ─── */}
@@ -146,14 +145,12 @@ function EpisodeCard({ episode, index, isAr, onClick }) {
             {episode.lines_count > 0 && (
               <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                 <MessageSquare size={10} strokeWidth={2.5} />
-                {episode.lines_count} lines
-              </span>
+                {episode.lines_count}{uiText(" lines")}</span>
             )}
             {episode.duration_seconds && (
               <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                 <Clock size={10} strokeWidth={2.5} />
-                {episode.duration_seconds}s
-              </span>
+                {episode.duration_seconds}{uiText("s")}</span>
             )}
           </div>
         </div>

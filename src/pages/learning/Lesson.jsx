@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { CourseVoicePicker } from '../../components/lesson/CourseVoicePicker';
 import { useOptionAudio } from '../../components/lesson/useOptionAudio';
 import { FeedbackSticker } from '../../components/lesson/FeedbackSticker';
@@ -573,9 +574,7 @@ function LessonPlayer() {
           <h1 className="text-3xl font-extrabold text-ink mb-2">
             {t('lesson.outOfHearts')}
           </h1>
-          <p className="text-slate font-bold mb-8">
-            You made {correctCount} correct answer{correctCount === 1 ? '' : 's'} before running out.
-          </p>
+          <p className="text-slate font-bold mb-8">{uiText("You made ")}{correctCount}{uiText(" correct answer")}{correctCount === 1 ? '' : uiText("s")}{uiText(" before running out.")}</p>
 
           {/* Hearts display (all empty) */}
           <div className="flex justify-center gap-2 mb-10">
@@ -593,16 +592,13 @@ function LessonPlayer() {
           {/* Timer card (always shown when hearts regen) */}
           {waiting && (
             <div className="mb-8 rounded-2xl border-2 border-line bg-surface px-5 py-4">
-              <div className="text-xs font-extrabold uppercase tracking-widest text-slate">
-                Next heart in
-              </div>
+              <div className="text-xs font-extrabold uppercase tracking-widest text-slate">{uiText("Next heart in")}</div>
               <div className="mt-1 text-4xl font-extrabold tabular-nums text-emerald-600">
                 {countdown}
               </div>
               {game.hearts_refill_minutes > 0 && (
                 <div className="mt-2 text-xs font-bold text-slate">
-                  +{game.hearts_refill_amount} heart{game.hearts_refill_amount === 1 ? '' : 's'} every {game.hearts_refill_minutes} min
-                </div>
+                  +{game.hearts_refill_amount}{uiText(" heart")}{game.hearts_refill_amount === 1 ? '' : uiText("s")}{uiText(" every ")}{game.hearts_refill_minutes}{uiText(" min")}</div>
               )}
             </div>
           )}
@@ -661,9 +657,7 @@ function LessonPlayer() {
           >
             ✕
           </button>
-          <span className="text-xs lg:text-sm font-extrabold uppercase tracking-widest text-slate">
-            🎥 Watch first
-          </span>
+          <span className="text-xs lg:text-sm font-extrabold uppercase tracking-widest text-slate">{uiText("🎥 Watch first")}</span>
         </header>
 
         <main className="mx-auto w-full max-w-[900px] px-4 lg:px-8 py-6 lg:py-10">
@@ -694,9 +688,7 @@ function LessonPlayer() {
               className="h-14 rounded-2xl bg-emerald-600 text-white text-base font-extrabold
                          uppercase tracking-wide shadow-[0_4px_0_0_#047857]
                          hover:bg-emerald-700 active:translate-y-[4px] active:shadow-none transition"
-            >
-              ▶ Start exercises
-            </button>
+            >{uiText("▶ Start exercises")}</button>
             <button
               onClick={() => setWatchingVideo(false)}
               className="h-14 rounded-2xl bg-surface border-2 border-line text-slate text-base font-extrabold
@@ -809,9 +801,9 @@ function LessonPlayer() {
 
         {audioUnavailable ? (
           <section role="status" className="mx-auto max-w-[520px] rounded-2xl border-2 border-amber-200 bg-amber-50 p-6 text-center">
-            <h2 className="font-bold text-amber-900">{label('lesson.audioPendingTitle', lang === 'ar' ? 'الصوت غير متاح بعد' : 'Audio is not available yet')}</h2>
-            <p className="mt-2 text-sm text-amber-900">{label('lesson.audioPendingBody', lang === 'ar' ? 'يمكنك تجاوز هذا السؤال ومتابعة التدريب. لن تخسر قلوبًا ولن تحصل على نقاط لهذا السؤال.' : 'Skip this question to continue practicing. You will not lose hearts or earn XP for this question.')}</p>
-            <button type="button" onClick={skipExercise} disabled={submitting} className="mt-5 rounded-xl bg-amber-800 px-5 py-3 font-bold text-white disabled:opacity-50">{label('lesson.skipPendingAudio', lang === 'ar' ? 'تجاوز سؤال الصوت' : 'Skip audio question')}</button>
+            <h2 className="font-bold text-amber-900">{label('lesson.audioPendingTitle', lang === 'ar' ? 'الصوت غير متاح بعد' : uiText("Audio is not available yet"))}</h2>
+            <p className="mt-2 text-sm text-amber-900">{label('lesson.audioPendingBody', lang === 'ar' ? 'يمكنك تجاوز هذا السؤال ومتابعة التدريب. لن تخسر قلوبًا ولن تحصل على نقاط لهذا السؤال.' : uiText("Skip this question to continue practicing. You will not lose hearts or earn XP for this question."))}</p>
+            <button type="button" onClick={skipExercise} disabled={submitting} className="mt-5 rounded-xl bg-amber-800 px-5 py-3 font-bold text-white disabled:opacity-50">{label('lesson.skipPendingAudio', lang === 'ar' ? 'تجاوز سؤال الصوت' : uiText("Skip audio question"))}</button>
           </section>
         ) : (<>
         <QuestionBubble question={ex.question} />
@@ -883,7 +875,7 @@ function LessonPlayer() {
           />
         )}
 
-        {optionAudio.failed && <p role="status" className="mb-4 text-sm text-slate">{label('lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل. يمكنك متابعة التمرين.' : 'Recording could not play. You can continue the exercise.')}</p>}
+        {optionAudio.failed && <p role="status" className="mb-4 text-sm text-slate">{label('lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل. يمكنك متابعة التمرين.' : uiText("Recording could not play. You can continue the exercise."))}</p>}
 
         {/* Classic exercise formats */}
         {SELF_GRADED.includes(exType) ? null : exType === 'word-order' ? (

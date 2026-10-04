@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useState, useEffect, useRef } from 'react';
 import { ShieldCheck, Loader2 } from 'lucide-react';
 import { toast } from 'react-toastify';
@@ -49,14 +50,14 @@ export default function TwoFAChallengeModal({ open, tempToken, username, onVerif
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50">
             <ShieldCheck className="h-6 w-6 text-emerald-700" strokeWidth={2} />
           </div>
-          <h2 className="text-lg font-semibold text-ink">Two-factor verification</h2>
+          <h2 className="text-lg font-semibold text-ink">{uiText("Two-factor verification")}</h2>
           <p className="mt-1 text-xs text-slate">
             {useBackup
-              ? 'Enter one of your backup codes'
+              ? uiText("Enter one of your backup codes")
               : `Enter the 6-digit code from your authenticator app`}
           </p>
           {username && (
-            <p className="mt-2 text-xs text-mute">Signed in as {username}</p>
+            <p className="mt-2 text-xs text-mute">{uiText("Signed in as ")}{username}</p>
           )}
         </div>
 
@@ -66,7 +67,7 @@ export default function TwoFAChallengeModal({ open, tempToken, username, onVerif
             type="text"
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\s/g, '').slice(0, useBackup ? 12 : 6))}
-            placeholder={useBackup ? 'BACKUP CODE' : '000000'}
+            placeholder={useBackup ? uiText("BACKUP CODE") : '000000'}
             maxLength={useBackup ? 12 : 6}
             className={`w-full rounded-lg border border-line bg-surface px-4 py-3 text-center ${
               useBackup ? 'text-base font-mono uppercase tracking-widest' : 'text-2xl font-mono tracking-widest'
@@ -79,8 +80,8 @@ export default function TwoFAChallengeModal({ open, tempToken, username, onVerif
             className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting ? (
-              <><Loader2 className="h-4 w-4 animate-spin" /> Verifying…</>
-            ) : 'Verify'}
+              <><Loader2 className="h-4 w-4 animate-spin" />{uiText(" Verifying…")}</>
+            ) : uiText("Verify")}
           </button>
 
           <div className="flex items-center justify-between text-xs">
@@ -89,15 +90,13 @@ export default function TwoFAChallengeModal({ open, tempToken, username, onVerif
               onClick={() => { setUseBackup(v => !v); setCode(''); }}
               className="cursor-pointer font-medium text-emerald-700 hover:text-emerald-800"
             >
-              {useBackup ? 'Use authenticator code' : 'Use a backup code'}
+              {useBackup ? uiText("Use authenticator code") : uiText("Use a backup code")}
             </button>
             <button
               type="button"
               onClick={onCancel}
               className="cursor-pointer font-medium text-slate hover:text-ink"
-            >
-              Cancel
-            </button>
+            >{uiText("Cancel")}</button>
           </div>
         </form>
       </div>

@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useNavigate } from 'react-router-dom';
@@ -86,8 +87,7 @@ export default function GroupCreate() {
               {t('auto.new_group') || 'New group'}
             </h1>
             <p className="text-xs text-slate font-semibold">
-              {selected.size} selected
-            </p>
+              {selected.size}{uiText(" selected")}</p>
           </div>
           <button
             onClick={create}
@@ -110,7 +110,7 @@ export default function GroupCreate() {
             type="text"
             value={title}
             onChange={e => setTitle(e.target.value)}
-            placeholder="e.g. Study Squad"
+            placeholder={uiText("e.g. Study Squad")}
             maxLength={60}
             autoFocus
             className="w-full h-12 px-4 rounded-xl border-2 border-line bg-paper

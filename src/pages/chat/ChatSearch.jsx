@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Search, X } from 'lucide-react';
@@ -114,9 +115,7 @@ export default function ChatSearch() {
               <Search className="h-6 w-6 text-mute" strokeWidth={1.75} />
             </div>
             <p className="text-sm font-medium text-ink">{t('chat.searchYourMessages')}</p>
-            <p className="mt-1 max-w-xs text-xs text-slate">
-              Type at least {MIN_QUERY} characters to find messages across all your conversations.
-            </p>
+            <p className="mt-1 max-w-xs text-xs text-slate">{uiText("Type at least ")}{MIN_QUERY}{uiText(" characters to find messages across all your conversations.")}</p>
           </div>
         )}
 
@@ -137,8 +136,7 @@ export default function ChatSearch() {
         {!loading && searched && results.length === 0 && (
           <div className="rounded-xl border border-line bg-surface px-6 py-12 text-center">
             <p className="text-sm font-medium text-ink">{t('chat.noMessagesFound')}</p>
-            <p className="mt-1 text-xs text-slate">
-              Nothing matches <span className="font-medium text-ink">"{query}"</span>
+            <p className="mt-1 text-xs text-slate">{uiText("Nothing matches ")}<span className="font-medium text-ink">"{query}"</span>
             </p>
           </div>
         )}
@@ -146,7 +144,7 @@ export default function ChatSearch() {
         {!loading && results.length > 0 && (
           <>
             <div className="mb-3 px-1 text-xs font-medium text-slate">
-              {results.length} result{results.length === 1 ? '' : 's'}
+              {results.length}{uiText(" result")}{results.length === 1 ? '' : uiText("s")}
             </div>
             <div className="space-y-2">
               {results.map((m) => (
@@ -176,10 +174,10 @@ export default function ChatSearch() {
                     </div>
                     <p className="mt-0.5 line-clamp-2 break-words text-xs text-slate [overflow-wrap:anywhere]">
                       {m.body ? highlight(m.body, query.trim()) : (
-                        m.attachmentType === 'image' ? '📷 Photo'
-                        : m.attachmentType === 'audio' ? '🎤 Voice message'
-                        : m.attachmentType === 'result' ? '🏆 Shared result'
-                        : '📎 Attachment'
+                        m.attachmentType === 'image' ? uiText("📷 Photo")
+                        : m.attachmentType === 'audio' ? uiText("🎤 Voice message")
+                        : m.attachmentType === 'result' ? uiText("🏆 Shared result")
+                        : uiText("📎 Attachment")
                       )}
                     </p>
                   </div>

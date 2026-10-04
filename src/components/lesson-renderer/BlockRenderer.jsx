@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 // BlockRenderer.jsx — renders a lesson's content_json.blocks for students.
 // Each block type maps to a React element. Unknown blocks show a placeholder
 // instead of crashing the page.
@@ -118,9 +119,7 @@ export function SingleBlock({ block: b, itemsById, answered, onExerciseAnswer, l
       const item = itemId && itemsById ? itemsById.get(itemId) : null;
       if (!item) {
         return (
-          <div className="my-4 rounded-xl border border-dashed border-line p-4 text-sm text-slate">
-            Exercise <span className="font-mono text-ink">{itemId || '—'}</span> not available.
-          </div>
+          <div className="my-4 rounded-xl border border-dashed border-line p-4 text-sm text-slate">{uiText("Exercise ")}<span className="font-mono text-ink">{itemId || '—'}</span>{uiText(" not available.")}</div>
         );
       }
       const Renderer = getRenderer(item.template_code);
@@ -150,7 +149,7 @@ export function SingleBlock({ block: b, itemsById, answered, onExerciseAnswer, l
                 ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                 : 'border-rose-200 bg-rose-50 text-rose-800')
             }>
-              {answered[item.id].is_correct ? '✅ Correct' : '❌ Not quite'}
+              {answered[item.id].is_correct ? uiText("✅ Correct") : uiText("❌ Not quite")}
             </div>
           )}
         </div>
@@ -245,8 +244,7 @@ export function SingleBlock({ block: b, itemsById, answered, onExerciseAnswer, l
 
     default:
       return (
-        <div className="my-2 rounded border border-dashed border-line bg-paper p-2 text-xs text-slate">
-          Unknown block type: <code>{b.type}</code>
+        <div className="my-2 rounded border border-dashed border-line bg-paper p-2 text-xs text-slate">{uiText("Unknown block type: ")}<code>{b.type}</code>
         </div>
       );
   }

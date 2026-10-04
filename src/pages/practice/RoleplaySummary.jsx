@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
 import { useNavigate, useParams, Link } from 'react-router-dom';
@@ -77,12 +78,10 @@ export default function RoleplaySummary() {
                 <div className="text-[11px] font-semibold tracking-[0.15em] uppercase opacity-80">{t('auto.session_history')}</div>
               </div>
               <h2 className="text-xl font-semibold tracking-tight">
-                {history.length} {history.length === 1 ? 'session' : 'sessions'} played
-              </h2>
+                {history.length} {history.length === 1 ? uiText("session") : uiText("sessions")}{uiText(" played")}</h2>
               {bestScore > 0 && (
                 <div className="flex items-center gap-2 mt-2 text-sm opacity-90">
-                  <Trophy size={14} />
-                  Best score: {bestScore}
+                  <Trophy size={14} />{uiText("Best score: ")}{bestScore}
                 </div>
               )}
             </div>
@@ -154,13 +153,12 @@ export default function RoleplaySummary() {
                           {h.scenario_title || 'Session'}
                         </div>
                         <div className="text-xs text-slate mt-0.5">
-                          {h.messages_count || 0} messages · {timeAgo(h.created_at)}
+                          {h.messages_count || 0}{uiText(" messages · ")}{timeAgo(h.created_at)}
                         </div>
                       </div>
                       {h.xp_earned > 0 && (
                         <span className="text-xs font-semibold text-amber-600 shrink-0">
-                          +{h.xp_earned} XP
-                        </span>
+                          +{h.xp_earned}{uiText(" XP")}</span>
                       )}
                     </Link>
                   </li>

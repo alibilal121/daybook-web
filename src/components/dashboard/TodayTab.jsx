@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLocale } from '../../contexts/LocaleContext';
@@ -211,7 +212,7 @@ function LessonHero({ next }) {
       </div>
       <StudyIllustration />
       <div className="today-hero-footer">
-        {next?.progress > 0 ? <><span>{Math.round(next.progress * 100)}% {c('today.complete', 'complete')}</span><Bar value={next.progress} label={c('today.calm.lessonProgress', 'Lesson progress')} /></> : <><span className="today-hero-footer-icon"><Leaf size={14} aria-hidden="true" />{c('today.calm.oneStep', 'One lesson. One step forward.')}</span><span className="today-hero-mark">DAYBOOK / {String(new Date().getFullYear()).slice(-2)}</span></>}
+        {next?.progress > 0 ? <><span>{Math.round(next.progress * 100)}% {c('today.complete', 'complete')}</span><Bar value={next.progress} label={c('today.calm.lessonProgress', 'Lesson progress')} /></> : <><span className="today-hero-footer-icon"><Leaf size={14} aria-hidden="true" />{c('today.calm.oneStep', 'One lesson. One step forward.')}</span><span className="today-hero-mark">{uiText("DAYBOOK / ")}{String(new Date().getFullYear()).slice(-2)}</span></>}
       </div>
     </div>
   );
@@ -369,9 +370,9 @@ function League({ data }) {
   const gap = above ? Math.max(0, number(above.weeklyXp) - xp + 1) : 0;
   return <section className="today-league"><Link to="/gamification/leaderboard">
     <IconBox Icon={Award} tone={LEAGUE_COLORS[data.league] || 'sage'} />
-    <div className="today-league-info"><span className="today-eyebrow">{c('nav.league', 'YOUR LEAGUE')}</span><h2>{data.league || 'Bronze'}</h2><p>{compact(xp)} XP · {c('leaderboard.thisWeek', 'this week')}</p></div>
+    <div className="today-league-info"><span className="today-eyebrow">{c('nav.league', 'YOUR LEAGUE')}</span><h2>{data.league || 'Bronze'}</h2><p>{compact(xp)}{uiText(" XP · ")}{c('leaderboard.thisWeek', 'this week')}</p></div>
     <div className="today-league-rank"><strong>#{rank || '—'}</strong><span className={demo ? 'today-rank-warning' : ''}>{promo ? c('today.promotionZone', 'Promotion zone') : demo ? c('today.demotionZone', 'Danger zone') : c('today.safeZone', 'Keep going')}</span></div>
-    {gap > 0 && <div className="today-league-note"><TrendingUp size={14} aria-hidden="true" />{gap} XP {c('today.toPass', 'to pass')} {above.username}<ArrowUpRight size={13} aria-hidden="true" /></div>}
+    {gap > 0 && <div className="today-league-note"><TrendingUp size={14} aria-hidden="true" />{gap}{uiText(" XP ")}{c('today.toPass', 'to pass')} {above.username}<ArrowUpRight size={13} aria-hidden="true" /></div>}
   </Link></section>;
 }
 
@@ -428,7 +429,7 @@ function TodaySkeleton({ dir }) {
 }
 function TodayError({ onRetry, dir }) {
   const c = useCopy();
-  return <div className="today" dir={dir}><div className="today-error" role="alert"><IconBox Icon={Leaf} /><span className="today-eyebrow">DAYBOOK</span><h1>{c('auto.couldnt_load_your_day', "Couldn't load your day")}</h1><p>{c('auto.check_your_connection_and_try_again', 'Check your connection and try again.')}</p><button type="button" onClick={onRetry} className="today-primary-button"><RotateCcw size={16} />{c('common.retry', 'Try again')}</button></div></div>;
+  return <div className="today" dir={dir}><div className="today-error" role="alert"><IconBox Icon={Leaf} /><span className="today-eyebrow">{uiText("DAYBOOK")}</span><h1>{c('auto.couldnt_load_your_day', "Couldn't load your day")}</h1><p>{c('auto.check_your_connection_and_try_again', 'Check your connection and try again.')}</p><button type="button" onClick={onRetry} className="today-primary-button"><RotateCcw size={16} />{c('common.retry', 'Try again')}</button></div></div>;
 }
 function compact(n) {
   const value = number(n);

@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { schoolApi } from '../../api/school';
@@ -17,7 +18,7 @@ export default function SkillDetail() {
       .finally(() => setLoading(false));
   }, [skillId, locale]);
 
-  if (loading) return <div className="p-10 text-center text-slate">Loading…</div>;
+  if (loading) return <div className="p-10 text-center text-slate">{uiText("Loading…")}</div>;
   if (!data) return <div className="p-10 text-center text-slate">{t('school.skillNotFound')}</div>;
 
   const rtl = locale === 'ar' || locale === 'ku';
@@ -35,7 +36,7 @@ export default function SkillDetail() {
 
   return (
     <div className="max-w-3xl mx-auto p-8" dir={rtl ? 'rtl' : 'ltr'}>
-      <Link to="/school/mastery" className="text-sm text-emerald-700 hover:underline mb-4 inline-block">← Back to mastery</Link>
+      <Link to="/school/mastery" className="text-sm text-emerald-700 hover:underline mb-4 inline-block">{uiText("← Back to mastery")}</Link>
 
       <div className="mb-6">
         <div className="text-xs font-mono text-slate mb-1">{skill.code}</div>
@@ -44,7 +45,7 @@ export default function SkillDetail() {
           <span className={`text-xs font-bold px-3 py-1 rounded-lg ${stateColors[state]}`}>
             {state.replace('_', ' ')}
           </span>
-          <span className="text-xs text-slate">Difficulty {skill.difficulty}/5</span>
+          <span className="text-xs text-slate">{uiText("Difficulty ")}{skill.difficulty}/5</span>
         </div>
       </div>
 
@@ -52,13 +53,13 @@ export default function SkillDetail() {
         <div className="text-xs font-bold text-slate uppercase tracking-wide mb-3">{t('school.mastery')}</div>
         <div className="flex items-end gap-4 mb-3">
           <div className="text-5xl font-extrabold text-ink tabular-nums">{score}%</div>
-          <div className="text-sm text-slate pb-2">{stats.correct} / {stats.attempts} correct</div>
+          <div className="text-sm text-slate pb-2">{stats.correct} / {stats.attempts}{uiText(" correct")}</div>
         </div>
         <div className="h-3 rounded-full bg-raised overflow-hidden">
           <div className={`h-full ${score >= 80 ? 'bg-emerald-500' : score >= 60 ? 'bg-sky-500' : 'bg-amber-500'}`} style={{ width: `${score}%` }} />
         </div>
         {stats.last_attempt && (
-          <div className="text-xs text-slate mt-3">Last attempt: {new Date(stats.last_attempt).toLocaleDateString()}</div>
+          <div className="text-xs text-slate mt-3">{uiText("Last attempt: ")}{new Date(stats.last_attempt).toLocaleDateString()}</div>
         )}
       </div>
 
@@ -67,8 +68,8 @@ export default function SkillDetail() {
           <div className="text-xs font-bold text-slate uppercase tracking-wide mb-3">{t('school.reviewSchedule')}</div>
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-sm font-bold text-ink">Next review: {new Date(review.due_at).toLocaleDateString()}</div>
-              <div className="text-xs text-slate mt-1">Every {review.interval_days} day{review.interval_days === 1 ? '' : 's'} · ease {Number(review.ease_factor).toFixed(2)}</div>
+              <div className="text-sm font-bold text-ink">{uiText("Next review: ")}{new Date(review.due_at).toLocaleDateString()}</div>
+              <div className="text-xs text-slate mt-1">{uiText("Every ")}{review.interval_days}{uiText(" day")}{review.interval_days === 1 ? '' : uiText("s")}{uiText(" · ease ")}{Number(review.ease_factor).toFixed(2)}</div>
             </div>
             <Link to="/school/review" className="h-10 px-5 rounded-xl bg-violet-600 text-white font-bold hover:bg-violet-700 flex items-center">{t('school.reviewNow')}</Link>
           </div>
@@ -92,12 +93,12 @@ export default function SkillDetail() {
 
       {items.length > 0 && (
         <details className="bg-surface rounded-2xl border border-line p-5">
-          <summary className="cursor-pointer font-bold text-sm text-slate-700">Practice items for this skill ({items.length})</summary>
+          <summary className="cursor-pointer font-bold text-sm text-slate-700">{uiText("Practice items for this skill (")}{items.length})</summary>
           <div className="mt-4 space-y-2">
             {items.map(i => (
               <div key={i.id} className="flex items-center gap-3 p-2 rounded-lg border border-line text-xs">
                 <span className="font-mono text-slate-600 flex-1 truncate">{i.code}</span>
-                <span className="text-slate">diff {Number(i.difficulty).toFixed(1)}</span>
+                <span className="text-slate">{uiText("diff ")}{Number(i.difficulty).toFixed(1)}</span>
               </div>
             ))}
           </div>

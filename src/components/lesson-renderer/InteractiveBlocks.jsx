@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 // InteractiveBlocks.jsx — shared renderers for True/False, Matching,
 // Flashcards, and Quiz. Used by admin preview AND student viewer.
 
@@ -30,9 +31,7 @@ export function TrueFalseBlock({ props, onAnswer, locked, initialAnswer }) {
 
   return (
     <div className="my-5 rounded-xl border border-line bg-surface p-5">
-      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-mute">
-        True or False
-      </div>
+      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-mute">{uiText("True or False")}</div>
       <p className="mb-4 text-base font-medium text-ink">{question || '—'}</p>
       <div className="flex gap-2">
         <button
@@ -45,9 +44,7 @@ export function TrueFalseBlock({ props, onAnswer, locked, initialAnswer }) {
               ? (isRight ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-rose-300 bg-rose-50 text-rose-800')
               : 'border-line text-ink hover:border-emerald-300 hover:bg-emerald-50/40 disabled:opacity-60')
           }
-        >
-          ✓ True
-        </button>
+        >{uiText("✓ True")}</button>
         <button
           type="button"
           disabled={locked || picked !== null}
@@ -58,16 +55,14 @@ export function TrueFalseBlock({ props, onAnswer, locked, initialAnswer }) {
               ? (isRight ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-rose-300 bg-rose-50 text-rose-800')
               : 'border-line text-ink hover:border-rose-300 hover:bg-rose-50/40 disabled:opacity-60')
           }
-        >
-          ✗ False
-        </button>
+        >{uiText("✗ False")}</button>
       </div>
       {revealed && (
         <div className={
           'mt-4 rounded-lg border p-3 text-sm ' +
           (isRight ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-rose-200 bg-rose-50 text-rose-900')
         }>
-          <div className="font-semibold">{isRight ? '✅ Correct' : '❌ Not quite'}</div>
+          <div className="font-semibold">{isRight ? uiText("✅ Correct") : uiText("❌ Not quite")}</div>
           {!isRight && (
             <div className="mt-1 text-xs">{t('lesson.correctAnswerIs')} <strong>{answer ? t('common.true') : t('common.false')}</strong>.</div>
           )}
@@ -134,9 +129,7 @@ export function MatchingBlock({ props, onAnswer, locked, initialAnswer }) {
 
   return (
     <div className="my-5 rounded-xl border border-line bg-surface p-5">
-      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-mute">
-        Matching
-      </div>
+      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-mute">{uiText("Matching")}</div>
       {title && <p className="mb-3 text-sm font-medium text-ink">{title}</p>}
       <div className="grid grid-cols-2 gap-3">
         {/* Left column */}
@@ -197,9 +190,7 @@ export function MatchingBlock({ props, onAnswer, locked, initialAnswer }) {
         </div>
       </div>
       {allDone && (
-        <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-900">
-          ✅ All matched — well done!
-        </div>
+        <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-900">{uiText("✅ All matched — well done!")}</div>
       )}
     </div>
   );
@@ -217,9 +208,7 @@ export function FlashcardsBlock({ props }) {
 
   return (
     <div className="my-5">
-      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-mute">
-        Flashcards
-      </div>
+      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-mute">{uiText("Flashcards")}</div>
       {title && <p className="mb-3 text-sm font-medium text-ink">{title}</p>}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         {cards.map((c, i) => {
@@ -273,7 +262,7 @@ export function FlashcardsBlock({ props }) {
           );
         })}
       </div>
-      <p className="mt-2 text-xs text-mute">Tap a card to reveal the other side.</p>
+      <p className="mt-2 text-xs text-mute">{uiText("Tap a card to reveal the other side.")}</p>
     </div>
   );
 }
@@ -304,9 +293,7 @@ export function QuizBlock({ props, onAnswer, locked, initialAnswer }) {
 
   return (
     <div className="my-5 rounded-xl border border-line bg-surface p-5">
-      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-mute">
-        Quiz
-      </div>
+      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-mute">{uiText("Quiz")}</div>
       <p className="mb-4 text-base font-medium text-ink">{question || '—'}</p>
       <div className="space-y-2">
         {options.map((opt, i) => {
@@ -343,7 +330,7 @@ export function QuizBlock({ props, onAnswer, locked, initialAnswer }) {
             : 'border-rose-200 bg-rose-50 text-rose-900')
         }>
           <div className="font-semibold">
-            {picked === answerIndex ? '✅ Correct' : '❌ Not quite'}
+            {picked === answerIndex ? uiText("✅ Correct") : uiText("❌ Not quite")}
           </div>
           {explanation && <div className="mt-1 text-xs opacity-90">{explanation}</div>}
         </div>
@@ -394,14 +381,14 @@ export function WritingBlock({ props, onAnswer, locked, initialAnswer, isAr }) {
   return (
     <div className="my-5 rounded-xl border border-line bg-surface p-5" dir={isAr ? 'rtl' : 'ltr'}>
       <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-mute">
-        {isAr ? 'اكتب' : 'Write'}
+        {isAr ? 'اكتب' : uiText("Write")}
       </div>
 
       <p className="mb-3 text-base font-medium text-ink">{prompt || '—'}</p>
 
       {hint && (
         <p className="mb-2 text-xs text-slate">
-          <span className="font-medium">{isAr ? 'تلميح' : 'Hint'}:</span> {hint}
+          <span className="font-medium">{isAr ? 'تلميح' : uiText("Hint")}:</span> {hint}
         </p>
       )}
 
@@ -410,7 +397,7 @@ export function WritingBlock({ props, onAnswer, locked, initialAnswer, isAr }) {
         onChange={(e) => setText(e.target.value.slice(0, maxLength))}
         disabled={isLocked}
         rows={rows}
-        placeholder={isAr ? 'اكتب هنا…' : 'Type here…'}
+        placeholder={isAr ? 'اكتب هنا…' : uiText("Type here…")}
         className="w-full rounded-lg border border-line px-3 py-2 text-base text-ink placeholder:text-mute focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 disabled:bg-paper disabled:text-slate"
       />
 
@@ -423,7 +410,7 @@ export function WritingBlock({ props, onAnswer, locked, initialAnswer, isAr }) {
             disabled={!canSubmit}
             className="rounded-lg bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {isAr ? 'تحقّق' : 'Check'}
+            {isAr ? 'تحقّق' : uiText("Check")}
           </button>
         )}
       </div>
@@ -431,11 +418,11 @@ export function WritingBlock({ props, onAnswer, locked, initialAnswer, isAr }) {
       {submitted && (
         <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
           <div className="font-semibold">
-            {isAr ? '✓ أحسنت!' : '✓ Great effort!'}
+            {isAr ? '✓ أحسنت!' : uiText("✓ Great effort!")}
           </div>
           {sample && (
             <div className="mt-2 text-xs">
-              <span className="font-medium">{isAr ? 'إجابة نموذجية' : 'Sample answer'}:</span>{' '}
+              <span className="font-medium">{isAr ? 'إجابة نموذجية' : uiText("Sample answer")}:</span>{' '}
               <span className="font-mono text-sm">{sample}</span>
             </div>
           )}

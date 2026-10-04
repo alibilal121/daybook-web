@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 // SubjectHome.jsx — grade + subject landing page.
 // Shows terms → units → lessons with per-user progress, search, filter,
 // and "continue where you left off". Custom-layout lessons get a badge.
@@ -157,14 +158,14 @@ function ContinueCard({ lesson, isAr, subjColor }) {
           <div className="mt-0.5 truncate font-medium text-ink">{lesson.title || lesson.id}</div>
           <div className="mt-1.5 flex items-center gap-3 text-xs text-slate">
             <span className="tabular-nums">
-              {lesson.progress_pct || 0}% {isAr ? 'مكتمل' : 'complete'}
+              {lesson.progress_pct || 0}% {isAr ? 'مكتمل' : uiText("complete")}
             </span>
             {(lesson.exercise_block_count || 0) > 0 && (
               <>
                 <span aria-hidden="true" className="text-emerald-300">·</span>
                 <span className="tabular-nums">
                   {lesson.answered_count}/{lesson.exercise_block_count}{' '}
-                  {isAr ? 'تمارين' : 'exercises'}
+                  {isAr ? 'تمارين' : uiText("exercises")}
                 </span>
               </>
             )}
@@ -269,17 +270,17 @@ function UnitCard({ unit, isAr, defaultOpen }) {
             <div className="truncate text-sm font-medium text-ink">{unit.title}</div>
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate">
               <span>
-                {unit.lesson_count} {isAr ? 'درس' : unit.lesson_count === 1 ? 'lesson' : 'lessons'}
+                {unit.lesson_count} {isAr ? 'درس' : unit.lesson_count === 1 ? uiText("lesson") : uiText("lessons")}
               </span>
               {unit.done_count > 0 && (
                 <span className="inline-flex items-center gap-1 text-emerald-700">
                   <Check className="h-3 w-3" />
-                  {unit.done_count} {isAr ? 'مكتمل' : 'done'}
+                  {unit.done_count} {isAr ? 'مكتمل' : uiText("done")}
                 </span>
               )}
               {unit.in_progress_count > 0 && (
                 <span className="text-amber-700">
-                  {unit.in_progress_count} {isAr ? 'قيد التقدم' : 'in progress'}
+                  {unit.in_progress_count} {isAr ? 'قيد التقدم' : uiText("in progress")}
                 </span>
               )}
             </div>
@@ -329,10 +330,10 @@ function UnitCard({ unit, isAr, defaultOpen }) {
                     {l.has_custom_layout ? (
                       <span
                         className="inline-flex items-center gap-1 rounded-full border border-violet-200 bg-violet-50 px-1.5 py-0.5 text-[11px] font-medium text-violet-800"
-                        title={isAr ? 'تصميم مخصص' : 'Custom layout'}
+                        title={isAr ? 'تصميم مخصص' : uiText("Custom layout")}
                       >
                         <Sparkles className="h-2.5 w-2.5" />
-                        {isAr ? 'مخصص' : 'Custom'}
+                        {isAr ? 'مخصص' : uiText("Custom")}
                       </span>
                     ) : null}
                   </div>
@@ -340,7 +341,7 @@ function UnitCard({ unit, isAr, defaultOpen }) {
                   <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate">
                     <span>
                       {l.block_count || 0}{' '}
-                      {isAr ? 'كتلة' : l.block_count === 1 ? 'block' : 'blocks'}
+                      {isAr ? 'كتلة' : l.block_count === 1 ? uiText("block") : uiText("blocks")}
                     </span>
                     {(l.exercise_block_count || 0) > 0 && (
                       <>
@@ -348,13 +349,13 @@ function UnitCard({ unit, isAr, defaultOpen }) {
                         <span className="inline-flex items-center gap-1 tabular-nums">
                           <Target className="h-3 w-3" />
                           {l.answered_count}/{l.exercise_block_count}{' '}
-                          {isAr ? 'تمارين' : 'exercises'}
+                          {isAr ? 'تمارين' : uiText("exercises")}
                         </span>
                       </>
                     )}
                     <span aria-hidden="true" className="text-mute">·</span>
                     <span className="tabular-nums">
-                      {l.estimated_minutes || 10} {isAr ? 'دقيقة' : 'min'}
+                      {l.estimated_minutes || 10} {isAr ? 'دقيقة' : uiText("min")}
                     </span>
                   </div>
                 </div>
@@ -484,7 +485,7 @@ export default function SubjectHome() {
             <div key={i} className="h-20 animate-pulse rounded-xl bg-surface motion-reduce:animate-none" />
           ))}
         </div>
-        <p className="sr-only" aria-live="polite">{isAr ? 'جارِ التحميل' : 'Loading'}</p>
+        <p className="sr-only" aria-live="polite">{isAr ? 'جارِ التحميل' : uiText("Loading")}</p>
       </div>
     );
   }
@@ -494,7 +495,7 @@ export default function SubjectHome() {
     return (
       <div className="mx-auto max-w-md p-6 text-center sm:p-8" dir={rtl ? 'rtl' : 'ltr'}>
         <div className="rounded-xl border border-line bg-surface p-10">
-          <p className="font-medium text-ink">{isAr ? 'لم يتم تحميل المادة' : 'Couldn’t load this subject'}</p>
+          <p className="font-medium text-ink">{isAr ? 'لم يتم تحميل المادة' : uiText("Couldn’t load this subject")}</p>
           <p className="mt-1 text-sm text-slate">{error}</p>
           <Link
             to="/school"
@@ -503,7 +504,7 @@ export default function SubjectHome() {
               focusRing,
             )}
           >
-            {isAr ? 'العودة إلى المواد' : 'Back to subjects'}
+            {isAr ? 'العودة إلى المواد' : uiText("Back to subjects")}
           </Link>
         </div>
       </div>
@@ -522,7 +523,7 @@ export default function SubjectHome() {
         )}
       >
         <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
-        {isAr ? 'العودة إلى المواد' : 'Back to subjects'}
+        {isAr ? 'العودة إلى المواد' : uiText("Back to subjects")}
       </Link>
 
       {/* Hero — subject name + progress */}
@@ -535,12 +536,12 @@ export default function SubjectHome() {
               {subjectName || subjectId}
             </h1>
             <p className="mt-1 text-sm text-slate">
-              {stats.total} {isAr ? 'درس' : stats.total === 1 ? 'lesson' : 'lessons'}
+              {stats.total} {isAr ? 'درس' : stats.total === 1 ? uiText("lesson") : uiText("lessons")}
               {stats.done > 0 && (
                 <>
                   {' · '}
                   <span className="text-emerald-700">
-                    {stats.done} {isAr ? 'مكتمل' : 'done'}
+                    {stats.done} {isAr ? 'مكتمل' : uiText("done")}
                   </span>
                 </>
               )}
@@ -548,7 +549,7 @@ export default function SubjectHome() {
                 <>
                   {' · '}
                   <span className="text-amber-700">
-                    {stats.inProgress} {isAr ? 'قيد التقدم' : 'in progress'}
+                    {stats.inProgress} {isAr ? 'قيد التقدم' : uiText("in progress")}
                   </span>
                 </>
               )}
@@ -582,8 +583,8 @@ export default function SubjectHome() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={isAr ? 'ابحث في الدروس' : 'Search lessons'}
-              aria-label={isAr ? 'ابحث في الدروس' : 'Search lessons'}
+              placeholder={isAr ? 'ابحث في الدروس' : uiText("Search lessons")}
+              aria-label={isAr ? 'ابحث في الدروس' : uiText("Search lessons")}
               className="h-9 w-full rounded-lg border border-line bg-surface pe-3 ps-9 text-sm text-ink transition-colors placeholder:text-slate hover:border-line focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
             />
           </div>
@@ -595,21 +596,21 @@ export default function SubjectHome() {
       {terms.length === 0 ? (
         <div className="rounded-xl border border-dashed border-line bg-surface p-12 text-center">
           <p className="font-medium text-ink">
-            {isAr ? 'لا يوجد محتوى منشور بعد' : 'No content published yet'}
+            {isAr ? 'لا يوجد محتوى منشور بعد' : uiText("No content published yet")}
           </p>
           <p className="mt-1 text-sm text-slate">
             {isAr
               ? 'ستظهر الدروس هنا بعد نشرها.'
-              : 'Lessons for this subject will appear here once published.'}
+              : uiText("Lessons for this subject will appear here once published.")}
           </p>
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-xl border border-dashed border-line bg-surface p-12 text-center">
           <p className="font-medium text-ink">
-            {isAr ? 'لا توجد دروس مطابقة' : 'No lessons match'}
+            {isAr ? 'لا توجد دروس مطابقة' : uiText("No lessons match")}
           </p>
           <p className="mt-1 text-sm text-slate">
-            {isAr ? 'جرّب تغيير الفلتر أو البحث.' : 'Try a different filter or search.'}
+            {isAr ? 'جرّب تغيير الفلتر أو البحث.' : uiText("Try a different filter or search.")}
           </p>
         </div>
       ) : (
@@ -622,7 +623,7 @@ export default function SubjectHome() {
                 <h2 className="text-sm font-semibold text-ink">{term.name}</h2>
                 <span aria-hidden="true" className="h-px flex-1 bg-line" />
                 <span className="text-xs tabular-nums text-slate">
-                  {termLessons} {isAr ? 'درس' : termLessons === 1 ? 'lesson' : 'lessons'}
+                  {termLessons} {isAr ? 'درس' : termLessons === 1 ? uiText("lesson") : uiText("lessons")}
                 </span>
               </div>
               <div className="space-y-3">

@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRewards } from '../../hooks/useRewards';
 import { useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
@@ -50,7 +51,7 @@ function TopBar({ onClose, title, pct, current, total, rtl, isAr, isEmbed }) {
           <button
             type="button"
             onClick={onClose}
-            aria-label={isAr ? 'إغلاق الدرس' : 'Close lesson'}
+            aria-label={isAr ? 'إغلاق الدرس' : uiText("Close lesson")}
             className={cx(
               '-ms-1.5 flex cursor-pointer items-center justify-center rounded-lg p-1.5 text-mute transition-colors hover:bg-raised hover:text-ink',
               focusRing,
@@ -67,7 +68,7 @@ function TopBar({ onClose, title, pct, current, total, rtl, isAr, isEmbed }) {
             aria-valuenow={Math.round(pct)}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label={isAr ? 'تقدم الدرس' : 'Lesson progress'}
+            aria-label={isAr ? 'تقدم الدرس' : uiText("Lesson progress")}
             className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-raised"
           >
             <div
@@ -154,7 +155,7 @@ function FinishBar({ label, onFinish, finishing, error, isAr }) {
             {finishing && (
               <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" />
             )}
-            {isAr ? 'إنهاء الدرس' : 'Finish lesson'}
+            {isAr ? 'إنهاء الدرس' : uiText("Finish lesson")}
           </PrimaryButton>
         </div>
       </div>
@@ -193,13 +194,13 @@ function RewardScreen({ result, onMap, onSubjects, onNext, onRetryWrong, onRevie
 
           <h1 className="mt-4 text-2xl font-semibold tracking-tight text-ink">
             {isUnitComplete
-              ? (isAr ? '\u{1F389} \u0627\u0643\u062A\u0645\u0644\u062A \u0627\u0644\u0648\u062D\u062F\u0629!' : '\u{1F389} Unit complete!')
-              : (isAr ? '\u0623\u062D\u0633\u0646\u062A! \u0627\u0643\u062A\u0645\u0644 \u0627\u0644\u062F\u0631\u0633' : 'Lesson complete')}
+              ? (isAr ? '\u{1F389} \u0627\u0643\u062A\u0645\u0644\u062A \u0627\u0644\u0648\u062D\u062F\u0629!' : uiText("🎉 Unit complete!"))
+              : (isAr ? '\u0623\u062D\u0633\u0646\u062A! \u0627\u0643\u062A\u0645\u0644 \u0627\u0644\u062F\u0631\u0633' : uiText("Lesson complete"))}
           </h1>
 
           {total > 0 && (
             <p className="mt-2 text-sm text-slate">
-              {isAr ? '\u0627\u0644\u0646\u062A\u064A\u062C\u0629:' : 'Score:'}{' '}
+              {isAr ? '\u0627\u0644\u0646\u062A\u064A\u062C\u0629:' : uiText("Score:")}{' '}
               <span className={
                 'font-semibold ' +
                 (isPerfect ? 'text-emerald-700' : scorePct >= 70 ? 'text-amber-700' : 'text-rose-700')
@@ -222,7 +223,7 @@ function RewardScreen({ result, onMap, onSubjects, onNext, onRetryWrong, onRevie
             <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
               <div className="flex items-center justify-center gap-1.5 text-xs font-medium text-emerald-800">
                 <Zap aria-hidden="true" className="h-3.5 w-3.5" />
-                {isAr ? '\u0646\u0642\u0627\u0637 \u0627\u0644\u062E\u0628\u0631\u0629' : 'XP earned'}
+                {isAr ? '\u0646\u0642\u0627\u0637 \u0627\u0644\u062E\u0628\u0631\u0629' : uiText("XP earned")}
               </div>
               <div className="mt-1 text-3xl font-semibold tabular-nums text-emerald-900">
                 +{result.xp_earned}
@@ -231,7 +232,7 @@ function RewardScreen({ result, onMap, onSubjects, onNext, onRetryWrong, onRevie
             <div className="rounded-xl border border-sky-200 bg-sky-50 p-4">
               <div className="flex items-center justify-center gap-1.5 text-xs font-medium text-sky-800">
                 <Gem aria-hidden="true" className="h-3.5 w-3.5" />
-                {isAr ? '\u0627\u0644\u062C\u0648\u0627\u0647\u0631' : 'Gems'}
+                {isAr ? '\u0627\u0644\u062C\u0648\u0627\u0647\u0631' : uiText("Gems")}
               </div>
               <div className="mt-1 text-3xl font-semibold tabular-nums text-sky-900">
                 +{result.gems_earned}
@@ -245,7 +246,7 @@ function RewardScreen({ result, onMap, onSubjects, onNext, onRetryWrong, onRevie
                 <ScrollText aria-hidden="true" className="h-4 w-4" />
                 {isAr
                   ? (quests.length > 1 ? '\u0645\u0647\u0627\u0645 \u0645\u0643\u062A\u0645\u0644\u0629' : '\u0645\u0647\u0645\u0629 \u0645\u0643\u062A\u0645\u0644\u0629')
-                  : ('Quest' + (quests.length > 1 ? 's' : '') + ' complete')}
+                  : ('Quest' + (quests.length > 1 ? uiText("s") : '') + ' complete')}
               </div>
               <ul className="mt-2 space-y-1.5">
                 {quests.map((q) => (
@@ -264,10 +265,10 @@ function RewardScreen({ result, onMap, onSubjects, onNext, onRetryWrong, onRevie
             <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
               <div className="flex items-center justify-center gap-2 text-sm font-medium text-amber-900">
                 <MapPin aria-hidden="true" className="h-4 w-4" />
-                {isAr ? '\u062A\u0645 \u0641\u062A\u062D \u0645\u0648\u0642\u0639 \u062C\u062F\u064A\u062F!' : 'New location unlocked'}
+                {isAr ? '\u062A\u0645 \u0641\u062A\u062D \u0645\u0648\u0642\u0639 \u062C\u062F\u064A\u062F!' : uiText("New location unlocked")}
               </div>
               <p className="mt-1 text-xs tabular-nums text-amber-800">
-                +{adv.location_reward.xp} XP \u00B7 +{adv.location_reward.gems} {isAr ? '\u062C\u0648\u0647\u0631\u0629' : 'gems'}
+                +{adv.location_reward.xp} XP \u00B7 +{adv.location_reward.gems} {isAr ? '\u062C\u0648\u0647\u0631\u0629' : uiText("gems")}
               </p>
             </div>
           )}
@@ -295,7 +296,7 @@ function RewardScreen({ result, onMap, onSubjects, onNext, onRetryWrong, onRevie
               className="inline-flex h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 text-base font-semibold text-white transition-colors hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
             >
               <ChevronRight aria-hidden="true" className="h-5 w-5 rtl:-scale-x-100" />
-              <span>{isAr ? '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062A\u0627\u0644\u064A:' : 'Next lesson:'}</span>
+              <span>{isAr ? '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062A\u0627\u0644\u064A:' : uiText("Next lesson:")}</span>
               <span className="mx-1 truncate">{nextTitle}</span>
             </button>
           )}
@@ -307,7 +308,7 @@ function RewardScreen({ result, onMap, onSubjects, onNext, onRetryWrong, onRevie
               className="inline-flex h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 text-base font-semibold text-white transition-colors hover:bg-emerald-700"
             >
               <Trophy aria-hidden="true" className="h-5 w-5" />
-              {isAr ? '\u0623\u0646\u0647\u064A\u062A \u0627\u0644\u0648\u062D\u062F\u0629 \u2014 \u0639\u062F \u0625\u0644\u0649 \u0627\u0644\u0645\u0648\u0627\u062F' : 'Unit done \u2014 back to subjects'}
+              {isAr ? '\u0623\u0646\u0647\u064A\u062A \u0627\u0644\u0648\u062D\u062F\u0629 \u2014 \u0639\u062F \u0625\u0644\u0649 \u0627\u0644\u0645\u0648\u0627\u062F' : uiText("Unit done — back to subjects")}
             </button>
           )}
 
@@ -331,7 +332,7 @@ function RewardScreen({ result, onMap, onSubjects, onNext, onRetryWrong, onRevie
               <RotateCw aria-hidden="true" className="h-4 w-4" />
               {isAr
                 ? '\u0623\u0639\u062F \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629 \u0639\u0644\u0649 ' + missedCount + ' \u0633\u0624\u0627\u0644'
-                : 'Try ' + missedCount + ' missed question' + (missedCount > 1 ? 's' : '')}
+                : 'Try ' + missedCount + ' missed question' + (missedCount > 1 ? uiText("s") : '')}
             </button>
           )}
 
@@ -342,14 +343,14 @@ function RewardScreen({ result, onMap, onSubjects, onNext, onRetryWrong, onRevie
               className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-surface px-5 text-sm font-semibold text-ink transition-colors hover:bg-paper sm:flex-1"
             >
               <Compass aria-hidden="true" className="h-4 w-4" />
-              {isAr ? '\u0627\u0644\u062E\u0631\u064A\u0637\u0629' : 'Map'}
+              {isAr ? '\u0627\u0644\u062E\u0631\u064A\u0637\u0629' : uiText("Map")}
             </button>
             <button
               type="button"
               onClick={onSubjects}
               className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-surface px-5 text-sm font-semibold text-ink transition-colors hover:bg-paper sm:flex-1"
             >
-              {isAr ? '\u0627\u0644\u0645\u0648\u0627\u062F' : 'Subjects'}
+              {isAr ? '\u0627\u0644\u0645\u0648\u0627\u062F' : uiText("Subjects")}
             </button>
           </div>
         </div>
@@ -413,10 +414,10 @@ function ReviewPanel({ blocks, answeredMap, onTryRetry, onBack, isAr, rtl }) {
           </button>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-ink">
-              {isAr ? 'مراجعة الأخطاء' : 'Mistake review'}
+              {isAr ? 'مراجعة الأخطاء' : uiText("Mistake review")}
             </p>
             <p className="text-xs text-slate tabular-nums">
-              {correct}/{total} {isAr ? 'صحيح' : 'correct'} · {pct}%
+              {correct}/{total} {isAr ? 'صحيح' : uiText("correct")} · {pct}%
             </p>
           </div>
         </div>
@@ -437,8 +438,8 @@ function ReviewPanel({ blocks, answeredMap, onTryRetry, onBack, isAr, rtl }) {
             <div className="flex-1 min-w-0">
               <p className="font-semibold text-ink">
                 {pct >= 100
-                  ? (isAr ? 'ممتاز! كل الإجابات صحيحة' : 'Perfect! All correct')
-                  : (isAr ? wrong + ' سؤال بحاجة إلى مراجعة' : wrong + ' question' + (wrong > 1 ? 's' : '') + ' to review')}
+                  ? (isAr ? 'ممتاز! كل الإجابات صحيحة' : uiText("Perfect! All correct"))
+                  : (isAr ? wrong + ' سؤال بحاجة إلى مراجعة' : wrong + ' question' + (wrong > 1 ? uiText("s") : '') + ' to review')}
               </p>
               <p className="text-xs text-slate">
                 {isAr ? 'النتيجة: ' + correct + ' من ' + total : 'Score: ' + correct + ' of ' + total}
@@ -454,7 +455,7 @@ function ReviewPanel({ blocks, answeredMap, onTryRetry, onBack, isAr, rtl }) {
             </button>
             <button type="button" onClick={onTryRetry} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-amber-500 px-4 text-xs font-semibold text-white hover:bg-amber-600">
               <RotateCw className="h-3.5 w-3.5" />
-              {isAr ? 'أعد المحاولة' : 'Retry these'}
+              {isAr ? 'أعد المحاولة' : uiText("Retry these")}
             </button>
           </div>
         )}
@@ -463,7 +464,7 @@ function ReviewPanel({ blocks, answeredMap, onTryRetry, onBack, isAr, rtl }) {
           {display.length === 0 && (
             <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-8 text-center">
               <div className="text-3xl mb-2">✅</div>
-              <p className="font-medium text-emerald-900">{isAr ? 'لا توجد أخطاء!' : 'No mistakes!'}</p>
+              <p className="font-medium text-emerald-900">{isAr ? 'لا توجد أخطاء!' : uiText("No mistakes!")}</p>
             </div>
           )}
 
@@ -489,7 +490,7 @@ function ReviewPanel({ blocks, answeredMap, onTryRetry, onBack, isAr, rtl }) {
                       (isCorrect ? 'border-emerald-100 bg-emerald-50/40' : 'border-rose-100 bg-rose-50/40')
                     }>
                       <div className="text-[10px] font-semibold uppercase tracking-wider text-slate mb-1">
-                        {isAr ? 'إجابتك' : 'Your answer'}
+                        {isAr ? 'إجابتك' : uiText("Your answer")}
                       </div>
                       <div className="text-sm text-ink break-words">
                         {formatUserAnswer(block, userAnswer, isAr)}
@@ -498,7 +499,7 @@ function ReviewPanel({ blocks, answeredMap, onTryRetry, onBack, isAr, rtl }) {
                     {!isCorrect && (
                       <div className="rounded-lg border border-emerald-100 bg-emerald-50/40 p-2.5">
                         <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-700 mb-1">
-                          {isAr ? 'الإجابة الصحيحة' : 'Correct answer'}
+                          {isAr ? 'الإجابة الصحيحة' : uiText("Correct answer")}
                         </div>
                         <div className="text-sm text-emerald-900 break-words">
                           {formatCorrectAnswer(block, isAr)}
@@ -509,7 +510,7 @@ function ReviewPanel({ blocks, answeredMap, onTryRetry, onBack, isAr, rtl }) {
 
                   {!isCorrect && block.props?.explanation && (
                     <div className="mt-2 rounded-lg bg-paper p-2.5 text-xs text-ink">
-                      <span className="font-semibold text-ink">{isAr ? 'الشرح:' : 'Explanation:'}</span>{' '}
+                      <span className="font-semibold text-ink">{isAr ? 'الشرح:' : uiText("Explanation:")}</span>{' '}
                       {block.props.explanation}
                     </div>
                   )}
@@ -523,11 +524,11 @@ function ReviewPanel({ blocks, answeredMap, onTryRetry, onBack, isAr, rtl }) {
           {wrong > 0 && (
             <button type="button" onClick={onTryRetry} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 text-sm font-semibold text-white hover:bg-amber-600 sm:flex-1">
               <RotateCw className="h-4 w-4" />
-              {isAr ? 'أعد المحاولة على ' + wrong + ' سؤال' : 'Retry ' + wrong + ' question' + (wrong > 1 ? 's' : '')}
+              {isAr ? 'أعد المحاولة على ' + wrong + ' سؤال' : 'Retry ' + wrong + ' question' + (wrong > 1 ? uiText("s") : '')}
             </button>
           )}
           <button type="button" onClick={onBack} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-line bg-surface text-sm font-semibold text-ink hover:bg-paper sm:flex-1">
-            {isAr ? 'عد إلى الدرس' : 'Back to lesson'}
+            {isAr ? 'عد إلى الدرس' : uiText("Back to lesson")}
           </button>
         </div>
       </div>
@@ -676,7 +677,7 @@ export default function Lesson() {
         <div className="mx-auto max-w-2xl lg:max-w-7xl px-4 py-6 sm:px-6">
           <div className="h-96 animate-pulse rounded-2xl bg-surface motion-reduce:animate-none" />
         </div>
-        <p className="sr-only" aria-live="polite">{isAr ? 'جارِ تحميل الدرس' : 'Loading lesson'}</p>
+        <p className="sr-only" aria-live="polite">{isAr ? 'جارِ تحميل الدرس' : uiText("Loading lesson")}</p>
       </div>
     );
   }
@@ -687,11 +688,11 @@ export default function Lesson() {
       <Notice
         rtl={rtl}
         icon={CircleX}
-        title={isAr ? 'لم يتم العثور على الدرس' : 'Lesson not found'}
+        title={isAr ? 'لم يتم العثور على الدرس' : uiText("Lesson not found")}
         body={isAr ? 'قد يكون الرابط قديماً.' : 'This link may be out of date.'}
         action={
           <SecondaryButton onClick={goBack} className="mt-5">
-            {isAr ? 'العودة إلى المواد' : 'Back to subjects'}
+            {isAr ? 'العودة إلى المواد' : uiText("Back to subjects")}
           </SecondaryButton>
         }
       />
@@ -704,11 +705,11 @@ export default function Lesson() {
       <Notice
         rtl={rtl}
         icon={Construction}
-        title={isAr ? 'قريباً' : 'Coming soon'}
+        title={isAr ? 'قريباً' : uiText("Coming soon")}
         body={isAr ? 'لم يُنشر هذا الدرس بعد.' : 'This lesson isn’t published yet.'}
         action={
           <PrimaryButton onClick={goBack} className="mt-5">
-            {isAr ? 'العودة إلى المواد' : 'Back to subjects'}
+            {isAr ? 'العودة إلى المواد' : uiText("Back to subjects")}
           </PrimaryButton>
         }
       />
@@ -787,16 +788,16 @@ export default function Lesson() {
           <div className="w-full max-w-md rounded-2xl border border-emerald-200 bg-emerald-50 p-8 text-center">
             <div className="text-4xl mb-3">🎉</div>
             <h2 className="text-xl font-semibold text-emerald-900 mb-2">
-              {isAr ? 'لا توجد أخطاء!' : 'No mistakes!'}
+              {isAr ? 'لا توجد أخطاء!' : uiText("No mistakes!")}
             </h2>
             <p className="text-sm text-emerald-700 mb-6">
-              {isAr ? 'لقد أجبت على كل الأسئلة بشكل صحيح.' : 'You got every question right.'}
+              {isAr ? 'لقد أجبت على كل الأسئلة بشكل صحيح.' : uiText("You got every question right.")}
             </p>
             <button
               onClick={() => nav('/school/lessons/' + lessonId)}
               className="inline-flex h-11 items-center justify-center rounded-xl bg-emerald-600 px-6 text-sm font-semibold text-white hover:bg-emerald-700"
             >
-              {isAr ? 'عد إلى الدرس' : 'Back to lesson'}
+              {isAr ? 'عد إلى الدرس' : uiText("Back to lesson")}
             </button>
           </div>
         </div>
@@ -883,19 +884,19 @@ export default function Lesson() {
                 <RotateCw className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-amber-900 text-sm">
-                    {isAr ? 'وضع المراجعة' : 'Review mode'}
+                    {isAr ? 'وضع المراجعة' : uiText("Review mode")}
                   </p>
                   <p className="mt-1 text-xs text-amber-800">
                     {isAr
                       ? 'أعد المحاولة على ' + blocks.length + ' سؤال أخطأت فيها'
-                      : 'Retry ' + blocks.length + ' question' + (blocks.length > 1 ? 's' : '') + ' you got wrong'}
+                      : 'Retry ' + blocks.length + ' question' + (blocks.length > 1 ? uiText("s") : '') + ' you got wrong'}
                   </p>
                 </div>
                 <button
                   onClick={() => nav('/school/lessons/' + lessonId)}
                   className="shrink-0 rounded-lg border border-amber-400 bg-surface px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100"
                 >
-                  {isAr ? 'إلغاء' : 'Cancel'}
+                  {isAr ? 'إلغاء' : uiText("Cancel")}
                 </button>
               </div>
             </div>
@@ -949,11 +950,11 @@ export default function Lesson() {
       <Notice
         rtl={rtl}
         icon={Inbox}
-        title={isAr ? 'لا توجد أسئلة بعد' : 'No items yet'}
+        title={isAr ? 'لا توجد أسئلة بعد' : uiText("No items yet")}
         body={isAr ? 'لا يحتوي هذا الدرس على أسئلة منشورة.' : 'This lesson has no published questions.'}
         action={
           <SecondaryButton onClick={goBack} className="mt-5">
-            {isAr ? 'رجوع' : 'Back'}
+            {isAr ? 'رجوع' : uiText("Back")}
           </SecondaryButton>
         }
       />
@@ -1025,7 +1026,7 @@ export default function Lesson() {
                 <Sparkles aria-hidden="true" className="h-5 w-5" />
               </span>
               <p className="mt-4 font-medium text-ink">
-                {isAr ? 'هذا النوع من الأسئلة غير جاهز بعد' : 'This question type isn’t built yet'}
+                {isAr ? 'هذا النوع من الأسئلة غير جاهز بعد' : uiText("This question type isn’t built yet")}
               </p>
               <p className="mt-1 text-sm text-slate">
                 <code className="rounded bg-raised px-1.5 py-0.5 font-mono text-xs">
@@ -1036,7 +1037,7 @@ export default function Lesson() {
                 onClick={() => handleAnswer({ is_correct: true, score: 1, answer_json: {} })}
                 className="mt-5"
               >
-                {isAr ? 'تخطّي' : 'Skip'}
+                {isAr ? 'تخطّي' : uiText("Skip")}
               </SecondaryButton>
             </div>
           )}
@@ -1072,8 +1073,8 @@ export default function Lesson() {
                 )}
                 <span className="truncate">
                   {feedback.is_correct
-                    ? (isAr ? 'إجابة صحيحة!' : 'Correct!')
-                    : (isAr ? 'ليست صحيحة' : 'Not quite')}
+                    ? (isAr ? 'إجابة صحيحة!' : uiText("Correct!"))
+                    : (isAr ? 'ليست صحيحة' : uiText("Not quite"))}
                 </span>
               </p>
               <button
@@ -1091,7 +1092,7 @@ export default function Lesson() {
                 {finishing && (
                   <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" />
                 )}
-                {isLast ? (isAr ? 'إنهاء' : 'Finish') : (isAr ? 'متابعة' : 'Continue')}
+                {isLast ? (isAr ? 'إنهاء' : uiText("Finish")) : (isAr ? 'متابعة' : uiText("Continue"))}
               </button>
             </div>
           </div>

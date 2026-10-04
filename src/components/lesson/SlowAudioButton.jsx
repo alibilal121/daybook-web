@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useState } from 'react';
 import { Volume2, Turtle } from 'lucide-react';
 import { recordingUrl } from '../../lib/optionAudio';
@@ -60,7 +61,7 @@ export function SlowAudioButton({ audioUrl, className, onUnavailable }) {
         {tOr(t, 'lesson.slow', 'Slow')}
       </button>
       <CourseVoicePicker audioUrl={audioUrl} onChange={recordings.stop} />
-      {recordings.failed && <span role="status" className="text-sm text-slate">{tOr(t, 'lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل.' : 'Recording could not play.')}</span>}
+      {recordings.failed && <span role="status" className="text-sm text-slate">{tOr(t, 'lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل.' : uiText("Recording could not play."))}</span>}
     </div>
   );
 }

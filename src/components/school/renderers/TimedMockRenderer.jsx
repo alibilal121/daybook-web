@@ -1,3 +1,4 @@
+import { uiText } from "../../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 
@@ -43,15 +44,11 @@ export default function TimedMockRenderer({ payload, lang, onAnswer, locked }) {
         <button
           onClick={() => onAnswer({ is_correct: true, score: 1, answer_json: { acknowledged: true } })}
           className="w-full h-12 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700"
-        >
-          Begin Mock Exam
-        </button>
+        >{uiText("Begin Mock Exam")}</button>
       )}
 
       {locked && (
-        <div className="p-4 rounded-xl bg-emerald-50 border-2 border-emerald-200 text-center text-emerald-800 font-bold">
-          ✅ Exam session acknowledged
-        </div>
+        <div className="p-4 rounded-xl bg-emerald-50 border-2 border-emerald-200 text-center text-emerald-800 font-bold">{uiText("✅ Exam session acknowledged")}</div>
       )}
     </div>
   );

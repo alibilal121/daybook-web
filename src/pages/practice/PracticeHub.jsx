@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -102,8 +103,7 @@ export default function PracticeHub() {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-semibold text-rose-900">
-                  {mistakesCount} mistake{mistakesCount === 1 ? '' : 's'} to review
-                </div>
+                  {mistakesCount}{uiText(" mistake")}{mistakesCount === 1 ? '' : uiText("s")}{uiText(" to review")}</div>
                 <div className="text-xs text-rose-700 mt-0.5">{t('auto.clear_them_out_to_keep_your_xp_streak_going')}</div>
               </div>
               <ChevronRight size={20} className="text-rose-600 shrink-0" />

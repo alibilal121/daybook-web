@@ -1,3 +1,4 @@
+import { uiText } from "../../../lib/uiText.js";
 import { useState } from 'react';
 
 export default function MultipleChoiceRenderer({ payload, lang, onAnswer, locked }) {
@@ -60,9 +61,7 @@ export default function MultipleChoiceRenderer({ payload, lang, onAnswer, locked
           onClick={submit}
           disabled={selected === null}
           className="w-full h-12 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 disabled:opacity-40"
-        >
-          Check
-        </button>
+        >{uiText("Check")}</button>
       )}
 
       {locked && payload.explanation && (

@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
 import { useLocale } from '../../contexts/LocaleContext';
@@ -11,14 +12,14 @@ import { toast } from 'react-toastify';
 import { Ban, ShieldOff } from 'lucide-react';
 
 const ROWS = [
-  { key: 'totalXp',            label: 'Total XP',           icon: Star,           color: 'text-amber-500' },
-  { key: 'streak',             label: 'Current streak',     icon: Flame,          color: 'text-orange-500' },
-  { key: 'longestStreak',      label: 'Longest streak',     icon: Trophy,         color: 'text-amber-600' },
-  { key: 'lessonsCompleted',   label: 'Lessons done',       icon: GraduationCap,  color: 'text-emerald-600' },
-  { key: 'unitsCompleted',     label: 'Units completed',    icon: BookOpen,       color: 'text-emerald-600' },
-  { key: 'achievementsCount',  label: 'Achievements',       icon: Award,          color: 'text-violet-600' },
-  { key: 'speakingCount',      label: 'Speaking practice',  icon: MessageCircle,  color: 'text-sky-600' },
-  { key: 'roleplayCount',      label: 'Roleplay sessions',  icon: Theater,        color: 'text-purple-600' },
+  { key: 'totalXp',            get label() { return uiText("Total XP"); },           icon: Star,           color: 'text-amber-500' },
+  { key: 'streak',             get label() { return uiText("Current streak"); },     icon: Flame,          color: 'text-orange-500' },
+  { key: 'longestStreak',      get label() { return uiText("Longest streak"); },     icon: Trophy,         color: 'text-amber-600' },
+  { key: 'lessonsCompleted',   get label() { return uiText("Lessons done"); },       icon: GraduationCap,  color: 'text-emerald-600' },
+  { key: 'unitsCompleted',     get label() { return uiText("Units completed"); },    icon: BookOpen,       color: 'text-emerald-600' },
+  { key: 'achievementsCount',  get label() { return uiText("Achievements"); },       icon: Award,          color: 'text-violet-600' },
+  { key: 'speakingCount',      get label() { return uiText("Speaking practice"); },  icon: MessageCircle,  color: 'text-sky-600' },
+  { key: 'roleplayCount',      get label() { return uiText("Roleplay sessions"); },  icon: Theater,        color: 'text-purple-600' },
 ];
 
 export default function Compare() {
@@ -127,9 +128,7 @@ export default function Compare() {
 
               {/* VS */}
               <div className="flex flex-col items-center">
-                <div className="text-2xl font-semibold tracking-tight text-mute">
-                  vs
-                </div>
+                <div className="text-2xl font-semibold tracking-tight text-mute">{uiText("vs")}</div>
               </div>
 
               {/* Friend */}
@@ -190,7 +189,7 @@ export default function Compare() {
                         : `It's a tie — ${myWins} to ${theirWins}`}
                     </div>
                     <div className="text-xs mt-0.5 opacity-80 text-slate">
-                      {ties > 0 ? `${ties} tied stat${ties === 1 ? '' : 's'}` : t('compare.noTies')}
+                      {ties > 0 ? `${ties} tied stat${ties === 1 ? '' : uiText("s")}` : t('compare.noTies')}
                     </div>
                   </div>
                 </div>

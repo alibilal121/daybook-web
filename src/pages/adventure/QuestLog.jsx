@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 // QuestLog.jsx — the ledger. Active, ready-to-claim, and claimed quests.
 
 import { useEffect, useState } from 'react';
@@ -209,7 +210,7 @@ function QuestCard({ q, UI, isAr, highlight, claimed, onClaim, claiming }) {
           flexShrink: 0,
         }}>
           <div style={{ display: 'flex', gap: 6 }}>
-            <span style={chipStyle(UI)}>+{q.reward_xp} XP</span>
+            <span style={chipStyle(UI)}>+{q.reward_xp}{uiText(" XP")}</span>
             <span style={chipStyle(UI)}>+{q.reward_gems} 💎</span>
           </div>
           {highlight && !claimed && (

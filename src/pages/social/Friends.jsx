@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
 import { useLocale } from '../../contexts/LocaleContext';
@@ -163,9 +164,7 @@ export default function Friends() {
             <TabBtn active={activeTab === 'friends'} onClick={() => setActiveTab('friends')}>
               <Users size={15} strokeWidth={1.75} />{t('auto.friends')}</TabBtn>
             <TabBtn active={activeTab === 'requests'} onClick={() => setActiveTab('requests')}>
-              <UserPlus size={15} strokeWidth={1.75} />
-              Requests
-              {pendingCount > 0 && (
+              <UserPlus size={15} strokeWidth={1.75} />{uiText("Requests")}{pendingCount > 0 && (
                 <span className="ml-1 bg-emerald-600 text-white text-[10px] font-bold rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center">
                   {pendingCount}
                 </span>
@@ -212,8 +211,7 @@ export default function Friends() {
             <div className="space-y-6">
               {/* Incoming */}
               <div>
-                <h3 className="text-xs font-medium tracking-[0.15em] uppercase text-mute mb-3">
-                  Incoming ({requests.incoming.length})
+                <h3 className="text-xs font-medium tracking-[0.15em] uppercase text-mute mb-3">{uiText("Incoming (")}{requests.incoming.length})
                 </h3>
                 {requests.incoming.length === 0 ? (
                   <div className="bg-surface rounded-xl border border-line px-5 py-10 text-center">
@@ -259,8 +257,7 @@ export default function Friends() {
 
               {/* Outgoing */}
               <div>
-                <h3 className="text-xs font-medium tracking-[0.15em] uppercase text-mute mb-3">
-                  Sent ({requests.outgoing.length})
+                <h3 className="text-xs font-medium tracking-[0.15em] uppercase text-mute mb-3">{uiText("Sent (")}{requests.outgoing.length})
                 </h3>
                 {requests.outgoing.length === 0 ? (
                   <div className="bg-surface rounded-xl border border-line px-5 py-10 text-center">
@@ -348,7 +345,7 @@ export default function Friends() {
               {!searching && search.length >= 2 && results.length === 0 && (
                 <div className="text-center py-12">
                   <div className="text-3xl mb-2">🔍</div>
-                  <p className="text-sm text-slate">No users match "{search}"</p>
+                  <p className="text-sm text-slate">{uiText("No users match \"")}{search}"</p>
                 </div>
               )}
 

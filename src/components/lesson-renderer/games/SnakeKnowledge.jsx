@@ -1,3 +1,4 @@
+import { uiText } from "../../../lib/uiText.js";
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { makeGame } from '../gameKit.jsx';
 import {
@@ -667,20 +668,20 @@ function Inner({ props, onAnswer, locked, replay }) {
             <button
               onTouchStart={(e) => { e.preventDefault(); setDir('up'); }}
               className="w-10 h-10 rounded-full bg-surface dark:bg-zinc-800 border border-line dark:border-zinc-700 shadow text-lg"
-              aria-label="up">{'\u2191'}</button>
+              aria-label={uiText("up")}>{'\u2191'}</button>
             <div />
             <button
               onTouchStart={(e) => { e.preventDefault(); setDir('left'); }}
               className="w-10 h-10 rounded-full bg-surface dark:bg-zinc-800 border border-line dark:border-zinc-700 shadow text-lg"
-              aria-label="left">{'\u2190'}</button>
+              aria-label={uiText("left")}>{'\u2190'}</button>
             <button
               onTouchStart={(e) => { e.preventDefault(); setDir('down'); }}
               className="w-10 h-10 rounded-full bg-surface dark:bg-zinc-800 border border-line dark:border-zinc-700 shadow text-lg"
-              aria-label="down">{'\u2193'}</button>
+              aria-label={uiText("down")}>{'\u2193'}</button>
             <button
               onTouchStart={(e) => { e.preventDefault(); setDir('right'); }}
               className="w-10 h-10 rounded-full bg-surface dark:bg-zinc-800 border border-line dark:border-zinc-700 shadow text-lg"
-              aria-label="right">{'\u2192'}</button>
+              aria-label={uiText("right")}>{'\u2192'}</button>
           </div>
         </div>
       )}

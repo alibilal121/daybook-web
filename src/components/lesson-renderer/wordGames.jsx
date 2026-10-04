@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 // wordGames.jsx — typing, word bank, marking, scramble and guessing games.
 import React, { useMemo, useRef, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
@@ -239,7 +240,7 @@ export const WordGuessBlock = makeGame(function WordGuess({ props, onAnswer, loc
         <div dir={rtl ? 'rtl' : 'ltr'} className="mb-5 flex flex-wrap justify-center gap-1.5" aria-live="polite">
           {chars.map((c, i) => { if (/\s/.test(c)) return <span key={i} className="w-4" />; const shown = !isLetter(c) || guessed.has(normLetter(c)) || lost; const missed = lost && !guessed.has(normLetter(c)); return <span key={i} className={`grid h-12 w-10 place-items-center rounded-lg border-b-4 text-2xl font-bold ${missed ? 'border-rose-400 bg-rose-50 text-rose-700' : shown ? `border-emerald-500 bg-emerald-50 text-emerald-800 ${solved ? 'gb-pop' : ''}` : 'border-line bg-raised text-transparent'}`}>{shown ? (rtl ? c : c.toLocaleUpperCase()) : '?'}</span>; })}
         </div>
-        {over ? <div className="gb-pop flex flex-wrap items-center justify-center gap-3 rounded-xl bg-paper p-4"><span className={`text-lg font-bold ${solved ? 'text-emerald-700' : 'text-rose-700'}`}>{solved ? 'You got it!' : 'Out of hearts'}</span>{!result && !locked && <PrimaryBtn theme={theme} onClick={next}>{ri + 1 >= words.length ? 'See results' : 'Next word'}</PrimaryBtn>}</div> : <div dir={rtl ? 'rtl' : 'ltr'} className="flex flex-wrap justify-center gap-1.5">{keys.map(({ k, label }) => { const done = guessed.has(k); return <Tile key={k} theme={theme} disabled={done || locked} onClick={() => guess(k)} state={!done ? 'idle' : needed.has(k) ? 'ok' : 'used'} className="h-11 w-10 text-lg">{label}</Tile>; })}</div>}
+        {over ? <div className="gb-pop flex flex-wrap items-center justify-center gap-3 rounded-xl bg-paper p-4"><span className={`text-lg font-bold ${solved ? 'text-emerald-700' : 'text-rose-700'}`}>{solved ? uiText("You got it!") : uiText("Out of hearts")}</span>{!result && !locked && <PrimaryBtn theme={theme} onClick={next}>{ri + 1 >= words.length ? uiText("See results") : uiText("Next word")}</PrimaryBtn>}</div> : <div dir={rtl ? 'rtl' : 'ltr'} className="flex flex-wrap justify-center gap-1.5">{keys.map(({ k, label }) => { const done = guessed.has(k); return <Tile key={k} theme={theme} disabled={done || locked} onClick={() => guess(k)} state={!done ? 'idle' : needed.has(k) ? 'ok' : 'used'} className="h-11 w-10 text-lg">{label}</Tile>; })}</div>}
       </div>
     </GameShell>
   );
