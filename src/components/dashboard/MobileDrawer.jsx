@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { X, Search, Bookmark, Sun, Moon } from 'lucide-react';
+import { X, Search, Leaf, Sun, Moon } from 'lucide-react';
 
 /* ── project wiring — keep your own paths if these differ ────────── */
 import { useLocale } from '../../contexts/LocaleContext';
@@ -99,11 +99,11 @@ export default function MobileDrawer({ open, onClose, onOpenSearch }) {
         role="dialog"
         aria-modal="true"
         aria-label={label('nav.primary', 'Main')}
-        className="absolute inset-y-0 start-0 flex w-[86%] max-w-[330px] animate-sheetIn flex-col bg-surface shadow-pop"
+        className="calm-drawer absolute inset-y-0 start-0 flex w-[86%] max-w-[330px] animate-sheetIn flex-col bg-surface shadow-pop"
       >
         <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-line px-4">
-          <span className="flex h-8 w-8 items-center justify-center rounded-[11px] bg-pine">
-            <Bookmark size={15} strokeWidth={0} className="fill-surface" />
+          <span className="calm-brand-icon flex h-8 w-8 items-center justify-center rounded-[11px] bg-pine">
+            <Leaf size={19} strokeWidth={1.6} aria-hidden="true" />
           </span>
           <span className="flex-1 text-[15px] font-extrabold tracking-tight text-ink">
             {label('auto.daybook', 'Daybook')}
