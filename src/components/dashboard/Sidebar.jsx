@@ -1,18 +1,30 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import NavGlyph from "./NavGlyph";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import {
-  Search, ChevronRight, ChevronsLeft, Menu, Bookmark, FileText, Sun, Moon,
-} from 'lucide-react';
+  Search,
+  ChevronRight,
+  ChevronsLeft,
+  Menu,
+  Bookmark,
+  FileText,
+  Sun,
+  Moon,
+} from "lucide-react";
 
 /* ── project wiring — keep your own paths if these differ ────────── */
-import { useLocale } from '../../contexts/LocaleContext';
-import { useChat } from '../../contexts/ChatContext';
-import { pagesApi } from '../../api/pages';
+import { useLocale } from "../../contexts/LocaleContext";
+import { useChat } from "../../contexts/ChatContext";
+import { pagesApi } from "../../api/pages";
 /* ───────────────────────────────────────────────────────────────── */
 
 import {
-  NAV_SECTIONS, isActiveItem, loadOpenGroups, saveOpenGroups, pickTitle,
-} from './navModel';
+  NAV_SECTIONS,
+  isActiveItem,
+  loadOpenGroups,
+  saveOpenGroups,
+  pickTitle,
+} from "./navModel";
 
 const W_EXPANDED = 244;
 const W_RAIL = 76;
@@ -27,14 +39,15 @@ function useLabel() {
   };
 }
 
-const IS_MAC = typeof navigator !== 'undefined'
-  && /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent || '');
+const IS_MAC =
+  typeof navigator !== "undefined" &&
+  /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent || "");
 
 /* ─────────────────────────────────────────────────────────────────
    The bookmark — the one thing that says "you are here".
    A ribbon clipped to the start edge of the page you're on.
    ───────────────────────────────────────────────────────────────── */
-function Ribbon({ inset = '-start-2' }) {
+function Ribbon({ inset = "-start-2" }) {
   return (
     <span
       aria-hidden="true"
@@ -47,7 +60,7 @@ function Badge({ count }) {
   if (!count) return null;
   return (
     <span className="ms-auto shrink-0 rounded-full bg-pine px-1.5 py-0.5 text-2xs font-bold leading-none text-surface tabular-nums">
-      {count > 99 ? '99+' : count}
+      {count > 99 ? "99+" : count}
     </span>
   );
 }
@@ -62,25 +75,25 @@ function NavRow({ item, active, unread, nested = false }) {
     <li className="relative">
       <Link
         to={item.to}
-        aria-current={active ? 'page' : undefined}
+        aria-current={active ? "page" : undefined}
         className={[
-          'group relative flex items-center gap-2.5 rounded-xl py-[7px] transition-colors duration-150',
-          nested ? 'ps-3 pe-2.5' : 'px-2.5',
+          "group relative flex items-center gap-2.5 rounded-xl py-[7px] transition-colors duration-150",
+          nested ? "ps-3 pe-2.5" : "px-2.5",
           active
-            ? 'bg-pine/[0.09] text-ink font-bold'
-            : 'text-slate font-semibold hover:bg-raised hover:text-ink',
-        ].join(' ')}
+            ? "bg-pine/[0.09] text-ink font-bold"
+            : "text-slate font-semibold hover:bg-raised hover:text-ink",
+        ].join(" ")}
       >
-        {active && <Ribbon inset={nested ? '-start-[2px]' : '-start-2'} />}
-        {Icon && (
-          <Icon
-            size={nested ? 16 : 18}
-            strokeWidth={active ? 2.2 : 1.8}
-            className={`shrink-0 ${active ? 'text-pine' : 'text-mute'}`}
-          />
-        )}
+        {active && <Ribbon inset={nested ? "-start-[2px]" : "-start-2"} />}
+        <NavGlyph
+          kind={item.id}
+          fallback={Icon}
+          active={active}
+          size={nested ? 18 : 22}
+          className={active ? "text-pine" : "text-mute"}
+        />
         <span className="min-w-0 flex-1 truncate text-sm">{text}</span>
-        {item.badge === 'chat' && <Badge count={unread} />}
+        {item.badge === "chat" && <Badge count={unread} />}
       </Link>
     </li>
   );
@@ -93,37 +106,42 @@ function Group({ section, open, onToggle, loc, unread }) {
   const Icon = section.Icon;
 
   return (
-    <li>
+    <li className="my-1 overflow-hidden rounded-[18px] border border-line bg-surface">
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={open}
         className={[
-          'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-[7px] text-start transition-colors duration-150',
-          holdsActive && !open ? 'text-ink' : 'text-slate hover:text-ink',
-          'hover:bg-raised',
-        ].join(' ')}
+          "flex w-full items-center gap-3 px-3 py-3 text-start transition-colors duration-150",
+          holdsActive && !open ? "text-ink" : "text-slate hover:text-ink",
+          "hover:bg-raised",
+        ].join(" ")}
       >
-        <Icon
-          size={18}
-          strokeWidth={1.8}
-          className={`shrink-0 ${holdsActive ? 'text-pine' : 'text-mute'}`}
+        <NavGlyph
+          kind={section.id}
+          fallback={Icon}
+          active={open}
+          size={24}
+          className={holdsActive || open ? "text-pine" : "text-mute"}
         />
         <span className="min-w-0 flex-1 truncate text-sm font-bold">
           {label(section.labelKey, section.label)}
         </span>
         {/* Closed group holding the current page keeps a trace of it */}
         {holdsActive && !open && (
-          <span aria-hidden="true" className="h-[5px] w-[5px] shrink-0 rounded-full bg-pine" />
+          <span
+            aria-hidden="true"
+            className="h-[5px] w-[5px] shrink-0 rounded-full bg-pine"
+          />
         )}
         <ChevronRight
           size={14}
           strokeWidth={2.4}
           aria-hidden="true"
           className={[
-            'shrink-0 text-mute transition-transform duration-200',
-            open ? 'rotate-90' : 'rtl:-scale-x-100',
-          ].join(' ')}
+            "shrink-0 text-mute transition-transform duration-200",
+            open ? "rotate-90" : "rtl:-scale-x-100",
+          ].join(" ")}
         />
       </button>
 
@@ -131,9 +149,9 @@ function Group({ section, open, onToggle, loc, unread }) {
           `invisible` keeps collapsed links out of the tab order. */}
       <div
         className={[
-          'grid transition-[grid-template-rows,visibility] duration-200 ease-out',
-          open ? 'visible grid-rows-[1fr]' : 'invisible grid-rows-[0fr]',
-        ].join(' ')}
+          "grid transition-[grid-template-rows,visibility] duration-200 ease-out",
+          open ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]",
+        ].join(" ")}
       >
         <div className="min-h-0 overflow-hidden">
           <ul className="my-0.5 ms-[18px] flex flex-col gap-px border-s border-line">
@@ -154,9 +172,9 @@ function Group({ section, open, onToggle, loc, unread }) {
 }
 
 /* ── Rail mode: one tile per destination, groups included ────────── */
-function RailTile({ Icon, text, active, to, onClick, unread }) {
-  const Wrapper = to ? Link : 'button';
-  const props = to ? { to } : { type: 'button', onClick };
+function RailTile({ Icon, kind, text, active, to, onClick, unread }) {
+  const Wrapper = to ? Link : "button";
+  const props = to ? { to } : { type: "button", onClick };
 
   return (
     <li className="relative">
@@ -164,17 +182,19 @@ function RailTile({ Icon, text, active, to, onClick, unread }) {
         {...props}
         title={text}
         aria-label={text}
-        aria-current={active && to ? 'page' : undefined}
+        aria-current={active && to ? "page" : undefined}
         className={[
-          'group relative mx-auto flex h-11 w-11 items-center justify-center rounded-[14px] transition-colors duration-150',
-          active ? 'bg-pine/[0.12] text-pine' : 'text-mute hover:bg-raised hover:text-ink',
-        ].join(' ')}
+          "group relative mx-auto flex h-11 w-11 items-center justify-center rounded-[14px] transition-colors duration-150",
+          active
+            ? "bg-pine/[0.12] text-pine"
+            : "text-mute hover:bg-raised hover:text-ink",
+        ].join(" ")}
       >
         {active && <Ribbon inset="-start-[14px]" />}
-        <Icon size={20} strokeWidth={active ? 2.2 : 1.8} />
+        <NavGlyph kind={kind} fallback={Icon} active={active} size={24} />
         {unread > 0 && (
           <span className="absolute -top-0.5 end-0.5 min-w-[16px] rounded-full bg-pine px-1 text-center text-[9px] font-bold leading-4 text-surface">
-            {unread > 9 ? '9+' : unread}
+            {unread > 9 ? "9+" : unread}
           </span>
         )}
       </Wrapper>
@@ -185,12 +205,18 @@ function RailTile({ Icon, text, active, to, onClick, unread }) {
 function ThemeToggle({ expanded }) {
   const label = useLabel();
   const [dark, setDark] = useState(
-    () => typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+    () =>
+      typeof document !== "undefined" &&
+      document.documentElement.classList.contains("dark"),
   );
 
   const apply = (next) => {
-    document.documentElement.classList.toggle('dark', next);
-    try { localStorage.setItem('theme', next ? 'dark' : 'light'); } catch { /* ignore */ }
+    document.documentElement.classList.toggle("dark", next);
+    try {
+      localStorage.setItem("theme", next ? "dark" : "light");
+    } catch {
+      /* ignore */
+    }
     setDark(next);
   };
 
@@ -199,11 +225,23 @@ function ThemeToggle({ expanded }) {
       <button
         type="button"
         onClick={() => apply(!dark)}
-        title={dark ? label('settings.lightMode', 'Light mode') : label('settings.darkMode', 'Dark mode')}
-        aria-label={dark ? label('settings.lightMode', 'Light mode') : label('settings.darkMode', 'Dark mode')}
+        title={
+          dark
+            ? label("settings.lightMode", "Light mode")
+            : label("settings.darkMode", "Dark mode")
+        }
+        aria-label={
+          dark
+            ? label("settings.lightMode", "Light mode")
+            : label("settings.darkMode", "Dark mode")
+        }
         className="mx-auto flex h-11 w-11 items-center justify-center rounded-[14px] text-mute transition-colors hover:bg-raised hover:text-ink"
       >
-        {dark ? <Sun size={18} strokeWidth={1.9} /> : <Moon size={18} strokeWidth={1.9} />}
+        {dark ? (
+          <Sun size={18} strokeWidth={1.9} />
+        ) : (
+          <Moon size={18} strokeWidth={1.9} />
+        )}
       </button>
     );
   }
@@ -211,12 +249,12 @@ function ThemeToggle({ expanded }) {
   return (
     <div
       role="group"
-      aria-label={label('settings.appearance', 'Appearance')}
+      aria-label={label("settings.appearance", "Appearance")}
       className="flex items-center gap-1 rounded-xl bg-raised p-1"
     >
       {[
-        { on: false, Icon: Sun, text: label('settings.lightMode', 'Light') },
-        { on: true, Icon: Moon, text: label('settings.darkMode', 'Dark') },
+        { on: false, Icon: Sun, text: label("settings.lightMode", "Light") },
+        { on: true, Icon: Moon, text: label("settings.darkMode", "Dark") },
       ].map(({ on, Icon, text }) => (
         <button
           key={text}
@@ -224,9 +262,11 @@ function ThemeToggle({ expanded }) {
           onClick={() => apply(on)}
           aria-pressed={dark === on}
           className={[
-            'flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition-colors',
-            dark === on ? 'bg-surface text-ink shadow-soft' : 'text-slate hover:text-ink',
-          ].join(' ')}
+            "flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition-colors",
+            dark === on
+              ? "bg-surface text-ink shadow-soft"
+              : "text-slate hover:text-ink",
+          ].join(" ")}
         >
           <Icon size={14} strokeWidth={2} />
           {text}
@@ -250,33 +290,48 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
 
   useEffect(() => {
     let alive = true;
-    pagesApi.list()
-      .then((rows) => { if (alive) setLegalPages(Array.isArray(rows) ? rows : []); })
+    pagesApi
+      .list()
+      .then((rows) => {
+        if (alive) setLegalPages(Array.isArray(rows) ? rows : []);
+      })
       .catch(() => {});
-    return () => { alive = false; };
+    return () => {
+      alive = false;
+    };
   }, []);
 
-  useEffect(() => { saveOpenGroups(openGroups); }, [openGroups]);
+  useEffect(() => {
+    saveOpenGroups(openGroups);
+  }, [openGroups]);
 
   // Open whichever group holds the page you just landed on.
   useEffect(() => {
     const holder = NAV_SECTIONS.find(
-      (s) => s.kind === 'group' && s.items.some((it) => isActiveItem(it, loc))
+      (s) => s.kind === "group" && s.items.some((it) => isActiveItem(it, loc)),
     );
-    if (holder) setOpenGroups((prev) => (prev.has(holder.id) ? prev : new Set(prev).add(holder.id)));
+    if (holder)
+      setOpenGroups((prev) =>
+        prev.has(holder.id) ? prev : new Set(prev).add(holder.id),
+      );
   }, [loc.pathname]);
 
   // "/" anywhere opens the palette.
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
       const el = e.target;
-      if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable) return;
+      if (
+        el.tagName === "INPUT" ||
+        el.tagName === "TEXTAREA" ||
+        el.isContentEditable
+      )
+        return;
       e.preventDefault();
       onOpenSearch?.();
     };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
   }, [onOpenSearch]);
 
   const toggleGroup = (id) =>
@@ -292,11 +347,16 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
     onToggle?.();
   };
 
-  const topLink = NAV_SECTIONS.find((s) => s.kind === 'link' && s.id === 'today');
-  const groups = useMemo(() => NAV_SECTIONS.filter((s) => s.kind === 'group'), []);
+  const topLink = NAV_SECTIONS.find(
+    (s) => s.kind === "link" && s.id === "today",
+  );
+  const groups = useMemo(
+    () => NAV_SECTIONS.filter((s) => s.kind === "group"),
+    [],
+  );
   const utilityLinks = useMemo(
-    () => NAV_SECTIONS.filter((s) => s.kind === 'link' && s.id !== 'today'),
-    []
+    () => NAV_SECTIONS.filter((s) => s.kind === "link" && s.id !== "today"),
+    [],
   );
 
   return (
@@ -305,31 +365,40 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
       className="flex shrink-0 flex-col border-e border-line bg-surface transition-[width] duration-200 ease-out"
     >
       {/* ── Brand ── */}
-      <div className={`flex h-16 shrink-0 items-center gap-2 border-b border-line ${expanded ? 'px-3' : 'px-2'}`}>
+      <div
+        className={`flex h-16 shrink-0 items-center gap-2 border-b border-line ${expanded ? "px-3" : "px-2"}`}
+      >
         {expanded ? (
           <>
-            <Link to="/" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-1 py-1 hover:bg-raised">
+            <Link
+              to="/"
+              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-1 py-1 hover:bg-raised"
+            >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[11px] bg-pine">
                 <Bookmark size={15} strokeWidth={0} className="fill-surface" />
               </span>
               <span className="truncate text-[15px] font-extrabold tracking-tight text-ink">
-                {label('auto.daybook', 'Daybook')}
+                {label("auto.daybook", "Daybook")}
               </span>
             </Link>
             <button
               type="button"
               onClick={onToggle}
-              aria-label={label('auto.collapse_sidebar', 'Collapse sidebar')}
+              aria-label={label("auto.collapse_sidebar", "Collapse sidebar")}
               className="shrink-0 rounded-lg p-1.5 text-mute transition-colors hover:bg-raised hover:text-ink"
             >
-              <ChevronsLeft size={18} strokeWidth={2} className="rtl:-scale-x-100" />
+              <ChevronsLeft
+                size={18}
+                strokeWidth={2}
+                className="rtl:-scale-x-100"
+              />
             </button>
           </>
         ) : (
           <button
             type="button"
             onClick={onToggle}
-            aria-label={label('auto.expand_sidebar', 'Expand sidebar')}
+            aria-label={label("auto.expand_sidebar", "Expand sidebar")}
             className="mx-auto flex h-11 w-11 items-center justify-center rounded-[14px] text-mute transition-colors hover:bg-raised hover:text-ink"
           >
             <Menu size={20} strokeWidth={2} />
@@ -338,7 +407,7 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
       </div>
 
       {/* ── Search ── */}
-      <div className={`shrink-0 pt-3 ${expanded ? 'px-3' : 'px-2'}`}>
+      <div className={`shrink-0 pt-3 ${expanded ? "px-3" : "px-2"}`}>
         {expanded ? (
           <button
             type="button"
@@ -347,18 +416,18 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
           >
             <Search size={15} strokeWidth={2} className="shrink-0 text-mute" />
             <span className="flex-1 truncate text-start text-sm font-semibold">
-              {label('appbar.search', 'Search')}
+              {label("appbar.search", "Search")}
             </span>
             <kbd className="shrink-0 rounded-md border border-line bg-surface px-1.5 py-0.5 text-2xs font-bold text-mute">
-              {IS_MAC ? '⌘K' : 'Ctrl K'}
+              {IS_MAC ? "⌘K" : "Ctrl K"}
             </kbd>
           </button>
         ) : (
           <button
             type="button"
             onClick={onOpenSearch}
-            title={label('appbar.search', 'Search')}
-            aria-label={label('appbar.search', 'Search')}
+            title={label("appbar.search", "Search")}
+            aria-label={label("appbar.search", "Search")}
             className="mx-auto flex h-11 w-11 items-center justify-center rounded-[14px] text-mute transition-colors hover:bg-raised hover:text-ink"
           >
             <Search size={19} strokeWidth={2} />
@@ -368,12 +437,14 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
 
       {/* ── Navigation ── */}
       <nav
-        aria-label={label('nav.primary', 'Main')}
+        aria-label={label("nav.primary", "Main")}
         className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-3"
       >
         {expanded ? (
           <ul className="flex flex-col gap-px">
-            {topLink && <NavRow item={topLink} active={isActiveItem(topLink, loc)} />}
+            {topLink && (
+              <NavRow item={topLink} active={isActiveItem(topLink, loc)} />
+            )}
 
             <li aria-hidden="true" className="my-2 border-t border-line" />
 
@@ -403,20 +474,28 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
               <li className="mt-3 border-t border-line pt-3">
                 <ul className="flex flex-col gap-px">
                   {legalPages.map((p) => {
-                    const active = loc.pathname === '/legal/' + p.slug;
+                    const active = loc.pathname === "/legal/" + p.slug;
                     return (
                       <li key={p.slug} className="relative">
                         <Link
-                          to={'/legal/' + p.slug}
-                          aria-current={active ? 'page' : undefined}
+                          to={"/legal/" + p.slug}
+                          aria-current={active ? "page" : undefined}
                           className={[
-                            'group relative flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-colors',
-                            active ? 'text-ink' : 'text-mute hover:bg-raised hover:text-slate',
-                          ].join(' ')}
+                            "group relative flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-colors",
+                            active
+                              ? "text-ink"
+                              : "text-mute hover:bg-raised hover:text-slate",
+                          ].join(" ")}
                         >
                           {active && <Ribbon inset="-start-2" />}
-                          <FileText size={14} strokeWidth={1.9} className="shrink-0" />
-                          <span className="truncate">{pickTitle(p, lang) || p.slug}</span>
+                          <FileText
+                            size={14}
+                            strokeWidth={1.9}
+                            className="shrink-0"
+                          />
+                          <span className="truncate">
+                            {pickTitle(p, lang) || p.slug}
+                          </span>
                         </Link>
                       </li>
                     );
@@ -429,18 +508,27 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
           <ul className="flex flex-col gap-1">
             {topLink && (
               <RailTile
-                Icon={isActiveItem(topLink, loc) && topLink.ActiveIcon ? topLink.ActiveIcon : topLink.Icon}
+                kind={topLink.id}
+                Icon={
+                  isActiveItem(topLink, loc) && topLink.ActiveIcon
+                    ? topLink.ActiveIcon
+                    : topLink.Icon
+                }
                 text={label(topLink.labelKey, topLink.label)}
                 active={isActiveItem(topLink, loc)}
                 to={topLink.to}
               />
             )}
 
-            <li aria-hidden="true" className="mx-3 my-1.5 border-t border-line" />
+            <li
+              aria-hidden="true"
+              className="mx-3 my-1.5 border-t border-line"
+            />
 
             {groups.map((section) => (
               <RailTile
                 key={section.id}
+                kind={section.id}
                 Icon={section.Icon}
                 text={label(section.labelKey, section.label)}
                 active={section.items.some((it) => isActiveItem(it, loc))}
@@ -448,16 +536,20 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
               />
             ))}
 
-            <li aria-hidden="true" className="mx-3 my-1.5 border-t border-line" />
+            <li
+              aria-hidden="true"
+              className="mx-3 my-1.5 border-t border-line"
+            />
 
             {utilityLinks.map((item) => (
               <RailTile
                 key={item.id}
+                kind={item.id}
                 Icon={item.Icon}
                 text={label(item.labelKey, item.label)}
                 active={isActiveItem(item, loc)}
                 to={item.to}
-                unread={item.badge === 'chat' ? unreadCount : 0}
+                unread={item.badge === "chat" ? unreadCount : 0}
               />
             ))}
           </ul>
@@ -465,7 +557,9 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
       </nav>
 
       {/* ── Appearance ── */}
-      <div className={`shrink-0 border-t border-line py-3 ${expanded ? 'px-3' : 'px-2'}`}>
+      <div
+        className={`shrink-0 border-t border-line py-3 ${expanded ? "px-3" : "px-2"}`}
+      >
         <ThemeToggle expanded={expanded} />
       </div>
     </aside>

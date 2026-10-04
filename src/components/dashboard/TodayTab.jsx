@@ -1,443 +1,725 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useLocale } from '../../contexts/LocaleContext';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import {
-  Flame, Star, Gem, Heart, ChevronRight, MessageCircle, Users, Sparkles,
-} from 'lucide-react';
-import api from '../../api/client';
+  Flame,
+  Gem,
+  Heart,
+  BookOpen,
+  GraduationCap,
+  ChevronRight,
+  RefreshCw,
+  Droplets,
+  Footprints,
+  Pill,
+  Target,
+  Trophy,
+  RotateCcw,
+  CircleAlert,
+  Mic,
+  Shuffle,
+  Radio,
+  Compass,
+  Users,
+  MessageCircle,
+  Sparkles,
+  Ear,
+  Flag,
+  Drama,
+  Dumbbell,
+} from "lucide-react";
+import { toast } from "react-toastify";
+import api from "../../api/client";
+import { useLocale } from "../../contexts/LocaleContext";
+import { useAuth } from "../../contexts/AuthContext";
+import {
+  DaySection,
+  DaySurface,
+  DayRow,
+  DayLoading,
+  DayError,
+  useDayLabel,
+} from "../daybook/DaybookUI";
+import StreakWagerCard from "../gamification/StreakWagerCard";
+import StreakRepairBanner from "../gamification/StreakRepairBanner";
+import {
+  list,
+  count,
+  normalizeGoal,
+  nextLessons,
+  questProgress,
+  weakestSkill,
+  adventureProgress,
+  leagueSummary,
+} from "./todayModel";
 
-import StreakWagerCard from '../gamification/StreakWagerCard';
-import StreakRepairBanner from '../gamification/StreakRepairBanner';
+const optionalEndpoints = {
+  quests: "/learning/gamification/quests",
+  words: "/learning/review/due?limit=200",
+  mistakes: "/learning/practice/mistakes",
+  curriculum: "/school/me/curriculum",
+  schoolReview: "/school/review/count",
+  mastery: "/school/me/mastery",
+  settings: "/settings",
+  league: "/learning/league",
+  world: "/adventure/world-tree",
+  books: "/marketplace/my-purchases",
+  prefs: "/user/prefs",
+};
 export default function TodayTab() {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [schoolContinue, setSchoolContinue] = useState(null);
-  const nav = useNavigate();
-  const { t, locale } = useLocale();
-
-  useEffect(() => {
-    api.get('/home-summary')
-      .then(r => setData(r.data))
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
-
-  useEffect(() => {
-    api.get('/school/continue-lesson', { params: { lang: locale || 'en' } })
-      .then(r => setSchoolContinue(r.data))
-      .catch(() => {});
+  const { locale } = useLocale();
+  const { user } = useAuth();
+  const label = useDayLabel();
+  const [data, setData] = useState(null),
+    [extras, setExtras] = useState({});
+  const [school, setSchool] = useState(null),
+    [loading, setLoading] = useState(true),
+    [error, setError] = useState(false);
+  const [refreshing, setRefreshing] = useState(false),
+    [waterSaving, setWaterSaving] = useState(false);
+  const [editingGoal, setEditingGoal] = useState(false),
+    [goalSaving, setGoalSaving] = useState(false);
+  const request = useRef(0),
+    loaded = useRef(false);
+  const load = useCallback(async () => {
+    const ticket = ++request.current;
+    if (!loaded.current) setLoading(true);
+    setRefreshing(true);
+    const results = await Promise.allSettled([
+      api.get("/home-summary", { params: { lang: locale } }),
+      api.get("/school/continue-lesson", { params: { lang: locale } }),
+      ...Object.values(optionalEndpoints).map((url) =>
+        api.get(url, { params: { lang: locale } }),
+      ),
+    ]);
+    if (ticket !== request.current) return;
+    if (results[0].status === "fulfilled") {
+      setData(results[0].value.data);
+      loaded.current = true;
+      setError(false);
+    } else {
+      setError(true);
+    }
+    if (results[1].status === "fulfilled") setSchool(results[1].value.data);
+    const next = {};
+    Object.keys(optionalEndpoints).forEach((key, i) => {
+      if (results[i + 2].status === "fulfilled")
+        next[key] = results[i + 2].value.data;
+    });
+    setExtras((previous) =>
+      results[0].status === "rejected" ? { ...previous, ...next } : next,
+    );
+    setLoading(false);
+    setRefreshing(false);
   }, [locale]);
-
-  if (loading) {
-    return (
-      <div className="space-y-4">
-        <div className="h-32 bg-white rounded-xl border border-zinc-200 animate-pulse" />
-        <div className="h-40 bg-white rounded-xl border border-zinc-200 animate-pulse" />
-      </div>
-    );
-  }
-
-  if (!data) {
-    return (
-      <div className="bg-white rounded-xl border border-zinc-200 p-8 text-center">
-        <p className="text-zinc-500">{t('auto.could_not_load_your_day')}</p>
-      </div>
-    );
-  }
-
-  const { progress, goal, continueLesson, chats, feed, pendingRequests, unreadTotal } = data;
-
-  const goalPct = goal.targetLessons > 0
-    ? Math.min(100, Math.round((goal.lessonsToday / goal.targetLessons) * 100))
+  useEffect(() => {
+    loaded.current = false;
+    setData(null);
+    setSchool(null);
+    setExtras({});
+    load();
+    return () => {
+      request.current++;
+    };
+  }, [load]);
+  const addWater = async () => {
+    if (waterSaving || count(extras.settings?.water) >= 5) return;
+    const previous = count(extras.settings?.water);
+    setWaterSaving(true);
+    setExtras((v) => ({
+      ...v,
+      settings: { ...v.settings, water: previous + 1 },
+    }));
+    try {
+      await api.post("/settings", { key: "water", value: previous + 1 });
+    } catch {
+      setExtras((v) => ({
+        ...v,
+        settings: { ...v.settings, water: previous },
+      }));
+      toast.error(label("auto.failed_to_save", "Could not save", "تعذر الحفظ"));
+    } finally {
+      setWaterSaving(false);
+    }
+  };
+  const saveGoal = async (minutes) => {
+    setGoalSaving(true);
+    try {
+      await api.post("/user/prefs/daily-goal", { minutes });
+      setEditingGoal(false);
+      await load();
+    } catch {
+      toast.error(
+        label(
+          "auto.could_not_save_try_again",
+          "Could not save. Try again.",
+          "تعذر الحفظ. حاول مجدداً.",
+        ),
+      );
+    } finally {
+      setGoalSaving(false);
+    }
+  };
+  if (loading) return <DayLoading />;
+  if (!data) return <DayError onRetry={load} />;
+  const p = data.progress || {},
+    goal = normalizeGoal(data.goal),
+    next = nextLessons(data.continueLesson, school);
+  const quests = list(extras.quests, "quests"),
+    words = list(extras.words, "cards").length,
+    mistakes = list(extras.mistakes, "mistakes").length;
+  const schoolDue = extras.curriculum?.grade_id
+    ? count(extras.schoolReview?.due)
     : 0;
-
+  const weakest = weakestSkill(extras.mastery),
+    league = extras.league;
+  const leagueState = leagueSummary(league || {});
+  const books = list(extras.books, "books").length
+    ? list(extras.books, "books")
+    : list(extras.books, "purchases");
+  const adventure = adventureProgress(extras.world),
+    settings = extras.settings;
+  const picks = [
+    [Ear, "nav.hearIt", "Hear it", "اسمعها", "/learn/hear-it"],
+    [Shuffle, "page.match", "Match", "المطابقة", "/practice/match"],
+    [Radio, "page.radio", "Radio", "الراديو", "/practice/radio"],
+    [Mic, "page.speaking", "Speaking", "التحدث", "/practice/speaking"],
+    [Flag, "nav.challenges", "Challenges", "التحديات", "/practice/quests"],
+  ];
+  const now = new Date(),
+    dayOfYear = Math.floor(
+      (Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) -
+        Date.UTC(now.getFullYear(), 0, 1)) /
+        86400000,
+    );
+  const [PickIcon, pickKey, pickEn, pickAr, pickTo] =
+    picks[dayOfYear % picks.length];
+  const hour = now.getHours();
+  const greeting =
+    hour < 12
+      ? label("today.goodMorning", "Good morning", "صباح الخير")
+      : hour < 18
+        ? label("today.goodAfternoon", "Good afternoon", "طاب يومك")
+        : label("today.goodEvening", "Good evening", "مساء الخير");
+  const viewAll = label("home.viewAll", "View all", "عرض الكل");
   return (
-    <div className="space-y-6">
-
+    <div className="mx-auto max-w-[760px] space-y-[18px]">
+      <header className="flex items-start justify-between gap-3 px-1">
+        <div>
+          <p className="text-xs font-semibold text-mute">
+            {new Date().toLocaleDateString(locale, { dateStyle: "full" })}
+          </p>
+          <h1 className="mt-1 text-2xl font-extrabold text-ink">
+            {greeting}
+            {user?.username &&
+              `${locale === "ar" ? "،" : ","} ${user.username.trim().split(/\s+/)[0]}`}
+          </h1>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <PillStat
+              icon={Flame}
+              value={count(p.streak)}
+              label={label("profile.streak", "Streak", "السلسلة")}
+            />
+            <PillStat
+              icon={Gem}
+              value={count(p.gems)}
+              label={label("profile.gems", "Gems", "الجواهر")}
+            />
+            <PillStat
+              icon={Heart}
+              value={`${count(p.hearts)}/${p.hearts_max ?? 5}`}
+              label={label("profile.hearts", "Hearts", "القلوب")}
+            />
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={load}
+          disabled={refreshing}
+          aria-label={label("common.refresh", "Refresh", "تحديث")}
+          className="rounded-xl border border-line bg-surface p-2.5 text-pine disabled:opacity-50"
+        >
+          <RefreshCw
+            size={18}
+            className={refreshing ? "motion-safe:animate-spin" : ""}
+          />
+        </button>
+      </header>
+      {error && (
+        <p role="alert" className="text-sm text-danger">
+          {label(
+            "today.refreshFailed",
+            "Could not refresh. Showing your last loaded day.",
+            "تعذر التحديث. نعرض آخر بيانات محملة.",
+          )}
+        </p>
+      )}
       <StreakRepairBanner />
       <StreakWagerCard />
-
-      {/* ═══════════ Stats strip ═══════════ */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <StatCard
-          icon={<Flame size={16} className="text-orange-500" />}
-          label={t('profile.streak')}
-          value={t(progress.streak === 1 ? 'common.dayCount' : 'common.daysCount', { n: progress.streak || 0 })}
-        />
-        <StatCard
-          icon={<Star size={16} className="text-amber-500" />}
-          label={t('profile.totalXp')}
-          value={progress.totalXp.toLocaleString()}
-        />
-        <StatCard
-          icon={<Gem size={16} className="text-sky-500" />}
-          label={t('profile.gems')}
-          value={progress.gems.toLocaleString()}
-        />
-        <StatCard
-          icon={<Heart size={16} className="text-rose-500" />}
-          label={t('profile.hearts')}
-          value={`${progress.hearts} / ${progress.hearts_max ?? 5}`}
-        />
-      </div>
-
-      {/* ═══════════ Daily goal ═══════════ */}
-      <div className="bg-white rounded-xl border border-zinc-200 p-6">
-        <div className="flex items-center justify-between mb-3">
-          <div>
-            <div className="text-xs font-medium tracking-[0.15em] uppercase text-zinc-400">{t('auto.todays_goal')}</div>
-            <div className="text-lg font-semibold tracking-tight text-zinc-900 mt-1">
-              {goal.lessonsToday} / {goal.targetLessons} {t('dashboard.lessons')}
-            </div>
-          </div>
-          {goal.completed ? (
-            <span className="text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
-              ✅ {t('dashboard.complete')}
-            </span>
-          ) : (
-            <span className="text-xs font-medium text-zinc-500">
-              {Math.max(0, goal.targetLessons - goal.lessonsToday)} {t('dashboard.toGo')}
-            </span>
-          )}
-        </div>
-        <div className="h-2 bg-zinc-100 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-emerald-600 transition-all duration-500"
-            style={{ width: `${goalPct}%` }}
-          />
-        </div>
-      </div>
-
-      {/* ═══════════ Continue lesson ═══════════ */}
-      {continueLesson ? (
-        <button
-          onClick={() => nav(`/lesson/${continueLesson.lesson_id}`)}
-          className="w-full flex items-center gap-4 bg-emerald-600 hover:bg-emerald-700 rounded-xl p-5 text-white text-left transition group"
-        >
-          <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center text-2xl shrink-0">
-            🎓
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="text-xs font-medium tracking-[0.15em] uppercase opacity-80">{t('auto.continue_where_you_left_off')}</div>
-            <div className="text-base font-semibold tracking-tight mt-1 truncate">
-              {continueLesson.lesson_title}
-            </div>
-            <div className="text-xs opacity-80 mt-0.5 truncate">
-              {continueLesson.course_name} · {continueLesson.unit_title}
-            </div>
-          </div>
-          <ChevronRight size={20} className="shrink-0 opacity-70 group-hover:translate-x-0.5 transition-transform" />
-        </button>
+      {next.length ? (
+        <section className="space-y-2.5">
+          {next.map((lesson, i) => (
+            <NextLesson
+              key={lesson.to}
+              lesson={lesson}
+              primary={i === 0}
+              label={label}
+            />
+          ))}
+        </section>
       ) : (
         <Link
           to="/learn"
-          className="w-full flex items-center gap-4 bg-emerald-600 hover:bg-emerald-700 rounded-xl p-5 text-white text-left transition group"
+          className="flex items-center gap-4 rounded-[22px] bg-pine p-5 text-surface"
         >
-          <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center text-2xl shrink-0">
-            🎓
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="text-xs font-medium tracking-[0.15em] uppercase opacity-80">{t('auto.get_started')}</div>
-            <div className="text-base font-semibold tracking-tight mt-1">{t('auto.start_your_first_lesson')}</div>
-            <div className="text-xs opacity-80 mt-0.5">{t('auto.pick_a_course_and_begin')}</div>
-          </div>
-          <ChevronRight size={20} className="shrink-0 opacity-70 group-hover:translate-x-0.5 transition-transform" />
-        </Link>
-      )}
-
-      {/* ═══════════ School continue ═══════════ */}
-      {schoolContinue?.lesson_id && (
-        <button
-          onClick={() => nav(`/school/lessons/${schoolContinue.lesson_id}`)}
-          className="w-full flex items-center gap-4 rounded-xl p-5 text-white text-left transition group"
-          style={{ background: schoolContinue.subject_color || '#10B981' }}
-        >
-          <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center text-2xl shrink-0">
-            🏫
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="text-xs font-medium tracking-[0.15em] uppercase opacity-80">
-              {t(schoolContinue.kind === 'in_progress' ? 'common.continueSchool' : 'common.startSchool')}
-            </div>
-            <div className="text-base font-semibold tracking-tight mt-1 truncate">
-              {schoolContinue.lesson_title}
-            </div>
-            <div className="text-xs opacity-80 mt-0.5 truncate">
-              {schoolContinue.subject_name} · {schoolContinue.unit_title}
-            </div>
-          </div>
-          <ChevronRight size={20} className="shrink-0 opacity-70 group-hover:translate-x-0.5 transition-transform" />
-        </button>
-      )}
-      {schoolContinue?.kind === 'all_complete' && (
-        <div className="w-full flex items-center gap-4 rounded-xl border-2 border-emerald-200 bg-emerald-50 p-5 text-left">
-          <div className="w-12 h-12 rounded-xl bg-emerald-600 flex items-center justify-center text-2xl shrink-0">
-            🎉
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="text-xs font-medium tracking-[0.15em] uppercase text-emerald-700">
-              {t('dashboard.schoolComplete')}
-            </div>
-            <div className="text-base font-semibold tracking-tight mt-1 text-emerald-900">
-              {t('dashboard.allLessonsDone')}
-            </div>
-            <div className="text-xs text-emerald-700 mt-0.5">
-              {t('dashboard.greatWork')}
-            </div>
-          </div>
-        </div>
-      )}
-      {schoolContinue?.kind === 'not_enrolled' && (
-        <Link
-          to="/school"
-          className="w-full flex items-center gap-4 bg-indigo-600 hover:bg-indigo-700 rounded-xl p-5 text-white text-left transition group"
-        >
-          <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center text-2xl shrink-0">
-            🏫
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="text-xs font-medium tracking-[0.15em] uppercase opacity-80">{t('dashboard.school')}</div>
-            <div className="text-base font-semibold tracking-tight mt-1">{t('dashboard.pickGrade')}</div>
-            <div className="text-xs opacity-80 mt-0.5">{t('dashboard.startExamPrep')}</div>
-          </div>
-          <ChevronRight size={20} className="shrink-0 opacity-70 group-hover:translate-x-0.5 transition-transform" />
-        </Link>
-      )}
-
-      {/* ═══════════ Two-column: Feed + Recent chats ═══════════ */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-
-        {/* ── Activity feed ── */}
-        <div className="bg-white rounded-xl border border-zinc-200">
-          <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-100">
-            <div className="flex items-center gap-2">
-              <Sparkles size={16} className="text-zinc-400" />
-              <h2 className="text-sm font-semibold tracking-tight text-zinc-900">{t('auto.recent_activity')}</h2>
-            </div>
-            <Link to="/social/feed" className="text-xs font-medium text-emerald-700 hover:text-emerald-800">{t('auto.view_all')}</Link>
-          </div>
-
-          {feed.length === 0 ? (
-            <div className="px-5 py-10 text-center">
-              <div className="text-3xl mb-2">📭</div>
-              <p className="text-sm text-zinc-500">{t('auto.no_activity_yet')}</p>
-              <p className="text-xs text-zinc-400 mt-1">{t('auto.complete_a_lesson_to_appear_in_the_feed')}</p>
-            </div>
-          ) : (
-            <ul className="divide-y divide-zinc-100">
-              {feed.slice(0, 5).map(a => (
-                <li key={a.id} className="px-5 py-3 flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-zinc-50 flex items-center justify-center text-base shrink-0">
-                    {a.icon || '✨'}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm text-zinc-800">
-                      <span className="font-medium">{a.username}</span>{' '}
-                      <span className="text-zinc-600">{a.title}</span>
-                    </div>
-                    {a.subtitle && (
-                      <div className="text-xs text-zinc-500 mt-0.5 truncate">
-                        {a.subtitle}
-                      </div>
-                    )}
-                    <div className="text-[10px] text-zinc-400 mt-0.5">
-                      {timeAgo(a.createdAt)}
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        {/* ── Recent chats ── */}
-        <div className="bg-white rounded-xl border border-zinc-200">
-          <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-100">
-            <div className="flex items-center gap-2">
-              <MessageCircle size={16} className="text-zinc-400" />
-              <h2 className="text-sm font-semibold tracking-tight text-zinc-900">{t('auto.recent_chats')}</h2>
-              {unreadTotal > 0 && (
-                <span className="text-[10px] font-bold text-white bg-emerald-600 rounded-full px-1.5 py-0.5">
-                  {unreadTotal}
-                </span>
+          <BookOpen size={28} />
+          <div className="flex-1">
+            <p className="text-xs opacity-80">
+              {label("auto.get_started", "Get started", "ابدأ الآن")}
+            </p>
+            <h2 className="font-extrabold">
+              {label(
+                "auto.start_your_first_lesson",
+                "Start your first lesson",
+                "ابدأ درسك الأول",
               )}
-            </div>
-            <Link to="/chat" className="text-xs font-medium text-emerald-700 hover:text-emerald-800">{t('auto.view_all')}</Link>
+            </h2>
           </div>
-
-          {chats.length === 0 ? (
-            <div className="px-5 py-10 text-center">
-              <div className="text-3xl mb-2">💬</div>
-              <p className="text-sm text-zinc-500">{t('auto.no_conversations_yet')}</p>
-              <Link
-                to="/social"
-                className="inline-block mt-2 text-xs font-medium text-emerald-700 hover:text-emerald-800"
-              >{t('auto.find_friends_to_chat_with')}</Link>
-            </div>
-          ) : (
-            <ul className="divide-y divide-zinc-100">
-              {chats.map(c => (
-                <li key={c.id}>
-                  <Link
-                    to={`/chat/${c.id}`}
-                    className="flex items-center gap-3 px-5 py-3 hover:bg-zinc-50 transition"
+          <ChevronRight className="rtl:rotate-180" />
+        </Link>
+      )}
+      <DaySection title={label("today.today", "Today", "اليوم")}>
+        <DaySurface>
+          <button
+            type="button"
+            onClick={() => setEditingGoal((v) => !v)}
+            className="flex w-full items-center gap-4 p-4 text-start hover:bg-raised"
+          >
+            <span
+              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-[5px] border-pine/20 font-extrabold text-pine"
+              style={{
+                background: `conic-gradient(rgb(var(--c-pine) / .12) ${goal.target ? Math.min(100, (goal.done / goal.target) * 100) : 0}%, transparent 0)`,
+              }}
+            >
+              {goal.done}/{goal.target}
+            </span>
+            <span className="flex-1">
+              <span className="block font-extrabold text-ink">
+                {label("auto.todays_goal", "Today's goal", "هدف اليوم")}
+              </span>
+              <span className="text-xs text-slate">
+                {count(extras.prefs?.dailyGoalMinutes) || 10}{" "}
+                {label("today.minutesPerDay", "minutes / day", "دقائق يومياً")}
+              </span>
+            </span>
+            <Target size={20} className="text-pine" />
+          </button>
+          {editingGoal && (
+            <fieldset className="border-t border-line p-4">
+              <legend className="text-sm font-bold text-ink">
+                {label(
+                  "today.chooseGoal",
+                  "Choose your daily goal",
+                  "اختر هدفك اليومي",
+                )}
+              </legend>
+              <div className="flex flex-wrap gap-2">
+                {[5, 10, 15, 20, 30].map((minutes) => (
+                  <button
+                    type="button"
+                    key={minutes}
+                    disabled={goalSaving}
+                    onClick={() => saveGoal(minutes)}
+                    aria-pressed={extras.prefs?.dailyGoalMinutes === minutes}
+                    className="rounded-xl border border-line px-3 py-2 text-sm font-bold text-pine hover:bg-raised disabled:opacity-50"
                   >
-                    <div className="w-9 h-9 rounded-full bg-zinc-100 flex items-center justify-center font-semibold text-sm text-zinc-600 shrink-0">
-                      {(c.title?.[0] || '?').toUpperCase()}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-medium text-zinc-900 truncate">
-                          {c.title}
-                        </span>
-                        <span className="text-[10px] text-zinc-400 shrink-0">
-                          {timeAgo(c.lastMessageAt)}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between gap-2 mt-0.5">
-                        <span className="text-xs text-zinc-500 truncate">
-                          {c.lastMessagePreview || t('today.noMessages')}
-                        </span>
-                        {c.unreadCount > 0 && (
-                          <span className="bg-emerald-600 text-white text-[10px] font-bold rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center shrink-0">
-                            {c.unreadCount}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+                    {minutes} {label("today.minutes", "min", "دقيقة")}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
           )}
-        </div>
-      </div>
-
-      {/* ═══════════ Quick links ═══════════ */}
-      <div>
-        <div className="text-xs font-medium tracking-[0.15em] uppercase text-zinc-400 mb-3">{t('auto.jump_to')}</div>
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
-          <QuickLink to="/school" icon="🎓" label={t('dashboard.schoolCurriculum')} sub={t('dashboard.ministerialExamPrep')} />
-          <QuickLink to="/learn" icon="🎓" label={t('today.learn')} sub={t('today.learnDesc')} />
-          <QuickLink to="/practice" icon="🎯" label={t('today.practice')} sub={t('today.practiceDesc')} />
-          <QuickLink
-            to="/practice/roleplay"
-            icon="🎭"
-            label={t('today.roleplay')}
-            sub={t('today.roleplayDesc')}
-          />
-          <QuickLink
-            to="/gamification/leaderboard"
-            icon="🏆"
-            label={t('today.leaderboard')}
-            sub={t('today.leaderboardDesc')}
-          />
-          <QuickLink
-            to="/gamification/quests"
-            icon="⚡"
-            label={t('today.quests')}
-            sub={t('today.questsDesc')}
-          />
-          <QuickLink
-            to="/gamification/shop"
-            icon="🛍️"
-            label={t('dashboard.shop')}
-            sub={t('dashboard.spendGems')}
-          />
-          <QuickLink
-            to="/learn/vocabulary"
-            icon="📖"
-            label={t('dashboard.vocabulary')}
-            sub={t('dashboard.savedWords')}
-          />
-          <QuickLink
-            to="/learn/stories"
-            icon="📚"
-            label={t('dashboard.stories')}
-            sub={t('dashboard.readAndListen')}
-          />
-          <QuickLink
-            to="/learn/achievements"
-            icon="🎖️"
-            label={t('dashboard.achievements')}
-            sub={t('dashboard.yourBadges')}
-          />
-          <QuickLink
-            to="/social"
-            icon={<Users size={18} className="text-zinc-500" />}
-            label={t('dashboard.friends')}
-            sub={
-              pendingRequests > 0 ? `${pendingRequests} ${t('social.pending')}` : t('dashboard.compareProgress')
-            }
-            badge={pendingRequests}
-          />
-          <QuickLink
-            to="/social/feed"
-            icon="📰"
-            label={t('dashboard.activity')}
-            sub={t('dashboard.friendUpdates')}
-          />
-          <QuickLink to="/profile" icon="👤" label={t('dashboard.profile')} sub={t('dashboard.statsAndSettings')} />
-        </div>
-      </div>
+          {quests.length > 0 && (
+            <div className="border-t border-line">
+              <DayRow
+                icon={Target}
+                label={label(
+                  "auto.daily_quests",
+                  "Daily quests",
+                  "المهام اليومية",
+                )}
+                to="/gamification/quests"
+                value={`${quests.filter((q) => questProgress(q).completed).length}/${quests.length}`}
+              />
+              {quests.slice(0, 3).map((q) => {
+                const x = questProgress(q);
+                return (
+                  <div key={q.id} className="px-4 pb-3">
+                    <div className="mb-1 flex justify-between gap-3 text-sm">
+                      <span className="truncate text-slate">{q.title}</span>
+                      <span className="tabular-nums text-pine">
+                        {x.done}/{x.target}
+                      </span>
+                    </div>
+                    <div
+                      role="progressbar"
+                      aria-label={q.title}
+                      aria-valuenow={Math.round(x.percent)}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      className="h-1.5 overflow-hidden rounded-full bg-raised"
+                    >
+                      <div
+                        className="h-full rounded-full bg-pine"
+                        style={{ width: `${x.percent}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </DaySurface>
+      </DaySection>
+      {words + schoolDue + mistakes > 0 && (
+        <DaySection
+          title={label("today.reviewDue", "Due for review", "حان وقت المراجعة")}
+          to="/review"
+          action={label("today.reviewAll", "Review all", "مراجعة الكل")}
+        >
+          <DaySurface>
+            {words > 0 && (
+              <DayRow
+                icon={BookOpen}
+                label={label("review.words", "Words", "الكلمات")}
+                value={words}
+                to="/review"
+              />
+            )}
+            {schoolDue > 0 && (
+              <DayRow
+                icon={GraduationCap}
+                label={label(
+                  "review.school",
+                  "School skills",
+                  "المهارات المدرسية",
+                )}
+                value={schoolDue}
+                to="/review?tab=school"
+              />
+            )}
+            {mistakes > 0 && (
+              <DayRow
+                icon={CircleAlert}
+                label={label("page.mistakes", "Mistakes", "الأخطاء")}
+                value={mistakes}
+                to="/review?tab=mistakes"
+              />
+            )}
+          </DaySurface>
+        </DaySection>
+      )}
+      {extras.curriculum?.grade_id && (
+        <DaySection
+          title={label("today.examPrep", "Exam prep", "الاستعداد للاختبار")}
+        >
+          <DaySurface>
+            <DayRow
+              icon={GraduationCap}
+              label={label(
+                "page.mockExams",
+                "Mock exams",
+                "الاختبارات التجريبية",
+              )}
+              to="/school/mock-exams"
+            />
+            {weakest && (
+              <DayRow
+                icon={Target}
+                label={
+                  weakest.title ||
+                  weakest.name ||
+                  label("today.focusNext", "Focus next", "ركز على التالي")
+                }
+                value={`${Math.round(Math.min(1, count(weakest.score)) * 100)}%`}
+                to="/school/mastery"
+              />
+            )}
+          </DaySurface>
+        </DaySection>
+      )}
+      {settings && (
+        <DaySection
+          title={label("today.yourDay", "Your day", "يومك")}
+          to="/body"
+          action={viewAll}
+        >
+          <DaySurface>
+            <div className="grid grid-cols-3 gap-2 p-4">
+              <SmallStat
+                icon={Droplets}
+                label={label("body.water", "Water", "الماء")}
+                value={`${count(settings.water)}/5`}
+              >
+                <button
+                  type="button"
+                  onClick={addWater}
+                  disabled={waterSaving || count(settings.water) >= 5}
+                  aria-label={label(
+                    "today.addWater",
+                    "Add one glass of water",
+                    "أضف كوب ماء",
+                  )}
+                  className="mt-2 rounded-lg bg-pine/10 px-3 py-1 font-bold text-pine disabled:opacity-40"
+                >
+                  +1
+                </button>
+              </SmallStat>
+              <SmallStat
+                icon={Footprints}
+                label={label("body.steps", "Steps", "الخطوات")}
+                value={count(settings.steps).toLocaleString(locale)}
+              />
+              <SmallStat
+                icon={Pill}
+                label={label("body.medications", "Medications", "الأدوية")}
+                value={`${["magnesium", "vitaminD", "multivitamin", "melatonin"].filter((k) => settings.meds?.[k] === true).length}/4`}
+              />
+            </div>
+            {settings.tomorrow_priority && (
+              <DayRow
+                icon={Target}
+                label={settings.tomorrow_priority}
+                to="/work"
+              />
+            )}
+          </DaySurface>
+        </DaySection>
+      )}
+      {list(league?.standings).length > 0 && (
+        <DaySection
+          title={label("profile.leaderboard", "League", "الدوري")}
+          to="/gamification/leaderboard"
+          action={viewAll}
+        >
+          <DaySurface>
+            <DayRow
+              icon={Trophy}
+              label={league.league}
+              value={`#${count(league.myRank)}`}
+              to="/gamification/leaderboard"
+            >
+              <span className="text-xs text-slate">
+                {count(league.weeklyXp).toLocaleString(locale)} XP ·{" "}
+                {leagueState.status === "promotion"
+                  ? label(
+                      "today.promotionZone",
+                      "Promotion zone",
+                      "منطقة الترقية",
+                    )
+                  : leagueState.status === "demotion"
+                    ? label("today.demotionZone", "Danger zone", "منطقة الخطر")
+                    : label("today.safeZone", "Keep going", "واصل التقدم")}
+              </span>
+            </DayRow>
+            {leagueState.gap > 0 && (
+              <p className="mx-4 mb-4 rounded-xl bg-raised p-3 text-xs text-slate">
+                {label(
+                  "today.xpToPass",
+                  "XP to pass the next person",
+                  "نقاط لتجاوز المتعلم التالي",
+                )}
+                : <b className="text-pine">{leagueState.gap} XP</b>
+              </p>
+            )}
+          </DaySurface>
+        </DaySection>
+      )}
+      <DaySection title={label("auto.jump_to", "Explore", "استكشف")}>
+        <DaySurface>
+          <Link
+            to={pickTo}
+            className="flex items-center gap-3 border-b border-line p-4 hover:bg-raised"
+          >
+            <span className="rounded-xl bg-pine/10 p-3 text-pine">
+              <PickIcon size={24} />
+            </span>
+            <span className="flex-1">
+              <span className="block text-xs font-bold text-pine">
+                {label("today.tryToday", "Try today", "جرب اليوم")}
+              </span>
+              <span className="font-extrabold text-ink">
+                {label(pickKey, pickEn, pickAr)}
+              </span>
+            </span>
+            <ChevronRight size={18} className="text-mute rtl:rotate-180" />
+          </Link>
+          <div className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-4">
+            {[
+              [Dumbbell, "page.practice", "Practice", "التدريب", "/practice"],
+              [
+                Drama,
+                "page.roleplay",
+                "Roleplay",
+                "تمثيل الأدوار",
+                "/practice/roleplay",
+              ],
+              [BookOpen, "page.stories", "Stories", "القصص", "/learn/stories"],
+              [Users, "page.friends", "Friends", "الأصدقاء", "/social/friends"],
+            ].map(([Icon, k, en, ar, to]) => (
+              <Link
+                key={to}
+                to={to}
+                className="rounded-[18px] bg-raised p-4 text-center hover:bg-pine/10"
+              >
+                <Icon size={24} className="mx-auto mb-2 text-pine" />
+                <span className="text-sm font-bold text-ink">
+                  {label(k, en, ar)}
+                </span>
+                {to === "/social/friends" &&
+                  count(data.pendingRequests) > 0 && (
+                    <span className="ms-1 text-xs text-pine">
+                      {count(data.pendingRequests)}
+                    </span>
+                  )}
+              </Link>
+            ))}
+          </div>
+        </DaySurface>
+      </DaySection>
+      {(adventure.total > 0 || books.length > 0) && (
+        <DaySection
+          title={label(
+            "today.keepExploring",
+            "Keep exploring",
+            "واصل الاستكشاف",
+          )}
+        >
+          <DaySurface>
+            {adventure.total > 0 && (
+              <DayRow
+                icon={Compass}
+                label={label("nav.adventure", "Adventure", "المغامرة")}
+                value={`${adventure.passed}/${adventure.total}`}
+                to="/adventure"
+              />
+            )}
+            {books.slice(0, 6).map((b) => (
+              <DayRow
+                key={b.id || b.book_id}
+                icon={BookOpen}
+                label={
+                  (locale === "ar" ? b.title_ar : b.title_en) ||
+                  b.title ||
+                  b.title_en ||
+                  b.title_ar
+                }
+                to={`/school/books/${encodeURIComponent(b.id || b.book_id)}`}
+              />
+            ))}
+          </DaySurface>
+        </DaySection>
+      )}
+      {list(data.feed).length > 0 && (
+        <DaySection
+          title={label(
+            "today.friendsActivity",
+            "Friends' activity",
+            "نشاط الأصدقاء",
+          )}
+          to="/social/feed"
+          action={viewAll}
+        >
+          <DaySurface>
+            {data.feed.slice(0, 5).map((f) => (
+              <DayRow
+                key={f.id}
+                icon={Sparkles}
+                label={f.title}
+                to={f.userId ? `/u/${f.userId}` : "/social/feed"}
+              >
+                <span className="text-xs text-slate">
+                  {f.username} · {f.subtitle}
+                </span>
+              </DayRow>
+            ))}
+          </DaySurface>
+        </DaySection>
+      )}
+      {list(data.chats).length > 0 && (
+        <DaySection
+          title={label(
+            "auto.recent_chats",
+            "Recent chats",
+            "المحادثات الأخيرة",
+          )}
+          to="/chat"
+          action={viewAll}
+        >
+          <DaySurface>
+            {data.chats.map((c) => (
+              <DayRow
+                key={c.id}
+                icon={MessageCircle}
+                label={c.title}
+                to={`/chat/${c.id}`}
+              >
+                <span className="block truncate text-xs text-slate">
+                  {c.lastMessagePreview}
+                </span>
+              </DayRow>
+            ))}
+          </DaySurface>
+        </DaySection>
+      )}
     </div>
   );
 }
-
-// ═══════════════════════════════════════════════════════
-//  Sub-components
-// ═══════════════════════════════════════════════════════
-function StatCard({ icon, label, value }) {
+function PillStat({ icon: Icon, value, label }) {
   return (
-    <div className="bg-white rounded-xl border border-zinc-200 p-4">
-      <div className="flex items-center gap-1.5">
-        {icon}
-        <span className="text-[11px] font-medium tracking-wide uppercase text-zinc-400">
-          {label}
-        </span>
-      </div>
-      <div className="text-xl font-semibold tracking-tight text-zinc-900 mt-2 tabular-nums">
-        {value}
-      </div>
+    <span
+      title={label}
+      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-bold text-ink"
+    >
+      <Icon size={16} className="text-pine" aria-hidden="true" />
+      <span className="sr-only">{label}: </span>
+      {value}
+    </span>
+  );
+}
+function SmallStat({ icon: Icon, label, value, children }) {
+  return (
+    <div className="rounded-xl bg-raised p-3 text-center">
+      <Icon size={22} className="mx-auto mb-2 text-pine" aria-hidden="true" />
+      <p className="text-lg font-extrabold tabular-nums text-ink">{value}</p>
+      <p className="text-xs text-slate">{label}</p>
+      {children}
     </div>
   );
 }
-
-function QuickLink({ to, icon, label, sub, badge }) {
+function NextLesson({ lesson, primary, label }) {
+  const Icon = lesson.kind === "school" ? GraduationCap : BookOpen;
   return (
     <Link
-      to={to}
-      className="group bg-white rounded-xl border border-zinc-200 p-4 hover:border-zinc-300 hover:bg-zinc-50 transition flex items-start gap-3"
+      to={lesson.to}
+      className={`flex items-center gap-4 rounded-[22px] p-5 text-start transition ${primary ? "bg-pine text-surface hover:opacity-95" : "border border-line bg-surface text-ink hover:bg-raised"}`}
     >
-      <div className="w-9 h-9 rounded-lg bg-zinc-50 group-hover:bg-white flex items-center justify-center text-lg shrink-0 transition">
-        {typeof icon === 'string' ? icon : icon}
-      </div>
+      <Icon size={primary ? 28 : 22} className="shrink-0" />
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold tracking-tight text-zinc-900">
-            {label}
-          </span>
-          {badge > 0 && (
-            <span className="text-[10px] font-bold text-white bg-emerald-600 rounded-full px-1.5 py-0.5">
-              {badge}
-            </span>
-          )}
-        </div>
-        <div className="text-xs text-zinc-500 truncate mt-0.5">{sub}</div>
+        <p className="text-xs font-semibold opacity-80">
+          {lesson.kind === "school"
+            ? label(
+                "today.continueSchool",
+                "Continue school",
+                "تابع دروس المدرسة",
+              )
+            : label("today.continue", "Continue", "تابع")}
+        </p>
+        <h2 className="mt-1 truncate font-extrabold">{lesson.lesson_title}</h2>
+        <p className="mt-1 truncate text-xs opacity-80">
+          {lesson.course_name || lesson.subject_name} · {lesson.unit_title}
+        </p>
       </div>
+      <ChevronRight size={20} className="shrink-0 rtl:rotate-180" />
     </Link>
   );
-}
-
-function timeAgo(iso) {
-  if (!iso) return '';
-  const diff = Date.now() - new Date(iso).getTime();
-  const m = Math.floor(diff / 60000);
-  if (m < 1) return 'now';
-  if (m < 60) return `${m}m`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h`;
-  const d = Math.floor(h / 24);
-  if (d < 7) return `${d}d`;
-  return new Date(iso).toLocaleDateString();
 }
