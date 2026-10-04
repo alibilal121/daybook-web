@@ -1,3 +1,4 @@
+import { uiText } from '../../lib/uiText.js';
 import { useState } from 'react';
 import { Bell } from 'lucide-react';
 import { useNotifications } from '../../hooks/useNotifications';
@@ -28,7 +29,7 @@ export default function NotificationBell() {
         onClick={handleOpen}
         className="relative w-10 h-10 rounded-full flex items-center justify-center
                    text-slate hover:bg-raised transition"
-        aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
+        aria-label={uiText(`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`)}
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (

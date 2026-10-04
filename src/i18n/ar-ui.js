@@ -76,6 +76,7 @@ export const arabicUi = {
   "game.matchMadness": "تحدّي المطابقة"
 };
 export const arabicText = {
+  "Earn gems with lessons": "اكسب الجواهر بإكمال الدروس",
   "Something went wrong": "حدث خطأ",
   "The page failed to load. Try reloading.": "تعذّر تحميل الصفحة. حاول إعادة تحميلها.",
   "Reload page": "إعادة تحميل الصفحة",

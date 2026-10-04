@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { clampWager, wagerLimits } from '../../lib/wagerLimits.js';
 import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
@@ -13,6 +15,9 @@ export default function StreakWagerCard() {
   const [bet, setBet] = useState(50);
   const [placing, setPlacing] = useState(false);
 
+  const limits = wagerLimits(state?.gems, state?.minBet, state?.maxBet);
+  const selectedBet = clampWager(bet, limits);
+
   const load = () => {
     api.get('/gamification/wager/today')
       .then((r) => setState(r.data))
@@ -23,10 +28,11 @@ export default function StreakWagerCard() {
   useEffect(() => { load(); }, []);
 
   const place = async () => {
+    if (!limits.canBet || placing) return;
     setPlacing(true);
     try {
-      const r = await api.post('/gamification/wager/place', { bet, goalLessons: 1 });
-      toast.success(`Wager placed! Bet ${r.data.bet} gems`);
+      const r = await api.post('/gamification/wager/place', { bet: selectedBet, goalLessons: 1 });
+      toast.success(uiText(`Wager placed! Bet ${r.data.bet} gems`));
       load();
     } catch (e) {
       toast.error(e.response?.data?.error || 'Failed to place wager');
@@ -99,6 +105,17 @@ export default function StreakWagerCard() {
     );
   }
 
+  if (!limits.canBet) {
+    return <div className="bg-surface rounded-2xl border border-line p-5 mb-6">
+      <div className="flex items-center justify-between gap-3">
+        <span className="flex items-center gap-2 text-sm font-bold text-ink"><TrendingUp size={18} />{t('wager.title')}</span>
+        <span className="flex items-center gap-1 text-sm text-slate"><Gem size={15} />{limits.gems}</span>
+      </div>
+      <p className="mt-3 text-sm text-slate">{t('wager.minGems', { n: limits.min })}</p>
+      <Link to="/learn" className="mt-3 inline-flex items-center rounded-xl bg-pine px-4 py-2 text-sm font-bold text-white">{uiText('Earn gems with lessons')}</Link>
+    </div>;
+  }
+
   // ── No wager yet — place one ──────────
   return (
     <div className="bg-gradient-to-br from-amber-50 to-amber-100 rounded-2xl border-2 border-amber-200 p-5 mb-6">
@@ -119,34 +136,34 @@ export default function StreakWagerCard() {
       <div className="flex items-center gap-3 mb-4">
         <input
           type="range"
-          min={minBet}
-          max={Math.min(maxBet, gems)}
+          min={limits.min}
+          max={limits.max}
           step={10}
-          value={bet}
+          value={selectedBet}
           onChange={(e) => setBet(Number(e.target.value))}
           className="flex-1 accent-amber-600"
-          disabled={gems < minBet}
+          disabled={!limits.canBet}
         />
         <div className="text-sm font-extrabold text-amber-900 whitespace-nowrap">
-          {bet} 💎
+          {selectedBet} 💎
         </div>
       </div>
 
-      {gems < minBet ? (
+      {!limits.canBet ? (
         <p className="text-xs text-rose-600 font-bold">
-          {t('wager.minGems', { n: minBet })}
+          {t('wager.minGems', { n: limits.min })}
         </p>
       ) : (
         <button
           onClick={place}
-          disabled={placing}
+          disabled={placing || !limits.canBet}
           className={cn(
             'w-full h-11 rounded-xl font-extrabold text-sm transition',
             'bg-amber-500 hover:bg-amber-600 text-white shadow-[0_3px_0_0_#B45309]',
             'active:translate-y-[3px] active:shadow-none disabled:opacity-60'
           )}
         >
-          {placing ? uiText("Placing…") : `Bet ${bet} gems — win ${bet * 2}`}
+          {placing ? uiText("Placing…") : uiText(`Bet ${selectedBet} gems — win ${selectedBet * 2}`)}
         </button>
       )}
     </div>

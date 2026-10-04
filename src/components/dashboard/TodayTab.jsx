@@ -24,8 +24,8 @@ const STEP_GOAL = 8000;
 
 function useCopy() {
   const { t } = useLocale();
-  return useCallback((key, fallback) => {
-    const value = t(key);
+  return useCallback((key, fallback, vars) => {
+    const value = t(key, vars);
     return typeof value === 'string' && value.trim() && value !== key ? value : fallback;
   }, [t]);
 }
@@ -270,7 +270,7 @@ function GoalCard({ goal, quests }) {
         <svg viewBox="0 0 100 100" aria-hidden="true"><circle className="today-ring-track" cx="50" cy="50" r="43" /><circle className="today-ring-value" cx="50" cy="50" r="43" pathLength="100" strokeDasharray="100" strokeDashoffset={100 - ratio * 100} /></svg>
         <span>{complete ? <Check size={29} /> : <><strong>{done}</strong><small>/ {target || '—'}</small></>}</span>
       </div>
-      <div><strong>{complete ? c('auto.completed_nice_work', 'Beautifully done.') : target ? c('today.calm.littleCloser', 'A little closer.') : c('today.calm.setGoal', 'Find your rhythm.')}</strong><p>{complete ? c('today.calm.goalDone', "You showed up for yourself today.") : target ? `${Math.max(0, target - done)} ${c('today.lessonsLeft', 'more lesson(s) to go')}` : c('today.calm.chooseGoal', 'Set a small, achievable daily goal.')}</p><span className="today-goal-caption">{c('today.calm.yourPace', 'Your pace is a good pace.')}<Leaf size={12} aria-hidden="true" /></span></div>
+      <div><strong>{complete ? c('auto.completed_nice_work', 'Beautifully done.') : target ? c('today.calm.littleCloser', 'A little closer.') : c('today.calm.setGoal', 'Find your rhythm.')}</strong><p>{complete ? c('today.calm.goalDone', "You showed up for yourself today.") : target ? c('today.lessonsLeft', `${Math.max(0, target - done)} more lesson(s) to go`, { n: Math.max(0, target - done) }) : c('today.calm.chooseGoal', 'Set a small, achievable daily goal.')}</p><span className="today-goal-caption">{c('today.calm.yourPace', 'Your pace is a good pace.')}<Leaf size={12} aria-hidden="true" /></span></div>
     </Link>
     {quests.length > 0 && <div className="today-quests">
       <div className="today-quests-heading"><h3>{c('auto.daily_quests', 'Daily quests')}</h3><span>{completedQuests}/{quests.length} {c('today.calm.done', 'done')}</span></div>
@@ -419,7 +419,7 @@ function Explore({ adventure, purchases }) {
 function Activity({ items, locale }) {
   const c = useCopy();
   return <Panel title={c('home.recentActivity', 'Growing together')} eyebrow={c('today.calm.community', 'AROUND YOU')} action={c('home.viewAll', 'View all')} to="/social/feed" className="today-activity-panel">
-    {items.length ? <div className="today-activity-list">{items.slice(0, 3).map((item, i) => <div className="today-activity-item" key={item.id ?? i}><span className={`today-avatar today-avatar-${i % 3}`} aria-hidden="true">{item.icon || String(item.username || '?').slice(0, 1).toUpperCase()}</span><div><p><strong>{item.username}</strong> {item.title}</p>{item.subtitle && <small>{item.subtitle}</small>}{item.createdAt && <time dateTime={item.createdAt}>{timeAgo(item.createdAt, locale, c)}</time>}</div></div>)}</div> : <div className="today-empty-small"><Users size={24} /><strong>{c('auto.no_activity_yet', 'Your circle starts here.')}</strong><p>{c('auto.complete_a_lesson_to_appear_in_the_feed', 'Complete a lesson to appear in the feed.')}</p><Link to="/social/friends" className="today-quiet-link">{c('dashboard.friends', 'Friends')}<ArrowRight size={14} /></Link></div>}
+    {items.length ? <div className="today-activity-list">{items.slice(0, 3).map((item, i) => <div className="today-activity-item" key={item.id ?? i}><span className={`today-avatar today-avatar-${i % 3}`} aria-hidden="true">{item.icon || String(item.username || '?').slice(0, 1).toUpperCase()}</span><div><p><strong>{item.username}</strong> {uiText(item.title)}</p>{item.subtitle && <small>{uiText(item.subtitle)}</small>}{item.createdAt && <time dateTime={item.createdAt}>{timeAgo(item.createdAt, locale, c)}</time>}</div></div>)}</div> : <div className="today-empty-small"><Users size={24} /><strong>{c('auto.no_activity_yet', 'Your circle starts here.')}</strong><p>{c('auto.complete_a_lesson_to_appear_in_the_feed', 'Complete a lesson to appear in the feed.')}</p><Link to="/social/friends" className="today-quiet-link">{c('dashboard.friends', 'Friends')}<ArrowRight size={14} /></Link></div>}
   </Panel>;
 }
 
