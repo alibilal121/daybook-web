@@ -78,7 +78,7 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .calm-app :where(.font-extrabold) { font-weight: 600; }
 .calm-app :where(.font-bold) { font-weight: 600; }
 .calm-app :where(.shadow-sm,.shadow-soft) { box-shadow: var(--calm-shadow); }
-.calm-appbar { height: 74px; background: rgb(var(--c-paper) / .94); backdrop-filter: blur(16px); }
+.calm-appbar { height: 64px; background: rgb(var(--c-paper) / .94); backdrop-filter: blur(16px); }
 .calm-appbar h1 { font-family: var(--calm-serif); font-size: 22px; font-weight: 400; letter-spacing: -.5px; }
 .calm-appbar > div { padding-inline: 32px; }
 .calm-appbar :where(button,a):has(svg) { border-radius: 12px; }
@@ -141,7 +141,7 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 html.dark .chat-bubble-sent { background-image: none; background-color: #36503c; color: #e5eddd; }
 [dir='rtl'] .calm-eyebrow { letter-spacing: 0; }
 @media (max-width: 1199px) { .calm-home { padding-inline: 24px; } .calm-appbar > div { padding-inline: 24px; } }
-@media (max-width: 900px) { .calm-appbar { height: 62px; } .calm-appbar > div { padding-inline: 16px; } .calm-appbar h1 { font-size: 20px; } }
+@media (max-width: 900px) { .calm-appbar { height: 64px; } .calm-appbar > div { padding-inline: 16px; } .calm-appbar h1 { font-size: 20px; } }
 @media (max-width: 600px) {
   .calm-home { padding: 18px 16px 40px; }
   .calm-home .today { padding: 25px 0 0; }
