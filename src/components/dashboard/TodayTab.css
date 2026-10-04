@@ -1,9 +1,9 @@
 /* Daybook — a quiet place to make progress.
    Scoped styles: no Tailwind configuration, remote fonts, or global resets required. */
 .today {
-  --td-bg: #f7f8f2;
-  --td-surface: #fffefa;
-  --td-soft: #f2f4ed;
+  --td-bg: #ffffff;
+  --td-surface: #ffffff;
+  --td-soft: #f6f7f8;
   --td-border: #e6e9df;
   --td-ink: #253c33;
   --td-muted: #687268;
