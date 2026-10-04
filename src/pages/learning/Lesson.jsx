@@ -883,17 +883,7 @@ function LessonPlayer() {
           />
         )}
 
-        {optionAudio.ready && (
-          <div className="mb-4 text-sm">
-            <button type="button" onClick={optionAudio.toggle} disabled={!optionAudio.allowed}
-              aria-pressed={optionAudio.enabled} className="rounded-xl border border-line px-3 py-2 font-bold disabled:opacity-50">
-              {label(optionAudio.enabled ? 'lesson.optionAudioOn' : 'lesson.optionAudioOff', lang === 'ar'
-                ? (optionAudio.enabled ? 'نطق الخيارات: مفعّل' : 'نطق الخيارات: متوقف')
-                : (optionAudio.enabled ? 'Option pronunciation: on' : 'Option pronunciation: off'))}
-            </button>
-            {optionAudio.failed && <p role="status" className="mt-2 text-slate">{label('lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل. يمكنك متابعة التمرين.' : 'Recording could not play. You can continue the exercise.')}</p>}
-          </div>
-        )}
+        {optionAudio.failed && <p role="status" className="mb-4 text-sm text-slate">{label('lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل. يمكنك متابعة التمرين.' : 'Recording could not play. You can continue the exercise.')}</p>}
 
         {/* Classic exercise formats */}
         {SELF_GRADED.includes(exType) ? null : exType === 'word-order' ? (
