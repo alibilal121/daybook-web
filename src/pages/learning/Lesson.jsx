@@ -1,3 +1,4 @@
+import { CourseVoicePicker } from '../../components/lesson/CourseVoicePicker';
 import { useOptionAudio } from '../../components/lesson/useOptionAudio';
 import { FeedbackSticker } from '../../components/lesson/FeedbackSticker';
 import { useEffect, useRef, useState } from 'react';
@@ -814,6 +815,10 @@ function LessonPlayer() {
           </section>
         ) : (<>
         <QuestionBubble question={ex.question} />
+
+        {!ex.audio_url && optionAudio.ready && (
+          <div className="mb-6 flex justify-center"><CourseVoicePicker audioUrl={exMeta.option_audio?.[0]?.audio_url} onChange={optionAudio.stop} /></div>
+        )}
 
         {ex.audio_url && (
           <SlowAudioButton audioUrl={ex.audio_url} onUnavailable={() => {
