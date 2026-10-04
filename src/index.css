@@ -211,3 +211,34 @@ html.dark .chat-bubble-received {
   to   { opacity: 1; transform: scale(1) translateY(0); }
 }
 .chat-pop { animation: chatPop 140ms ease-out both; }
+
+/* Shared Flutter-style icon fill, press and one-shot motion. */
+.nav-glyph { flex-shrink: 0; transition: color 200ms, transform 180ms; }
+.nav-glyph-body { fill: currentColor; fill-opacity: 0; transition: fill-opacity 260ms; }
+.nav-glyph-detail { transition: stroke 260ms, fill 260ms; }
+.nav-glyph-front { fill: rgb(var(--c-surface)); transition: fill 260ms; }
+.nav-glyph-area { fill: currentColor; fill-opacity: 0; stroke: none; }
+.nav-glyph.is-active .nav-glyph-body { fill-opacity: 1; }
+.nav-glyph.is-active .nav-glyph-detail { stroke: rgb(var(--c-surface)); }
+.nav-glyph.is-active .nav-glyph-front { fill: currentColor; }
+.nav-glyph.is-active .nav-glyph-area { fill-opacity: .18; }
+.nav-part { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .nav-glyph.is-active .nav-part, a:hover .nav-glyph .nav-part, button:hover .nav-glyph .nav-part { animation: nav-hop 900ms ease-out both; }
+  .nav-glyph .nav-part-1 { animation-delay: 110ms; }
+  .nav-glyph .nav-part-2 { animation-delay: 220ms; }
+  .nav-glyph .nav-part-3 { animation-delay: 330ms; }
+  .nav-glyph.is-active .nav-check { stroke-dasharray: 14; animation: nav-draw 700ms ease-out; }
+  a:hover .nav-glyph-fallback, button:hover .nav-glyph-fallback { transform: translateY(-1px); }
+  a:active .nav-glyph, button:active .nav-glyph { transform: scale(1.06,.88); }
+  .nav-glyph.is-active .nav-page { transform-origin: 50% 50%; animation: nav-page 850ms ease-in-out; }
+}
+@keyframes nav-hop { 0%,100% { transform: translateY(0); } 30% { transform: translateY(-2.5px); } 65% { transform: translateY(.5px); } }
+@keyframes nav-draw { from { stroke-dashoffset: 14; } to { stroke-dashoffset: 0; } }
+@keyframes nav-page { 0%,100% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
+@media (prefers-reduced-motion: reduce) { .nav-glyph, .nav-glyph * { animation: none !important; transition: none !important; } }
+.profile-cover {
+  background-color: rgb(var(--c-paper));
+  background-image: linear-gradient(to bottom, transparent 45%, rgb(var(--c-paper))), linear-gradient(135deg, rgb(var(--c-pine) / .14), rgb(var(--c-accent) / .10)), linear-gradient(rgb(var(--c-pine) / .08) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--c-pine) / .08) 1px, transparent 1px);
+  background-size: auto, auto, 22px 22px, 22px 22px;
+}
