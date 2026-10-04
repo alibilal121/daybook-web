@@ -5,6 +5,7 @@ import { useRecordedAudio } from './useRecordedAudio';
 import { cn } from '../../lib/utils';
 import { useLocale } from '../../contexts/LocaleContext';
 import { tOr } from '../../lib/tOr';
+import { CourseVoicePicker } from './CourseVoicePicker';
 
 /**
  * Two buttons for any exercise that has an audio_url:
@@ -58,6 +59,7 @@ export function SlowAudioButton({ audioUrl, className, onUnavailable }) {
         <Turtle size={16} strokeWidth={2.2} />
         {tOr(t, 'lesson.slow', 'Slow')}
       </button>
+      <CourseVoicePicker audioUrl={audioUrl} onChange={recordings.stop} />
       {recordings.failed && <span role="status" className="text-sm text-slate">{tOr(t, 'lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل.' : 'Recording could not play.')}</span>}
     </div>
   );
