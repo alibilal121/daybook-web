@@ -1,3 +1,4 @@
+import { uiText } from '../lib/uiText.js';
 import { Search, Menu } from 'lucide-react';
 import { useLocale } from '../contexts/LocaleContext';
 import { usePageTitle } from '../contexts/PageTitleContext';
@@ -5,7 +6,13 @@ import NotificationBell from './notifications/NotificationBell';
 
 export default function AppBar({ compact = false, onOpenMenu, onOpenSearch } = {}) {
   const { t } = useLocale();
-  const { rightAction: customRightAction } = usePageTitle();
+  const {
+    title: customTitle,
+    icon: customIcon,
+    subtitle: customSubtitle,
+    titleTrailing: customTitleTrailing,
+    rightAction: customRightAction,
+  } = usePageTitle();
 
   const label = (key, fallback) => {
     const v = key ? t(key) : null;
@@ -29,7 +36,10 @@ export default function AppBar({ compact = false, onOpenMenu, onOpenSearch } = {
             </button>
           )}
 
-
+          {customIcon && <span className="shrink-0 text-xl leading-none" aria-hidden="true">{customIcon}</span>}
+          {customTitleTrailing && <span className="shrink-0">{customTitleTrailing}</span>}
+          {customTitle && typeof customTitle !== 'string' && <span className="min-w-0">{customTitle}</span>}
+          {customSubtitle != null && <span dir="auto" className="hidden min-w-0 max-w-[180px] truncate rounded-full bg-raised px-2.5 py-0.5 text-[11px] font-bold text-mute tabular-nums sm:inline-block">{uiText(customSubtitle)}</span>}
         </div>
 
         {/* Right — what you can do here */}

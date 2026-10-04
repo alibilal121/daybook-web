@@ -5,7 +5,10 @@ export function uiText(text, lang = typeof document === 'undefined' ? 'en' : doc
   const value = text.trim();
   if (Object.hasOwn(arabicText, value)) return text.replace(value, () => arabicText[value]);
   // App-generated captions may contain numbers or a quoted lesson title.
+  const countLabels = { story: 'قصص', stories: 'قصص', event: 'أنشطة', events: 'أنشطة', friend: 'أصدقاء', friends: 'أصدقاء', episode: 'حلقات', episodes: 'حلقات', prompt: 'تمارين', prompts: 'تمارين', available: 'متاحة', 'to review': 'للمراجعة', total: 'إجمالًا' };
   const patterns = [
+    [/^(\d+) (story|stories|event|events|friend|friends|episode|episodes|prompt|prompts|available|to review|total)$/, (_, count, label) => `${count} ${countLabels[label]}`],
+    [/^(\d+)s$/, (_, count) => `${count} ثانية`],
     [/^Bet (\d+) gems — win (\d+)$/, (_, bet, win) => `راهن بـ ${bet} جوهرة واربح ${win}`],
     [/^Wager placed! Bet (\d+) gems$/, (_, bet) => `تم بدء التحدّي بـ ${bet} جوهرة`],
     [/^Earned (\d+) XP$/, (_, xp) => `حصل على ${xp} نقطة خبرة`],
