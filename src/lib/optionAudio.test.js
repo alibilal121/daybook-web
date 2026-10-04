@@ -40,3 +40,24 @@ test('new taps stop the previous clip; failures never affect answers', async () 
   assert.equal(await player.play('/tts'), false);
   assert.equal(clips.length, 3);
 });
+test('recording focus is shared across lesson, option and vocabulary players', async () => {
+  const clips = [];
+  const makeAudio = (url) => { const clip = { url, paused: false, pause() { this.paused = true; }, async play() {} }; clips.push(clip); return clip; };
+  const lesson = createOptionPlayer(makeAudio), option = createOptionPlayer(makeAudio);
+  let ended = 0;
+  await lesson.play('/audio/sentence.mp3', .5, () => ended++);
+  assert.equal(clips[0].playbackRate, .5);
+  await option.play('/audio/word.mp3', 1, () => ended++);
+  assert.equal(clips[0].paused, true);
+  clips[0].onended(); assert.equal(ended, 0);
+  lesson.stop(); assert.equal(clips[1].paused, false);
+  clips[1].onended(); assert.equal(ended, 1);
+  assert.equal(clips[1].paused, true);
+});
+test('audio construction errors are recoverable and TTS never creates a player', async () => {
+  let calls = 0;
+  const player = createOptionPlayer(() => { calls++; throw new Error('unavailable'); });
+  assert.equal(await player.play('/audio/valid.mp3'), false);
+  assert.equal(await player.play('https://api.streamelements.com/kappa/v2/speech?text=hello'), false);
+  assert.equal(calls, 1);
+});

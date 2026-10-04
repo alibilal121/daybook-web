@@ -1,3 +1,6 @@
+import { useRecordedAudio } from '../../components/lesson/useRecordedAudio';
+import { recordingUrl } from '../../lib/optionAudio';
+import { tOr } from '../../lib/tOr';
 import { useEffect, useState } from 'react';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
 import { useRewards } from '../../hooks/useRewards';
@@ -10,9 +13,10 @@ import api from '../../api/client';
 import { useLocale } from '../../contexts/LocaleContext';
 export default function StoryReader() {
   const rewards = useRewards();
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const { storyId } = useParams();
   const nav = useNavigate();
+  const recordings = useRecordedAudio(storyId);
   const [story, setStory] = useState(null);
   const [lines, setLines] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -30,14 +34,6 @@ export default function StoryReader() {
       setLines(lRes.data || sRes.data?.lines || []);
     }).finally(() => setLoading(false));
   }, [storyId]);
-
-  const speak = (text) => {
-    if ('speechSynthesis' in window) {
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'zh-CN';
-      window.speechSynthesis.speak(u);
-    }
-  };
 
   const markComplete = async () => {
     try {
@@ -85,6 +81,7 @@ export default function StoryReader() {
             </div>
           )}
 
+          {recordings.failed && <p role="status" className="text-sm text-slate">{tOr(t, 'lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل. يمكنك متابعة القراءة.' : 'Recording could not play. You can continue reading.')}</p>}
           {/* Lines */}
           {lines.length === 0 ? (
             <div className="bg-white rounded-xl border border-zinc-200 px-6 py-16 text-center">
@@ -99,7 +96,8 @@ export default function StoryReader() {
                   line={line}
                   index={i}
                   showTranslation={showTranslation}
-                  onSpeak={() => speak(line.line_text || line.text)}
+                  onSpeak={() => recordings.play(line.audio_url)}
+                  canSpeak={recordings.allowed && !!recordingUrl(line.audio_url)}
                 />
               ))}
             </div>
@@ -135,7 +133,7 @@ export default function StoryReader() {
   );
 }
 
-function StoryLine({ line, index, showTranslation, onSpeak }) {
+function StoryLine({ line, index, showTranslation, onSpeak, canSpeak }) {
   const { t } = useLocale();
   const text = line.line_text || line.text || '';
   const translation = line.line_translation || line.translation;
@@ -167,8 +165,11 @@ function StoryLine({ line, index, showTranslation, onSpeak }) {
 
         {/* Speak */}
         <button
+          type="button"
+          disabled={!canSpeak}
+          aria-label={t('auto.listen')}
           onClick={onSpeak}
-          className="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center hover:bg-amber-100 transition shrink-0"
+          className="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center hover:bg-amber-100 transition shrink-0 disabled:opacity-40 disabled:cursor-default"
           title={t('auto.listen')}
         >
           <Volume2 size={15} strokeWidth={2} />

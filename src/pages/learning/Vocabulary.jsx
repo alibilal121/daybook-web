@@ -1,3 +1,6 @@
+import { useRecordedAudio } from '../../components/lesson/useRecordedAudio';
+import { recordingUrl } from '../../lib/optionAudio';
+import { tOr } from '../../lib/tOr';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -9,8 +12,9 @@ import { useLocale } from '../../contexts/LocaleContext';
 import HearItButton from '../../components/clips/HearItButton';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
 export default function Vocabulary() {
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const nav = useNavigate();
+  const recordings = useRecordedAudio(lang);
   const [words, setWords] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -26,7 +30,7 @@ export default function Vocabulary() {
       .then(r => setWords(r.data || []))
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, []);
+  }, [lang]);
 
   const filtered = search.trim()
     ? words.filter(w =>
@@ -35,13 +39,6 @@ export default function Vocabulary() {
       )
     : words;
 
-  const speak = (word) => {
-    if ('speechSynthesis' in window) {
-      const u = new SpeechSynthesisUtterance(word);
-      u.lang = 'zh-CN'; // best-effort for Chinese
-      window.speechSynthesis.speak(u);
-    }
-  };
 
   return (
     <div className="h-full flex flex-col">
@@ -80,6 +77,8 @@ export default function Vocabulary() {
             </div>
           )}
 
+          {recordings.failed && <p role="status" className="text-sm text-slate">{tOr(t, 'lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل. يمكنك متابعة التعلم.' : 'Recording could not play. You can continue learning.')}</p>}
+
           {/* List */}
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -104,7 +103,7 @@ export default function Vocabulary() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {filtered.map((w, idx) => (
-                <WordCard key={w.id || idx} word={w} onSpeak={() => speak(w.word)} />
+                <WordCard key={w.id || idx} word={w} onSpeak={() => recordings.play(w.audio_url)} canSpeak={recordings.allowed && !!recordingUrl(w.audio_url)} />
               ))}
             </div>
           )}
@@ -115,17 +114,20 @@ export default function Vocabulary() {
   );
 }
 
-function WordCard({ word, onSpeak }) {
+function WordCard({ word, onSpeak, canSpeak }) {
   const { t, learningLang } = useLocale();
   return (
     <div className="group bg-white rounded-xl border border-zinc-200 p-5 hover:border-zinc-300 hover:shadow-sm transition-all flex flex-col">
       <div className="flex items-start justify-between gap-3 mb-2">
-        <div className="text-2xl font-semibold tracking-tight text-zinc-900">
+        <div dir="auto" className="text-2xl font-semibold tracking-tight text-zinc-900">
           {word.word}
         </div>
         <button
+          type="button"
+          disabled={!canSpeak}
+          aria-label={t('auto.listen')}
           onClick={onSpeak}
-          className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center hover:bg-emerald-100 transition shrink-0"
+          className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center hover:bg-emerald-100 transition shrink-0 disabled:opacity-40 disabled:cursor-default"
           title={t('auto.listen')}
         >
           <Volume2 size={16} strokeWidth={2} />
@@ -139,12 +141,12 @@ function WordCard({ word, onSpeak }) {
         </div>
       )}
 
-      <div className="text-sm text-zinc-700 font-medium flex-1">
+      <div dir="auto" className="text-sm text-zinc-700 font-medium flex-1">
         {word.translation}
       </div>
 
       {word.example_sentence && (
-        <div className="text-xs text-zinc-500 italic mt-3 pt-3 border-t border-zinc-100">
+        <div dir="auto" className="text-xs text-zinc-500 italic mt-3 pt-3 border-t border-zinc-100">
           {word.example_sentence}
         </div>
       )}

@@ -17,7 +17,7 @@ test('invalid translations cannot change target text, pair identity or other exe
  assert.equal(localizeMatchSupport({...ex,metadata:'invalid'},'ar').options,ex.options);
 });
 test('only listening without a usable audio URL is unavailable',()=>{
- for(const audio_url of [null,undefined,'','   '])assert.equal(isUnavailableListening({type:'listening',audio_url}),true);
+ for(const audio_url of [null,undefined,'','   ','https://api.streamelements.com/kappa/v2/speech?text=hello','javascript:alert(1)'])assert.equal(isUnavailableListening({type:'listening',audio_url}),true);
  assert.equal(isUnavailableListening({type:'listening',audio_url:'https://example.com/a.mp3'}),false);
  assert.equal(isUnavailableListening({type:'speaking',audio_url:null}),false);
 });
