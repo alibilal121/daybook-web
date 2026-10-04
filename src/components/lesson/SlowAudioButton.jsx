@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Volume2, Turtle } from 'lucide-react';
-import { playAudio } from '../../lib/audio';
+import { recordingUrl } from '../../lib/optionAudio';
+import { useRecordedAudio } from './useRecordedAudio';
 import { cn } from '../../lib/utils';
 import { useLocale } from '../../contexts/LocaleContext';
 import { tOr } from '../../lib/tOr';
@@ -10,27 +11,29 @@ import { tOr } from '../../lib/tOr';
  *  - 🔊 Normal  → 1× speed
  *  - 🐢 Slow   → 0.5× speed
  */
-export function SlowAudioButton({ audioUrl, className }) {
-  const { t } = useLocale();
+export function SlowAudioButton({ audioUrl, className, onUnavailable }) {
+  const { t, lang } = useLocale();
+  const recordings = useRecordedAudio(audioUrl);
   const [playing, setPlaying] = useState(null);
 
-  const play = (rate) => {
-    if (!audioUrl) return;
-    playAudio(audioUrl, rate);
+  const play = async (rate) => {
+    if (!audioUrl || !recordings.allowed) return;
     setPlaying(rate);
-    setTimeout(() => setPlaying(null), 1200);
+    const ok = await recordings.play(audioUrl, rate);
+    if (!ok) onUnavailable?.();
   };
 
-  if (!audioUrl) return null;
+  if (!recordingUrl(audioUrl)) return null;
 
   return (
-    <div className={cn('flex items-center gap-2 justify-center mb-4', className)}>
+    <div className={cn('flex flex-wrap items-center gap-2 justify-center mb-4', className)}>
       <button
         type="button"
+        disabled={!recordings.allowed}
         onClick={() => play(1)}
         className={cn(
           'flex items-center gap-2 h-11 px-4 rounded-xl border-2 font-bold text-sm transition',
-          playing === 1
+          recordings.playing && playing === 1
             ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
             : 'border-line bg-white text-ink hover:bg-zinc-50 active:translate-y-[1px]'
         )}
@@ -41,10 +44,11 @@ export function SlowAudioButton({ audioUrl, className }) {
       </button>
       <button
         type="button"
+        disabled={!recordings.allowed}
         onClick={() => play(0.5)}
         className={cn(
           'flex items-center gap-2 h-11 px-4 rounded-xl border-2 font-bold text-sm transition',
-          playing === 0.5
+          recordings.playing && playing === 0.5
             ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
             : 'border-line bg-white text-ink hover:bg-zinc-50 active:translate-y-[1px]'
         )}
@@ -54,6 +58,7 @@ export function SlowAudioButton({ audioUrl, className }) {
         <Turtle size={16} strokeWidth={2.2} />
         {tOr(t, 'lesson.slow', 'Slow')}
       </button>
+      {recordings.failed && <span role="status" className="text-sm text-slate">{tOr(t, 'lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل.' : 'Recording could not play.')}</span>}
     </div>
   );
 }

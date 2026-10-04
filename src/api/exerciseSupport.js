@@ -1,3 +1,4 @@
+import { recordingUrl } from '../lib/optionAudio.js';
 function metadata(value) {
   if (value && typeof value === 'object' && !Array.isArray(value)) return value;
   try { return JSON.parse(value || '{}'); } catch { return {}; }
@@ -14,5 +15,5 @@ export function localizeMatchSupport(exercise, lang) {
 }
 export function isUnavailableListening(exercise) {
   return exercise?.type === 'listening' &&
-    !(typeof exercise.audio_url === 'string' && exercise.audio_url.trim());
+    !recordingUrl(exercise.audio_url);
 }

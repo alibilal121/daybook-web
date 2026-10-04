@@ -8,7 +8,7 @@ export function recordingUrl(value) {
     const url = new URL(value, 'https://daybook.invalid');
     if (url.protocol !== 'https:' || url.username || url.password) return null;
     if (!value.startsWith('/') && !value.startsWith('https://')) return null;
-    if (value.startsWith('//') || /tts|streamelements/i.test(url.hostname + url.pathname)) return null;
+    if (value.startsWith('//') || /(^|\.)streamelements\.com$/i.test(url.hostname) || /(?:^|\/)tts(?:\/|\.|$)/i.test(url.pathname)) return null;
     if (!/\.(mp3|wav|ogg|m4a|webm)$/i.test(url.pathname)) return null;
     return value;
   } catch { return null; }
@@ -34,19 +34,34 @@ export function optionRecordings(exercise, metadata) {
   return urls.every((url, index) => matching && index % 2 || !!url) ? urls : null;
 }
 
+let activeRecording = null;
 export function createOptionPlayer(makeAudio = (url) => new Audio(url)) {
   let current = null;
   const stop = () => {
-    if (current) { current.pause(); current = null; }
+    if (current) {
+      try { current.pause(); } catch {}
+      if (activeRecording === current) activeRecording = null;
+      current = null;
+    }
   };
   return {
     stop,
-    async play(url) {
+    async play(url, rate = 1, onEnded) {
       stop();
       if (!recordingUrl(url)) return false;
-      const audio = makeAudio(url);
-      current = audio;
-      try { await audio.play(); return true; }
+      let audio;
+      try {
+        if (activeRecording) { activeRecording.pause(); activeRecording = null; }
+        audio = makeAudio(url);
+        current = audio;
+        activeRecording = audio;
+        audio.playbackRate = Number.isFinite(rate) && rate >= .25 && rate <= 4 ? rate : 1;
+        audio.onended = () => {
+          if (current !== audio || activeRecording !== audio) return;
+          stop(); onEnded?.();
+        };
+        await audio.play(); return true;
+      }
       catch { if (current === audio) stop(); return false; }
     },
   };

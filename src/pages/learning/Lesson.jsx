@@ -118,6 +118,7 @@ function LessonPlayer() {
   const [outOfHearts, setOutOfHearts] = useState(false);
   const [resumed, setResumed] = useState(false);
   const [refilling, setRefilling] = useState(false);
+  const [unavailableAudioIds, setUnavailableAudioIds] = useState(() => new Set());
 
   // Global game settings (hearts economy). Defaults mirror the API fallbacks.
   const [game, setGame] = useState({
@@ -289,7 +290,7 @@ function LessonPlayer() {
   const exType = typeOf(ex);
   const exMeta = parseMeta(ex?.metadata);
   const optionAudio = useOptionAudio(ex, exMeta, status !== 'none' || submitting || outOfHearts || completed);
-  const audioUnavailable = isUnavailableListening(ex);
+  const audioUnavailable = isUnavailableListening(ex) || (exType === 'listening' && unavailableAudioIds.has(ex?.id));
   const totalEx = exercises.length;
   const embedUrl = lesson?.video_url ? toEmbedUrl(lesson.video_url) : '';
 
@@ -815,7 +816,9 @@ function LessonPlayer() {
         <QuestionBubble question={ex.question} />
 
         {ex.audio_url && (
-          <SlowAudioButton audioUrl={ex.audio_url} />
+          <SlowAudioButton audioUrl={ex.audio_url} onUnavailable={() => {
+            if (exType === 'listening') setUnavailableAudioIds((previous) => new Set(previous).add(ex.id));
+          }} />
         )}
 
         {ex.image_url && (

@@ -8,10 +8,21 @@ export function useOptionAudio(exercise, metadata, disabled) {
   const generation = useRef(0);
   if (!player.current) player.current = createOptionPlayer();
   const [allowed, setAllowed] = useState(false);
+  const [gameMuted, setGameMuted] = useState(() => {
+    try { return localStorage.getItem('gb-muted') === '1'; } catch { return false; }
+  });
   const [enabled, setEnabled] = useState(false);
   const [failed, setFailed] = useState(false);
   const urls = optionRecordings(exercise, metadata);
   const identity = exercise?.id;
+  useEffect(() => {
+    const onMute = (event) => {
+      setGameMuted(!!event.detail);
+      if (event.detail) { generation.current++; player.current.stop(); }
+    };
+    window.addEventListener('gb-mute', onMute);
+    return () => window.removeEventListener('gb-mute', onMute);
+  }, []);
   useEffect(() => {
     let active = true;
     api.get('/settings').then(({ data }) => {
@@ -27,12 +38,12 @@ export function useOptionAudio(exercise, metadata, disabled) {
   }, [identity, disabled, enabled]);
   return {
     ready: !!urls,
-    allowed,
+    allowed: allowed && !gameMuted && !sounds.isMuted(),
     enabled,
     failed,
     toggle() { generation.current++; player.current.stop(); setEnabled((value) => !value); },
     pronounce(index) {
-      if (!urls || !enabled || !allowed || disabled || sounds.isMuted()) return;
+      if (!urls || !enabled || !allowed || gameMuted || disabled || sounds.isMuted()) return;
       const attempt = ++generation.current;
       setFailed(false);
       player.current.play(urls[index]).then((ok) => {

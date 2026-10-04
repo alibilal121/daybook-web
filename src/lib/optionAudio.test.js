@@ -27,6 +27,7 @@ test('matching speaks target column, never translated meanings; true-false exclu
 test('rejects TTS, insecure protocols and non-recording URLs', () => {
   for (const url of ['https://api.streamelements.com/kappa/v2/speech?text=hola', 'javascript:alert(1)', 'http://example.org/a.mp3', '//example.org/a.mp3', 'https://example.org/tts.mp3', '/audio/a', 'https://user:pass@example.org/a.mp3']) assert.equal(recordingUrl(url), null);
   assert.equal(recordingUrl('https://cdn.example.org/audio/a.mp3'), 'https://cdn.example.org/audio/a.mp3');
+  assert.equal(recordingUrl('/audio/mitts.mp3'), '/audio/mitts.mp3');
 });
 test('new taps stop the previous clip; failures never affect answers', async () => {
   const clips = [];
@@ -39,4 +40,25 @@ test('new taps stop the previous clip; failures never affect answers', async () 
   assert.equal(clips[2].paused, true);
   assert.equal(await player.play('/tts'), false);
   assert.equal(clips.length, 3);
+});
+test('recording focus is shared across lesson, option and vocabulary players', async () => {
+  const clips = [];
+  const makeAudio = (url) => { const clip = { url, paused: false, pause() { this.paused = true; }, async play() {} }; clips.push(clip); return clip; };
+  const lesson = createOptionPlayer(makeAudio), option = createOptionPlayer(makeAudio);
+  let ended = 0;
+  await lesson.play('/audio/sentence.mp3', .5, () => ended++);
+  assert.equal(clips[0].playbackRate, .5);
+  await option.play('/audio/word.mp3', 1, () => ended++);
+  assert.equal(clips[0].paused, true);
+  clips[0].onended(); assert.equal(ended, 0);
+  lesson.stop(); assert.equal(clips[1].paused, false);
+  clips[1].onended(); assert.equal(ended, 1);
+  assert.equal(clips[1].paused, true);
+});
+test('audio construction errors are recoverable and TTS never creates a player', async () => {
+  let calls = 0;
+  const player = createOptionPlayer(() => { calls++; throw new Error('unavailable'); });
+  assert.equal(await player.play('/audio/valid.mp3'), false);
+  assert.equal(await player.play('https://api.streamelements.com/kappa/v2/speech?text=hello'), false);
+  assert.equal(calls, 1);
 });

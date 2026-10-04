@@ -1,3 +1,6 @@
+import { recordingUrl } from '../../lib/optionAudio';
+import { useRecordedAudio } from '../lesson/useRecordedAudio';
+import { tOr } from '../../lib/tOr';
 // quickChecks.jsx — picture choice, slider estimate, listen-and-choose.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
@@ -119,50 +122,36 @@ export const EstimateBlock = makeGame(function Estimate({ props, onAnswer, locke
 
 /* ───────────── Listen and Choose ───────────── */
 export const ListenChooseBlock = makeGame(function ListenChoose({ props, onAnswer, locked, replay, seed }) {
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const type = 'custom.listenChoose'; const theme = themeOf(type);
   const opts = arr(props.options).filter(nonEmpty);
   const [picked, setPicked] = useState(null);
-  const [playing, setPlaying] = useState(false);
+  const recordings = useRecordedAudio(seed);
+  const playing = recordings.playing;
+  const [heard, setHeard] = useState(false);
+  useEffect(() => setHeard(false), [seed, props.audioUrl]);
   const [reveal, setReveal] = useState(false);
-  const audioRef = useRef(null);
   const { result, finish } = useResult(onAnswer);
   const ordered = useMemo(() => opts.map((t, i) => ({ text: t, origIdx: i })).length
     ? shuffle(opts.map((t, i) => ({ text: t, origIdx: i })), seed)
     : [], [opts, seed]);
   const correctIdx = 0;
 
-  const play = () => {
-    if (result || locked) return;
-    setPlaying(true);
-    if (nonEmpty(props.audioUrl)) {
-      const a = audioRef.current || new Audio(props.audioUrl);
-      audioRef.current = a;
-      a.currentTime = 0;
-      a.play().catch(() => {});
-      a.onended = () => setPlaying(false);
-    } else if (nonEmpty(props.speakText) && typeof window !== 'undefined' && window.speechSynthesis) {
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(props.speakText);
-        u.lang = props.lang || 'en-US';
-        u.onend = () => setPlaying(false);
-        window.speechSynthesis.speak(u);
-      } catch { setPlaying(false); }
-    } else {
-      setPlaying(false);
-    }
+  const play = async () => {
+    if (result || locked || !recordings.allowed) return;
+    if (await recordings.play(props.audioUrl)) setHeard(true);
   };
 
   const choose = (i) => {
-    if (result || locked || picked != null) return;
+    if (result || locked || picked != null || !heard || recordings.failed) return;
     setPicked(i);
     const ok = ordered[i].origIdx === correctIdx;
     sfx(ok ? 'good' : 'bad');
     finish(ok ? 1 : 0, 1);
   };
 
-  if (!opts.length) return <Empty type={type} text="Add 2+ choices and audio or speak text." />;
+  if (!recordingUrl(props.audioUrl)) return <Empty type={type} text={tOr(t, 'lesson.audioPending', lang === 'ar' ? 'التسجيل غير متاح بعد.' : 'Recording is not available yet.')} />;
+  if (!opts.length) return <Empty type={type} text={tOr(t, 'lesson.audioPending', lang === 'ar' ? 'هذا النشاط غير متاح بعد.' : 'This activity is not available yet.')} />;
 
   const cls = (i) => {
     if (result) {
@@ -177,7 +166,7 @@ export const ListenChooseBlock = makeGame(function ListenChoose({ props, onAnswe
     <GameShell type={type} title={props.prompt || 'Listen and choose'} result={result} onRetry={replay}
       onReveal={result && result.ratio < 1 && !reveal ? () => setReveal(true) : null}>
       <div className="mb-5 flex justify-center">
-        <button type="button" onClick={play} disabled={locked || !!result || playing}
+        <button type="button" onClick={play} disabled={locked || !!result || playing || !recordings.allowed}
           className={`gb-tile flex h-24 w-24 items-center justify-center rounded-full text-white outline-none transition ${theme.band} ${playing ? 'gb-pulse' : ''} disabled:opacity-40`}
           aria-label={t('lesson.playAudio')}>
           <svg viewBox="0 0 24 24" width="44" height="44" fill="currentColor" aria-hidden="true">
@@ -187,11 +176,14 @@ export const ListenChooseBlock = makeGame(function ListenChoose({ props, onAnswe
           </svg>
         </button>
       </div>
-      <p className="mb-4 text-center text-sm text-zinc-500">{playing ? 'Playing…' : 'Tap to hear'}</p>
+      <p role="status" className="mb-4 text-center text-sm text-zinc-500">{recordings.failed
+        ? tOr(t, 'lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل.' : 'Recording could not play.')
+        : playing ? tOr(t, 'auto.playing', lang === 'ar' ? 'جارٍ التشغيل…' : 'Playing…')
+        : tOr(t, 'lesson.tapToHear', lang === 'ar' ? 'اضغط للاستماع' : 'Tap to hear')}</p>
       <ul className="space-y-2">
         {ordered.map((o, i) => (
           <li key={i}>
-            <button type="button" disabled={locked || !!result} onClick={() => choose(i)}
+            <button type="button" disabled={locked || !!result || !heard || recordings.failed} onClick={() => choose(i)}
               className={`w-full rounded-xl border-2 px-4 py-3 text-left text-base font-medium outline-none transition ${cls(i)} focus-visible:ring-4 ${theme.ring}`}
               dir="auto">
               {o.text}

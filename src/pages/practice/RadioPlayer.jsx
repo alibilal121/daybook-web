@@ -1,3 +1,6 @@
+import { useRecordedAudio } from '../../components/lesson/useRecordedAudio';
+import { recordingUrl } from '../../lib/optionAudio';
+import { tOr } from '../../lib/tOr';
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Play, Pause, SkipBack, SkipForward, Volume2, RotateCcw, Headphones } from 'lucide-react';
@@ -6,8 +9,8 @@ import { useLocale } from '../../contexts/LocaleContext';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
 
 export default function RadioPlayer() {
-  const { t, locale } = useLocale();
-  const isAr = (locale || '').startsWith('ar');
+  const { t, lang } = useLocale();
+  const isAr = lang === 'ar';
   const { id } = useParams();
   const nav = useNavigate();
 
@@ -15,7 +18,8 @@ export default function RadioPlayer() {
   const [lines, setLines] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentIdx, setCurrentIdx] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const recordings = useRecordedAudio(id);
+  const playing = recordings.playing;
 
   useSetPageTitle({
     title: episode?.title || t('auto.duoradio') || 'Radio',
@@ -32,35 +36,20 @@ export default function RadioPlayer() {
     }).finally(() => setLoading(false));
   }, [id]);
 
-  const speak = (text) => {
-    if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'zh-CN';
-    u.rate = 0.9;
-    u.onend = () => {
-      setPlaying(false);
-      if (currentIdx < lines.length - 1) setCurrentIdx(i => i + 1);
-    };
-    window.speechSynthesis.speak(u);
+  const playLine = (idx) => {
+    const url = recordingUrl(lines[idx]?.audio_url);
+    if (!url) return;
+    recordings.play(url, 1, () => {
+      if (idx < lines.length - 1) setCurrentIdx(idx + 1);
+    });
   };
-
   const togglePlay = () => {
-    if (playing) {
-      window.speechSynthesis.cancel();
-      setPlaying(false);
-    } else {
-      setPlaying(true);
-      speak(lines[currentIdx]?.text || lines[currentIdx]?.translation || '');
-    }
+    if (playing) recordings.stop();
+    else playLine(currentIdx);
   };
-
   const goTo = (idx) => {
     if (idx < 0 || idx >= lines.length) return;
-    window.speechSynthesis.cancel();
-    setCurrentIdx(idx);
-    setPlaying(true);
-    speak(lines[idx]?.text || lines[idx]?.translation || '');
+    recordings.stop(); setCurrentIdx(idx); playLine(idx);
   };
 
   if (loading) {
@@ -125,6 +114,8 @@ export default function RadioPlayer() {
             </div>
           </div>
 
+          {lines.length > 0 && !recordingUrl(lines[currentIdx]?.audio_url) && <p role="status" className="mb-4 text-sm text-slate">{tOr(t, 'lesson.audioPending', isAr ? 'التسجيل غير متاح بعد. يمكنك قراءة النص.' : 'Recording is not available yet. You can read the text.')}</p>}
+          {recordings.failed && <p role="status" className="mb-4 text-sm text-slate">{tOr(t, 'lesson.optionAudioFailed', isAr ? 'تعذّر تشغيل التسجيل. يمكنك متابعة القراءة.' : 'Recording could not play. You can continue reading.')}</p>}
           {/* ─── Progress ─── */}
           <div className="mb-6 px-1">
             <div className="flex items-center justify-between mb-2">
@@ -225,8 +216,11 @@ export default function RadioPlayer() {
                   <SkipBack size={18} />
                 </button>
                 <button
+                  type="button"
+                  disabled={!recordings.allowed || !recordingUrl(lines[currentIdx]?.audio_url)}
+                  aria-label={t('auto.listen')}
                   onClick={togglePlay}
-                  className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-md transition active:scale-95"
+                  className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-md transition active:scale-95 disabled:opacity-40 disabled:cursor-default"
                 >
                   {playing ? (
                     <Pause size={20} className="fill-white" strokeWidth={2.5} />
