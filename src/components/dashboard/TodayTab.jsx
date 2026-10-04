@@ -51,6 +51,7 @@ function useTodayData(locale) {
       setRefreshing(true);
       const resources = [
         ['summary', '/home-summary'],
+        ['wallet', '/gamification/summary'],
         ['school', '/school/continue-lesson', { params: { lang: locale || 'en' } }],
         ['quests', '/gamification/quests'],
         ['words', '/learning/review/due', { params: { limit: 20 } }],
@@ -123,7 +124,7 @@ export default function TodayTab() {
 
   return (
     <div className="today" dir={dir}>
-      <Header progress={summary.progress || {}} username={user?.username || ''} />
+      <Header progress={{ ...(summary.progress || {}), ...(data.wallet?.gems != null ? { gems: data.wallet.gems } : {}) }} username={user?.username || ''} />
       <div className="today-notices"><StreakRepairBanner /><StreakWagerCard /></div>
       <div className="today-layout">
         <div className="today-main">

@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { clampWager, wagerLimits } from '../../lib/wagerLimits.js';
 import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
@@ -105,17 +104,6 @@ export default function StreakWagerCard() {
     );
   }
 
-  if (!limits.canBet) {
-    return <div className="bg-surface rounded-2xl border border-line p-5 mb-6">
-      <div className="flex items-center justify-between gap-3">
-        <span className="flex items-center gap-2 text-sm font-bold text-ink"><TrendingUp size={18} />{t('wager.title')}</span>
-        <span className="flex items-center gap-1 text-sm text-slate"><Gem size={15} />{limits.gems}</span>
-      </div>
-      <p className="mt-3 text-sm text-slate">{t('wager.minGems', { n: limits.min })}</p>
-      <Link to="/learn" className="mt-3 inline-flex items-center rounded-xl bg-pine px-4 py-2 text-sm font-bold text-white">{uiText('Earn gems with lessons')}</Link>
-    </div>;
-  }
-
   // ── No wager yet — place one ──────────
   return (
     <div className="bg-gradient-to-br from-amber-50 to-amber-100 rounded-2xl border-2 border-amber-200 p-5 mb-6">
@@ -137,15 +125,15 @@ export default function StreakWagerCard() {
         <input
           type="range"
           min={limits.min}
-          max={limits.max}
+          max={Math.max(limits.min, limits.max)}
           step={10}
-          value={selectedBet}
+          value={limits.canBet ? selectedBet : limits.min}
           onChange={(e) => setBet(Number(e.target.value))}
           className="flex-1 accent-amber-600"
           disabled={!limits.canBet}
         />
         <div className="text-sm font-extrabold text-amber-900 whitespace-nowrap">
-          {selectedBet} 💎
+          {limits.canBet ? selectedBet : limits.min} 💎
         </div>
       </div>
 
