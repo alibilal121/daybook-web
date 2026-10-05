@@ -1,4 +1,7 @@
 export const arabicUi = {
+  "settings.desktopIntro": "اضبط حسابك وتعلّمك بالطريقة التي تناسبك.",
+  "settings.showOnlineStatus": "إظهار حالة الاتصال",
+  "settings.showOnlineStatusSub": "دع الآخرين يرون حالة اتصالك ووقت آخر ظهور لك",
   "calm.dailySpace": "مساحتك اليومية",
   "calm.bodyDescription": "القليل من العناية يصنع فرقًا كبيرًا.",
   "calm.ledgerDescription": "كل خطوة صغيرة جزء من رحلتك.",

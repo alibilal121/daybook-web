@@ -1,3 +1,4 @@
+import './Settings.css';
 import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -18,6 +19,7 @@ import { usePush } from '../../lib/push/PushProvider';
 export default function Settings() {
   const navigate = useNavigate();
   const { t } = useLocale();
+  const copy = (key, fallback) => { const value = t(key); return value && value !== key ? value : fallback; };
   const nav = useNavigate();
   const { user, logout } = useAuth();
   const { lang, setLang, learningLang, setLearningLang } = useLocale();
@@ -218,8 +220,8 @@ export default function Settings() {
 
   if (loading) {
     return (
-      <div className="h-full flex flex-col">
-        <header className="h-16 border-b border-line bg-surface shrink-0" />
+      <div className="settings-page h-full flex flex-col">
+
         <div className="flex-1 flex items-center justify-center">
           <div className="w-6 h-6 border-2 border-line border-t-emerald-600 rounded-full animate-spin" />
         </div>
@@ -228,44 +230,17 @@ export default function Settings() {
   }
 
   return (
-    <div className="h-full flex flex-col">
+    <div className="settings-page h-full flex flex-col">
 
-      <main className="flex-1 overflow-y-auto">
-        <div className="px-6 lg:px-8 py-6 pb-24 max-w-2xl mx-auto space-y-5">
+      <main className="settings-scroll flex-1 overflow-y-auto">
+        <div className="settings-layout">
+          <div className="settings-heading">
+            <span className="settings-heading-icon"><User size={24} strokeWidth={1.6} /></span>
+            <div><h1>{t('page.settings')}</h1><p>{copy('settings.desktopIntro', 'Make your account and learning feel right for you.')}</p></div>
+          </div>
+          <div className="settings-columns">
 
-          {/* ═══ Notifications ═══ */}
-          <Section title={t('auto.notifications')}>
-            <Row
-              icon={pushGranted ? <BellRing size={18} className="text-emerald-600" />
-                  : pushDenied ? <BellOff size={18} className="text-rose-500" />
-                  : <Bell size={18} className="text-mute" />}
-              label={t('settings.pushNotifications')}
-              sub={
-                pushGranted
-                  ? t('settings.pushEnabledSub')
-                  : pushDenied
-                  ? t('settings.pushBlockedSub')
-                  : t('settings.pushPromptSub')
-              }
-              right={
-                pushGranted ? (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
-                    <Check size={11} strokeWidth={3} />{t('auto.on')}</span>
-                ) : pushDenied ? (
-                  <span className="text-xs font-medium text-rose-500 bg-rose-50 px-2.5 py-1 rounded-full">{t('auto.blocked')}</span>
-                ) : (
-                  <button
-                    onClick={enablePush}
-                    disabled={enablingPush}
-                    className="px-3 h-9 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700 active:scale-[0.98] transition disabled:opacity-50"
-                  >
-                    {enablingPush ? t('settings.enabling') : t('settings.enable')}
-                  </button>
-                )
-              }
-            />
-          </Section>
-
+<div className="settings-column">
           {/* ═══ Account ═══ */}
           <Section title={t('auto.account')}>
             <Row
@@ -284,6 +259,8 @@ export default function Settings() {
               sub={t('settings.changePasswordSub')}
               onClick={() => nav('/forgot-password')}
             />
+            <ActionRow icon={<Phone size={18} className="text-mute" />} label={t('profile.phoneNumber')} sub={t('profile.subPhone')} onClick={() => nav('/profile/phone')} />
+            <ActionRow icon={<Shield size={18} className="text-mute" />} label={t('profile.twoFactorAuth')} sub={t('profile.sub2FA')} onClick={() => nav('/profile/security')} />
           </Section>
 
           {/* ═══ Preferences ═══ */}
@@ -300,18 +277,19 @@ export default function Settings() {
 
             <div className="p-4">
               <div className="flex items-start gap-3 mb-3">
-                <div className="w-9 h-9 rounded-lg bg-paper flex items-center justify-center shrink-0">
+                <div className="settings-icon w-9 h-9 rounded-lg bg-paper flex items-center justify-center shrink-0">
                   <Target size={18} className="text-mute" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-semibold text-ink">{t('auto.daily_goal')}</div>
-                  <div className="text-xs text-slate mt-0.5">{t('auto.lessons_to_complete_each_day')}</div>
+                  <div className="settings-description text-xs text-slate mt-0.5">{t('auto.lessons_to_complete_each_day')}</div>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 {[1, 2, 3, 5, 10].map(n => (
                   <button
                     key={n}
+                    aria-pressed={dailyGoalInput === n}
                     onClick={() => setDailyGoalInput(n)}
                     className={`flex-1 h-10 rounded-lg border-2 text-sm font-semibold transition ${
                       dailyGoalInput === n
@@ -332,6 +310,81 @@ export default function Settings() {
                   {saving ? t('settings.saving') : t('settings.saveGoal')}
                 </button>
               )}
+            </div>
+          </Section>
+
+          {/* ═══ Language ═══ */}
+          <Section title={t('auto.language')}>
+            <Row
+              icon={<Globe size={18} className="text-mute" />}
+              label={t('settings.interfaceLanguage')}
+              sub={lang === 'ar' ? 'العربية' : 'English'}
+              right={
+                <select
+                  value={lang}
+                  onChange={e => setLang(e.target.value)}
+                  aria-label={t('settings.interfaceLanguage')}
+        className="settings-select text-sm font-medium text-ink bg-paper border border-line rounded-lg px-3 h-9 focus:border-emerald-600 focus:outline-none"
+                >
+                  <option value="en">{t('auto.english')}</option>
+                  <option value="ar">العربية</option>
+                </select>
+              }
+            />
+            <ActionRow
+              icon={<Sparkles size={18} className="text-mute" />}
+              label={t('settings.learningLanguage')}
+              sub={learningLang || t('settings.notSet')}
+              onClick={() => nav('/change-language')}
+            />
+          </Section>
+
+
+          </div>
+          <div className="settings-column">
+          {/* ═══ Appearance ═══ */}
+          <Section title={t('auto.appearance')}>
+            <div className="p-4">
+              <div className="text-sm font-semibold text-ink mb-3">{t('auto.theme')}</div>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { id: 'light',  Icon: Sun,     label: t('settings.themeLight') },
+                  { id: 'dark',   Icon: Moon,    label: t('settings.themeDark') },
+                  { id: 'system', Icon: Monitor, label: t('settings.themeSystem') },
+                ].map(({ id, Icon, label }) => (
+                  <button
+                    key={id}
+                    aria-pressed={themeMode === id}
+                    onClick={() => setThemeMode(id)}
+                    className={`flex flex-col items-center gap-1.5 py-3 rounded-lg border-2 transition ${
+                      themeMode === id
+                        ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
+                        : 'border-line text-slate hover:border-line'
+                    }`}
+                  >
+                    <Icon size={18} strokeWidth={1.75} />
+                    <span className="text-xs font-medium">{label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="settings-row flex items-center gap-3 p-4 border-t border-line">
+              <div className="settings-icon w-9 h-9 rounded-lg bg-paper flex items-center justify-center shrink-0">
+                <Clock size={18} className="text-mute" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-semibold text-ink">{uiText("Time format")}</div>
+                <div className="settings-description text-xs text-slate mt-0.5">{uiText("How message times are displayed")}</div>
+              </div>
+              <select
+                value={timeFormat}
+                onChange={e => setTimeFormat(e.target.value)}
+                aria-label={uiText('Time format')}
+        className="settings-select text-sm font-medium text-ink bg-paper border border-line rounded-lg px-3 h-9 focus:border-emerald-600 focus:outline-none"
+              >
+                <option value="24h">{uiText("24-hour")}</option>
+                <option value="12h">{uiText("12-hour")}</option>
+              </select>
             </div>
           </Section>
 
@@ -380,8 +433,8 @@ export default function Settings() {
             />
             <ToggleRow
               icon={<Circle size={18} className="text-mute" />}
-              label="Show online status"
-              sub="Let others see when you're online and your last seen time"
+              label={copy('settings.showOnlineStatus', 'Show online status')}
+              sub={copy('settings.showOnlineStatusSub', "Let others see when you're online and your last seen time")}
               value={privacy.showOnlineStatus}
               onToggle={() => {
                 const next = !privacy.showOnlineStatus;
@@ -389,75 +442,6 @@ export default function Settings() {
                 savePrivacy('privacy_show_online_status', next);
               }}
             />
-          </Section>
-
-          {/* ═══ Language ═══ */}
-          <Section title={t('auto.language')}>
-            <Row
-              icon={<Globe size={18} className="text-mute" />}
-              label={t('settings.interfaceLanguage')}
-              sub={lang === 'ar' ? 'العربية' : 'English'}
-              right={
-                <select
-                  value={lang}
-                  onChange={e => setLang(e.target.value)}
-                  className="text-sm font-medium text-ink bg-paper border border-line rounded-lg px-3 h-9 focus:border-emerald-600 focus:outline-none"
-                >
-                  <option value="en">{t('auto.english')}</option>
-                  <option value="ar">العربية</option>
-                </select>
-              }
-            />
-            <ActionRow
-              icon={<Sparkles size={18} className="text-mute" />}
-              label={t('settings.learningLanguage')}
-              sub={learningLang || t('settings.notSet')}
-              onClick={() => nav('/change-language')}
-            />
-          </Section>
-
-          {/* ═══ Appearance ═══ */}
-          <Section title={t('auto.appearance')}>
-            <div className="p-4">
-              <div className="text-sm font-semibold text-ink mb-3">{t('auto.theme')}</div>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: 'light',  Icon: Sun,     label: t('settings.themeLight') },
-                  { id: 'dark',   Icon: Moon,    label: t('settings.themeDark') },
-                  { id: 'system', Icon: Monitor, label: t('settings.themeSystem') },
-                ].map(({ id, Icon, label }) => (
-                  <button
-                    key={id}
-                    onClick={() => setThemeMode(id)}
-                    className={`flex flex-col items-center gap-1.5 py-3 rounded-lg border-2 transition ${
-                      themeMode === id
-                        ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
-                        : 'border-line text-slate hover:border-line'
-                    }`}
-                  >
-                    <Icon size={18} strokeWidth={1.75} />
-                    <span className="text-xs font-medium">{label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="flex items-center gap-3 p-4 border-t border-line">
-              <div className="w-9 h-9 rounded-lg bg-paper flex items-center justify-center shrink-0">
-                <Clock size={18} className="text-mute" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-sm font-semibold text-ink">{uiText("Time format")}</div>
-                <div className="text-xs text-slate mt-0.5">{uiText("How message times are displayed")}</div>
-              </div>
-              <select
-                value={timeFormat}
-                onChange={e => setTimeFormat(e.target.value)}
-                className="text-sm font-medium text-ink bg-paper border border-line rounded-lg px-3 h-9 focus:border-emerald-600 focus:outline-none"
-              >
-                <option value="24h">{uiText("24-hour")}</option>
-                <option value="12h">{uiText("12-hour")}</option>
-              </select>
-            </div>
           </Section>
 
                     <Section title={lang === 'ar' ? 'المرحلة الدراسية' : uiText("Study Level")}>
@@ -473,7 +457,7 @@ export default function Settings() {
               <div className="text-sm font-medium text-ink">
                 {lang === 'ar' ? 'المرحلة الحالية' : uiText("Current level")}
               </div>
-              <div className="text-xs text-slate mt-0.5">
+              <div className="settings-description text-xs text-slate mt-0.5">
                 {currentGrade
                   ? [
                       lang === 'ar' ? currentGrade.name_ar : currentGrade.name_en,
@@ -574,6 +558,43 @@ export default function Settings() {
           )}
         </Section>
 
+          {/* ═══ Notifications ═══ */}
+          <Section title={t('auto.notifications')}>
+            <Row
+              icon={pushGranted ? <BellRing size={18} className="text-emerald-600" />
+                  : pushDenied ? <BellOff size={18} className="text-rose-500" />
+                  : <Bell size={18} className="text-mute" />}
+              label={t('settings.pushNotifications')}
+              sub={
+                pushGranted
+                  ? t('settings.pushEnabledSub')
+                  : pushDenied
+                  ? t('settings.pushBlockedSub')
+                  : t('settings.pushPromptSub')
+              }
+              right={
+                pushGranted ? (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                    <Check size={11} strokeWidth={3} />{t('auto.on')}</span>
+                ) : pushDenied ? (
+                  <span className="text-xs font-medium text-rose-500 bg-rose-50 px-2.5 py-1 rounded-full">{t('auto.blocked')}</span>
+                ) : (
+                  <button
+                    onClick={enablePush}
+                    disabled={enablingPush}
+                    className="px-3 h-9 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700 active:scale-[0.98] transition disabled:opacity-50"
+                  >
+                    {enablingPush ? t('settings.enabling') : t('settings.enable')}
+                  </button>
+                )
+              }
+            />
+          </Section>
+
+
+          </div>
+          </div>
+          <div className="settings-bottom">
 {/* ═══ About ═══ */}
           <Section title={t('auto.about')}>
             <Row
@@ -640,7 +661,7 @@ export default function Settings() {
           {/* ═══ Sign out ═══ */}
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-5 py-4 rounded-xl bg-surface border border-line text-left transition-colors hover:bg-red-50 group"
+            className="w-full flex items-center gap-3 px-5 py-4 rounded-xl bg-surface border border-line text-start transition-colors hover:bg-red-50 group"
           >
             <LogOut
               size={18}
@@ -653,11 +674,13 @@ export default function Settings() {
             </div>
           </button>
 
+          </div>
+
           {/* Footer */}
           <div className="text-center text-xs text-mute pt-2 pb-4">{t('auto.made_with_by_eryducom')}</div>
 
         </div>
-              
+
 
       {showDeleteModal && (
         <DeleteAccountModal
@@ -714,7 +737,7 @@ function DeleteAccountModal({ onClose, onDeleted }) {
             <h3 className="font-semibold text-lg text-ink">
               {t('auto.delete_account') || 'Delete account'}
             </h3>
-            <p className="text-xs text-slate mt-0.5">
+            <p className="settings-description text-xs text-slate mt-0.5">
               {t('auto.delete_account_grace') || '30-day grace period. Log in within 30 days to cancel.'}
             </p>
           </div>
@@ -779,26 +802,24 @@ function DeleteAccountModal({ onClose, onDeleted }) {
 
 function Section({ title, children }) {
   return (
-    <div>
-      <div className="text-xs font-medium tracking-[0.15em] uppercase text-mute mb-2 px-1">
-        {title}
-      </div>
-      <div className="bg-surface rounded-xl border border-line divide-y divide-line overflow-hidden">
+    <section className="settings-section">
+      <h2 className="settings-section-title">{title}</h2>
+      <div className="settings-card bg-surface border border-line divide-y divide-line">
         {children}
       </div>
-    </div>
+    </section>
   );
 }
 
 function Row({ icon, label, sub, right }) {
   return (
-    <div className="flex items-center gap-3 p-4">
-      <div className="w-9 h-9 rounded-lg bg-paper flex items-center justify-center shrink-0">
+    <div className="settings-row flex items-center gap-3 p-4">
+      <div className="settings-icon w-9 h-9 rounded-lg bg-paper flex items-center justify-center shrink-0">
         {icon}
       </div>
       <div className="flex-1 min-w-0">
         <div className="text-sm font-semibold text-ink">{label}</div>
-        {sub && <div className="text-xs text-slate mt-0.5 truncate">{sub}</div>}
+        {sub && <div className="settings-description text-xs text-slate mt-0.5">{sub}</div>}
       </div>
       {right}
     </div>
@@ -809,14 +830,14 @@ function ActionRow({ icon, label, sub, onClick, external }) {
   return (
     <button
       onClick={onClick}
-      className="w-full flex items-center gap-3 p-4 hover:bg-paper transition text-left group"
+      className="settings-row w-full flex items-center gap-3 p-4 hover:bg-paper transition text-start group"
     >
-      <div className="w-9 h-9 rounded-lg bg-paper flex items-center justify-center shrink-0 group-hover:bg-surface transition">
+      <div className="settings-icon w-9 h-9 rounded-lg bg-paper flex items-center justify-center shrink-0 group-hover:bg-surface transition">
         {icon}
       </div>
       <div className="flex-1 min-w-0">
         <div className="text-sm font-semibold text-ink">{label}</div>
-        {sub && <div className="text-xs text-slate mt-0.5 truncate">{sub}</div>}
+        {sub && <div className="settings-description text-xs text-slate mt-0.5">{sub}</div>}
       </div>
       {external ? (
         <ExternalLink
@@ -826,7 +847,7 @@ function ActionRow({ icon, label, sub, onClick, external }) {
       ) : (
         <ChevronRight
           size={16}
-          className="text-mute group-hover:text-slate group-hover:translate-x-0.5 transition-all shrink-0"
+          className="settings-chevron text-mute group-hover:text-slate transition-all shrink-0"
         />
       )}
     </button>
@@ -835,16 +856,17 @@ function ActionRow({ icon, label, sub, onClick, external }) {
 
 function ToggleRow({ icon, label, sub, value, onToggle }) {
   return (
-    <div className="flex items-center gap-3 p-4">
-      <div className="w-9 h-9 rounded-lg bg-paper flex items-center justify-center shrink-0">
+    <div className="settings-row flex items-center gap-3 p-4">
+      <div className="settings-icon w-9 h-9 rounded-lg bg-paper flex items-center justify-center shrink-0">
         {icon}
       </div>
       <div className="flex-1 min-w-0">
         <div className="text-sm font-semibold text-ink">{label}</div>
-        {sub && <div className="text-xs text-slate mt-0.5">{sub}</div>}
+        {sub && <div className="settings-description text-xs text-slate mt-0.5">{sub}</div>}
       </div>
       <button
         onClick={onToggle}
+        aria-label={label}
         aria-checked={value}
         role="switch"
         className={`w-11 h-6 rounded-full transition-colors shrink-0 relative ${
@@ -864,18 +886,19 @@ function ToggleRow({ icon, label, sub, value, onToggle }) {
 function SelectRow({ icon, label, sub, value, onChange }) {
   const { t } = useLocale();
   return (
-    <div className="flex items-center gap-3 p-4">
-      <div className="w-9 h-9 rounded-lg bg-paper flex items-center justify-center shrink-0">
+    <div className="settings-row flex items-center gap-3 p-4">
+      <div className="settings-icon w-9 h-9 rounded-lg bg-paper flex items-center justify-center shrink-0">
         {icon}
       </div>
       <div className="flex-1 min-w-0">
         <div className="text-sm font-semibold text-ink">{label}</div>
-        {sub && <div className="text-xs text-slate mt-0.5">{sub}</div>}
+        {sub && <div className="settings-description text-xs text-slate mt-0.5">{sub}</div>}
       </div>
       <select
         value={value}
         onChange={e => onChange(e.target.value)}
-        className="text-sm font-medium text-ink bg-paper border border-line rounded-lg px-3 h-9 focus:border-emerald-600 focus:outline-none"
+        aria-label={label}
+        className="settings-select text-sm font-medium text-ink bg-paper border border-line rounded-lg px-3 h-9 focus:border-emerald-600 focus:outline-none"
       >
         <option value="everyone">{t('settings.everyone')}</option>
         <option value="friends">{t('auto.friends')}</option>

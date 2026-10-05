@@ -237,3 +237,6 @@ html[lang='ar'] body :where(div,span,p,a,button,input,select,textarea,label,h1,h
 html[lang='ar'] body { font-weight: 500; }
 html[lang='ar'] :is(h1,h2,.font-extrabold) { font-weight: 800 !important; }
 html[lang='ar'] :is(h3,h4,.font-bold,strong) { font-weight: 700 !important; }
+
+/* Keep the desktop greeting and stats close to the app bar. */
+@media (min-width: 901px) { .calm-home .today { padding-top: 6px; } }
