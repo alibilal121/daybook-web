@@ -1,10 +1,12 @@
 import { uiText } from "../../lib/uiText.js";
 import { TopicIllustration } from '../../components/lesson/TopicIllustration';
+import { StoryCard } from '../../components/learning/StoryCard';
+import { tOr } from '../../lib/tOr';
 import { unitScene } from '../../lib/courseVisuals';
 import { useEffect, useState } from 'react';
 import { useRewards } from '../../hooks/useRewards';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { Star, Check, Lock, Crown, Play, Globe, RotateCcw } from 'lucide-react';
+import { Star, Check, Lock, Crown, Play, Globe, RotateCcw, BookOpen } from 'lucide-react';
 import api from '../../api/client';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
@@ -25,6 +27,9 @@ export default function CourseDetail() {
   // whether the *previous* unit is fully complete -- Duolingo-style
   // progression gating, not just lesson-by-lesson within one unit.
   const [lessonsByUnit, setLessonsByUnit] = useState({});
+  const [stories, setStories] = useState([]);
+  const [storiesLoading, setStoriesLoading] = useState(true);
+  const [storiesError, setStoriesError] = useState(false);
   const [reviewDue, setReviewDue] = useState(0);
 
   // Show course name + flag in shared AppBar with a back link to /learn
@@ -68,6 +73,16 @@ export default function CourseDetail() {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [courseId, lang]);
+
+  useEffect(() => {
+    let active = true;
+    setStories([]); setStoriesLoading(true); setStoriesError(false);
+    api.get('/learning/stories', { params: { courseId } })
+      .then(r => { if (active) setStories(r.data || []); })
+      .catch(() => { if (active) setStoriesError(true); })
+      .finally(() => { if (active) setStoriesLoading(false); });
+    return () => { active = false; };
+  }, [courseId]);
 
   // Spaced-repetition words due in this course (0 when not signed in / none yet).
   useEffect(() => {
@@ -131,6 +146,9 @@ export default function CourseDetail() {
                 key={u.id}
                 unit={u}
                 order={idx + 1}
+                stories={stories.filter(s => s.unit_id === u.id)}
+                storiesLoading={storiesLoading}
+                storiesError={storiesError && idx === 0}
                 lessons={lessonsByUnit[u.id]}
                 locked={idx > 0 && !isUnitComplete(units[idx - 1])}
               />
@@ -142,81 +160,42 @@ export default function CourseDetail() {
   );
 }
 
-function UnitSection({ unit, order, lessons, locked }) {
+function UnitSection({ unit, order, lessons, locked, stories, storiesLoading, storiesError }) {
   const { t } = useLocale();
   const loading = lessons === undefined;
   const list = lessons || [];
-
   const completedCount = list.filter(l => l.completed).length;
   const total = list.length;
-  // "Current" = first lesson that isn't completed -- but never while the
-  // unit itself is locked, or its first lesson would show as reachable
-  // before the prior unit is even done.
   const currentIdx = locked ? -1 : list.findIndex(l => !l.completed);
-
-  return (
-    <div className="mb-10">
-      {/* Unit banner */}
-      <div className="max-w-md mx-auto px-6">
-        <div className={`rounded-2xl p-5 shadow-sm ${locked ? 'bg-line text-slate' : 'bg-emerald-600 text-white'}`}>
-          <div className="flex items-center justify-between gap-3 mb-1">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.15em] uppercase opacity-80">
-              {locked && <Lock size={12} strokeWidth={2.5} />}
-              <span>{t('course.unitLabel')}</span> <bdi>{order}</bdi>
-            </div>
-            {total > 0 && (
-              <div dir="ltr" className="text-[11px] font-semibold opacity-80 tabular-nums">
-                {completedCount} / {total}
-              </div>
-            )}
+  const showStoryColumn = stories.length > 0 || storiesLoading || storiesError;
+  return <section id={unit.id} className={`course-unit-layout ${showStoryColumn ? '' : 'no-stories'}`}>
+    <div className="course-unit-content min-w-0">
+      <div className={`course-unit-banner shadow-sm ${locked ? 'bg-line text-slate' : 'bg-emerald-600 text-white'}`}>
+        <div className="course-unit-cover"><TopicIllustration scene={unitScene(unit.id)} wide preserveAspectRatio="xMidYMid slice" className="w-full" /></div>
+        <div className="course-unit-banner-body">
+          <div className="flex items-center justify-between gap-3 mb-2 text-xs opacity-80">
+            <span className="inline-flex items-center gap-1.5">{locked && <Lock size={12} />}{t('course.unitLabel')} <bdi>{order}</bdi></span>
+            {total > 0 && <span dir="ltr">{completedCount} / {total}</span>}
           </div>
-          <TopicIllustration scene={unitScene(unit.id)} className="w-full mb-4 rounded-xl" />
-          <div dir="auto" className="text-lg font-bold tracking-tight leading-tight">
-            {unit.title}
-          </div>
-          {unit.title_target && unit.title_target !== unit.title && (
-            <div dir="auto" className="mt-1 text-xs opacity-80">{unit.title_target}</div>
-          )}
-          {unit.description && (
-            <p dir="auto" className="text-[13px] opacity-90 mt-1.5 leading-relaxed">
-              {unit.description}
-            </p>
-          )}
-          {total > 0 && (
-            <div className={`h-1.5 rounded-full mt-3 overflow-hidden ${locked ? 'bg-zinc-400/40' : 'bg-white/20'}`}>
-              <div
-                className={`h-full transition-all duration-500 rounded-full ${locked ? 'bg-zinc-500' : 'bg-surface'}`}
-                style={{ width: `${(completedCount / total) * 100}%` }}
-              />
-            </div>
-          )}
+          <h2 dir="auto" className="text-lg font-bold leading-tight">{unit.title}</h2>
+          {unit.title_target && unit.title_target !== unit.title && <p dir="auto" className="mt-1 text-xs opacity-80">{unit.title_target}</p>}
+          {unit.description && <p dir="auto" className="text-[13px] opacity-90 mt-1.5 leading-relaxed">{unit.description}</p>}
+          {!locked && <Link to={`/learn/guidebook/${unit.id}`} className="course-guidebook-link"><BookOpen size={14} />{tOr(t, 'stories.guidebook', 'Unit guidebook')}</Link>}
+          {total > 0 && <div className={`h-1.5 rounded-full mt-3 overflow-hidden ${locked ? 'bg-zinc-400/40' : 'bg-white/20'}`}><div className={`h-full rounded-full ${locked ? 'bg-zinc-500' : 'bg-surface'}`} style={{ width: `${completedCount / total * 100}%` }} /></div>}
         </div>
       </div>
-
-
-      {/* Winding lesson nodes */}
-      <div className="mt-8 flex flex-col items-center">
-        {loading ? (
-          <div className="space-y-3 py-4">
-            <UnitPathSkeleton lessonCount={6} />
-          </div>
-        ) : list.length === 0 ? (
-          <div className="text-mute text-sm py-8">{t('auto.no_lessons_yet')}</div>
-        ) : (
-          list.map((lesson, i) => (
-            <LessonNode
-              key={lesson.id}
-              lesson={lesson}
-              index={i}
-              total={total}
-              isCurrent={i === currentIdx}
-              isLast={i === total - 1}
-            />
-          ))
-        )}
+      <div className="course-unit-lessons mt-12 flex flex-col items-center">
+        {loading ? <UnitPathSkeleton lessonCount={6} /> : !list.length ? <p className="text-mute text-sm py-8">{t('auto.no_lessons_yet')}</p> :
+          list.map((lesson, i) => <LessonNode key={lesson.id} lesson={lesson} index={i} total={total} isCurrent={i === currentIdx} isLast={i === total - 1} />)}
       </div>
     </div>
-  );
+    {showStoryColumn && <aside className="course-unit-stories">
+      <h3 className="course-unit-stories-heading"><BookOpen size={15} />{tOr(t, 'stories.unitStory', 'This unit’s story')}</h3>
+      {storiesLoading ? <div className="h-60 rounded-2xl bg-raised animate-pulse" aria-busy="true" /> :
+        storiesError ? <p className="text-sm text-slate">{tOr(t, 'stories.loadError', 'Stories could not load. Please try again.')}</p> :
+        stories.map(story => <StoryCard key={story.id} story={story} compact />)}
+    </aside>}
+  </section>;
 }
 
 function LessonNode({ lesson, index, total, isCurrent, isLast }) {
