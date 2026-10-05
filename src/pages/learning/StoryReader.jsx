@@ -65,7 +65,6 @@ export default function StoryReader() {
     {recordings.failed && <p role="status" className="story-notice mb-4">{label('audioError', 'The recording could not play. You can continue reading.')}</p>}
     <div className="story-dialogue">{lines.map((line, i) => <div key={line.id} className={`story-dialogue-line ${recordings.playing && activeLine === line.id ? 'story-line-playing' : ''}`}>
       <span className="story-dialogue-number">{i + 1}</span><div className="flex-1 min-w-0">
-        {line.speaker && <p className="story-dialogue-speaker" dir="auto">{ar ? ({ Sara: 'سارة', Omar: 'عمر', Lina: 'لينا' }[line.speaker] || line.speaker) : line.speaker}</p>}
         <p className="story-dialogue-text" dir="auto" lang={story.language === 'English' ? 'en' : undefined}>{line.line_text || line.text}</p>
         {showTranslation && line.line_translation && line.line_translation !== line.line_text && <p className="story-dialogue-translation" dir="auto">{line.line_translation}</p>}
       </div>{recordings.allowed && recordingUrl(line.audio_url) && <button type="button" onClick={() => { if (recordings.playing && activeLine === line.id) { recordings.stop(); setActiveLine(null); } else { setActiveLine(line.id); recordings.play(line.audio_url, 1); } }} aria-pressed={recordings.playing && activeLine === line.id} aria-label={`${tOr(t, 'auto.listen', 'Listen')} · ${i + 1}`} className="p-2 rounded-lg text-emerald-700 hover:bg-emerald-50">{recordings.playing && activeLine === line.id ? <Square size={18} /> : <Volume2 size={18} />}</button>}
