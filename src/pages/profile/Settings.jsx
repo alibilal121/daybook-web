@@ -5,7 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import {Bell, BellOff, BellRing, Globe, Sun, Moon, Monitor,
   Volume2, VolumeX, Target, User, Lock, LogOut,
-  ChevronRight, Mail, Shield, Info, ExternalLink,
+  ChevronRight, Mail, Phone, Shield, Info, ExternalLink,
   Check, Sparkles, GraduationCap, ChevronDown, ChevronLeft,
   Trash2, AlertTriangle, X, Loader2,
   MessageCircle, Search, Eye, BarChart2, Circle, Clock } from 'lucide-react';
