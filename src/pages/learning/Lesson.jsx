@@ -895,7 +895,7 @@ function LessonPlayer() {
             selectedOption={selected}
             disabled={status !== 'none' || submitting}
             type="SELECT"
-            illustrate={/^eng-a1-u\d{2}-l[1-8]$/.test(lessonId) && exType !== 'listening'}
+            illustrate={/^eng-a1-u\d{2}-l[1-8]$/.test(lessonId)}
           />
         )}
 
