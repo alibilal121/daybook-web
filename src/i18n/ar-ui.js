@@ -1,4 +1,10 @@
 export const arabicUi = {
+  "stories.listenStory": "استمع إلى القصة",
+  "stories.audioSpeed": "السرعة",
+  "stories.audioSlow": "أبطأ",
+  "stories.audioNormal": "عادية",
+  "stories.audioLoadError": "تعذّر تحميل الصوت. حاول مرة أخرى.",
+  "stories.audioRetry": "إعادة المحاولة",
   "stories.title": "القصص",
   "stories.intro": "قصص قصيرة من المواضيع التي تتعلّمها. اقرأ بما يناسب مستواك، واكتشف المفاجأة، ثم اختبر فهمك.",
   "stories.unit": "الوحدة {n}",

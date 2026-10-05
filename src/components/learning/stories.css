@@ -63,3 +63,12 @@
 @media(max-width:850px){.course-unit-layout{grid-template-columns:minmax(0,448px);gap:0}.course-unit-content{display:contents}.course-unit-banner{grid-row:1}.course-unit-stories{grid-row:2;padding:0;margin-top:16px}.course-unit-lessons{grid-row:3;margin-top:48px}.story-card.is-compact{display:grid;grid-template-columns:130px minmax(0,1fr)}.story-card.is-compact .story-cover{height:100%;aspect-ratio:auto}.story-card.is-compact .story-cover-window{height:70px;top:50%;transform:translateY(-50%)}.story-card.is-compact .story-card-body{padding:12px 15px}.story-card.is-compact h3{font-size:16px}.story-card.is-compact .story-card-target{display:none}.story-card.is-compact .story-card-action{margin-top:8px;padding-top:8px;font-size:12px}}
 @media(max-width:600px){.story-library,.story-reader{padding:20px 16px 88px}.story-library-grid{grid-template-columns:minmax(0,1fr)}.story-library-intro h1{font-size:25px}.course-unit-layout{padding:0 16px}.story-reader-title{padding:18px 20px}.story-reader-title h1{font-size:23px}.story-dialogue-line{padding:15px;gap:9px}.story-dialogue-text{font-size:17px}.story-quiz{padding:18px}.story-reader-tools{align-items:start;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.story-card{transition:none}.story-card:hover{transform:none}}
+
+.story-audio{border:1px solid #e2e6dc;border-radius:18px;background:#f5f8f3;padding:18px 20px;margin-bottom:22px;color:#365a40}
+.story-audio-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.story-audio h2{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650}
+.story-audio label{display:flex;align-items:center;gap:8px;font-size:12px}
+.story-audio select{padding:5px 8px;border:1px solid #d8e2d5;border-radius:8px;background:#fff;font:inherit}
+.story-audio audio{display:block;width:100%;height:42px;direction:ltr}
+.story-audio p{font-size:13px;margin-top:10px;line-height:1.7}
+.story-audio p button{text-decoration:underline;text-underline-offset:3px;margin-inline-start:8px}
