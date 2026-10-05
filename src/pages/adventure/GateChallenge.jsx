@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 // GateChallenge.jsx — one gate, two actions.
 //
 //   🎮  Play         — starts the arcade round for this gate
@@ -143,10 +144,10 @@ export default function GateChallenge() {
         <Panel>
           <div style={{ textAlign: 'center', padding: 30 }}>
             <div style={{ color: '#C4534A', marginBottom: 20 }}>
-              {error || (isAr ? 'لم يتم العثور على البوابة' : 'Gate not found')}
+              {error || (isAr ? 'لم يتم العثور على البوابة' : uiText("Gate not found"))}
             </div>
             <button onClick={back} style={primaryBtn(UI)}>
-              {isAr ? 'رجوع إلى الخريطة' : 'Back to map'}
+              {isAr ? 'رجوع إلى الخريطة' : uiText("Back to map")}
             </button>
           </div>
         </Panel>
@@ -189,16 +190,16 @@ export default function GateChallenge() {
               }}>
                 {isAr
                   ? 'اجمع 4 إجابات صحيحة لاجتياز البوابة، أو اقرأ الدرس أولاً.'
-                  : 'Collect 4 correct answers to pass the gate — or read the lesson first.'}
+                  : uiText("Collect 4 correct answers to pass the gate — or read the lesson first.")}
               </div>
 
               {/* Actions — stacked, full width */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'stretch' }}>
                 <button onClick={start} style={{ ...primaryBtn(UI), width: '100%', padding: '15px 22px', fontSize: 14.5 }}>
-                  {isAr ? '🎮 ابدأ التحدي' : '🎮 Play'}
+                  {isAr ? '🎮 ابدأ التحدي' : uiText("🎮 Play")}
                 </button>
                 <button onClick={readLesson} style={{ ...secondaryBtn(UI), width: '100%', padding: '15px 22px', fontSize: 14.5 }}>
-                  {isAr ? '📖 اقرأ الدرس' : '📖 Read Lesson'}
+                  {isAr ? '📖 اقرأ الدرس' : uiText("📖 Read Lesson")}
                 </button>
               </div>
             </div>
@@ -246,7 +247,7 @@ export default function GateChallenge() {
                 fontFamily: UI.serif, fontSize: 28, fontWeight: 600,
                 color: '#4E9C89', marginBottom: 10,
               }}>
-                {isAr ? 'أحسنت! فتحت البوابة' : 'Well done! Gate unlocked'}
+                {isAr ? 'أحسنت! فتحت البوابة' : uiText("Well done! Gate unlocked")}
               </div>
 
               <div style={{
@@ -266,8 +267,7 @@ export default function GateChallenge() {
                   fontFamily: UI.sans, fontSize: 14, fontWeight: 700,
                   color: UI.gold, marginBottom: 20,
                 }}>
-                  +{awarded.xp_awarded} XP
-                  {awarded.replay ? (isAr ? ' (إعادة)' : ' (replay)') : ''}
+                  +{awarded.xp_awarded}{uiText(" XP")}{awarded.replay ? (isAr ? ' (إعادة)' : uiText(" (replay)")) : ''}
                 </div>
               )}
 
@@ -278,13 +278,13 @@ export default function GateChallenge() {
                 }}>
                   {isAr
                     ? 'تعذّر حفظ تقدمك — حاول مرة أخرى قبل المغادرة.'
-                    : 'Your progress could not be saved — try again before leaving.'}
+                    : uiText("Your progress could not be saved — try again before leaving.")}
                 </div>
               )}
 
               <div style={{ marginTop: 8 }}>
                 <button onClick={back} style={primaryBtn(UI)}>
-                  {isAr ? 'العودة إلى الخريطة' : 'Continue'}
+                  {isAr ? 'العودة إلى الخريطة' : uiText("Continue")}
                 </button>
               </div>
             </div>
@@ -309,7 +309,7 @@ export default function GateChallenge() {
                 fontFamily: UI.serif, fontSize: 28, fontWeight: 600,
                 color: '#C4534A', marginBottom: 10,
               }}>
-                {isAr ? 'لم تكتمل البوابة' : 'Gate not completed'}
+                {isAr ? 'لم تكتمل البوابة' : uiText("Gate not completed")}
               </div>
 
               <div style={{
@@ -326,10 +326,10 @@ export default function GateChallenge() {
 
               <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
                 <button onClick={start} style={primaryBtn(UI)}>
-                  {isAr ? 'حاول مجددًا' : 'Try again'}
+                  {isAr ? 'حاول مجددًا' : uiText("Try again")}
                 </button>
                 <button onClick={readLesson} style={secondaryBtn(UI)}>
-                  {isAr ? '📖 اقرأ الدرس' : '📖 Read Lesson'}
+                  {isAr ? '📖 اقرأ الدرس' : uiText("📖 Read Lesson")}
                 </button>
               </div>
             </div>

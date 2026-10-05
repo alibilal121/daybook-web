@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useState } from 'react';
 import { Volume2, Turtle } from 'lucide-react';
 import { recordingUrl } from '../../lib/optionAudio';
@@ -36,7 +37,7 @@ export function SlowAudioButton({ audioUrl, className, onUnavailable }) {
           'flex items-center gap-2 h-11 px-4 rounded-xl border-2 font-bold text-sm transition',
           recordings.playing && playing === 1
             ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-            : 'border-line bg-white text-ink hover:bg-zinc-50 active:translate-y-[1px]'
+            : 'border-line bg-surface text-ink hover:bg-paper active:translate-y-[1px]'
         )}
         aria-label={t('lesson.playAudio')}
       >
@@ -51,7 +52,7 @@ export function SlowAudioButton({ audioUrl, className, onUnavailable }) {
           'flex items-center gap-2 h-11 px-4 rounded-xl border-2 font-bold text-sm transition',
           recordings.playing && playing === 0.5
             ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-            : 'border-line bg-white text-ink hover:bg-zinc-50 active:translate-y-[1px]'
+            : 'border-line bg-surface text-ink hover:bg-paper active:translate-y-[1px]'
         )}
         aria-label={t('lesson.playAudioSlow')}
         title={t('lesson.slowAudio')}
@@ -60,7 +61,7 @@ export function SlowAudioButton({ audioUrl, className, onUnavailable }) {
         {tOr(t, 'lesson.slow', 'Slow')}
       </button>
       <CourseVoicePicker audioUrl={audioUrl} onChange={recordings.stop} />
-      {recordings.failed && <span role="status" className="text-sm text-slate">{tOr(t, 'lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل.' : 'Recording could not play.')}</span>}
+      {recordings.failed && <span role="status" className="text-sm text-slate">{tOr(t, 'lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل.' : uiText("Recording could not play."))}</span>}
     </div>
   );
 }

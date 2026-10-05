@@ -24,7 +24,7 @@ export function LessonHeader({ hearts = 5, percentage = 0, hasActiveSubscription
         </button>
 
         {/* Progress bar */}
-        <div className="flex-1 h-4 lg:h-5 bg-zinc-200 rounded-full overflow-hidden relative">
+        <div className="flex-1 h-4 lg:h-5 bg-line rounded-full overflow-hidden relative">
           <div
             className="h-full bg-emerald-500 rounded-full transition-all duration-500 ease-out relative"
             style={{ width: `${pct}%` }}

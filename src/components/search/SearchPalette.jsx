@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 // SearchPalette.jsx — Ctrl+K / Cmd+K overlay.
 // Searches: static nav index + users (API) + messages (API) + recent users.
 
@@ -328,11 +329,11 @@ export default function SearchPalette({ open, onClose }) {
         {/* Footer */}
         <div className="px-4 py-2 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[11px] text-zinc-400 dark:text-zinc-500">
           <span className="flex items-center gap-3">
-            <span><kbd className="px-1 border border-zinc-300 dark:border-zinc-700 rounded text-[10px]">↑↓</kbd> navigate</span>
-            <span><kbd className="px-1 border border-zinc-300 dark:border-zinc-700 rounded text-[10px] inline-flex items-center"><CornerDownLeft size={9} /></kbd> open</span>
-            <span><kbd className="px-1 border border-zinc-300 dark:border-zinc-700 rounded text-[10px]">esc</kbd> close</span>
+            <span><kbd className="px-1 border border-zinc-300 dark:border-zinc-700 rounded text-[10px]">↑↓</kbd>{uiText(" navigate")}</span>
+            <span><kbd className="px-1 border border-zinc-300 dark:border-zinc-700 rounded text-[10px] inline-flex items-center"><CornerDownLeft size={9} /></kbd>{uiText(" open")}</span>
+            <span><kbd className="px-1 border border-zinc-300 dark:border-zinc-700 rounded text-[10px]">{uiText("esc")}</kbd>{uiText(" close")}</span>
           </span>
-          <span>{flat.length} result{flat.length !== 1 ? 's' : ''}</span>
+          <span>{flat.length}{uiText(" result")}{flat.length !== 1 ? uiText("s") : ''}</span>
         </div>
       </div>
     </div>
@@ -385,7 +386,7 @@ function ResultRow({ icon, label, sub, right, active, onMouseEnter, onClick, onR
           onMouseEnter={onMouseEnter}
           onClick={(e) => { e.stopPropagation(); onRemove(); }}
           className="absolute end-2 top-1/2 -translate-y-1/2 p-1.5 rounded text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-200 transition"
-          title="Remove"
+          title={uiText("Remove")}
         >
           <X size={14} />
         </button>

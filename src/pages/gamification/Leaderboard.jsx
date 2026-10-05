@@ -33,7 +33,7 @@ export default function Leaderboard() {
   const advanceText = t('leaderboard.topAdvance') || 'Top 3 advance';
 
   return (
-    <div className="h-full flex flex-col bg-zinc-50">
+    <div className="h-full flex flex-col bg-paper">
       <main className="flex-1 overflow-y-auto">
         <div className="w-full px-4 sm:px-6 lg:px-10 py-6 pb-24 max-w-[1600px] mx-auto">
 
@@ -79,10 +79,10 @@ export default function Leaderboard() {
                 ];
                 return (
                   <div key={idx} className="flex flex-col items-center flex-1 max-w-[160px]">
-                    <div className={`w-14 h-14 rounded-full bg-white border-2 border-emerald-200 flex items-center justify-center font-semibold text-lg shrink-0 text-emerald-700`}>
+                    <div className={`w-14 h-14 rounded-full bg-surface border-2 border-emerald-200 flex items-center justify-center font-semibold text-lg shrink-0 text-emerald-700`}>
                       {(e.username?.[0] || '?').toUpperCase()}
                     </div>
-                    <div className="text-xs font-semibold text-zinc-900 mt-2 truncate max-w-full px-1">
+                    <div className="text-xs font-semibold text-ink mt-2 truncate max-w-full px-1">
                       {e.username}
                     </div>
                     <div className={`w-full ${heights[i]} mt-2 rounded-t-xl bg-gradient-to-b ${colors[i]} flex items-start justify-center pt-2`}>
@@ -97,10 +97,10 @@ export default function Leaderboard() {
           {/* ─── Section header ─── */}
           {!loading && entries.length > 0 && (
             <div className="flex items-center justify-between mb-3 px-1">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate">
                 {t('auto.rankings') || 'Rankings'}
               </h3>
-              <span className="text-xs font-semibold text-zinc-400 tabular-nums">
+              <span className="text-xs font-semibold text-mute tabular-nums">
                 {entries.length}
               </span>
             </div>
@@ -110,23 +110,23 @@ export default function Leaderboard() {
           {loading ? (
             <div className="grid gap-2 sm:grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3">
               {[1,2,3,4,5].map(i => (
-                <div key={i} className="h-16 bg-white rounded-2xl border border-zinc-200 animate-pulse" />
+                <div key={i} className="h-16 bg-surface rounded-2xl border border-line animate-pulse" />
               ))}
             </div>
           ) : entries.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-zinc-200 px-6 py-16 text-center">
+            <div className="rounded-2xl bg-surface border border-line px-6 py-16 text-center">
               <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50">
                 <Users size={28} className="text-emerald-600" />
               </div>
-              <div className="text-base font-bold text-zinc-900 mb-1">
+              <div className="text-base font-bold text-ink mb-1">
                 {t('auto.no_rankings_yet') || 'No rankings yet'}
               </div>
-              <div className="text-sm text-zinc-500">
+              <div className="text-sm text-slate">
                 {t('auto.complete_a_lesson_to_join_the_leaderboard') || 'Complete a lesson to join the leaderboard.'}
               </div>
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-zinc-200 divide-y divide-zinc-100 overflow-hidden">
+            <div className="bg-surface rounded-2xl border border-line divide-y divide-line overflow-hidden">
               {entries.map((e, idx) => (
                 <RankRow key={e.user_id ?? idx} entry={e} rank={idx + 1} />
               ))}
@@ -150,14 +150,14 @@ function RankRow({ entry, rank }) {
 
   return (
     <div className={`flex items-center gap-3 p-4 transition ${
-      isTop3 ? 'bg-emerald-50/40' : 'hover:bg-zinc-50'
+      isTop3 ? 'bg-emerald-50/40' : 'hover:bg-paper'
     }`}>
       {/* Rank */}
       <div className="w-8 text-center shrink-0">
         {medal ? (
           <span className="text-xl">{medal}</span>
         ) : (
-          <span className="text-sm font-semibold tabular-nums text-zinc-400">
+          <span className="text-sm font-semibold tabular-nums text-mute">
             {rank}
           </span>
         )}
@@ -170,10 +170,10 @@ function RankRow({ entry, rank }) {
 
       {/* Name + streak */}
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-semibold text-zinc-900 truncate">
+        <div className="text-sm font-semibold text-ink truncate">
           {entry.username}
         </div>
-        <div className="text-xs text-zinc-500 font-medium mt-0.5 flex items-center gap-1">
+        <div className="text-xs text-slate font-medium mt-0.5 flex items-center gap-1">
           <Flame size={11} className="text-emerald-600" />
           {streakText}
         </div>
@@ -185,7 +185,7 @@ function RankRow({ entry, rank }) {
           <Star size={13} className="fill-emerald-500 text-emerald-500" />
           {(entry.xp || 0).toLocaleString()}
         </div>
-        <div className="text-[10px] font-medium tracking-wide uppercase text-zinc-400 mt-0.5">
+        <div className="text-[10px] font-medium tracking-wide uppercase text-mute mt-0.5">
           {t('auto.xp') || 'XP'}
         </div>
       </div>

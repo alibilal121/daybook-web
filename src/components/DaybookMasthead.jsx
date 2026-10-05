@@ -17,7 +17,7 @@ export default function DaybookMasthead({ size = 46 }) {
           fontSize: 11,
           fontWeight: 600,
           letterSpacing: 2.2,
-          color: '#6B7C76',
+          color: 'rgb(var(--c-slate))',
         }}
       >
         {daybookDateLine()}
@@ -26,9 +26,10 @@ export default function DaybookMasthead({ size = 46 }) {
         style={{
           fontSize: size,
           lineHeight: 1,
-          fontWeight: 800,
+          fontWeight: 400,
+          fontFamily: 'var(--calm-serif)',
           letterSpacing: size > 50 ? -2.2 : -1.6,
-          color: '#10201C',
+          color: 'rgb(var(--c-ink))',
           marginTop: 14,
         }}
       >{t('auto.daybook')}</div>

@@ -1,3 +1,4 @@
+import { uiText } from "../../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 
@@ -25,13 +26,13 @@ export default function TimedMockRenderer({ payload, lang, onAnswer, locked }) {
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-2xl border-2 border-line bg-white p-4 text-center">
+        <div className="rounded-2xl border-2 border-line bg-surface p-4 text-center">
           <div className="text-xs text-slate uppercase font-bold">{t('school.duration')}</div>
           <div className="text-2xl font-extrabold text-ink mt-1 tabular-nums">
             {mm}:{ss}
           </div>
         </div>
-        <div className="rounded-2xl border-2 border-line bg-white p-4 text-center">
+        <div className="rounded-2xl border-2 border-line bg-surface p-4 text-center">
           <div className="text-xs text-slate uppercase font-bold">{t('school.questions')}</div>
           <div className="text-2xl font-extrabold text-ink mt-1">
             {payload.item_ids?.length || 0}
@@ -43,15 +44,11 @@ export default function TimedMockRenderer({ payload, lang, onAnswer, locked }) {
         <button
           onClick={() => onAnswer({ is_correct: true, score: 1, answer_json: { acknowledged: true } })}
           className="w-full h-12 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700"
-        >
-          Begin Mock Exam
-        </button>
+        >{uiText("Begin Mock Exam")}</button>
       )}
 
       {locked && (
-        <div className="p-4 rounded-xl bg-emerald-50 border-2 border-emerald-200 text-center text-emerald-800 font-bold">
-          ✅ Exam session acknowledged
-        </div>
+        <div className="p-4 rounded-xl bg-emerald-50 border-2 border-emerald-200 text-center text-emerald-800 font-bold">{uiText("✅ Exam session acknowledged")}</div>
       )}
     </div>
   );

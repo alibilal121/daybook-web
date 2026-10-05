@@ -112,7 +112,7 @@ export default function HearItPanel({ query, lang, compact = false }) {
   }
 
   const rtl = RTL_LANGS.has(clip.video.lang);
-  const btn = 'flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border-2 border-line bg-white px-3 text-sm font-extrabold text-ink transition hover:bg-paper active:translate-y-[1px] disabled:opacity-40';
+  const btn = 'flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border-2 border-line bg-surface px-3 text-sm font-extrabold text-ink transition hover:bg-paper active:translate-y-[1px] disabled:opacity-40';
 
   return (
     <section ref={rootRef} aria-label={tr('hearIt.title', 'Hear it')} className={cn('mx-auto w-full', compact ? 'max-w-[640px]' : 'max-w-[860px]')}>
@@ -125,7 +125,7 @@ export default function HearItPanel({ query, lang, compact = false }) {
       />
 
       {/* Caption */}
-      <div className="mt-3 rounded-2xl border-2 border-line bg-white px-4 py-3 text-center" aria-live="polite">
+      <div className="mt-3 rounded-2xl border-2 border-line bg-surface px-4 py-3 text-center" aria-live="polite">
         <p dir={rtl ? 'rtl' : 'auto'} className="text-xl font-extrabold leading-relaxed text-ink lg:text-2xl">
           <HighlightedText text={clip.text} ranges={clip.highlight} />
         </p>
@@ -189,7 +189,7 @@ function Toggle({ on, onClick, icon: Icon, label }) {
       aria-pressed={on}
       className={cn(
         'flex items-center gap-1 rounded-full border px-2.5 py-1 transition',
-        on ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'border-line bg-white text-slate hover:text-ink',
+        on ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'border-line bg-surface text-slate hover:text-ink',
       )}
     >
       <Icon size={13} /> {label}

@@ -314,20 +314,6 @@ export default function Profile() {
                     label={t('common.settings')}
                     sub={t('profile.subSettings')}
                   />
-
-                  <NavRow
-                    to="/profile/security"
-                    icon={<ShieldCheck size={18} className="text-zinc-400" />}
-                    label={t('profile.twoFactorAuth')}
-                    sub={t('profile.sub2FA')}
-                  />
-
-                  <NavRow
-                    to="/profile/phone"
-                    icon={<Phone size={18} className="text-zinc-400" />}
-                    label={t('profile.phoneNumber')}
-                    sub={t('profile.subPhone')}
-                  />
                 </ul>
               </div>
 

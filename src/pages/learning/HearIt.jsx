@@ -49,14 +49,14 @@ export default function HearIt() {
               placeholder={tr('hearIt.placeholder', 'Type a word or phrase…')}
               enterKeyHint="search"
               maxLength={100}
-              className="h-14 w-full rounded-2xl border-2 border-line bg-white ps-11 pe-4 text-lg font-bold text-ink outline-none focus:border-emerald-500"
+              className="h-14 w-full rounded-2xl border-2 border-line bg-surface ps-11 pe-4 text-lg font-bold text-ink outline-none focus:border-emerald-500"
             />
           </label>
           <select
             value={lang}
             onChange={(e) => setParams(q ? { q, lang: e.target.value } : { lang: e.target.value })}
             aria-label={tr('hearIt.language', 'Language')}
-            className="h-14 min-w-0 rounded-2xl border-2 border-line bg-white px-4 font-bold text-ink"
+            className="h-14 min-w-0 rounded-2xl border-2 border-line bg-surface px-4 font-bold text-ink"
           >
             {options.map((l) => (
               <option key={l.lang} value={l.lang}>{LANGUAGE_NAMES[l.lang] || l.lang}</option>

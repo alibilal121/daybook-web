@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 // src/pages/adventure/AdventureWorld.jsx
 // Celestial Archive — canvas world with floating book cubes.
 
@@ -392,7 +393,7 @@ export default function AdventureWorld() {
       stateRef.current.avatar = { ...(stateRef.current.avatar || {}), base_code: code };
       setNeedsAvatar(false);
       setLoading(false);
-    } catch (e) { setError('Could not save your choice.'); }
+    } catch (e) { setError(uiText("Could not save your choice.")); }
   }, []);
 
   useEffect(() => {
@@ -1222,7 +1223,7 @@ export default function AdventureWorld() {
               boxShadow: '0 12px 44px rgba(232,200,122,0.45), 0 0 0 6px rgba(232,200,122,0.08)',
               zIndex: 25, pointerEvents: 'none',
               animation: 'fadeOut 4.2s ease-in forwards',
-            }}>✨ New location unlocked</div>
+            }}>{uiText("✨ New location unlocked")}</div>
           )}
 
           <div style={{
@@ -1266,7 +1267,7 @@ export default function AdventureWorld() {
                   ...pill, color: soundOn ? PAL.ink : PAL.goldDim,
                   background: soundOn ? PAL.gold : 'transparent',
                   borderColor: soundOn ? PAL.gold : UI.edge,
-                }}>{soundOn ? 'On' : 'Off'}</button>
+                }}>{soundOn ? 'On' : uiText("Off")}</button>
               </div>
               <SoundPicker soundOn={soundOn} onToggle={toggleSound} onClose={() => setSoundOpen(false)} />
             </div>
@@ -1299,9 +1300,7 @@ export default function AdventureWorld() {
                 </div>
               ) : (
                 <>
-                  <span style={{ fontFamily: UI.sans, fontSize: 11, color: PAL.parchmentDim, letterSpacing: 0.3 }}>
-                    Press&nbsp;<kbd style={kbd}>{t('adventure.space')}</kbd>&nbsp;to enter
-                  </span>
+                  <span style={{ fontFamily: UI.sans, fontSize: 11, color: PAL.parchmentDim, letterSpacing: 0.3 }}>{uiText("Press ")}<kbd style={kbd}>{t('adventure.space')}</kbd>{uiText(" to enter")}</span>
                   <Rune />
                   <button ref={detailsBtnRef} onClick={handleDetails} style={{ ...pill, opacity: 0, transition: 'opacity 0.24s' }}>{t('adventure.details')}</button>
                 </>
@@ -1394,7 +1393,7 @@ export default function AdventureWorld() {
               fontFamily: UI.serif, fontSize: 28, color: UI.goldLit,
               margin: '0 0 8px', letterSpacing: 0.6,
             }}>
-              {isAr ? 'لا قلوب متبقية' : 'Out of hearts'}
+              {isAr ? 'لا قلوب متبقية' : uiText("Out of hearts")}
             </h2>
             <p style={{
               fontFamily: UI.arabic, direction: 'rtl', fontSize: 17,
@@ -1418,7 +1417,7 @@ export default function AdventureWorld() {
                   color: UI.gold, fontFamily: UI.sans, fontSize: 13,
                   fontWeight: 700, letterSpacing: 0.6, cursor: 'pointer',
                 }}>
-                {isAr ? 'تحديث' : 'Refresh'}
+                {isAr ? 'تحديث' : uiText("Refresh")}
               </button>
               <button
                 type="button"

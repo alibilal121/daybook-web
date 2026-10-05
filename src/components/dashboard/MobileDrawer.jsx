@@ -99,7 +99,7 @@ export default function MobileDrawer({ open, onClose, onOpenSearch }) {
         role="dialog"
         aria-modal="true"
         aria-label={label('nav.primary', 'Main')}
-        className="absolute inset-y-0 start-0 flex w-[86%] max-w-[330px] animate-sheetIn flex-col bg-surface shadow-pop"
+        className="original-sidebar original-drawer absolute inset-y-0 start-0 flex w-[86%] max-w-[330px] animate-sheetIn flex-col bg-surface shadow-pop"
       >
         <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-line px-4">
           <span className="flex h-8 w-8 items-center justify-center rounded-[11px] bg-pine">

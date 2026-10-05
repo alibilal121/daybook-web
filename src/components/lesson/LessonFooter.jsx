@@ -40,7 +40,7 @@ export function LessonFooter({ onCheck, status, disabled }) {
         'fixed bottom-0 left-0 right-0 border-t-2 transition-colors duration-200',
         isCorrect && 'bg-emerald-50 border-emerald-200',
         isWrong && 'bg-rose-50 border-rose-200',
-        !isCorrect && !isWrong && 'bg-white border-line'
+        !isCorrect && !isWrong && 'bg-surface border-line'
       )}
     >
       <div className="mx-auto w-full max-w-[1140px] lg:max-w-7xl px-4 lg:px-8 py-4 lg:py-6">

@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { lazy, Suspense } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useLocale } from '../../contexts/LocaleContext';
@@ -9,9 +10,9 @@ const SchoolReview = lazy(() => import('../school/ReviewQueue'));
 const Mistakes = lazy(() => import('../practice/Mistakes'));
 
 const TABS = [
-  { id: 'words',    labelKey: 'review.words',    label: 'Words' },
-  { id: 'school',   labelKey: 'review.school',   label: 'School' },
-  { id: 'mistakes', labelKey: 'page.mistakes',   label: 'Mistakes' },
+  { id: 'words',    labelKey: 'review.words',    get label() { return uiText("Words"); } },
+  { id: 'school',   labelKey: 'review.school',   get label() { return uiText("School"); } },
+  { id: 'mistakes', labelKey: 'page.mistakes',   get label() { return uiText("Mistakes"); } },
 ];
 
 /**
@@ -28,8 +29,8 @@ export default function ReviewHub() {
   useSetPageTitle({ title: tr('page.review', 'Review') });
 
   return (
-    <div className="flex h-full flex-col bg-zinc-50">
-      <div className="shrink-0 border-b border-line bg-white px-4">
+    <div className="flex h-full flex-col bg-paper">
+      <div className="shrink-0 border-b border-line bg-surface px-4">
         <div role="tablist" className="mx-auto flex max-w-[640px] gap-1">
           {TABS.map((x) => (
             <button

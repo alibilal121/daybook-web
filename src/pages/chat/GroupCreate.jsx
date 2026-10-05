@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useNavigate } from 'react-router-dom';
@@ -76,7 +77,7 @@ export default function GroupCreate() {
           <button
             onClick={() => nav(-1)}
             className="w-10 h-10 rounded-full flex items-center justify-center
-                       text-ink hover:bg-white active:scale-95 transition"
+                       text-ink hover:bg-surface active:scale-95 transition"
             aria-label={t('chat.back')}
           >
             <ArrowLeft size={20} strokeWidth={2.2} />
@@ -86,8 +87,7 @@ export default function GroupCreate() {
               {t('auto.new_group') || 'New group'}
             </h1>
             <p className="text-xs text-slate font-semibold">
-              {selected.size} selected
-            </p>
+              {selected.size}{uiText(" selected")}</p>
           </div>
           <button
             onClick={create}
@@ -102,7 +102,7 @@ export default function GroupCreate() {
         </div>
 
         {/* Group name */}
-        <div className="bg-white rounded-2xl border-2 border-line p-5 mb-4">
+        <div className="bg-surface rounded-2xl border-2 border-line p-5 mb-4">
           <label className="block text-[11px] font-extrabold tracking-widest uppercase text-slate mb-2">
             {t('auto.group_name') || 'Group name'}
           </label>
@@ -110,12 +110,12 @@ export default function GroupCreate() {
             type="text"
             value={title}
             onChange={e => setTitle(e.target.value)}
-            placeholder="e.g. Study Squad"
+            placeholder={uiText("e.g. Study Squad")}
             maxLength={60}
             autoFocus
             className="w-full h-12 px-4 rounded-xl border-2 border-line bg-paper
                        text-sm font-semibold text-ink placeholder:text-slate
-                       focus:border-emerald-500 focus:bg-white focus:outline-none transition"
+                       focus:border-emerald-500 focus:bg-surface focus:outline-none transition"
           />
           <div className="text-[10px] text-slate font-semibold mt-2 text-right tabular-nums">
             {title.length} / 60
@@ -155,7 +155,7 @@ export default function GroupCreate() {
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder={t('auto.search_friends') || 'Search friends…'}
-            className="w-full h-12 pl-11 pr-4 rounded-2xl border-2 border-line bg-white
+            className="w-full h-12 pl-11 pr-4 rounded-2xl border-2 border-line bg-surface
                        text-sm font-semibold text-ink placeholder:text-slate
                        focus:border-emerald-500 focus:outline-none transition"
           />
@@ -165,7 +165,7 @@ export default function GroupCreate() {
         {loading && (
           <div className="space-y-2">
             {[1, 2, 3].map(i => (
-              <div key={i} className="bg-white rounded-2xl border-2 border-line p-4 flex items-center gap-3">
+              <div key={i} className="bg-surface rounded-2xl border-2 border-line p-4 flex items-center gap-3">
                 <Shimmer className="w-12 h-12 rounded-full" />
                 <div className="flex-1 space-y-2">
                   <Shimmer className="h-3 w-1/3 rounded" />
@@ -178,7 +178,7 @@ export default function GroupCreate() {
 
         {/* Empty */}
         {!loading && filtered.length === 0 && (
-          <div className="bg-white rounded-2xl border-2 border-line px-6 py-16 text-center">
+          <div className="bg-surface rounded-2xl border-2 border-line px-6 py-16 text-center">
             <div className="w-16 h-16 rounded-full bg-emerald-50 flex items-center justify-center mx-auto mb-4">
               <Users size={28} className="text-emerald-500" />
             </div>
@@ -203,7 +203,7 @@ export default function GroupCreate() {
                              active:scale-[0.99] transition text-left ${
                     on
                       ? 'bg-emerald-50/40 border-emerald-300'
-                      : 'bg-white border-line hover:border-emerald-300 hover:bg-emerald-50/30'
+                      : 'bg-surface border-line hover:border-emerald-300 hover:bg-emerald-50/30'
                   }`}
                 >
                   <ChatAvatar name={f.username} type="direct" size={44} />
@@ -219,7 +219,7 @@ export default function GroupCreate() {
                   <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition shrink-0 ${
                     on
                       ? 'bg-emerald-600 border-emerald-600 text-white'
-                      : 'border-line bg-white'
+                      : 'border-line bg-surface'
                   }`}>
                     {on && <Check size={13} strokeWidth={3.2} />}
                   </div>

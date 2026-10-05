@@ -1,3 +1,4 @@
+import { uiText } from "../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { pagesApi } from '../api/pages';
@@ -25,9 +26,9 @@ export default function Footer() {
   const isAr = lang === 'ar';
 
   return (
-    <footer className="hidden md:block border-t border-zinc-200 bg-white">
-      <div className="max-w-3xl mx-auto px-4 py-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-zinc-500">
-        <span>© {new Date().getFullYear()} Daybook</span>
+    <footer className="hidden md:block border-t border-line bg-surface">
+      <div className="max-w-3xl mx-auto px-4 py-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate">
+        <span>© {new Date().getFullYear()}{uiText(" Daybook")}</span>
         {pages.map(p => (
           <Link
             key={p.slug}

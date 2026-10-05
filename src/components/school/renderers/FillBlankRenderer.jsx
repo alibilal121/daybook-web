@@ -1,3 +1,4 @@
+import { uiText } from "../../../lib/uiText.js";
 import { useState } from 'react';
 
 const splitText = (text) => text.split(/_{2,}/);   // splits on ___+ markers
@@ -62,13 +63,11 @@ export default function FillBlankRenderer({ payload, lang, onAnswer, locked }) {
           onClick={check}
           disabled={values.some(v => !v.trim())}
           className="w-full h-12 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 disabled:opacity-40"
-        >
-          Check
-        </button>
+        >{uiText("Check")}</button>
       )}
 
       {locked && payload.explanation && (
-        <div className="p-4 rounded-xl bg-zinc-50 border border-line text-sm text-slate-700">
+        <div className="p-4 rounded-xl bg-paper border border-line text-sm text-slate-700">
           💡 {payload.explanation}
         </div>
       )}

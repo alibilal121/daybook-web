@@ -6,7 +6,7 @@ export function QuestionBubble({ question }) {
       <FeedbackSticker className="w-16 h-16 lg:w-20 lg:h-20 shrink-0" />
 
       {/* Speech bubble */}
-      <div className="relative flex-1 rounded-2xl border-2 border-line bg-white px-5 py-4 lg:px-6 lg:py-5">
+      <div className="relative flex-1 rounded-2xl border-2 border-line bg-surface px-5 py-4 lg:px-6 lg:py-5">
         <p className="text-base lg:text-lg font-bold text-ink leading-snug [unicode-bidi:plaintext]">
           {question}
         </p>

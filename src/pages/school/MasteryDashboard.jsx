@@ -1,10 +1,11 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { schoolApi } from '../../api/school';
 import { useLocale } from '../../contexts/LocaleContext';
 
 const STATE_COLORS = {
-  unseen: 'bg-zinc-100 text-zinc-700',
+  unseen: 'bg-raised text-ink',
   learning: 'bg-amber-100 text-amber-800',
   practiced: 'bg-sky-100 text-sky-800',
   mastered: 'bg-emerald-100 text-emerald-800',
@@ -21,7 +22,7 @@ export default function MasteryDashboard() {
     schoolApi.myMastery(locale).then(setRows).catch(console.error).finally(() => setLoading(false));
   }, [locale]);
 
-  if (loading) return <div className="p-10 text-center text-slate">Loading…</div>;
+  if (loading) return <div className="p-10 text-center text-slate">{uiText("Loading…")}</div>;
 
   const rtl = locale === 'ar' || locale === 'ku';
 
@@ -29,8 +30,8 @@ export default function MasteryDashboard() {
 
   return (
     <div className="max-w-3xl mx-auto p-8" dir={rtl ? 'rtl' : 'ltr'}>
-      <Link to="/school" className="text-sm text-emerald-700 hover:underline mb-4 inline-block">← Back</Link>
-      <h1 className="text-3xl font-extrabold mb-6">📊 My mastery</h1>
+      <Link to="/school" className="text-sm text-emerald-700 hover:underline mb-4 inline-block">{uiText("← Back")}</Link>
+      <h1 className="text-3xl font-extrabold mb-6">{uiText("📊 My mastery")}</h1>
 
       <div className="grid grid-cols-3 gap-3 mb-8">
         {Object.entries(STATE_COLORS).map(([state, cls]) => (
@@ -42,13 +43,11 @@ export default function MasteryDashboard() {
       </div>
 
       {rows.length === 0 ? (
-        <div className="p-8 rounded-2xl border-2 border-dashed border-line text-center text-slate">
-          Nothing yet. Complete a lesson to start tracking mastery.
-        </div>
+        <div className="p-8 rounded-2xl border-2 border-dashed border-line text-center text-slate">{uiText("Nothing yet. Complete a lesson to start tracking mastery.")}</div>
       ) : (
-        <div className="bg-white rounded-2xl border border-line overflow-hidden">
+        <div className="bg-surface rounded-2xl border border-line overflow-hidden">
           <table className="w-full">
-            <thead className="bg-zinc-50 text-xs uppercase text-slate">
+            <thead className="bg-paper text-xs uppercase text-slate">
               <tr>
                 <th className="text-left px-4 py-3 font-bold">{t('common.skill')}</th>
                 <th className="text-left px-4 py-3 font-bold">{t('common.state')}</th>

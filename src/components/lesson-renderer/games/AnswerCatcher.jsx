@@ -1,3 +1,4 @@
+import { uiText } from "../../../lib/uiText.js";
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { makeGame } from '../gameKit.jsx';
 import {
@@ -440,7 +441,7 @@ function Inner({ props, onAnswer, locked, replay }) {
     <div className="w-full">
       <div
         ref={wrapRef}
-        className="relative w-full mx-auto bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-2xl overflow-hidden"
+        className="relative w-full mx-auto bg-surface dark:bg-zinc-900 border border-line dark:border-zinc-700 rounded-2xl overflow-hidden"
         style={{
           aspectRatio: isAdventure ? '3 / 4' : '4 / 3',
           maxWidth: isAdventure ? 520 : 900,
@@ -464,18 +465,18 @@ function Inner({ props, onAnswer, locked, replay }) {
                 {hudScore}
               </div>
               <button onClick={() => setPhase('paused')}
-                className="w-8 h-8 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 flex items-center justify-center text-sm"
+                className="w-8 h-8 rounded-full border border-line dark:border-zinc-700 bg-surface dark:bg-zinc-800 flex items-center justify-center text-sm"
                 aria-label={T.paused}>{'\u23F8'}</button>
               <button onClick={() => setMuted((m) => !m)}
-                className="w-8 h-8 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 flex items-center justify-center text-sm"
+                className="w-8 h-8 rounded-full border border-line dark:border-zinc-700 bg-surface dark:bg-zinc-800 flex items-center justify-center text-sm"
                 aria-label={T.title}>{muted ? '\u{1F507}' : '\u{1F50A}'}</button>
               {typeof props?.onClose === 'function' && (
                 <button type="button" onClick={props.onClose} aria-label={t('common.close')} title={t('common.close')}
-                  className="w-8 h-8 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 flex items-center justify-center text-sm">{'\u2715'}</button>
+                  className="w-8 h-8 rounded-full border border-line dark:border-zinc-700 bg-surface dark:bg-zinc-800 flex items-center justify-center text-sm">{'\u2715'}</button>
               )}
               {typeof props?.onToggleFullscreen === 'function' && (
                 <button type="button" onClick={props.onToggleFullscreen} aria-label={t('game.fullscreen')} title={t('game.fullscreen')}
-                  className="w-8 h-8 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 flex items-center justify-center text-sm">{'\u26F6'}</button>
+                  className="w-8 h-8 rounded-full border border-line dark:border-zinc-700 bg-surface dark:bg-zinc-800 flex items-center justify-center text-sm">{'\u26F6'}</button>
               )}
             </div>
           </div>
@@ -486,18 +487,18 @@ function Inner({ props, onAnswer, locked, replay }) {
           <div className="absolute inset-0 bg-[#F6F4FA]/95 dark:bg-zinc-900/95 flex items-center justify-center text-center p-6 z-20">
             <div className="max-w-md">
               <h1 className="text-2xl font-extrabold mb-2">{'\u2B50'} {props?.title || T.title}</h1>
-              <p className="text-sm text-zinc-500 leading-relaxed mb-4">{T.instr}</p>
+              <p className="text-sm text-slate leading-relaxed mb-4">{T.instr}</p>
               <div className="flex gap-2 justify-center mb-4 flex-wrap">
                 {[{ l: T.easy, v: 0.8 }, { l: T.medium, v: 1 }, { l: T.hard, v: 1.3 }].map((d) => (
                   <button key={d.v} onClick={() => setDifficulty(d.v)}
                     className={`px-4 py-2 rounded-xl border-2 text-sm font-bold ${
                       difficulty === d.v
                         ? 'border-emerald-500 bg-emerald-100 text-emerald-900'
-                        : 'border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800'
+                        : 'border-line dark:border-zinc-700 bg-surface dark:bg-zinc-800'
                     }`}>{d.l}</button>
                 ))}
               </div>
-              <div className="text-xs text-zinc-500 mb-4">
+              <div className="text-xs text-slate mb-4">
                 {getBest() > 0 ? <>{T.best}: <b className="text-amber-500">{getBest()}</b></> : T.firstPlay}
               </div>
               <button onClick={startGame}
@@ -528,7 +529,7 @@ function Inner({ props, onAnswer, locked, replay }) {
               <h1 className="text-2xl font-extrabold mb-1">{T.ended}</h1>
               <div className="text-5xl font-extrabold text-emerald-700 mb-1">{final.score}</div>
               <div className="text-sm font-bold text-emerald-700 mb-2">{final.rating}</div>
-              <div className="text-xs text-zinc-500 mb-4">{T.best}: <b className="text-amber-500">{getBest()}</b></div>
+              <div className="text-xs text-slate mb-4">{T.best}: <b className="text-amber-500">{getBest()}</b></div>
               <button onClick={startGame}
                 className="px-8 py-3 rounded-2xl bg-emerald-300 text-emerald-950 font-extrabold">
                 {T.again}
@@ -541,15 +542,15 @@ function Inner({ props, onAnswer, locked, replay }) {
       {phase === 'playing' && (
         <div className="flex justify-between mt-3 px-2 md:hidden">
           <button
-            className="w-14 h-14 rounded-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 shadow text-2xl"
+            className="w-14 h-14 rounded-full bg-surface dark:bg-zinc-800 border border-line dark:border-zinc-700 shadow text-2xl"
             onTouchStart={(e) => { e.preventDefault(); sRef.current.keys.left = true; }}
             onTouchEnd={(e) => { e.preventDefault(); sRef.current.keys.left = false; }}
-            aria-label="left">{'\u2190'}</button>
+            aria-label={uiText("left")}>{'\u2190'}</button>
           <button
-            className="w-14 h-14 rounded-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 shadow text-2xl"
+            className="w-14 h-14 rounded-full bg-surface dark:bg-zinc-800 border border-line dark:border-zinc-700 shadow text-2xl"
             onTouchStart={(e) => { e.preventDefault(); sRef.current.keys.right = true; }}
             onTouchEnd={(e) => { e.preventDefault(); sRef.current.keys.right = false; }}
-            aria-label="right">{'\u2192'}</button>
+            aria-label={uiText("right")}>{'\u2192'}</button>
         </div>
       )}
     </div>

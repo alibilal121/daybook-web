@@ -4,7 +4,7 @@ export default function Modal({ open, onClose, title, children }) {
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40"
       onClick={onClose}>
       <div
-        className="bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl shadow-xl max-h-[90vh] overflow-y-auto"
+        className="bg-surface w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl shadow-xl max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {title && (

@@ -1,8 +1,11 @@
 import { cn } from '../../lib/utils';
+import { OptionIllustration, optionVisual } from './OptionIllustration';
+import './optionIllustrations.css';
 
 // ─── Single option card ────────────────────────────
 function OptionCard({
   text,
+  visual,
   shortcut,
   selected,
   status,        // 'none' | 'correct' | 'wrong'
@@ -19,6 +22,7 @@ function OptionCard({
       onClick={onClick}
       disabled={disabled}
       className={cn(
+        visual && 'option-card-illustrated',
         'relative w-full text-left rounded-2xl border-2 px-4 py-4 lg:px-5 lg:py-5',
         'font-bold text-base lg:text-lg transition-all duration-150',
         'active:translate-y-[2px] disabled:cursor-default',
@@ -27,7 +31,7 @@ function OptionCard({
 
         // Default
         !isCorrect && !isWrong && !isSelected &&
-          'bg-white border-line text-ink hover:bg-paper active:shadow-[0_1px_0_0_rgba(0,0,0,0.08)]',
+          'bg-surface border-line text-ink hover:bg-paper active:shadow-[0_1px_0_0_rgba(0,0,0,0.08)]',
 
         // Selected (before checking)
         isSelected &&
@@ -43,7 +47,8 @@ function OptionCard({
       )}
     >
       <div className="flex items-center justify-between gap-3">
-        <span className="flex-1">{text}</span>
+        <OptionIllustration visual={visual} />
+        <span className="flex-1" dir="auto">{text}</span>
         <span
           className={cn(
             'shrink-0 w-6 h-6 lg:w-7 lg:h-7 rounded-md border-2 text-xs font-extrabold',
@@ -61,7 +66,10 @@ function OptionCard({
 }
 
 // ─── Challenge grid ────────────────────────────────
-export function Challenge({ options, onSelect, status, selectedOption, disabled, type }) {
+export function Challenge({ options, onSelect, status, selectedOption, disabled, type, illustrate = false }) {
+  const visuals = (options || []).map(option => optionVisual(typeof option === 'string' ? option : option?.text));
+  // Give every choice equal visual support; never illustrate only the answer.
+  const showPictures = illustrate && visuals.length > 0 && visuals.every(Boolean);
   // 2 columns for short answers, 1 column for long ones
   const isWide = type === 'ASSIST' || (options || []).some((o) => {
     const t = typeof o === 'string' ? o : o?.text || '';
@@ -79,6 +87,7 @@ export function Challenge({ options, onSelect, status, selectedOption, disabled,
           <OptionCard
             key={id}
             text={text}
+            visual={showPictures ? visuals[i] : null}
             shortcut={String(i + 1)}
             selected={isSelected}
             status={status}

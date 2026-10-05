@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { Bell, X } from 'lucide-react';
 import { toast } from 'react-toastify';
@@ -79,7 +80,7 @@ export default function PushPrompt() {
   return (
     <div className="fixed top-20 right-4 z-50
                     w-[calc(100%-2rem)] max-w-sm animate-[pushSlideDown_300ms_ease-out]">
-      <div className="bg-white rounded-2xl shadow-2xl border border-line p-4 flex gap-3 items-start">
+      <div className="bg-surface rounded-2xl shadow-2xl border border-line p-4 flex gap-3 items-start">
 
         <div className="shrink-0 w-10 h-10 rounded-xl bg-emerald-100
                         flex items-center justify-center">
@@ -88,9 +89,7 @@ export default function PushPrompt() {
 
         <div className="flex-1 min-w-0">
           <p className="text-sm font-extrabold text-ink mb-0.5">{t('auto.stay_in_the_loop')}</p>
-          <p className="text-xs text-slate leading-snug">
-            Get notified about friend requests, achievements, and streak reminders.
-          </p>
+          <p className="text-xs text-slate leading-snug">{uiText("Get notified about friend requests, achievements, and streak reminders.")}</p>
 
           <div className="flex gap-2 mt-3">
             <button
@@ -99,13 +98,13 @@ export default function PushPrompt() {
               className="h-9 px-4 rounded-lg bg-emerald-600 text-white text-xs font-extrabold
                          hover:bg-emerald-700 disabled:opacity-60 transition"
             >
-              {enabling ? 'Enabling…' : 'Enable'}
+              {enabling ? uiText("Enabling…") : uiText("Enable")}
             </button>
             <button
               onClick={handleDismiss}
               disabled={enabling}
               className="h-9 px-4 rounded-lg text-slate text-xs font-bold
-                         hover:bg-zinc-100 transition"
+                         hover:bg-raised transition"
             >{t('auto.not_now')}</button>
           </div>
         </div>
@@ -113,7 +112,7 @@ export default function PushPrompt() {
         <button
           onClick={handleDismiss}
           className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center
-                     text-slate hover:bg-zinc-100 transition"
+                     text-slate hover:bg-raised transition"
           aria-label={t('auto.dismiss')}
         >
           <X className="w-4 h-4" />

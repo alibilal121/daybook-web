@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { mediaUrl } from '../../lib/clips';
 
@@ -149,7 +150,7 @@ const ClipPlayer = forwardRef(function ClipPlayer(
       )}
       {error && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/80 p-4 text-center text-sm font-bold text-white">
-          {error === 'embed' ? 'This video can’t be played here. Try the next clip.' : 'This clip could not be played.'}
+          {error === 'embed' ? uiText("This video can’t be played here. Try the next clip.") : uiText("This clip could not be played.")}
         </div>
       )}
     </div>

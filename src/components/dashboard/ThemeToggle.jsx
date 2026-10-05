@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { Sun, Moon, Monitor } from 'lucide-react';
 import { useTheme } from '../../contexts/ThemeContext';
 
@@ -5,9 +6,9 @@ export default function ThemeToggle({ expanded = true }) {
   const { mode, setMode } = useTheme();
 
   const items = [
-    { id: 'light',  Icon: Sun,     label: 'Light' },
-    { id: 'dark',   Icon: Moon,    label: 'Dark' },
-    { id: 'system', Icon: Monitor, label: 'System' },
+    { id: 'light',  Icon: Sun,     get label() { return uiText("Light"); } },
+    { id: 'dark',   Icon: Moon,    get label() { return uiText("Dark"); } },
+    { id: 'system', Icon: Monitor, get label() { return uiText("System"); } },
   ];
 
   if (!expanded) {
@@ -21,7 +22,7 @@ export default function ThemeToggle({ expanded = true }) {
           setMode(items[(idx + 1) % items.length].id);
         }}
         title={`Theme: ${current.label}`}
-        className="w-full flex justify-center py-2.5 rounded-lg text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 transition-colors"
+        className="w-full flex justify-center py-2.5 rounded-lg text-mute hover:bg-raised hover:text-ink transition-colors"
       >
         <Icon size={18} strokeWidth={1.75} />
       </button>
@@ -30,7 +31,7 @@ export default function ThemeToggle({ expanded = true }) {
 
   return (
     <div className="px-1.5 pb-2">
-      <div className="flex items-center gap-1 rounded-lg bg-zinc-100 p-0.5">
+      <div className="flex items-center gap-1 rounded-lg bg-raised p-0.5">
         {items.map(({ id, Icon, label }) => (
           <button
             key={id}
@@ -38,8 +39,8 @@ export default function ThemeToggle({ expanded = true }) {
             title={label}
             className={`flex-1 flex items-center justify-center py-1.5 rounded-md transition-colors ${
               mode === id
-                ? 'bg-white text-zinc-900 shadow-sm'
-                : 'text-zinc-400 hover:text-zinc-600'
+                ? 'bg-surface text-ink shadow-sm'
+                : 'text-mute hover:text-slate'
             }`}
           >
             <Icon size={15} strokeWidth={1.75} />

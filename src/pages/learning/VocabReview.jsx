@@ -88,7 +88,7 @@ export function VocabReviewPanel({ courseId = null, embedded = false }) {
         <span className="inline-flex items-center gap-2"><RotateCcw size={14} /> {tr('review.words', 'Word review')}</span>
         <span>{i + 1} / {cards.length}</span>
       </div>
-      <div className="mb-6 h-2 rounded-full bg-zinc-100">
+      <div className="mb-6 h-2 rounded-full bg-raised">
         <div className="h-2 rounded-full bg-emerald-500 transition-all" style={{ width: `${(i / cards.length) * 100}%` }} />
       </div>
 
@@ -146,7 +146,7 @@ export default function VocabReview() {
   const [params] = useSearchParams();
   useSetPageTitle({ title: t('review.words') !== 'review.words' ? t('review.words') : 'Word review', backTo: '/learn' });
   return (
-    <div className="h-full overflow-y-auto bg-white pb-24">
+    <div className="h-full overflow-y-auto bg-surface pb-24">
       <VocabReviewPanel courseId={params.get('courseId')} />
     </div>
   );

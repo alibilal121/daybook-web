@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { uiText } from "../../lib/uiText.js";
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  Search, ChevronRight, ChevronsLeft, Menu, Bookmark, FileText, Sun, Moon,
+  Search, ChevronRight, ChevronsLeft, Menu, Leaf, FileText, Sun, Moon,
 } from 'lucide-react';
 
 /* ── project wiring — keep your own paths if these differ ────────── */
@@ -240,6 +241,15 @@ function ThemeToggle({ expanded }) {
    Sidebar
    ───────────────────────────────────────────────────────────────── */
 export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
+  const [scrolling, setScrolling] = useState(false);
+  const scrollTimer = useRef(null);
+  useEffect(() => () => window.clearTimeout(scrollTimer.current), []);
+  const revealScroll = () => {
+    setScrolling(true);
+    window.clearTimeout(scrollTimer.current);
+    scrollTimer.current = window.setTimeout(() => setScrolling(false), 1000);
+  };
+
   const loc = useLocation();
   const label = useLabel();
   const { lang } = useLocale();
@@ -302,15 +312,15 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
   return (
     <aside
       style={{ width: expanded ? W_EXPANDED : W_RAIL }}
-      className="flex shrink-0 flex-col border-e border-line bg-surface transition-[width] duration-200 ease-out"
+      className="original-sidebar flex shrink-0 flex-col border-e border-line bg-surface transition-[width] duration-200 ease-out"
     >
       {/* ── Brand ── */}
       <div className={`flex h-16 shrink-0 items-center gap-2 border-b border-line ${expanded ? 'px-3' : 'px-2'}`}>
         {expanded ? (
           <>
             <Link to="/" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-1 py-1 hover:bg-raised">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[11px] bg-pine">
-                <Bookmark size={15} strokeWidth={0} className="fill-surface" />
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[11px] bg-[#254e41] text-[#dde8b6]">
+                <Leaf size={19} strokeWidth={1.6} aria-hidden="true" />
               </span>
               <span className="truncate text-[15px] font-extrabold tracking-tight text-ink">
                 {label('auto.daybook', 'Daybook')}
@@ -350,7 +360,7 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
               {label('appbar.search', 'Search')}
             </span>
             <kbd className="shrink-0 rounded-md border border-line bg-surface px-1.5 py-0.5 text-2xs font-bold text-mute">
-              {IS_MAC ? '⌘K' : 'Ctrl K'}
+              {IS_MAC ? '⌘K' : uiText("Ctrl K")}
             </kbd>
           </button>
         ) : (
@@ -369,7 +379,9 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
       {/* ── Navigation ── */}
       <nav
         aria-label={label('nav.primary', 'Main')}
-        className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-3"
+        onScroll={revealScroll}
+        data-scrolling={scrolling || undefined}
+        className="sidebar-scroll flex-1 overflow-y-auto overflow-x-hidden px-2 py-3"
       >
         {expanded ? (
           <ul className="flex flex-col gap-px">

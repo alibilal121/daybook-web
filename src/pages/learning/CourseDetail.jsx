@@ -1,9 +1,12 @@
+import { uiText } from "../../lib/uiText.js";
 import { TopicIllustration } from '../../components/lesson/TopicIllustration';
+import { StoryCard } from '../../components/learning/StoryCard';
+import { tOr } from '../../lib/tOr';
 import { unitScene } from '../../lib/courseVisuals';
 import { useEffect, useState } from 'react';
 import { useRewards } from '../../hooks/useRewards';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { Star, Check, Lock, Crown, Play, Globe, RotateCcw } from 'lucide-react';
+import { Star, Check, Lock, Crown, Play, Globe, RotateCcw, BookOpen } from 'lucide-react';
 import api from '../../api/client';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
@@ -24,6 +27,9 @@ export default function CourseDetail() {
   // whether the *previous* unit is fully complete -- Duolingo-style
   // progression gating, not just lesson-by-lesson within one unit.
   const [lessonsByUnit, setLessonsByUnit] = useState({});
+  const [stories, setStories] = useState([]);
+  const [storiesLoading, setStoriesLoading] = useState(true);
+  const [storiesError, setStoriesError] = useState(false);
   const [reviewDue, setReviewDue] = useState(0);
 
   // Show course name + flag in shared AppBar with a back link to /learn
@@ -68,6 +74,16 @@ export default function CourseDetail() {
     return () => { active = false; };
   }, [courseId, lang]);
 
+  useEffect(() => {
+    let active = true;
+    setStories([]); setStoriesLoading(true); setStoriesError(false);
+    api.get('/learning/stories', { params: { courseId } })
+      .then(r => { if (active) setStories(r.data || []); })
+      .catch(() => { if (active) setStoriesError(true); })
+      .finally(() => { if (active) setStoriesLoading(false); });
+    return () => { active = false; };
+  }, [courseId]);
+
   // Spaced-repetition words due in this course (0 when not signed in / none yet).
   useEffect(() => {
     api.get('/learning/review/count', { params: { courseId } })
@@ -78,7 +94,7 @@ export default function CourseDetail() {
   if (loading) {
     return (
       <div className="h-full flex flex-col">
-        <header className="h-16 border-b border-zinc-200 bg-white shrink-0" />
+        <header className="h-16 border-b border-line bg-surface shrink-0" />
         <div className="flex-1 p-4 max-w-2xl mx-auto w-full"><UnitPathSkeleton lessonCount={6} /></div>
       </div>
     );
@@ -88,7 +104,7 @@ export default function CourseDetail() {
     return (
       <div className="h-full flex items-center justify-center">
         <div className="text-center">
-          <p className="text-zinc-500 mb-4">{t('auto.course_not_found')}</p>
+          <p className="text-slate mb-4">{t('auto.course_not_found')}</p>
           <button
             onClick={() => nav('/learn')}
             className="px-4 h-10 rounded-lg bg-emerald-600 text-white text-sm font-medium"
@@ -104,7 +120,7 @@ export default function CourseDetail() {
   };
 
   return (
-    <div className="h-full flex flex-col bg-zinc-50">
+    <div className="h-full flex flex-col bg-paper">
       {/* Winding path */}
       <main className="flex-1 overflow-y-auto">
         <div className="py-8 pb-32">
@@ -114,7 +130,7 @@ export default function CourseDetail() {
                 to={`/review?courseId=${encodeURIComponent(courseId)}`}
                 className="flex items-center justify-between rounded-2xl border-2 border-sky-200 bg-sky-50 px-4 py-3 font-extrabold text-sky-700 hover:bg-sky-100"
               >
-                <span className="inline-flex items-center gap-2"><RotateCcw size={18} /> {t('review.words') !== 'review.words' ? t('review.words') : 'Word review'}</span>
+                <span className="inline-flex items-center gap-2"><RotateCcw size={18} /> {t('review.words') !== 'review.words' ? t('review.words') : uiText("Word review")}</span>
                 <span className="rounded-full bg-sky-600 px-2.5 py-0.5 text-sm text-white">{reviewDue}</span>
               </Link>
             </div>
@@ -122,7 +138,7 @@ export default function CourseDetail() {
           {units.length === 0 ? (
             <div className="max-w-md mx-auto px-6 py-16 text-center">
               <div className="text-4xl mb-3">📚</div>
-              <p className="text-sm text-zinc-500">{t('auto.no_units_yet')}</p>
+              <p className="text-sm text-slate">{t('auto.no_units_yet')}</p>
             </div>
           ) : (
             units.map((u, idx) => (
@@ -130,6 +146,9 @@ export default function CourseDetail() {
                 key={u.id}
                 unit={u}
                 order={idx + 1}
+                stories={stories.filter(s => s.unit_id === u.id)}
+                storiesLoading={storiesLoading}
+                storiesError={storiesError && idx === 0}
                 lessons={lessonsByUnit[u.id]}
                 locked={idx > 0 && !isUnitComplete(units[idx - 1])}
               />
@@ -141,81 +160,42 @@ export default function CourseDetail() {
   );
 }
 
-function UnitSection({ unit, order, lessons, locked }) {
+function UnitSection({ unit, order, lessons, locked, stories, storiesLoading, storiesError }) {
   const { t } = useLocale();
   const loading = lessons === undefined;
   const list = lessons || [];
-
   const completedCount = list.filter(l => l.completed).length;
   const total = list.length;
-  // "Current" = first lesson that isn't completed -- but never while the
-  // unit itself is locked, or its first lesson would show as reachable
-  // before the prior unit is even done.
   const currentIdx = locked ? -1 : list.findIndex(l => !l.completed);
-
-  return (
-    <div className="mb-10">
-      {/* Unit banner */}
-      <div className="max-w-md mx-auto px-6">
-        <div className={`rounded-2xl p-5 shadow-sm ${locked ? 'bg-zinc-300 text-zinc-600' : 'bg-emerald-600 text-white'}`}>
-          <div className="flex items-center justify-between gap-3 mb-1">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.15em] uppercase opacity-80">
-              {locked && <Lock size={12} strokeWidth={2.5} />}
-              <span>{t('course.unitLabel')}</span> <bdi>{order}</bdi>
-            </div>
-            {total > 0 && (
-              <div dir="ltr" className="text-[11px] font-semibold opacity-80 tabular-nums">
-                {completedCount} / {total}
-              </div>
-            )}
+  const showStoryColumn = stories.length > 0 || storiesLoading || storiesError;
+  return <section id={unit.id} className={`course-unit-layout ${showStoryColumn ? '' : 'no-stories'}`}>
+    <div className="course-unit-content min-w-0">
+      <div className={`course-unit-banner shadow-sm ${locked ? 'bg-line text-slate' : 'bg-emerald-600 text-white'}`}>
+        <div className="course-unit-cover"><TopicIllustration scene={unitScene(unit.id)} wide preserveAspectRatio="xMidYMid slice" className="w-full" /></div>
+        <div className="course-unit-banner-body">
+          <div className="flex items-center justify-between gap-3 mb-2 text-xs opacity-80">
+            <span className="inline-flex items-center gap-1.5">{locked && <Lock size={12} />}{t('course.unitLabel')} <bdi>{order}</bdi></span>
+            {total > 0 && <span dir="ltr">{completedCount} / {total}</span>}
           </div>
-          <TopicIllustration scene={unitScene(unit.id)} className="w-full mb-4 rounded-xl" />
-          <div dir="auto" className="text-lg font-bold tracking-tight leading-tight">
-            {unit.title}
-          </div>
-          {unit.title_target && unit.title_target !== unit.title && (
-            <div dir="auto" className="mt-1 text-xs opacity-80">{unit.title_target}</div>
-          )}
-          {unit.description && (
-            <p dir="auto" className="text-[13px] opacity-90 mt-1.5 leading-relaxed">
-              {unit.description}
-            </p>
-          )}
-          {total > 0 && (
-            <div className={`h-1.5 rounded-full mt-3 overflow-hidden ${locked ? 'bg-zinc-400/40' : 'bg-white/20'}`}>
-              <div
-                className={`h-full transition-all duration-500 rounded-full ${locked ? 'bg-zinc-500' : 'bg-white'}`}
-                style={{ width: `${(completedCount / total) * 100}%` }}
-              />
-            </div>
-          )}
+          <h2 dir="auto" className="text-lg font-bold leading-tight">{unit.title}</h2>
+          {unit.title_target && unit.title_target !== unit.title && <p dir="auto" className="mt-1 text-xs opacity-80">{unit.title_target}</p>}
+          {unit.description && <p dir="auto" className="text-[13px] opacity-90 mt-1.5 leading-relaxed">{unit.description}</p>}
+          {!locked && <Link to={`/learn/guidebook/${unit.id}`} className="course-guidebook-link"><BookOpen size={14} />{tOr(t, 'stories.guidebook', 'Unit guidebook')}</Link>}
+          {total > 0 && <div className={`h-1.5 rounded-full mt-3 overflow-hidden ${locked ? 'bg-zinc-400/40' : 'bg-white/20'}`}><div className={`h-full rounded-full ${locked ? 'bg-zinc-500' : 'bg-surface'}`} style={{ width: `${completedCount / total * 100}%` }} /></div>}
         </div>
       </div>
-
-
-      {/* Winding lesson nodes */}
-      <div className="mt-8 flex flex-col items-center">
-        {loading ? (
-          <div className="space-y-3 py-4">
-            <UnitPathSkeleton lessonCount={6} />
-          </div>
-        ) : list.length === 0 ? (
-          <div className="text-zinc-400 text-sm py-8">{t('auto.no_lessons_yet')}</div>
-        ) : (
-          list.map((lesson, i) => (
-            <LessonNode
-              key={lesson.id}
-              lesson={lesson}
-              index={i}
-              total={total}
-              isCurrent={i === currentIdx}
-              isLast={i === total - 1}
-            />
-          ))
-        )}
+      <div className="course-unit-lessons mt-12 flex flex-col items-center">
+        {loading ? <UnitPathSkeleton lessonCount={6} /> : !list.length ? <p className="text-mute text-sm py-8">{t('auto.no_lessons_yet')}</p> :
+          list.map((lesson, i) => <LessonNode key={lesson.id} lesson={lesson} index={i} total={total} isCurrent={i === currentIdx} isLast={i === total - 1} />)}
       </div>
     </div>
-  );
+    {showStoryColumn && <aside className="course-unit-stories">
+      <h3 className="course-unit-stories-heading"><BookOpen size={15} />{tOr(t, 'stories.unitStory', 'This unit’s story')}</h3>
+      {storiesLoading ? <div className="h-60 rounded-2xl bg-raised animate-pulse" aria-busy="true" /> :
+        storiesError ? <p className="text-sm text-slate">{tOr(t, 'stories.loadError', 'Stories could not load. Please try again.')}</p> :
+        stories.map(story => <StoryCard key={story.id} story={story} compact />)}
+    </aside>}
+  </section>;
 }
 
 function LessonNode({ lesson, index, total, isCurrent, isLast }) {
@@ -237,7 +217,7 @@ function LessonNode({ lesson, index, total, isCurrent, isLast }) {
     ? 'bg-emerald-500 border-b-[5px] border-emerald-700 text-white hover:bg-emerald-600'
     : isCurrent
     ? 'bg-emerald-600 border-b-[5px] border-emerald-800 text-white hover:bg-emerald-700'
-    : 'bg-zinc-200 border-b-[5px] border-zinc-300 text-zinc-400 cursor-not-allowed';
+    : 'bg-line border-b-[5px] border-line text-mute cursor-not-allowed';
 
   const handleClick = () => {
     if (locked) return;
@@ -252,7 +232,7 @@ function LessonNode({ lesson, index, total, isCurrent, isLast }) {
       {/* "START" bubble for current */}
       {isCurrent && (
         <div className="absolute -top-10 z-10 animate-bounce">
-          <div className="relative bg-white border-2 border-emerald-200 text-emerald-700 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1.5 rounded-xl shadow-sm">{t('auto.start')}<div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rotate-45 bg-white border-r-2 border-b-2 border-emerald-200" />
+          <div className="relative bg-surface border-2 border-emerald-200 text-emerald-700 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1.5 rounded-xl shadow-sm">{t('auto.start')}<div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rotate-45 bg-surface border-r-2 border-b-2 border-emerald-200" />
           </div>
         </div>
       )}
@@ -274,14 +254,14 @@ function LessonNode({ lesson, index, total, isCurrent, isLast }) {
       <div
         dir="auto"
         className={`mt-2 text-center text-[11px] font-medium max-w-[130px] truncate ${
-          locked ? 'text-zinc-400' : 'text-zinc-600'
+          locked ? 'text-mute' : 'text-slate'
         }`}
       >
         {lesson.title}
       </div>
 
       {lesson.title_target && lesson.title_target !== lesson.title && (
-        <div dir="auto" className="mt-0.5 max-w-[150px] text-center text-[10px] text-zinc-500">{lesson.title_target}</div>
+        <div dir="auto" className="mt-0.5 max-w-[150px] text-center text-[10px] text-slate">{lesson.title_target}</div>
       )}
 
       {/* XP hint for current */}

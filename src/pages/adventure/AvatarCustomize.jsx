@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -12,9 +13,9 @@ import SoundPicker from './SoundPicker.jsx';
 /* Outfit sub-tabs (accessories are their own section)                 */
 /* ------------------------------------------------------------------ */
 const OUTFIT_TABS = [
-  { key: 'hair',          label: 'Hair' },
-  { key: 'outfit_top',    label: 'Top' },
-  { key: 'outfit_bottom', label: 'Bottom' },
+  { key: 'hair',          get label() { return uiText("Hair"); } },
+  { key: 'outfit_top',    get label() { return uiText("Top"); } },
+  { key: 'outfit_bottom', get label() { return uiText("Bottom"); } },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -208,7 +209,7 @@ function CosmeticTile({ variant, hair, top, bottom, accessory, cos, isOwned, isE
               cursor: saving ? 'wait' : 'pointer',
             }}
           >
-            {isEquipped ? '✓' : 'EQUIP'}
+            {isEquipped ? '✓' : uiText("EQUIP")}
           </button>
         ) : (
           <button
@@ -250,8 +251,8 @@ function SectionTabs({ value, onChange }) {
       }}
     >
       {[
-        { key: 'outfit',      label: 'Outfit' },
-        { key: 'accessories', label: 'Accessories' },
+        { key: 'outfit',      get label() { return uiText("Outfit"); } },
+        { key: 'accessories', get label() { return uiText("Accessories"); } },
       ].map((s) => {
         const on = value === s.key;
         return (
@@ -356,9 +357,7 @@ export default function AvatarCustomize() {
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         background: '#05071A', color: 'rgba(240,228,200,0.55)',
         fontFamily: '"Inter", system-ui, sans-serif',
-      }}>
-        Loading…
-      </div>
+      }}>{uiText("Loading…")}</div>
     );
   }
 
@@ -454,7 +453,7 @@ export default function AvatarCustomize() {
             color: '#F0E4C8', textDecoration: 'none',
             fontFamily: '"Inter", system-ui, sans-serif',
             fontSize: 12, letterSpacing: 0.6,
-          }}>← Back</Link>
+          }}>{uiText("← Back")}</Link>
 
           <div style={{
             padding: '8px 14px', borderRadius: 999,
@@ -511,9 +510,7 @@ export default function AvatarCustomize() {
               color: 'rgba(240,228,200,0.4)',
               fontFamily: '"Inter", system-ui, sans-serif',
               marginBottom: 8,
-            }}>
-              Customize
-            </div>
+            }}>{uiText("Customize")}</div>
             <SectionTabs value={section} onChange={setSection} />
           </div>
 
@@ -570,9 +567,7 @@ export default function AvatarCustomize() {
               <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
                 <circle cx="14" cy="14" r="11" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.55" />
                 <line x1="7" y1="21" x2="21" y2="7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" opacity="0.75" />
-              </svg>
-              None
-            </button>
+              </svg>{uiText("None")}</button>
 
             {currentCosmetics.map((c) => {
               const isOwned = owned.includes(c.id) || c.is_default == 1 || Number(c.unlock_price_gems) === 0;
@@ -601,9 +596,7 @@ export default function AvatarCustomize() {
               color: 'rgba(240,228,200,0.4)',
               fontFamily: '"Inter", system-ui, sans-serif',
               marginBottom: 8,
-            }}>
-              Sound
-            </div>
+            }}>{uiText("Sound")}</div>
           </div>
 
           <div>
@@ -612,9 +605,7 @@ export default function AvatarCustomize() {
               color: 'rgba(240,228,200,0.4)',
               fontFamily: '"Inter", system-ui, sans-serif',
               marginBottom: 8,
-            }}>
-              Sound
-            </div>
+            }}>{uiText("Sound")}</div>
             <SoundPicker label={null} />
           </div>
 
@@ -631,9 +622,7 @@ export default function AvatarCustomize() {
               boxShadow: '0 8px 32px rgba(232,160,92,0.35)',
               marginTop: 4,
             }}
-          >
-            Done · back to the map
-          </Link>
+          >{uiText("Done · back to the map")}</Link>
         </div>
       </div>
 

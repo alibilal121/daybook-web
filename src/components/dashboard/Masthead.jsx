@@ -4,11 +4,11 @@ import { useLocale } from '../../contexts/LocaleContext';
 export default function Masthead({ links, scrolled }) {
   const { t } = useLocale();
   return (
-    <div className="sticky top-0 z-30 bg-zinc-50">
+    <div className="sticky top-0 z-30 bg-paper">
       {/* Top bar */}
       <div className="h-16 flex items-center justify-between px-4">
         <div
-          className={`text-[17px] font-semibold tracking-tight text-zinc-900 transition-opacity duration-200 ${
+          className={`text-[17px] font-semibold tracking-tight text-ink transition-opacity duration-200 ${
             scrolled ? 'opacity-100' : 'opacity-0 pointer-events-none'
           }`}
         >{t('auto.daybook')}</div>
@@ -19,7 +19,7 @@ export default function Masthead({ links, scrolled }) {
               key={l.route}
               to={l.route}
               title={l.label}
-              className="p-2 rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 transition-colors"
+              className="p-2 rounded-lg text-slate hover:bg-raised hover:text-ink transition-colors"
             >
               <l.Icon size={20} strokeWidth={1.75} />
             </Link>
@@ -35,16 +35,16 @@ export default function Masthead({ links, scrolled }) {
         style={{ paddingBottom: scrolled ? 0 : 16 }}
       >
         <div className="px-4">
-          <div className="text-[10.5px] font-medium tracking-[0.18em] text-zinc-400 uppercase">
+          <div className="text-[10.5px] font-medium tracking-[0.18em] text-mute uppercase">
             {dateLine()}
           </div>
-          <div className="text-[32px] leading-none font-bold tracking-[-0.03em] text-zinc-900 mt-1.5">{t('auto.daybook')}</div>
+          <div className="text-[32px] leading-none font-bold tracking-[-0.03em] text-ink mt-1.5">{t('auto.daybook')}</div>
         </div>
       </div>
 
       {/* Divider (visible when collapsed) */}
       <div
-        className={`h-px bg-zinc-200 transition-opacity duration-200 ${
+        className={`h-px bg-line transition-opacity duration-200 ${
           scrolled ? 'opacity-100' : 'opacity-0'
         }`}
       />

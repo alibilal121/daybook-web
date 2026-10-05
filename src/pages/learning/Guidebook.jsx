@@ -31,7 +31,7 @@ export default function Guidebook() {
     return (
       <div className="h-full flex flex-col">
         <div className="flex-1 flex items-center justify-center">
-          <div className="w-6 h-6 border-2 border-zinc-200 border-t-emerald-600 rounded-full animate-spin" />
+          <div className="w-6 h-6 border-2 border-line border-t-emerald-600 rounded-full animate-spin" />
         </div>
       </div>
     );
@@ -44,10 +44,10 @@ export default function Guidebook() {
         <div className="px-6 lg:px-8 py-6 pb-24 max-w-3xl mx-auto space-y-6">
 
           {!guide ? (
-            <div className="bg-white rounded-xl border border-zinc-200 px-6 py-16 text-center">
+            <div className="bg-surface rounded-xl border border-line px-6 py-16 text-center">
               <BookOpen size={48} className="text-zinc-200 mx-auto mb-4" />
-              <div className="text-base font-semibold text-zinc-900 mb-1">{t('auto.no_guidebook_yet')}</div>
-              <div className="text-sm text-zinc-500">{t('auto.this_unit_has_no_guidebook')}</div>
+              <div className="text-base font-semibold text-ink mb-1">{t('auto.no_guidebook_yet')}</div>
+              <div className="text-sm text-slate">{t('auto.this_unit_has_no_guidebook')}</div>
             </div>
           ) : (
             <>
@@ -75,20 +75,20 @@ export default function Guidebook() {
 
               {/* Key phrases */}
               {guide.key_phrases && Array.isArray(guide.key_phrases) && (
-                <div className="bg-white rounded-xl border border-zinc-200 p-6">
+                <div className="bg-surface rounded-xl border border-line p-6">
                   <div className="flex items-center gap-2 mb-4">
                     <MessageSquare size={18} className="text-emerald-600" />
-                    <h3 className="text-base font-semibold tracking-tight text-zinc-900">{t('auto.key_phrases')}</h3>
+                    <h3 className="text-base font-semibold tracking-tight text-ink">{t('auto.key_phrases')}</h3>
                   </div>
                   <div className="space-y-3">
                     {guide.key_phrases.map((p, i) => (
-                      <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-zinc-50">
+                      <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-paper">
                         <div className="flex-1 min-w-0">
-                          <div dir="auto" className="text-base font-semibold text-zinc-900">
+                          <div dir="auto" className="text-base font-semibold text-ink">
                             {p.phrase || p.text}
                           </div>
                           {p.translation && (
-                            <div dir="auto" className="text-sm text-zinc-500 mt-0.5">
+                            <div dir="auto" className="text-sm text-slate mt-0.5">
                               {p.translation}
                             </div>
                           )}
@@ -136,14 +136,14 @@ export default function Guidebook() {
 
 function Section({ icon, title, content }) {
   return (
-    <div className="bg-white rounded-xl border border-zinc-200 p-6">
+    <div className="bg-surface rounded-xl border border-line p-6">
       <div className="flex items-center gap-2 mb-4">
         {icon}
-        <h3 className="text-base font-semibold tracking-tight text-zinc-900">
+        <h3 className="text-base font-semibold tracking-tight text-ink">
           {title}
         </h3>
       </div>
-      <div dir="auto" className="text-sm text-zinc-700 leading-relaxed whitespace-pre-wrap">
+      <div dir="auto" className="text-sm text-ink leading-relaxed whitespace-pre-wrap">
         {content}
       </div>
     </div>

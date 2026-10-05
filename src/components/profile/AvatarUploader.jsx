@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useRef, useState } from 'react';
 import { Upload, Loader2, Camera } from 'lucide-react';
 import api from '../../api/client';
@@ -101,8 +102,8 @@ export default function AvatarUploader({ current, name, onUploaded, size = 'lg' 
 
       <label
         htmlFor="avatar-file-input"
-        aria-label={showImage ? 'Change avatar' : 'Upload avatar'}
-        className={`group relative flex ${sizeCls} shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-zinc-200 bg-emerald-100 transition-colors hover:border-emerald-400 ${uploading ? 'pointer-events-none opacity-70' : ''}`}
+        aria-label={showImage ? uiText("Change avatar") : uiText("Upload avatar")}
+        className={`group relative flex ${sizeCls} shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-line bg-emerald-100 transition-colors hover:border-emerald-400 ${uploading ? 'pointer-events-none opacity-70' : ''}`}
       >
         {showImage ? (
           <img
@@ -129,19 +130,17 @@ export default function AvatarUploader({ current, name, onUploaded, size = 'lg' 
           htmlFor="avatar-file-input"
           className={`cursor-pointer font-medium text-emerald-700 hover:text-emerald-800 ${uploading ? 'pointer-events-none opacity-50' : ''}`}
         >
-          {uploading ? 'Uploading…' : showImage ? 'Change' : 'Upload photo'}
+          {uploading ? uiText("Uploading…") : showImage ? uiText("Change") : uiText("Upload photo")}
         </label>
         {showImage && (
           <>
-            <span className="text-zinc-300">·</span>
+            <span className="text-mute">·</span>
             <button
               type="button"
               onClick={remove}
               disabled={uploading}
               className="cursor-pointer font-medium text-rose-600 hover:text-rose-700 disabled:opacity-50"
-            >
-              Remove
-            </button>
+            >{uiText("Remove")}</button>
           </>
         )}
       </div>

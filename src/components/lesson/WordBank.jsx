@@ -62,9 +62,9 @@ export function WordBank({ options, answer, onChange, status, disabled, onPronou
               onClick={() => removeChip(pos)}
               className={cn(
                 chipBase,
-                'bg-white border-line text-ink hover:bg-zinc-50 active:translate-y-[2px]',
-                status === 'correct' && 'border-emerald-500 bg-white',
-                status === 'wrong' && 'border-rose-400 bg-white'
+                'bg-surface border-line text-ink hover:bg-paper active:translate-y-[2px]',
+                status === 'correct' && 'border-emerald-500 bg-surface',
+                status === 'wrong' && 'border-rose-400 bg-surface'
               )}
             >
               {options[idx]}
@@ -91,8 +91,8 @@ export function WordBank({ options, answer, onChange, status, disabled, onPronou
               className={cn(
                 chipBase,
                 used
-                  ? 'bg-zinc-100 border-zinc-100 text-zinc-300 cursor-not-allowed shadow-none'
-                  : 'bg-white border-line text-ink hover:bg-zinc-50 active:translate-y-[2px]'
+                  ? 'bg-raised border-line text-mute cursor-not-allowed shadow-none'
+                  : 'bg-surface border-line text-ink hover:bg-paper active:translate-y-[2px]'
               )}
             >
               {word}

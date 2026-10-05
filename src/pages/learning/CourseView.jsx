@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useState, useEffect } from 'react';
 import { useRewards } from '../../hooks/useRewards';
 import { useParams, Link } from 'react-router-dom';
@@ -28,7 +29,7 @@ export default function CourseView() {
 
   return (
     <div>
-      <Link to="/learning" className="text-pine text-sm hover:underline mb-4 inline-block">← Back to Learning</Link>
+      <Link to="/learning" className="text-pine text-sm hover:underline mb-4 inline-block">{uiText("← Back to Learning")}</Link>
 
       <div className="card mb-6 bg-gradient-to-br from-pine to-emerald-700 text-white">
         <div className="flex items-center gap-4">
@@ -90,7 +91,7 @@ function UnitCard({ unit }) {
               <span className="text-2xl">{l.type === 'checkpoint' ? '🚩' : '📖'}</span>
               <div className="flex-1">
                 <div className="font-medium text-sm">{l.title}</div>
-                <div className="text-xs text-slate">{rewards.get('lesson_complete', l.xp_reward)} XP · {l.estimated_time} min</div>
+                <div className="text-xs text-slate">{rewards.get('lesson_complete', l.xp_reward)}{uiText(" XP · ")}{l.estimated_time}{uiText(" min")}</div>
               </div>
               <span className="text-pine">→</span>
             </Link>

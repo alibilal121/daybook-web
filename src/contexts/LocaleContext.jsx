@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import api from '../api/client';
+import { arabicUi } from '../i18n/ar-ui.js';
 
 const Ctx = createContext(null);
 
@@ -7,7 +8,7 @@ export function LocaleProvider({ children }) {
   // ── UI language (English, Arabic, Turkish…) — for the app chrome strings
   const [lang, setLang] = useState(localStorage.getItem('lang') || 'ar');
   const [strings, setStrings] = useState({});
-  const [isRtl, setIsRtl] = useState(false);
+  const [isRtl, setIsRtl] = useState(() => (localStorage.getItem('lang') || 'ar') === 'ar');
 
   // ── Learning language (Chinese, Spanish…) — what course the user studies
   const [learningLang, setLearningLangState] = useState(
@@ -21,6 +22,12 @@ export function LocaleProvider({ children }) {
   // ── Load UI strings
   useEffect(() => {
     let cancelled = false;
+    const rtl = lang === 'ar';
+    setIsRtl(rtl);
+    document.documentElement.lang = lang;
+    document.documentElement.dir = rtl ? 'rtl' : 'ltr';
+    localStorage.setItem('lang', lang);
+    setStrings({});
     (async () => {
       try {
         const r = await api.get(`/i18n/translations/${lang}`);
@@ -73,7 +80,7 @@ export function LocaleProvider({ children }) {
 
   // t('key') OR t('key', { n: 5 }) for templated strings like "{n} days"
   const t = (key, vars) => {
-    let out = strings[key] || key;
+    let out = (lang === 'ar' && arabicUi[key]) || strings[key] || key;
     if (vars && typeof out === 'string') {
       for (const [k, v] of Object.entries(vars)) {
         out = out.replace(new RegExp('\\{' + k + '\\}', 'g'), String(v));

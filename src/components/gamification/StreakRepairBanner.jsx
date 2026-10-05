@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { AlertTriangle, Gem } from 'lucide-react';
@@ -41,12 +42,8 @@ export default function StreakRepairBanner() {
     <div className="bg-rose-50 rounded-2xl border-2 border-rose-200 p-4 mb-6 flex items-start gap-3">
       <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-extrabold text-rose-800">
-          Lost your {longestStreak}-day streak?
-        </div>
-        <div className="text-xs text-rose-700 font-bold mt-0.5">
-          Repair it for {REPAIR_COST} gems and keep your progress.
-        </div>
+        <div className="text-sm font-extrabold text-rose-800">{uiText("Lost your ")}{longestStreak}{uiText("-day streak?")}</div>
+        <div className="text-xs text-rose-700 font-bold mt-0.5">{uiText("Repair it for ")}{REPAIR_COST}{uiText(" gems and keep your progress.")}</div>
         <div className="flex gap-2 mt-3">
           <button
             onClick={repair}
@@ -55,14 +52,12 @@ export default function StreakRepairBanner() {
                        hover:bg-rose-700 disabled:opacity-60 transition flex items-center gap-1.5"
           >
             <Gem className="w-3.5 h-3.5" />
-            {repairing ? 'Repairing…' : `Repair for ${REPAIR_COST}`}
+            {repairing ? uiText("Repairing…") : `Repair for ${REPAIR_COST}`}
           </button>
           <button
             onClick={() => setDismissed(true)}
             className="h-9 px-4 rounded-lg text-rose-700 text-xs font-bold hover:bg-rose-100 transition"
-          >
-            Dismiss
-          </button>
+          >{uiText("Dismiss")}</button>
         </div>
       </div>
     </div>

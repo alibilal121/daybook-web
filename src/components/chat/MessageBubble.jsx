@@ -171,7 +171,7 @@ export function MessageBubble({ msg, isGroup, otherParticipantCount = 1, sameSen
   const shape = sameSender
     ? 'rounded-2xl'
     : msg.isMe ? 'rounded-2xl rounded-tr-md' : 'rounded-2xl rounded-tl-md';
-  const skin = msg.isMe ? 'chat-bubble-sent text-zinc-900 dark:text-[#e9fdf4]' : 'chat-bubble-received text-ink';
+  const skin = msg.isMe ? 'chat-bubble-sent text-ink dark:text-[#e9fdf4]' : 'chat-bubble-received text-ink';
   const metaTone = msg.isMe ? 'text-emerald-900/55 dark:text-emerald-100/55' : 'text-mute';
 
   const checkbox = (

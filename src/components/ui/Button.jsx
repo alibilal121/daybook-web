@@ -1,14 +1,10 @@
 import { cn } from '../../lib/utils';
 
 const variants = {
-  default:              'bg-duo-greenBright text-white hover:brightness-105 border-b-4 border-green-700',
-  primary:              'bg-duo-green text-white hover:brightness-105 border-b-4 border-duo-greenDark',
-  secondary:            'bg-white text-ink border-2 border-line border-b-4 hover:bg-paper',
-  danger:               'bg-duo-red text-white border-b-4 border-duo-redDark hover:brightness-105',
-  super:                'bg-indigo-500 text-white border-b-4 border-indigo-700',
-  ghost:                'bg-transparent text-slate hover:bg-line2',
-  locked:               'bg-line text-slate2 border-b-4 border-line cursor-not-allowed',
-  premium:              'bg-gradient-to-b from-amber-400 to-amber-500 text-white border-b-4 border-amber-600',
+  default: 'calm-button-primary', primary: 'calm-button-primary',
+  secondary: 'calm-button-secondary', danger: 'calm-button-danger',
+  super: 'calm-button-super', ghost: 'calm-button-ghost',
+  locked: 'calm-button-locked', premium: 'calm-button-premium',
 };
 
 const sizes = {
@@ -31,9 +27,9 @@ export function Button({
     <button
       className={cn(
         'inline-flex items-center justify-center gap-2',
-        'rounded-2xl font-extrabold uppercase tracking-wide',
+        'calm-button',
         'transition-all duration-75',
-        'active:translate-y-0.5 active:border-b-0 active:mt-0.5',
+
         'disabled:opacity-50 disabled:pointer-events-none',
         variants[variant],
         sizes[size],

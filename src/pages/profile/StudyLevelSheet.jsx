@@ -74,32 +74,32 @@ export default function StudyLevelSheet({
       dir={isRtl ? 'rtl' : 'ltr'}
     >
       <div
-        className="w-full max-w-md bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden"
+        className="w-full max-w-md bg-surface rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
         style={{ animation: 'sheet-in .22s cubic-bezier(.2,.9,.3,1)' }}
       >
         {/* Header */}
-        <div className="flex items-center gap-2 px-4 py-4 border-b border-zinc-100">
+        <div className="flex items-center gap-2 px-4 py-4 border-b border-line">
           {step === 'branch' ? (
             <button
               onClick={() => { setStep('grade'); setPendingGrade(null); }}
-              className="p-1.5 -my-1.5 rounded-lg hover:bg-zinc-100 transition"
+              className="p-1.5 -my-1.5 rounded-lg hover:bg-raised transition"
               aria-label={L.back}
             >
-              <ChevronLeft size={20} className={`text-zinc-600 ${isRtl ? 'rotate-180' : ''}`} />
+              <ChevronLeft size={20} className={`text-slate ${isRtl ? 'rotate-180' : ''}`} />
             </button>
           ) : (
             <GraduationCap size={20} className="text-emerald-600 mx-1.5" />
           )}
-          <div className="flex-1 text-sm font-semibold text-zinc-800">
+          <div className="flex-1 text-sm font-semibold text-ink">
             {step === 'grade' ? L.pickGrade : L.pickBranch}
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 -my-1.5 rounded-lg hover:bg-zinc-100 transition"
+            className="p-1.5 -my-1.5 rounded-lg hover:bg-raised transition"
             aria-label={t('common.close')}
           >
-            <X size={20} className="text-zinc-400" />
+            <X size={20} className="text-mute" />
           </button>
         </div>
 
@@ -108,7 +108,7 @@ export default function StudyLevelSheet({
           {step === 'grade' && (
             <ul className="py-1">
               {(!grades || grades.length === 0) && (
-                <li className="px-4 py-6 text-center text-xs text-zinc-400">{L.empty}</li>
+                <li className="px-4 py-6 text-center text-xs text-mute">{L.empty}</li>
               )}
               {(grades || []).map((g) => {
                 const isCurrent = currentGrade && currentGrade.id === g.id;
@@ -118,13 +118,13 @@ export default function StudyLevelSheet({
                     <button
                       disabled={saving}
                       onClick={() => pickGrade(g)}
-                      className={`w-full flex items-center gap-3 px-4 py-3 transition hover:bg-zinc-50 disabled:opacity-50 ${
+                      className={`w-full flex items-center gap-3 px-4 py-3 transition hover:bg-paper disabled:opacity-50 ${
                         isCurrent ? 'bg-emerald-50/60' : ''
                       }`}
                     >
                       <div className="flex-1 min-w-0 text-start">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className={`text-sm ${isCurrent ? 'font-semibold text-emerald-800' : 'font-medium text-zinc-800'}`}>
+                          <span className={`text-sm ${isCurrent ? 'font-semibold text-emerald-800' : 'font-medium text-ink'}`}>
                             {isRtl ? g.name_ar : g.name_en}
                           </span>
                           {hasBranch && (
@@ -141,7 +141,7 @@ export default function StudyLevelSheet({
                       </div>
                       <ChevronRight
                         size={16}
-                        className={`text-zinc-300 shrink-0 ${isRtl ? 'rotate-180' : ''}`}
+                        className={`text-mute shrink-0 ${isRtl ? 'rotate-180' : ''}`}
                       />
                     </button>
                   </li>
@@ -159,16 +159,16 @@ export default function StudyLevelSheet({
                     <button
                       disabled={saving}
                       onClick={() => pickBranch(b)}
-                      className={`w-full flex items-center gap-3 px-4 py-3 transition hover:bg-zinc-50 disabled:opacity-50 ${
+                      className={`w-full flex items-center gap-3 px-4 py-3 transition hover:bg-paper disabled:opacity-50 ${
                         isCurrentB ? 'bg-emerald-50/60' : ''
                       }`}
                     >
-                      <div className={`flex-1 text-start text-sm ${isCurrentB ? 'font-semibold text-emerald-800' : 'font-medium text-zinc-800'}`}>
+                      <div className={`flex-1 text-start text-sm ${isCurrentB ? 'font-semibold text-emerald-800' : 'font-medium text-ink'}`}>
                         {isRtl ? b.name_ar : b.name_en}
                       </div>
                       <ChevronRight
                         size={16}
-                        className={`text-zinc-300 shrink-0 ${isRtl ? 'rotate-180' : ''}`}
+                        className={`text-mute shrink-0 ${isRtl ? 'rotate-180' : ''}`}
                       />
                     </button>
                   </li>
@@ -179,10 +179,10 @@ export default function StudyLevelSheet({
         </div>
 
         {/* Footer */}
-        <div className="px-4 py-3 border-t border-zinc-100">
+        <div className="px-4 py-3 border-t border-line">
           <button
             onClick={onClose}
-            className="w-full text-xs font-medium text-zinc-500 hover:text-zinc-800 py-1 transition"
+            className="w-full text-xs font-medium text-slate hover:text-ink py-1 transition"
           >
             {L.cancel}
           </button>
