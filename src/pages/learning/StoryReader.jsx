@@ -1,13 +1,12 @@
 import { useRecordedAudio } from '../../components/lesson/useRecordedAudio';
 import { recordingUrl } from '../../lib/optionAudio';
 import { tOr } from '../../lib/tOr';
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Volume2, Check } from 'lucide-react';
+import { ArrowLeft, BookOpen, Volume2, Square, Check } from 'lucide-react';
 import api from '../../api/client';
 import { useLocale } from '../../contexts/LocaleContext';
-import { StoryAudio } from '../../components/learning/StoryAudio';
 import { StoryCover } from '../../components/learning/StoryCover';
 import '../../components/learning/stories.css';
 export default function StoryReader() {
@@ -15,7 +14,7 @@ export default function StoryReader() {
   const { storyId } = useParams();
   const ar = lang === 'ar';
   const recordings = useRecordedAudio(storyId);
-  const storyAudio = useRef(null);
+  const [activeLine, setActiveLine] = useState(null);
   const [story, setStory] = useState(null);
   const [lines, setLines] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -30,7 +29,7 @@ export default function StoryReader() {
   useSetPageTitle({ title: ar ? story?.title_ar || story?.title || label('title', 'Stories') : story?.title || label('title', 'Stories') });
   useEffect(() => {
     let active = true;
-    setLoading(true); setStory(null); setLines([]); setAnswers({}); setCompleted(false); setError(''); setLoadCode('');
+    setActiveLine(null); setLoading(true); setStory(null); setLines([]); setAnswers({}); setCompleted(false); setError(''); setLoadCode('');
     Promise.all([
       api.get(`/learning/stories/${storyId}`, { params: { lang } }),
       api.get(`/learning/stories/${storyId}/lines`, { params: { lang } }),
@@ -62,15 +61,14 @@ export default function StoryReader() {
   return <div className="h-full overflow-y-auto bg-paper"><main className="story-reader">
     <div className="story-reader-top"><Link to="/learn/stories" className="inline-flex items-center gap-2"><ArrowLeft size={17} className="rtl:rotate-180" />{label('back', 'Back to stories')}</Link>{story.unit_id && <Link to={`/learn/${story.course_id}`}>{label('unit', 'Unit {n}', { n: story.unit_order })}</Link>}</div>
     <header className="story-reader-header"><StoryCover story={story} /><div className="story-reader-title"><h1 dir="auto">{title}</h1>{ar && story.title_ar && <p dir="ltr">{story.title}</p>}<p dir="auto">{description}</p></div></header>
-    <StoryAudio key={storyId} ref={storyAudio} url={story.audio_url} onPlay={() => recordings.stop()} />
     <div className="story-reader-tools"><span>{label('lines', '{n} lines', { n: lines.length })}</span>{translated && <label><input type="checkbox" checked={showTranslation} onChange={e => setShowTranslation(e.target.checked)} />{label('translation', 'Show translation')}</label>}</div>
     {recordings.failed && <p role="status" className="story-notice mb-4">{label('audioError', 'The recording could not play. You can continue reading.')}</p>}
-    <div className="story-dialogue">{lines.map((line, i) => <div key={line.id} className="story-dialogue-line">
+    <div className="story-dialogue">{lines.map((line, i) => <div key={line.id} className={`story-dialogue-line ${recordings.playing && activeLine === line.id ? 'story-line-playing' : ''}`}>
       <span className="story-dialogue-number">{i + 1}</span><div className="flex-1 min-w-0">
         {line.speaker && <p className="story-dialogue-speaker" dir="auto">{ar ? ({ Sara: 'سارة', Omar: 'عمر', Lina: 'لينا' }[line.speaker] || line.speaker) : line.speaker}</p>}
         <p className="story-dialogue-text" dir="auto" lang={story.language === 'English' ? 'en' : undefined}>{line.line_text || line.text}</p>
         {showTranslation && line.line_translation && line.line_translation !== line.line_text && <p className="story-dialogue-translation" dir="auto">{line.line_translation}</p>}
-      </div>{recordings.allowed && recordingUrl(line.audio_url) && <button type="button" onClick={() => { storyAudio.current?.pause(); recordings.play(line.audio_url); }} aria-label={tOr(t, 'auto.listen', 'Listen')} className="p-2 rounded-lg text-emerald-700 hover:bg-emerald-50"><Volume2 size={18} /></button>}
+      </div>{recordings.allowed && recordingUrl(line.audio_url) && <button type="button" onClick={() => { if (recordings.playing && activeLine === line.id) { recordings.stop(); setActiveLine(null); } else { setActiveLine(line.id); recordings.play(line.audio_url, 1); } }} aria-pressed={recordings.playing && activeLine === line.id} aria-label={`${tOr(t, 'auto.listen', 'Listen')} · ${i + 1}`} className="p-2 rounded-lg text-emerald-700 hover:bg-emerald-50">{recordings.playing && activeLine === line.id ? <Square size={18} /> : <Volume2 size={18} />}</button>}
     </div>)}</div>
     {!lines.length && <p className="story-empty">{label('noContent', 'This story has no content yet.')}</p>}
     {lines.length > 0 && !completed && <section className="story-quiz" aria-labelledby="story-check-heading">
