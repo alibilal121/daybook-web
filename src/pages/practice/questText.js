@@ -1,4 +1,4 @@
-import { useLocale } from '../../contexts/LocaleContext';
+import { makeUseText } from '../../lib/useText';
 
 // Server translations win when present; otherwise fall back to this table.
 // (t() returns the key itself for a missing string, so `t(k) || 'x'` never falls back.)
@@ -43,14 +43,4 @@ const TEXT = {
   keyHint: ['Tip: press 1–4 to answer, Enter to continue', 'نصيحة: اضغط 1–4 للإجابة، وEnter للمتابعة'],
 };
 
-export function useQuestText() {
-  const { t, locale } = useLocale();
-  const isAr = (locale || '').startsWith('ar');
-  const q = (id) => {
-    const [en, ar] = TEXT[id];
-    const key = `quests.${id}`;
-    const out = t(key);
-    return out && out !== key ? out : (isAr ? ar : en);
-  };
-  return { q, isAr };
-}
+export const useQuestText = makeUseText(TEXT, 'quests');
