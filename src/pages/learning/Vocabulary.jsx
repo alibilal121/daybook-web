@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { BookMarked, Search, Volume2, RotateCcw, CheckCircle2, CircleDashed, Clock } from 'lucide-react';
+import WeeklyGoal from '../../components/WeeklyGoal';
 import api from '../../api/client';
 import { useRecordedAudio } from '../../components/lesson/useRecordedAudio';
 import { recordingUrl } from '../../lib/optionAudio';
@@ -61,6 +62,8 @@ export default function Vocabulary() {
   return (
     <div className="h-full overflow-y-auto bg-zinc-50">
       <div className="mx-auto w-full max-w-[1400px] px-4 py-6 pb-24 sm:px-6 lg:px-10">
+
+        <div className="mb-4 overflow-hidden rounded-2xl border border-zinc-200 bg-white"><WeeklyGoal /></div>
 
         <div className="mb-6 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 p-6 text-white lg:p-8">
           <div className="flex flex-wrap items-end justify-between gap-4">

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useLocale } from './contexts/LocaleContext';
+import { useSetupStatus, schoolHidden } from './lib/setupStatus';
 import PrivateRoute from './components/PrivateRoute';
 import PublicRoute from './components/PublicRoute';
 import AppShell from './components/AppShell';
@@ -9,6 +10,7 @@ const Login = lazy(() => import('./pages/auth/Login'));
 const ContentPage = lazy(() => import('./pages/legal/ContentPage'));
 const Register = lazy(() => import('./pages/auth/Register'));
 const LanguagePicker = lazy(() => import('./pages/onboarding/LanguagePicker'));
+const Setup = lazy(() => import('./pages/onboarding/Setup'));
 const Home = lazy(() => import('./pages/Home'));
 
 const ChatList = lazy(() => import('./pages/chat/ChatList'));
@@ -88,7 +90,11 @@ function ToReview({ tab }) {
 
 function RequireLanguage({ children }) {
   const { needsOnboarding } = useLocale();
-  if (needsOnboarding) return <Navigate to="/welcome" replace />;
+  const setup = useSetupStatus();
+  const loc = useLocation();
+  // The server says whether this is a brand-new account; people who already set up (or have learning history) are never asked again.
+  if (needsOnboarding || (setup && !setup.setupComplete)) return <Navigate to="/welcome" replace state={{ from: loc.pathname }} />;
+  if (schoolHidden(setup) && loc.pathname.startsWith('/school')) return <Navigate to="/learn" replace />;
   return children;
 }
 
@@ -107,7 +113,7 @@ export default function App() {
       <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
 
       {/* Onboarding */}
-      <Route path="/welcome" element={<PrivateRoute><LanguagePicker isOnboarding /></PrivateRoute>} />
+      <Route path="/welcome" element={<PrivateRoute><Setup /></PrivateRoute>} />
       <Route path="/change-language" element={<PrivateRoute><LanguagePicker isOnboarding={false} /></PrivateRoute>} />
 
       {/* All these share the AppShell (sidebar + outlet) */}

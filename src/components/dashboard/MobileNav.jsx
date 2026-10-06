@@ -6,8 +6,10 @@ import { useChat } from '../../contexts/ChatContext';
 /* ───────────────────────────────────────────────────────────────── */
 
 import { MOBILE_TABS, isTabActive } from './navModel';
+import { useSetupStatus, schoolHidden } from '../../lib/setupStatus';
 
 export default function MobileNav() {
+  const setup = useSetupStatus();
   const { t } = useLocale();
   const { unreadCount } = useChat();
   const { pathname } = useLocation();
@@ -23,7 +25,7 @@ export default function MobileNav() {
       className="shrink-0 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
     >
       <div className="flex h-[60px]">
-        {MOBILE_TABS.map((tab) => {
+        {MOBILE_TABS.filter((tab) => !(schoolHidden(setup) && tab.id === 'school')).map((tab) => {
           const active = isTabActive(tab, pathname);
           const Icon = active && tab.ActiveIcon ? tab.ActiveIcon : tab.Icon;
           const unread = tab.badge === 'chat' ? unreadCount : 0;

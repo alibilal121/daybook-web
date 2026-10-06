@@ -6,6 +6,7 @@ import {
 
 /* ── project wiring — keep your own paths if these differ ────────── */
 import { useLocale } from '../../contexts/LocaleContext';
+import { useSetupStatus, schoolHidden } from '../../lib/setupStatus';
 import { useChat } from '../../contexts/ChatContext';
 import { pagesApi } from '../../api/pages';
 /* ───────────────────────────────────────────────────────────────── */
@@ -293,7 +294,9 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
   };
 
   const topLink = NAV_SECTIONS.find((s) => s.kind === 'link' && s.id === 'today');
-  const groups = useMemo(() => NAV_SECTIONS.filter((s) => s.kind === 'group'), []);
+  const setup = useSetupStatus();
+  const hideSchool = schoolHidden(setup);
+  const groups = useMemo(() => NAV_SECTIONS.filter((s) => s.kind === 'group' && !(hideSchool && s.id === 'school')), [hideSchool]);
   const utilityLinks = useMemo(
     () => NAV_SECTIONS.filter((s) => s.kind === 'link' && s.id !== 'today'),
     []

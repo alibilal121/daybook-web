@@ -7,6 +7,7 @@ import {Bell, BellOff, BellRing, Globe, Sun, Moon, Monitor,
   Check, Sparkles, GraduationCap, ChevronDown, ChevronLeft,
   Trash2, AlertTriangle, X, Loader2,
   MessageCircle, Search, Eye, BarChart2, Circle, Clock } from 'lucide-react';
+import WeeklyGoal from '../../components/WeeklyGoal';
 import api from '../../api/client';
 import { schoolApi } from '../../api/school';
 import { useAuth } from '../../contexts/AuthContext';
@@ -346,6 +347,7 @@ export default function Settings() {
                 </button>
               )}
             </div>
+            <div className="border-t border-zinc-100"><WeeklyGoal editable /></div>
           </Section>
 
           {/* ═══ Privacy ═══ */}
