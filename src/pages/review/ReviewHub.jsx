@@ -29,8 +29,8 @@ export default function ReviewHub() {
 
   return (
     <div className="flex h-full flex-col bg-zinc-50">
-      <div className="shrink-0 border-b border-line bg-white px-4">
-        <div role="tablist" className="mx-auto flex max-w-[640px] gap-1">
+      <div className="shrink-0 border-b border-line bg-white px-4 sm:px-6 lg:px-10">
+        <div role="tablist" className="mx-auto flex max-w-[1400px] gap-1">
           {TABS.map((x) => (
             <button
               key={x.id}
@@ -38,7 +38,7 @@ export default function ReviewHub() {
               aria-selected={tab === x.id}
               onClick={() => setParams(x.id === 'words' ? {} : { tab: x.id }, { replace: true })}
               className={cn(
-                'flex-1 border-b-2 px-3 py-3 text-sm font-extrabold transition',
+                'flex-1 border-b-2 px-3 py-3 text-sm font-extrabold transition sm:flex-none sm:px-6',
                 tab === x.id ? 'border-emerald-500 text-emerald-700' : 'border-transparent text-slate hover:text-ink',
               )}
             >
