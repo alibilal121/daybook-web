@@ -57,9 +57,9 @@ export default function DragMatchRenderer({ payload, lang, onAnswer, locked }) {
                     ? isRight ? 'bg-emerald-100 border-2 border-emerald-500'
                               : linked ? 'bg-rose-100 border-2 border-rose-500'
                               : 'bg-white border-2 border-line'
-                    : pickLeft === i ? 'bg-sky-100 border-2 border-sky-500'
+                    : pickLeft === i ? 'bg-blue-100 border-2 border-blue-500'
                     : linked ? 'bg-emerald-50 border-2 border-emerald-300'
-                    : 'bg-white border-2 border-line hover:border-sky-300'
+                    : 'bg-white border-2 border-line hover:border-blue-300'
                 }`}
               >
                 {l}

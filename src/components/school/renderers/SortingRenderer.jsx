@@ -43,7 +43,7 @@ export default function SortingRenderer({ payload, lang, onAnswer, locked }) {
               key={i}
               onClick={() => pickItem(i)}
               className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${
-                selected === i ? 'bg-sky-500 text-white' : 'bg-white border border-line hover:border-sky-300'
+                selected === i ? 'bg-blue-500 text-white' : 'bg-white border border-line hover:border-blue-300'
               }`}
             >
               {items[i].text}
@@ -62,7 +62,7 @@ export default function SortingRenderer({ payload, lang, onAnswer, locked }) {
               key={ci}
               onClick={() => putIn(ci)}
               className={`rounded-2xl border-2 p-3 min-h-[110px] transition cursor-pointer ${
-                selected !== null && !locked ? 'border-sky-400 bg-sky-50' : 'border-line bg-white'
+                selected !== null && !locked ? 'border-blue-400 bg-blue-50' : 'border-line bg-white'
               }`}
             >
               <div className="text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">{cat}</div>

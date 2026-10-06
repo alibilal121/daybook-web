@@ -9,7 +9,7 @@ export const schoolApi = {
   subjectTree:      (gradeId, subjectId, lang='en') => api.get(`${base}/grades/${gradeId}/subjects/${subjectId}/tree`, { params: { lang } }).then(r => r.data),
   getLesson:        (lessonId, lang='en') => api.get(`${base}/lessons/${lessonId}`, { params: { lang } }).then(r => r.data),
   logAttempt:       (body) => api.post(`${base}/attempts`, body).then(r => r.data),
-  myMastery:        (lang='en') => api.get(`${base}/me/mastery`, { params: { lang } }).then(r => r.data),
+  myMastery:        (lang='en', all=false) => api.get(`${base}/me/mastery`, { params: { lang, ...(all ? { all: 1 } : {}) } }).then(r => r.data),
   myCurriculum:     () => api.get(`${base}/me/curriculum`).then(r => r.data),
   enroll:           (gradeId, branchId=null) => api.post(`${base}/me/enroll`, { grade_id: gradeId, branch_id: branchId }).then(r => r.data),
   finishLesson:     (lessonId) => api.post(`${base}/lessons/${lessonId}/finish`).then(r => r.data),
@@ -24,7 +24,8 @@ export const schoolApi = {
   listAssessments:  (gradeId, lang='en') => api.get(`${base}/assessments`, { params: { grade_id: gradeId, lang } }).then(r => r.data),
   startAssessment:  (id) => api.post(`${base}/assessments/${id}/start`).then(r => r.data),
   getAttempt:       (id, lang='en') => api.get(`${base}/assessment-attempts/${id}`, { params: { lang } }).then(r => r.data),
-  submitAttempt:    (id, answers) => api.post(`${base}/assessment-attempts/${id}/submit`, { answers }).then(r => r.data),
+  submitAttempt:    (id, answers, lang='en') => api.post(`${base}/assessment-attempts/${id}/submit`, { answers, lang }).then(r => r.data),
+  saveProgress:     (id, answers) => api.post(`${base}/assessment-attempts/${id}/progress`, { answers }).then(r => r.data),
   myAssessmentHistory: (limit=20) => api.get(`${base}/me/assessment-history`, { params: { limit } }).then(r => r.data),
   skillDetail: (skillId, lang='en') => api.get(`${base}/skills/${skillId}/detail`, { params: { lang } }).then(r => r.data),
 

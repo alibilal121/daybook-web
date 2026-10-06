@@ -186,7 +186,7 @@ export default function RadioPlayer() {
 
           {/* ── Transcript ── */}
           <section>
-            {note && <p role="status" className="mb-3 rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 text-sm text-amber-800">{note}</p>}
+            {note && <p role="status" className="mb-3 rounded-xl bg-orange-50 border border-orange-200 px-4 py-2.5 text-sm text-orange-800">{note}</p>}
 
             {lines.length === 0 ? (
               <div className="rounded-2xl bg-white border border-zinc-200 px-6 py-16 text-center">
