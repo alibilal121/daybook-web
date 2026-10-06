@@ -7,7 +7,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useLocale } from '../../contexts/LocaleContext';
 
 export default function PhoneVerify() {
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const { user, updateUser } = useAuth();
   const [step, setStep] = useState('enter'); // 'enter' | 'verify' | 'done'
   const [phone, setPhone] = useState(user?.phone || '');
@@ -23,7 +23,7 @@ export default function PhoneVerify() {
     try {
       const r = await api.post('/auth/sms/send-otp', { phone: phone.trim() });
       if (r.data?.sent === false) {
-        toast.warn(`SMS not sent: ${r.data.reason || 'unknown'}`);
+        toast.warn(lang === 'ar' ? `لم يتم إرسال الرسالة: ${r.data.reason || 'سبب غير معروف'}` : `SMS not sent: ${r.data.reason || 'unknown'}`);
       } else {
         toast.success(t('auth.codeSentSms'));
       }
@@ -60,7 +60,7 @@ export default function PhoneVerify() {
   };
 
   const unlink = async () => {
-    if (!confirm('Remove your phone number?')) return;
+    if (!confirm(lang === 'ar' ? 'إزالة رقم هاتفك؟' : 'Remove your phone number?')) return;
     try {
       await api.post('/auth/sms/unlink');
       updateUser?.({ phone: null, phone_verified: 0 });

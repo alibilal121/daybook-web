@@ -11,6 +11,9 @@ api.interceptors.request.use((c) => {
   // Content localization — API uses this to pick *_ar columns vs English
   const lang = localStorage.getItem('lang') || localStorage.getItem('locale') || document.documentElement.lang || 'ar';
   c.headers['x-lang'] = lang === 'ar' ? 'ar' : 'en';
+  // The language course the learner is studying: stories, radio, vocabulary, speaking… follow it.
+  const course = localStorage.getItem('learning_course_id');
+  if (course) c.headers['x-learning-course'] = course;
   return c;
 });
 

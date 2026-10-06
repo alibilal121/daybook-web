@@ -23,7 +23,7 @@ export const SEARCH_INDEX = [
 
   // ── School ──
   { section: 'search.sectionSchool', label: 'nav.school',           to: '/school',                keywords: 'school curriculum grade subject' },
-  { section: 'search.sectionSchool', label: 'page.review',          to: '/review?tab=school',    keywords: 'school review srs spaced' },
+  { section: 'search.sectionSchool', label: 'page.review',          to: '/school/review',    keywords: 'school review srs spaced' },
   { section: 'search.sectionSchool', label: 'school.mockExams',     to: '/school/mock-exams',     keywords: 'exam mock test practice' },
   { section: 'search.sectionSchool', label: 'page.examHistory',     to: '/school/exam-history',   keywords: 'exam history results attempts' },
   { section: 'search.sectionSchool', label: 'school.mastery',       to: '/school/mastery',        keywords: 'mastery skills progress' },

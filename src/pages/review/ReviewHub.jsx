@@ -1,27 +1,26 @@
 import { lazy, Suspense } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
 import { VocabReviewPanel } from '../learning/VocabReview';
 import { cn } from '../../lib/utils';
 
-const SchoolReview = lazy(() => import('../school/ReviewQueue'));
 const Mistakes = lazy(() => import('../practice/Mistakes'));
 
 const TABS = [
   { id: 'words',    labelKey: 'review.words',    label: 'Words' },
-  { id: 'school',   labelKey: 'review.school',   label: 'School' },
   { id: 'mistakes', labelKey: 'page.mistakes',   label: 'Mistakes' },
 ];
 
 /**
- * One place for everything due for review: language words (spaced
- * repetition), school skills (school SRS) and recent mistakes.
- * Replaces the separate /school/review and /practice/mistakes nav items.
+ * Language review: words (spaced repetition) and recent mistakes.
+ * School skills are reviewed under School (/school/review).
  */
 export default function ReviewHub() {
   const { t } = useLocale();
   const [params, setParams] = useSearchParams();
+  // School review has its own page under School; old links to ?tab=school land there.
+  if (params.get('tab') === 'school') return <Navigate to="/school/review" replace />;
   const tab = TABS.some((x) => x.id === params.get('tab')) ? params.get('tab') : 'words';
   const tr = (k, f) => { const v = t(k); return v && v !== k ? v : f; };
 
@@ -50,7 +49,6 @@ export default function ReviewHub() {
       <div className="flex-1 overflow-y-auto">
         <Suspense fallback={null}>
           {tab === 'words' && <VocabReviewPanel courseId={params.get('courseId')} embedded />}
-          {tab === 'school' && <SchoolReview />}
           {tab === 'mistakes' && <Mistakes />}
         </Suspense>
       </div>

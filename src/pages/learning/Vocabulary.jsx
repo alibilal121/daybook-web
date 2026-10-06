@@ -33,12 +33,14 @@ export default function Vocabulary() {
       .then((r) => {
         const list = Array.isArray(r.data) ? r.data : [];
         setWords(list);
+        // Open on the language being studied; "All courses" is one click away.
+        setCourse(scope === 'learned' && learningCourseId && list.some((w) => w.course_id === learningCourseId) ? learningCourseId : 'all');
         if (scope === 'learned') setLearnedCount(list.length);
         setStatus('ready');
       })
       .catch(() => setStatus('error'));
   }, [scope, learningCourseId]);
-  useEffect(() => { setVisible(PAGE); setCourse('all'); load(); }, [load]);
+  useEffect(() => { setVisible(PAGE); load(); }, [load]);
 
   const courses = useMemo(() => {
     const m = new Map();

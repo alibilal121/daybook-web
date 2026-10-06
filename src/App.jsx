@@ -62,6 +62,7 @@ const SchoolHome = lazy(() => import('./pages/school/SchoolHome'));
 const SubjectHome = lazy(() => import('./pages/school/SubjectHome'));
 const SchoolLesson = lazy(() => import('./pages/school/Lesson'));
 const MockExamList = lazy(() => import('./pages/school/MockExamList'));
+const SchoolReviewPage = lazy(() => import('./pages/school/SchoolReviewPage'));
 const MockExamRunner = lazy(() => import('./pages/school/MockExamRunner'));
 const MockExamResult = lazy(() => import('./pages/school/MockExamResult'));
 const AssessmentHistory = lazy(() => import('./pages/school/AssessmentHistory'));
@@ -188,7 +189,7 @@ export default function App() {
           <Route path="/school/subjects/:gradeId/:subjectId" element={<PrivateRoute><SubjectHome /></PrivateRoute>} />
           <Route path="/school/books/:bookId" element={<PurchasedBookHome />} />
           <Route path="/school/lessons/:lessonId"        element={<SchoolLesson />} />
-          <Route path="/school/review" element={<ToReview tab="school" />} />
+          <Route path="/school/review" element={<SchoolReviewPage />} />
                     <Route path="/school/mock-exams"                     element={<PrivateRoute><MockExamList /></PrivateRoute>} />
           <Route path="/school/mock-exams/:assessmentId/runner" element={<PrivateRoute><MockExamRunner /></PrivateRoute>} />
           <Route path="/school/mock-exams/:assessmentId/result" element={<PrivateRoute><MockExamResult /></PrivateRoute>} />

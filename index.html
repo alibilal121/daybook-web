@@ -16,6 +16,16 @@
   </head>
   <body>
     <script>
+      // Language + direction BEFORE the first paint, so Arabic users never see an LTR/English flash.
+      // Arabic is the default; English is the second language.
+      try {
+        var l = localStorage.getItem('lang');
+        if (l !== 'ar' && l !== 'en') l = 'ar';
+        document.documentElement.lang = l;
+        document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+      } catch (e) {}
+    </script>
+    <script>
       try {
         var s = localStorage.getItem('theme');
         var d = s ? s === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;

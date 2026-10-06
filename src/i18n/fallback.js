@@ -1,0 +1,23 @@
+// Bundled copy of the interface text the app needs even when the server has no string for a key
+// (or the device is offline on the very first visit). Server strings always win; this only fills gaps.
+// Keep both languages in step: every key must exist in `ar` and `en`.
+import extra from './fallback.extra.js';
+
+const nav = {
+  'nav.languageLearning': ['Language learning', 'تعلّم اللغات'],
+  'nav.courses': ['Courses', 'الدورات'],
+  'nav.subjects': ['Subjects', 'المواد الدراسية'],
+  'nav.schoolReview': ['Review', 'المراجعة'],
+  'nav.wordReview': ['Review', 'المراجعة'],
+  'nav.languagePractice': ['Language practice', 'تدريب اللغة'],
+  'nav.practiceGroup': ['Practice', 'التدريب'],
+  'nav.schoolGroup': ['School', 'المدرسة'],
+};
+
+const build = (index) => {
+  const out = {};
+  for (const [k, v] of Object.entries({ ...nav, ...extra })) out[k] = v[index];
+  return out;
+};
+
+export const FALLBACK = { en: build(0), ar: build(1) };

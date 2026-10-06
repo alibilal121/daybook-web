@@ -285,7 +285,7 @@ function SectionTabs({ value, onChange }) {
 
 /* ================================================================== */
 export default function AvatarCustomize() {
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const [avatar, setAvatar]         = useState(null);
   const [cosmetics, setCosmetics]   = useState([]);
   const [gems, setGems]             = useState(0);
@@ -401,11 +401,11 @@ export default function AvatarCustomize() {
   };
 
   const buy = async (cosmetic) => {
-    if (!confirm(`Buy "${cosmetic.title_en}" for ${cosmetic.unlock_price_gems} 💎?`)) return;
+    if (!confirm(lang === 'ar' ? `شراء «${cosmetic.title_ar || cosmetic.title_en}» مقابل ${cosmetic.unlock_price_gems} 💎؟` : `Buy "${cosmetic.title_en}" for ${cosmetic.unlock_price_gems} 💎?`)) return;
     setSaving(true);
     try {
       const r = await adventureApi.buyCosmetic(cosmetic.id);
-      toast.success(`Purchased! -${r.gems_spent} 💎`);
+      toast.success(lang === 'ar' ? `تم الشراء! -${r.gems_spent} 💎` : `Purchased! -${r.gems_spent} 💎`);
       await load();
     } catch (e) {
       toast.error(e.response?.data?.error || 'Purchase failed');

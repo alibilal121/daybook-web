@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { AlertTriangle, Gem } from 'lucide-react';
 import api from '../../api/client';
+import { useLocale } from '../../contexts/LocaleContext';
 
 const REPAIR_COST = 100;
 
 export default function StreakRepairBanner() {
+  const { lang } = useLocale();
   const [state, setState] = useState(null);
   const [repairing, setRepairing] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -27,7 +29,7 @@ export default function StreakRepairBanner() {
     setRepairing(true);
     try {
       const r = await api.post('/gamification/streak/repair', {});
-      toast.success(`Streak restored to ${r.data.restoredStreak} days!`);
+      toast.success(lang === 'ar' ? `تمت استعادة سلسلتك إلى ${r.data.restoredStreak} أيام!` : `Streak restored to ${r.data.restoredStreak} days!`);
       // Reload the page so all streak widgets update
       setTimeout(() => window.location.reload(), 800);
     } catch (e) {

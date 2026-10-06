@@ -13,6 +13,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { usePush } from '../../lib/push/PushProvider';
+import { languageLabel } from '../../i18n/languages';
 
 export default function Settings() {
   const navigate = useNavigate();
@@ -423,7 +424,7 @@ export default function Settings() {
             <ActionRow
               icon={<Sparkles size={18} className="text-zinc-400" />}
               label={t('settings.learningLanguage')}
-              sub={learningLang || t('settings.notSet')}
+              sub={learningLang ? languageLabel(learningLang, lang) : t('settings.notSet')}
               onClick={() => nav('/change-language')}
             />
           </Section>
