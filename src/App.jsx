@@ -27,6 +27,7 @@ const PurchasedBookHome = lazy(() => import('./pages/school/PurchasedBookHome'))
 const PracticeHub = lazy(() => import('./pages/practice/PracticeHub'));
 const MatchMadness = lazy(() => import('./pages/practice/MatchMadness'));
 const SideQuests = lazy(() => import('./pages/practice/SideQuests'));
+const SideQuestPlay = lazy(() => import('./pages/practice/SideQuestPlay'));
 const Radio = lazy(() => import('./pages/practice/Radio'));
 const RadioPlayer = lazy(() => import('./pages/practice/RadioPlayer'));
 
@@ -135,6 +136,7 @@ export default function App() {
         <Route path="/practice/mistakes" element={<ToReview tab="mistakes" />} />
         <Route path="/practice/match" element={<MatchMadness />} />
         <Route path="/practice/quests" element={<SideQuests />} />
+        <Route path="/practice/quests/:questId" element={<SideQuestPlay />} />
         <Route path="/practice/radio" element={<Radio />} />
         <Route path="/practice/radio/:id" element={<RadioPlayer />} />
 

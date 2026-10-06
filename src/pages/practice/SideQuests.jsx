@@ -20,7 +20,7 @@ export default function SideQuests() {
   });
 
   useEffect(() => {
-    api.get('/learning/side-quests')
+    api.get('/side-quests')
       .then(r => setQuests(r.data || []))
       .catch(() => {})
       .finally(() => setLoading(false));
