@@ -9,12 +9,12 @@ import { useSchoolText } from './schoolText';
 const STATES = ['mastered', 'practiced', 'learning', 'needs_review', 'unseen'];
 const CHIP = {
   unseen: 'bg-zinc-100 text-zinc-700',
-  learning: 'bg-orange-100 text-orange-800',
-  practiced: 'bg-blue-100 text-blue-800',
+  learning: 'bg-warning/10 text-ink',
+  practiced: 'bg-info/10 text-ink',
   mastered: 'bg-emerald-100 text-emerald-800',
   needs_review: 'bg-rose-100 text-rose-800',
 };
-const BAR = { unseen: 'bg-zinc-300', learning: 'bg-orange-500', practiced: 'bg-blue-500', mastered: 'bg-emerald-500', needs_review: 'bg-rose-500' };
+const BAR = { unseen: 'bg-zinc-300', learning: 'bg-warning', practiced: 'bg-info', mastered: 'bg-emerald-500', needs_review: 'bg-rose-500' };
 
 export default function MasteryDashboard() {
   const { locale } = useLocale();

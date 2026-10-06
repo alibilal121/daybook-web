@@ -195,11 +195,11 @@ function WordCard({ word: w, q, showState, showCourse, fallbackLang, canSpeak, o
 
       <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
         {w.part_of_speech && <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-zinc-600">{w.part_of_speech}</span>}
-        {showCourse && w.course_name && <span className="rounded-md bg-blue-50 px-2 py-0.5 text-blue-700" dir="auto">{w.course_name}</span>}
+        {showCourse && w.course_name && <span className="rounded-md bg-info/10 px-2 py-0.5 text-ink" dir="auto">{w.course_name}</span>}
         {showState && (w.learned
           ? <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-700"><CheckCircle2 size={11} /> {q('learned')}</span>
           : <span className="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-2 py-0.5 text-zinc-500"><CircleDashed size={11} /> {q('notLearned')}</span>)}
-        {due && <span className="inline-flex items-center gap-1 rounded-md bg-orange-50 px-2 py-0.5 text-orange-700"><Clock size={11} /> {q('dueNow')}</span>}
+        {due && <span className="inline-flex items-center gap-1 rounded-md bg-warning/10 px-2 py-0.5 text-ink"><Clock size={11} /> {q('dueNow')}</span>}
       </div>
     </article>
   );

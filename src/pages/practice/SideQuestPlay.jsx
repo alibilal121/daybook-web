@@ -208,7 +208,7 @@ export default function SideQuestPlay() {
   const ex = exercises[index];
   const totalMs = (quest.timeLimitSeconds || 90) * 1000;
   const ratio = Math.max(0, Math.min(1, timeLeft / totalMs));
-  const timeTone = ratio > 0.5 ? 'bg-emerald-500 text-emerald-700' : ratio > 0.2 ? 'bg-orange-500 text-orange-700' : 'bg-red-500 text-red-700';
+  const timeTone = ratio > 0.5 ? 'bg-emerald-500 text-emerald-700' : ratio > 0.2 ? 'bg-warning text-ink' : 'bg-red-500 text-red-700';
   const [barTone, textTone] = timeTone.split(' ');
 
   return (
@@ -234,7 +234,7 @@ export default function SideQuestPlay() {
 
           <div className="mt-5 flex gap-1.5" role="progressbar" aria-valuemin={0} aria-valuemax={exercises.length} aria-valuenow={index + 1}>
             {exercises.map((_, i) => (
-              <div key={i} className={`h-1.5 flex-1 rounded-full ${i < index ? 'bg-emerald-500' : i === index ? 'bg-orange-400' : 'bg-zinc-200'}`} />
+              <div key={i} className={`h-1.5 flex-1 rounded-full ${i < index ? 'bg-emerald-500' : i === index ? 'bg-warning' : 'bg-zinc-200'}`} />
             ))}
           </div>
 
@@ -470,7 +470,7 @@ function Match({ ex, q, locked, onAnswer }) {
         <div className="grid gap-3">
           {pairs.map((p) => (
             <button key={p.id} disabled={locked || done.includes(p.id)} onClick={() => setLeft(p.id)}
-              className={`min-h-[56px] rounded-2xl border-2 px-4 py-2 text-start text-[17px] font-bold text-zinc-900 transition ${done.includes(p.id) ? 'border-emerald-500 bg-emerald-50 opacity-70' : left === p.id ? 'border-orange-400 bg-orange-50' : 'border-zinc-200 hover:border-emerald-400'}`} dir="auto">
+              className={`min-h-[56px] rounded-2xl border-2 px-4 py-2 text-start text-[17px] font-bold text-zinc-900 transition ${done.includes(p.id) ? 'border-emerald-500 bg-emerald-50 opacity-70' : left === p.id ? 'border-warning/40 bg-warning/10' : 'border-zinc-200 hover:border-emerald-400'}`} dir="auto">
               {p.a}
             </button>
           ))}

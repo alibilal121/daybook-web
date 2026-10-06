@@ -143,7 +143,7 @@ export default function MockExamRunner() {
     return (
       <Frame>
         <div className="mx-auto mt-16 max-w-md rounded-2xl border border-zinc-200 bg-white p-8 text-center">
-          <TriangleAlert className="mx-auto mb-3 text-orange-500" size={32} />
+          <TriangleAlert className="mx-auto mb-3 text-warning" size={32} />
           <div className="text-base font-bold text-zinc-900">{status === 'empty' ? q('noItems') : (errorMsg || q('loadFailed'))}</div>
           <Link to="/school/mock-exams" className="mt-5 inline-flex h-10 items-center rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700">{q('backToExams')}</Link>
         </div>
@@ -173,7 +173,7 @@ export default function MockExamRunner() {
             <div className="truncate text-sm font-bold text-zinc-900" dir="auto">{attempt.assessment_title}</div>
             <div className="text-xs text-zinc-500 tabular-nums">
               <span dir="ltr">{answered} / {items.length}</span> {q('answered')}
-              {saveState !== 'idle' && <span className={`ms-2 ${saveState === 'failed' ? 'text-orange-600' : 'text-emerald-600'}`}>· {saveState === 'failed' ? q('saveFailed') : q('saved')}</span>}
+              {saveState !== 'idle' && <span className={`ms-2 ${saveState === 'failed' ? 'text-ink' : 'text-emerald-600'}`}>· {saveState === 'failed' ? q('saveFailed') : q('saved')}</span>}
             </div>
           </div>
           <div role="timer" aria-label={q('timeLeft')} className={`inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-lg font-bold tabular-nums ${low ? 'animate-pulse bg-rose-50 text-rose-600 motion-reduce:animate-none' : 'bg-zinc-100 text-zinc-900'}`} dir="ltr">
@@ -191,7 +191,7 @@ export default function MockExamRunner() {
             <div className="mb-5 flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wide text-zinc-400">{q('question')} <span dir="ltr">{index + 1}</span> {q('of')} <span dir="ltr">{items.length}</span></span>
               <button onClick={() => toggleFlag(item.id)} aria-pressed={flagged.has(item.id)}
-                className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold ${flagged.has(item.id) ? 'bg-orange-100 text-orange-800' : 'text-zinc-500 hover:bg-zinc-100'}`}>
+                className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold ${flagged.has(item.id) ? 'bg-warning/10 text-ink' : 'text-zinc-500 hover:bg-zinc-100'}`}>
                 <Flag size={13} className={flagged.has(item.id) ? 'fill-current' : ''} /> {flagged.has(item.id) ? q('unflag') : q('flag')}
               </button>
             </div>
@@ -226,7 +226,7 @@ export default function MockExamRunner() {
                 <button key={it.id} onClick={() => goTo(i)} aria-label={`${q('question')} ${i + 1}`} aria-current={i === index ? 'true' : undefined}
                   className={`relative h-10 rounded-lg text-sm font-bold transition ${i === index ? 'bg-emerald-600 text-white ring-2 ring-emerald-300' : done ? 'bg-emerald-100 text-emerald-800' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}>
                   {i + 1}
-                  {flag && <span className="absolute -end-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-orange-500 ring-2 ring-white" />}
+                  {flag && <span className="absolute -end-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-warning ring-2 ring-white" />}
                 </button>
               );
             })}
@@ -234,7 +234,7 @@ export default function MockExamRunner() {
           <ul className="mt-4 space-y-1.5 text-xs text-zinc-500">
             <li className="flex items-center gap-2"><span className="h-3 w-3 rounded bg-emerald-100" /> {q('legendAnswered')}</li>
             <li className="flex items-center gap-2"><span className="h-3 w-3 rounded bg-zinc-100" /> {q('legendOpen')}</li>
-            <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-orange-500" /> {q('legendFlagged')}</li>
+            <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-warning" /> {q('legendFlagged')}</li>
           </ul>
           <button onClick={() => setDialog('submit')} disabled={submitting} className="mt-5 hidden h-11 w-full rounded-xl bg-emerald-600 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-40 lg:block">{q('submit')}</button>
         </aside>
@@ -255,8 +255,8 @@ export default function MockExamRunner() {
       {dialog === 'submit' && remaining > 0 && (
         <Modal title={q('submitTitle')}>
           <div className="space-y-1.5 text-sm text-zinc-700">
-            {unanswered > 0 && <p className="flex items-center gap-2 text-orange-700"><TriangleAlert size={16} /> {q('unansweredWarn')} <b dir="ltr">{unanswered}</b></p>}
-            {flaggedCount > 0 && <p className="flex items-center gap-2 text-orange-700"><Flag size={16} /> {q('flaggedWarn')} <b dir="ltr">{flaggedCount}</b></p>}
+            {unanswered > 0 && <p className="flex items-center gap-2 text-ink"><TriangleAlert size={16} /> {q('unansweredWarn')} <b dir="ltr">{unanswered}</b></p>}
+            {flaggedCount > 0 && <p className="flex items-center gap-2 text-ink"><Flag size={16} /> {q('flaggedWarn')} <b dir="ltr">{flaggedCount}</b></p>}
             {unanswered === 0 && flaggedCount === 0 && <p className="flex items-center gap-2 text-emerald-700"><Check size={16} /> <span dir="ltr">{answered} / {items.length}</span> {q('answered')}</p>}
             <p className="text-zinc-500">{q('submitDesc')}</p>
             {submitError && <p role="alert" className="text-rose-600">{submitError}</p>}

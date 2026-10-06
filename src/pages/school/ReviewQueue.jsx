@@ -155,7 +155,7 @@ export default function ReviewQueue() {
         <p className="max-w-2xl text-sm opacity-90 lg:text-base">{q('rvIntro')}</p>
       </div>
 
-      {notice && <p role="alert" className="mb-4 rounded-xl border border-orange-200 bg-orange-50 px-4 py-2.5 text-sm text-orange-800">{notice}</p>}
+      {notice && <p role="alert" className="mb-4 rounded-xl border border-warning/40 bg-warning/10 px-4 py-2.5 text-sm text-ink">{notice}</p>}
 
       <Section icon={CalendarClock} title={q('rvDue')} count={due.length}>
         {due.length === 0 ? (
@@ -227,7 +227,7 @@ function SkillCard({ skill: s, q, due, busy, onStart, Chevron }) {
         {s.subject_name && <span className="block truncate text-[11px] font-bold uppercase tracking-wide text-zinc-400" dir="auto">{s.subject_name}</span>}
         <span className="block truncate text-[15px] font-bold text-zinc-900" dir="auto">{s.title}</span>
         <span className="mt-1.5 flex items-center gap-3">
-          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-100" dir="ltr"><span className={`block h-full ${pct >= 85 ? 'bg-emerald-500' : pct >= 60 ? 'bg-blue-500' : 'bg-orange-500'}`} style={{ width: `${pct}%` }} /></span>
+          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-100" dir="ltr"><span className={`block h-full ${pct >= 85 ? 'bg-emerald-500' : pct >= 60 ? 'bg-info' : 'bg-warning'}`} style={{ width: `${pct}%` }} /></span>
           <span className="whitespace-nowrap text-xs tabular-nums text-zinc-500" dir="ltr">{pct}% {q('rvMastery')}</span>
         </span>
         {due && (last || overdueDays > 0) && (

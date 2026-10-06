@@ -599,14 +599,14 @@ export default function Settings() {
           <Section id="danger" title={t('auto.danger_zone') || 'Danger zone'}>
             <div className="flex flex-col gap-3">
               {deletionStatus?.pending ? (
-                <div className="rounded-xl border border-orange-200 bg-orange-50 p-4">
+                <div className="rounded-xl border border-warning/40 bg-warning/10 p-4">
                   <div className="flex items-start gap-3">
-                    <AlertTriangle size={18} className="text-orange-600 shrink-0 mt-0.5" />
+                    <AlertTriangle size={18} className="text-ink shrink-0 mt-0.5" />
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-semibold text-orange-900">
+                      <div className="text-sm font-semibold text-ink">
                         {t('auto.deletion_pending') || 'Deletion pending'}
                       </div>
-                      <div className="text-xs text-orange-700 mt-1">
+                      <div className="text-xs text-ink mt-1">
                         {t('auto.deletion_scheduled') || 'Your account is scheduled for deletion on'}{' '}
                         <strong>{new Date(deletionStatus.scheduled_at).toLocaleDateString()}</strong>
                       </div>
@@ -762,7 +762,7 @@ function DeleteAccountModal({ onClose, onDeleted }) {
             />
           </div>
 
-          <div className="rounded-lg bg-orange-50 border border-orange-200 p-3 text-xs text-orange-800">
+          <div className="rounded-lg bg-warning/10 border border-warning/40 p-3 text-xs text-ink">
             <strong>{t('auto.what_happens') || 'What happens:'}</strong>
             <ul className="mt-1 list-disc list-inside space-y-0.5">
               <li>{t('auto.grace_bullet') || 'Your account is deactivated immediately.'}</li>

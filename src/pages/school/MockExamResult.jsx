@@ -9,7 +9,7 @@ import { useSchoolText } from './schoolText';
 const tone = (p) => (p >= 80 ? 'emerald' : p >= 60 ? 'amber' : 'rose');
 const TONES = {
   emerald: { text: 'text-emerald-600', bar: 'bg-emerald-500', ring: '#10b981' },
-  amber: { text: 'text-orange-600', bar: 'bg-orange-500', ring: '#f59e0b' },
+  amber: { text: 'text-ink', bar: 'bg-warning', ring: '#f59e0b' },
   rose: { text: 'text-rose-600', bar: 'bg-rose-500', ring: '#f43f5e' },
 };
 
@@ -164,7 +164,7 @@ function ReviewRow({ p, q }) {
           )}
           {!hasOpts && !p.question && <div className="text-sm text-zinc-500" dir="ltr">{p.code}</div>}
           {p.explanation && (
-            <p className="mt-2 flex gap-2 rounded-lg bg-zinc-50 p-3 text-sm text-zinc-700" dir="auto"><Lightbulb size={16} className="mt-0.5 shrink-0 text-orange-500" /> <span><b>{q('explanation')}:</b> {p.explanation}</span></p>
+            <p className="mt-2 flex gap-2 rounded-lg bg-zinc-50 p-3 text-sm text-zinc-700" dir="auto"><Lightbulb size={16} className="mt-0.5 shrink-0 text-warning" /> <span><b>{q('explanation')}:</b> {p.explanation}</span></p>
           )}
         </div>
       </div>

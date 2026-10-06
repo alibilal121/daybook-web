@@ -137,7 +137,7 @@ function ExamCard({ exam: e, q, onOpen }) {
         <span className="text-[11px] font-bold uppercase tracking-wide text-zinc-500" dir="auto">
           {[q(KIND[e.kind] || 'kindMock'), e.subject_name].filter(Boolean).join(' · ')}
         </span>
-        {e.in_progress && <span className="rounded-md bg-orange-50 px-2 py-0.5 text-[10px] font-bold uppercase text-orange-700">{q('inProgress')}</span>}
+        {e.in_progress && <span className="rounded-md bg-warning/10 px-2 py-0.5 text-[10px] font-bold uppercase text-ink">{q('inProgress')}</span>}
         {!e.in_progress && e.best_percent != null && (
           <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700" dir="ltr">
             <Trophy size={11} /> {e.best_percent}%
