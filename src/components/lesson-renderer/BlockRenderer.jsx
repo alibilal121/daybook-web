@@ -21,6 +21,8 @@ import { AnswerCatcher } from './games/AnswerCatcher';
 import { SnakeKnowledge } from './games/SnakeKnowledge';
 import { AnswerCannon } from './games/AnswerCannon';
 import { useLocale } from '../../contexts/LocaleContext';
+import AudioPlayer from '../reader/AudioPlayer';
+import '../reader/reader.css';
 
 // Bridge: game blocks emit (correct, payload); lesson player expects {is_correct, answer_json}
 const gameAnswer = (blockId, onExerciseAnswer) => (correct, payload) => {
@@ -239,6 +241,10 @@ export function SingleBlock({ block: b, itemsById, answered, onExerciseAnswer, l
     // Classroom tools (ungraded)
     case 'custom.mysteryBoxes':
       return <MysteryBoxesBlock props={b.props} locked={!!answered?.[b.id]} onAnswer={gameAnswer(b.id, onExerciseAnswer)} />;
+
+    case 'audio':
+      // audiobook chapter opened through the lesson player (the library reader also saves the position)
+      return Array.isArray(b.props?.tracks) && b.props.tracks.length ? <div style={{ '--accent': '#059669', '--line': '#e5e7eb', '--muted': '#6b7280', '--text': '#1f2937' }}><AudioPlayer block={b} saved={null} onPosition={() => {}} /></div> : null;
 
     case 'divider':
       return <hr className="my-6 border-zinc-200" />;
