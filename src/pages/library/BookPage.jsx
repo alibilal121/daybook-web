@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Clock, ExternalLink, Layers, Lock, Play, Scale } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Clock, ExternalLink, Layers, Lock, Play, Scale, Headphones } from 'lucide-react';
 import api from '../../api/client';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
@@ -81,6 +81,7 @@ export default function BookPage() {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 {isFree && <span className="rounded-full bg-emerald-400 px-3 py-1 text-xs font-extrabold text-emerald-950">{q('free')}</span>}
+                {book.has_audio ? <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-extrabold text-zinc-900"><Headphones size={12} /> {q('audiobook')}</span> : null}
                 {subject && <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-white/20">{subject}</span>}
                 {credit.license && <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-white/20"><Scale size={12} /> {credit.license.split('.')[0]}</span>}
               </div>

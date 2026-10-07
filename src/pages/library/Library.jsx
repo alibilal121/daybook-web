@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, ExternalLink, FileText, Library as LibraryIcon, Plus, Trash2 } from 'lucide-react';
+import { BookOpen, ExternalLink, FileText, Headphones, Library as LibraryIcon, Plus, Trash2 } from 'lucide-react';
 import UploadBook from '../../components/reader/UploadBook';
 import api from '../../api/client';
 import { useLocale } from '../../contexts/LocaleContext';
@@ -84,6 +84,7 @@ export default function Library() {
                   <Link key={b.id} to={`/library/${b.id}`} className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition hover:border-emerald-300 hover:shadow-md">
                     <div className="relative aspect-[3/4] bg-gradient-to-br from-emerald-50 to-sky-50">
                       {cover ? <img src={cover} alt="" className="h-full w-full object-cover" loading="lazy" /> : <div className="flex h-full items-center justify-center text-5xl opacity-40">📚</div>}
+                      {b.has_audio ? <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-zinc-900/85 px-2 py-0.5 text-[10px] font-bold text-white"><Headphones size={11} /> {q('audiobook')}</span> : null}
                       {pct > 0 && <div className="absolute inset-x-0 bottom-0 h-1.5 bg-black/20"><div className="h-full bg-emerald-500" style={{ width: pct + '%' }} /></div>}
                     </div>
                     <div className="flex flex-1 flex-col p-3">
