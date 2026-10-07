@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, ExternalLink, FileText, Headphones, Library as LibraryIcon, Plus, Trash2 } from 'lucide-react';
+import { BookOpen, ExternalLink, FileText, Headphones, Library as LibraryIcon, Plus, RotateCcw, Trash2, X } from 'lucide-react';
 import UploadBook from '../../components/reader/UploadBook';
 import api from '../../api/client';
 import { useLocale } from '../../contexts/LocaleContext';
@@ -17,6 +17,8 @@ export default function Library() {
   const [progress, setProgress] = useState({});
   const [mine, setMine] = useState([]);
   const [adding, setAdding] = useState(false);
+  const [removed, setRemoved] = useState(null); // books taken off the shelf (null = not opened yet)
+  const [showRemoved, setShowRemoved] = useState(false);
 
   useSetPageTitle({ title: q('libTitle'), subtitle: q('libSub') });
 
@@ -24,6 +26,27 @@ export default function Library() {
   const removeMine = async (b) => {
     if (!window.confirm(q('confirmRemove'))) return;
     try { await api.delete(`/library/mine/${b.id}`); setMine((m) => m.filter((x) => x.id !== b.id)); } catch { /* stays in the list */ }
+  };
+
+  const hideBook = async (e, b) => {
+    e.preventDefault(); e.stopPropagation();
+    if (!window.confirm(q('confirmHide'))) return;
+    try {
+      await api.post(`/marketplace/my-purchases/${b.id}/hide`);
+      setBooks((l) => (l || []).filter((x) => x.id !== b.id));
+      setRemoved((l) => (l ? [b, ...l] : l));
+    } catch { /* stays on the shelf */ }
+  };
+  const openRemoved = () => {
+    const next = !showRemoved; setShowRemoved(next);
+    if (next && removed === null) api.get('/marketplace/my-purchases', { params: { hidden: 1 } }).then((r) => setRemoved(Array.isArray(r.data) ? r.data : [])).catch(() => setRemoved([]));
+  };
+  const restoreBook = async (b) => {
+    try {
+      await api.post(`/marketplace/my-purchases/${b.id}/unhide`);
+      setRemoved((l) => (l || []).filter((x) => x.id !== b.id));
+      setBooks((l) => [b, ...(l || [])]);
+    } catch { /* stays removed */ }
   };
 
   useEffect(() => {
@@ -84,6 +107,7 @@ export default function Library() {
                   <Link key={b.id} to={`/library/${b.id}`} className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition hover:border-emerald-300 hover:shadow-md">
                     <div className="relative aspect-[3/4] bg-gradient-to-br from-emerald-50 to-sky-50">
                       {cover ? <img src={cover} alt="" className="h-full w-full object-cover" loading="lazy" /> : <div className="flex h-full items-center justify-center text-5xl opacity-40">📚</div>}
+                      <button type="button" onClick={(e) => hideBook(e, b)} aria-label={q('removeBook')} title={q('removeBook')} className="absolute right-2 top-2 rounded-full bg-white/90 p-1.5 text-zinc-600 shadow hover:bg-rose-50 hover:text-rose-600"><X size={14} /></button>
                       {b.has_audio ? <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-zinc-900/85 px-2 py-0.5 text-[10px] font-bold text-white"><Headphones size={11} /> {q('audiobook')}</span> : null}
                       {pct > 0 && <div className="absolute inset-x-0 bottom-0 h-1.5 bg-black/20"><div className="h-full bg-emerald-500" style={{ width: pct + '%' }} /></div>}
                     </div>
@@ -102,6 +126,19 @@ export default function Library() {
             <div className="mt-8 text-center"><a href="https://marketplace.erydu.com" className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 hover:underline"><ExternalLink size={14} /> {q('browse')}</a></div>
           </>
         )}
+        <div className="mt-8 border-t border-zinc-200 pt-4">
+          <button type="button" onClick={openRemoved} aria-expanded={showRemoved} className="text-sm font-semibold text-zinc-600 hover:text-emerald-700">{q('removedBooks')}{removed ? ` (${removed.length})` : ''}</button>
+          {showRemoved && (
+            <div className="mt-3 space-y-2">
+              {removed === null ? null : removed.length === 0 ? <p className="text-sm text-zinc-500">{q('noRemoved')}</p> : removed.map((b) => (
+                <div key={b.id} className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-3">
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold" dir="auto">{pick(b, 'title', lang)}</span>
+                  <button type="button" onClick={() => restoreBook(b)} className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-50"><RotateCcw size={13} /> {q('restore')}</button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
       {adding && <UploadBook onClose={() => setAdding(false)} onAdded={(b) => { setMine((m) => [b, ...m]); setAdding(false); }} />}
     </div>
