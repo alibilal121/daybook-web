@@ -2,6 +2,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useChat } from '../contexts/ChatContext';
 import { useLocale } from '../contexts/LocaleContext';
+import { languageLabel } from '../i18n/languages';
 import Avatar from './Avatar';
 import NotificationBell from './notifications/NotificationBell';
 
@@ -17,7 +18,7 @@ export default function TopNav() {
   const { t } = useLocale();
   const { user } = useAuth();
   const { unreadCount, connected } = useChat();
-  const { learningLang, t } = useLocale();
+  const { learningLang, t, lang } = useLocale();
   const loc = useLocation();
   const nav = useNavigate();
 
@@ -47,7 +48,7 @@ export default function TopNav() {
             <button
               onClick={() => nav('/change-language')}
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-paper transition"
-              title={`${t('nav.learning')}: ${learningLang}`}
+              title={`${t('nav.languageLearning')}: ${languageLabel(learningLang, lang)}`}
             >
               <span className="text-lg leading-none">
                 {LANG_FLAGS[learningLang] || '🌐'}

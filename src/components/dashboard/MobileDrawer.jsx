@@ -8,12 +8,14 @@ import { useChat } from '../../contexts/ChatContext';
 /* ───────────────────────────────────────────────────────────────── */
 
 import { NAV_SECTIONS, isActiveItem } from './navModel';
+import { useSetupStatus, schoolHidden } from '../../lib/setupStatus';
 
 /**
  * The phone has room for five tabs; the app has forty destinations.
  * This is where the rest live.
  */
 export default function MobileDrawer({ open, onClose, onOpenSearch }) {
+  const hideSchool = schoolHidden(useSetupStatus()); // hooks stay above the early return
   const { t } = useLocale();
   const { unreadCount } = useChat();
   const loc = useLocation();
@@ -48,7 +50,7 @@ export default function MobileDrawer({ open, onClose, onOpenSearch }) {
   if (!open) return null;
 
   const links = NAV_SECTIONS.filter((s) => s.kind === 'link' && s.id !== 'today');
-  const groups = NAV_SECTIONS.filter((s) => s.kind === 'group');
+  const groups = NAV_SECTIONS.filter((s) => s.kind === 'group' && !(hideSchool && s.id === 'school'));
   const home = NAV_SECTIONS.find((s) => s.id === 'today');
   const dark = document.documentElement.classList.contains('dark');
 

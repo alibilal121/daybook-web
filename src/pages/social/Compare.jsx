@@ -22,7 +22,7 @@ const ROWS = [
 ];
 
 export default function Compare() {
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const { userId } = useParams();
   const nav = useNavigate();
   const [data, setData] = useState(null);
@@ -48,7 +48,7 @@ export default function Compare() {
         setBlocked(false);
         toast.success(t('chat.unblocked'));
       } else {
-        if (!confirm('Block this user? They will not be able to message you.')) {
+        if (!confirm(lang === 'ar' ? 'حظر هذا المستخدم؟ لن يتمكن من مراسلتك.' : 'Block this user? They will not be able to message you.')) {
           setBlockBusy(false);
           return;
         }

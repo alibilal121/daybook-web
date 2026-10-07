@@ -49,7 +49,7 @@ export default function FillBlankRenderer({ payload, lang, onAnswer, locked }) {
                     ? (blanks[i].accepted_answers || []).some(a => a.toLowerCase() === values[i].trim().toLowerCase())
                       ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
                       : 'border-rose-500 bg-rose-50 text-rose-800'
-                    : 'border-sky-500 bg-sky-50 focus:border-sky-600'
+                    : 'border-blue-500 bg-blue-50 focus:border-blue-600'
                 }`}
               />
             )}

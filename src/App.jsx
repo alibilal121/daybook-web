@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useLocale } from './contexts/LocaleContext';
+import { useSetupStatus, schoolHidden } from './lib/setupStatus';
 import PrivateRoute from './components/PrivateRoute';
 import PublicRoute from './components/PublicRoute';
 import AppShell from './components/AppShell';
@@ -9,6 +10,7 @@ const Login = lazy(() => import('./pages/auth/Login'));
 const ContentPage = lazy(() => import('./pages/legal/ContentPage'));
 const Register = lazy(() => import('./pages/auth/Register'));
 const LanguagePicker = lazy(() => import('./pages/onboarding/LanguagePicker'));
+const Setup = lazy(() => import('./pages/onboarding/Setup'));
 const Home = lazy(() => import('./pages/Home'));
 
 const ChatList = lazy(() => import('./pages/chat/ChatList'));
@@ -22,11 +24,16 @@ const StarredMessages = lazy(() => import('./pages/chat/StarredMessages'));
 const Courses = lazy(() => import('./pages/learning/Courses'));
 const CourseDetail = lazy(() => import('./pages/learning/CourseDetail'));
 const Lesson = lazy(() => import('./pages/learning/Lesson'));
-const PurchasedBookHome = lazy(() => import('./pages/school/PurchasedBookHome'));
+const Library = lazy(() => import('./pages/library/Library'));
+const BookPage = lazy(() => import('./pages/library/BookPage'));
+const BookReader = lazy(() => import('./pages/library/BookReader'));
+const MyBookReader = lazy(() => import('./pages/library/MyBookReader'));
+function BookRedirect() { const { bookId } = useParams(); return <Navigate to={`/library/${bookId}`} replace />; }
 
 const PracticeHub = lazy(() => import('./pages/practice/PracticeHub'));
 const MatchMadness = lazy(() => import('./pages/practice/MatchMadness'));
 const SideQuests = lazy(() => import('./pages/practice/SideQuests'));
+const SideQuestPlay = lazy(() => import('./pages/practice/SideQuestPlay'));
 const Radio = lazy(() => import('./pages/practice/Radio'));
 const RadioPlayer = lazy(() => import('./pages/practice/RadioPlayer'));
 
@@ -61,6 +68,7 @@ const SchoolHome = lazy(() => import('./pages/school/SchoolHome'));
 const SubjectHome = lazy(() => import('./pages/school/SubjectHome'));
 const SchoolLesson = lazy(() => import('./pages/school/Lesson'));
 const MockExamList = lazy(() => import('./pages/school/MockExamList'));
+const SchoolReviewPage = lazy(() => import('./pages/school/SchoolReviewPage'));
 const MockExamRunner = lazy(() => import('./pages/school/MockExamRunner'));
 const MockExamResult = lazy(() => import('./pages/school/MockExamResult'));
 const AssessmentHistory = lazy(() => import('./pages/school/AssessmentHistory'));
@@ -86,7 +94,11 @@ function ToReview({ tab }) {
 
 function RequireLanguage({ children }) {
   const { needsOnboarding } = useLocale();
-  if (needsOnboarding) return <Navigate to="/welcome" replace />;
+  const setup = useSetupStatus();
+  const loc = useLocation();
+  // The server says whether this is a brand-new account; people who already set up (or have learning history) are never asked again.
+  if (needsOnboarding || (setup && !setup.setupComplete)) return <Navigate to="/welcome" replace state={{ from: loc.pathname }} />;
+  if (schoolHidden(setup) && loc.pathname.startsWith('/school')) return <Navigate to="/learn" replace />;
   return children;
 }
 
@@ -105,7 +117,7 @@ export default function App() {
       <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
 
       {/* Onboarding */}
-      <Route path="/welcome" element={<PrivateRoute><LanguagePicker isOnboarding /></PrivateRoute>} />
+      <Route path="/welcome" element={<PrivateRoute><Setup /></PrivateRoute>} />
       <Route path="/change-language" element={<PrivateRoute><LanguagePicker isOnboarding={false} /></PrivateRoute>} />
 
       {/* All these share the AppShell (sidebar + outlet) */}
@@ -135,6 +147,7 @@ export default function App() {
         <Route path="/practice/mistakes" element={<ToReview tab="mistakes" />} />
         <Route path="/practice/match" element={<MatchMadness />} />
         <Route path="/practice/quests" element={<SideQuests />} />
+        <Route path="/practice/quests/:questId" element={<SideQuestPlay />} />
         <Route path="/practice/radio" element={<Radio />} />
         <Route path="/practice/radio/:id" element={<RadioPlayer />} />
 
@@ -184,9 +197,14 @@ export default function App() {
               {/* School curriculum */}
           <Route path="/school"                          element={<PrivateRoute><SchoolHome /></PrivateRoute>} />
           <Route path="/school/subjects/:gradeId/:subjectId" element={<PrivateRoute><SubjectHome /></PrivateRoute>} />
-          <Route path="/school/books/:bookId" element={<PurchasedBookHome />} />
+          <Route path="/school/books/:bookId" element={<BookRedirect />} />
+          {/* Library: the learner's books, one book's page, and the reader (works with or without School) */}
+          <Route path="/library" element={<Library />} />
+          <Route path="/library/mine/:id" element={<MyBookReader />} />
+          <Route path="/library/:bookId" element={<BookPage />} />
+          <Route path="/library/:bookId/read/:lessonId?" element={<BookReader />} />
           <Route path="/school/lessons/:lessonId"        element={<SchoolLesson />} />
-          <Route path="/school/review" element={<ToReview tab="school" />} />
+          <Route path="/school/review" element={<SchoolReviewPage />} />
                     <Route path="/school/mock-exams"                     element={<PrivateRoute><MockExamList /></PrivateRoute>} />
           <Route path="/school/mock-exams/:assessmentId/runner" element={<PrivateRoute><MockExamRunner /></PrivateRoute>} />
           <Route path="/school/mock-exams/:assessmentId/result" element={<PrivateRoute><MockExamResult /></PrivateRoute>} />

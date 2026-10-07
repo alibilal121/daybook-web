@@ -62,7 +62,7 @@ function PurchasedBooksSection({ books, isAr }) {
       <SectionHeading title={isAr ? 'كتبي' : 'My books'} count={books.length} />
       <div className="space-y-2">
         {books.map(b => (
-          <Link key={b.id} to={'/school/books/' + b.id}
+          <Link key={b.id} to={'/library/' + b.id}
             className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-3 hover:border-emerald-300 hover:shadow-sm transition group">
             <BookCover color="#0ea5e9" initial={initialOf(b.title_ar || b.title_en)} className="h-14 w-11 text-lg" />
             <div className="min-w-0 flex-1">

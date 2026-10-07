@@ -4,23 +4,22 @@ import { useRewards } from '../../hooks/useRewards';
 import { useNavigate } from 'react-router-dom';
 import { Target, ChevronRight, Sparkles, Clock, Zap } from 'lucide-react';
 import api from '../../api/client';
-import { useLocale } from '../../contexts/LocaleContext';
+import { useQuestText } from './questText';
 
 export default function SideQuests() {
   const rewards = useRewards();
-  const { t, locale } = useLocale();
-  const isAr = (locale || '').startsWith('ar');
+  const { q, isAr } = useQuestText();
   const nav = useNavigate();
   const [quests, setQuests] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useSetPageTitle({
-    title: t('auto.side_quests') || 'Side quests',
-    subtitle: `${quests.length} available`,
+    title: q('sideQuests'),
+    subtitle: `${quests.length} ${q('available')}`,
   });
 
   useEffect(() => {
-    api.get('/learning/side-quests')
+    api.get('/side-quests')
       .then(r => setQuests(r.data || []))
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -38,14 +37,14 @@ export default function SideQuests() {
                 <Target size={22} />
               </div>
               <div className="text-[11px] font-semibold tracking-[0.15em] uppercase opacity-80">
-                {t('auto.side_quests') || 'Side quests'}
+                {q('sideQuests')}
               </div>
             </div>
             <h2 className="text-xl font-semibold tracking-tight mt-2">
-              {t('auto.quick_challenges') || 'Quick challenges'}
+              {q('quickChallenges')}
             </h2>
             <p className="text-sm opacity-90 mt-1 max-w-md">
-              {t('auto.side_quests_banner_desc') || 'Fast exercises to sharpen your skills between lessons.'}
+              {q('bannerDesc')}
             </p>
           </div>
 
@@ -53,7 +52,7 @@ export default function SideQuests() {
           {!loading && quests.length > 0 && (
             <div className="flex items-center justify-between mb-3 px-1">
               <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500">
-                {t('auto.all_quests') || 'All quests'}
+                {q('allQuests')}
               </h3>
               <span className="text-xs font-semibold text-zinc-400 tabular-nums">
                 {quests.length}
@@ -74,16 +73,16 @@ export default function SideQuests() {
                 <Target size={28} className="text-emerald-600" />
               </div>
               <div className="text-base font-bold text-zinc-900 mb-1">
-                {t('auto.no_quests_yet') || 'No quests yet'}
+                {q('noQuests')}
               </div>
               <div className="text-sm text-zinc-500 mb-5">
-                {t('auto.check_back_soon_for_new_challenges') || 'Check back soon for new challenges'}
+                {q('checkBack')}
               </div>
               <button
                 onClick={() => nav('/practice')}
                 className="inline-flex items-center gap-2 px-4 h-10 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition"
               >
-                {t('auto.back_to_practice') || 'Back to practice'}
+                {q('backToPractice')}
               </button>
             </div>
           ) : (
@@ -107,7 +106,7 @@ export default function SideQuests() {
 }
 
 function QuestCard({ quest, index, isAr, rewards, onClick }) {
-  const { t } = useLocale();
+  const { q } = useQuestText();
   const title = (isAr && quest.title_ar) ? quest.title_ar : quest.title;
   const description = (isAr && quest.description_ar) ? quest.description_ar : quest.description;
 
@@ -130,7 +129,7 @@ function QuestCard({ quest, index, isAr, rewards, onClick }) {
             </span>
             {quest.completed && (
               <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-700">
-                {t('practice.done') || 'Done'}
+                {q('done')}
               </span>
             )}
           </div>
@@ -150,18 +149,18 @@ function QuestCard({ quest, index, isAr, rewards, onClick }) {
             {quest.timeLimitSeconds && (
               <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                 <Clock size={10} strokeWidth={2.5} />
-                {quest.timeLimitSeconds}s
+                <span dir="ltr">{quest.timeLimitSeconds}{q('seconds')}</span>
               </span>
             )}
             {quest.exerciseCount && (
               <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                 <Zap size={10} strokeWidth={2.5} />
-                {quest.exerciseCount} Q
+                {quest.exerciseCount} {q('questions')}
               </span>
             )}
             <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
               <Sparkles size={10} strokeWidth={2.5} />
-              +{rewards.get('side_quest_base', quest.xpReward || 20)} XP
+              <span dir="ltr">+{rewards.get('side_quest_base', quest.xpReward || 20)} XP</span>
             </span>
           </div>
         </div>

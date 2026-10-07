@@ -27,7 +27,7 @@ export default function QuestLog() {
     setClaiming(id);
     try {
       const r = await adventureApi.claimQuest(id);
-      toast.success(`+${r.reward_xp} XP · +${r.reward_gems} 💎`);
+      toast.success(`+${r.reward_xp} ${lang === 'ar' ? 'نقطة خبرة' : 'XP'} · +${r.reward_gems} 💎`);
       await load();
     } catch (e) {
       toast.error(e.response?.data?.error || 'Claim failed');

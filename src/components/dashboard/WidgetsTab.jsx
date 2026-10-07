@@ -6,7 +6,7 @@ import { Package, Store, Trash2, ChevronRight } from 'lucide-react';
 import api from '../../api/client';
 
 export default function WidgetsTab() {
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const [widgets, setWidgets] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -22,7 +22,7 @@ export default function WidgetsTab() {
   useEffect(() => { load(); }, []);
 
   const remove = async (widgetId, name) => {
-    if (!confirm(`Remove "${name}"?`)) return;
+    if (!confirm(lang === 'ar' ? `إزالة «${name}»؟` : `Remove "${name}"?`)) return;
     try {
       await api.delete(`/widgets/${widgetId}/uninstall`);
       toast.success(t('widgets.removed'));

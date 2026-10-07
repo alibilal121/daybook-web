@@ -5,7 +5,7 @@ import { toast } from 'react-toastify';
 
 import { useLocale } from '../../contexts/LocaleContext';
 export default function LessonView() {
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const { lessonId } = useParams();
   const navigate = useNavigate();
   const [lesson, setLesson] = useState(null);
@@ -34,7 +34,7 @@ export default function LessonView() {
       setFeedback(res.data);
       if (res.data.correct) {
         setXpEarned(xpEarned + res.data.xpReward);
-        toast.success(`✅ +${res.data.xpReward} XP`);
+        toast.success(`✅ +${res.data.xpReward} ${lang === 'ar' ? 'نقطة خبرة' : 'XP'}`);
       } else {
         toast.error(t('auto.incorrect')));
       }
@@ -114,7 +114,7 @@ export default function LessonView() {
       {feedback && (
         <div className={`card mb-4 ${feedback.correct ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
           {feedback.correct ? (
-            <div>✅ Correct! +{feedback.xpReward} XP</div>
+            <div>✅ {lang === 'ar' ? 'أحسنت!' : 'Correct!'} +{feedback.xpReward} {lang === 'ar' ? 'نقطة خبرة' : 'XP'}</div>
           ) : (
             <div>
               ❌ Incorrect. The answer is: <strong>{feedback.correctAnswer}</strong>

@@ -7,7 +7,7 @@ import { mediaUrl } from '../../lib/mediaUrl';
 
 
 export default function AvatarUploader({ current, name, onUploaded, size = 'lg' }) {
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState(current || '');
   const [failed, setFailed] = useState(false);
@@ -71,7 +71,7 @@ export default function AvatarUploader({ current, name, onUploaded, size = 'lg' 
   };
 
   const remove = async () => {
-    if (!confirm('Remove your avatar?')) return;
+    if (!confirm(lang === 'ar' ? 'إزالة صورتك الشخصية؟' : 'Remove your avatar?')) return;
     setUploading(true);
     try {
       const r = await api.put('/users/me', { avatar: null });

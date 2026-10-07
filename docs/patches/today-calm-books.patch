@@ -1,0 +1,50 @@
+diff --git a/src/components/dashboard/TodayTab.jsx b/src/components/dashboard/TodayTab.jsx
+index 2abfa58..b6105ba 100644
+--- a/src/components/dashboard/TodayTab.jsx
++++ b/src/components/dashboard/TodayTab.jsx
+@@ -13,6 +13,8 @@ import {
+ import api from '../../api/client';
+ import StreakWagerCard from '../gamification/StreakWagerCard';
+ import StreakRepairBanner from '../gamification/StreakRepairBanner';
++import { bookPath, bookTitle, coverSrc } from '../../lib/shelfBooks';
++import ContinueReading from './ContinueReading';
+ import './TodayTab.css';
+ 
+ const clamp = (n) => Math.max(0, Math.min(1, Number(n) || 0));
+@@ -63,7 +65,7 @@ function useTodayData(locale) {
+         ['settings', '/settings'],
+         ['league', '/gamification/league'],
+         ['adventure', '/adventure/world-tree'],
+-        ['purchases', '/marketplace/purchases'],
++        ['purchases', '/marketplace/my-purchases'],
+       ];
+       await Promise.allSettled(resources.map(async ([key, path, options]) => {
+         const requestedAt = Date.now();
+@@ -134,6 +136,7 @@ export default function TodayTab() {
+           <section className="today-learning" aria-label={c('today.continue', 'Continue learning')}>
+             <LessonHero next={primary} />
+             {secondary && <SecondaryLesson next={secondary} />}
++            <ContinueReading />
+           </section>
+           <div className="today-study-tools">
+             <ReviewCard data={data} />
+@@ -406,16 +409,17 @@ function Shortcuts({ pendingRequests }) {
+ 
+ function Explore({ adventure, purchases }) {
+   const c = useCopy();
++  const { locale } = useLocale();
+   const options = array(adventure, 'books');
+   const book = options.find((item) => item.is_balance_target) || options.find((item) => item.gates?.length) || options[0];
+   const gates = array(book?.gates);
+   const passed = gates.filter((gate) => gate.passed).length;
+   const books = array(purchases, 'books').slice(0, 6);
+   if (!gates.length && !books.length) return null;
+-  return <Panel title={c('today.keepExploring', 'There’s more to discover')} eyebrow={c('today.calm.bookshelf', 'YOUR LITTLE BOOKSHELF')} action={books.length ? c('marketplace.library', 'Library') : null} to="/marketplace/library" className="today-explore-panel">
++  return <Panel title={c('today.keepExploring', 'There’s more to discover')} eyebrow={c('today.calm.bookshelf', 'YOUR LITTLE BOOKSHELF')} action={books.length ? c('marketplace.library', 'Library') : null} to="/library" className="today-explore-panel">
+     <div className="today-books">
+       {gates.length > 0 && <Link to="/adventure" className="today-adventure"><Compass size={28} strokeWidth={1.2} aria-hidden="true" /><span className="today-adventure-sun" aria-hidden="true" /><div><span className="today-eyebrow">{c('today.calm.wander', 'A WORLD AWAITS')}</span><h3>{c('nav.adventure', 'Adventure')}</h3><p>{passed} {c('today.of', 'of')} {gates.length} {c('today.gates', 'gates')}</p><Bar value={passed / gates.length} label={c('nav.adventure', 'Adventure')} /></div></Link>}
+-      {books.map((item, i) => <Link key={item.id ?? i} to={`/marketplace/book/${item.id}`} className="today-book"><div className={`today-book-cover today-book-color-${i % 3}`}>{item.cover_url ? <img src={item.cover_url} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = 'none'; }} /> : null}<div className="today-book-fallback" aria-hidden="true"><BookOpen size={21} strokeWidth={1.2} /><span>{item.title}</span><i /></div></div><h3>{item.title}</h3><p>{item.author || c('today.calm.fromLibrary', 'From your library')}</p></Link>)}
++      {books.map((item, i) => { const title = bookTitle(item, locale); return <Link key={item.id ?? i} to={bookPath(item)} className="today-book"><div className={`today-book-cover today-book-color-${i % 3}`}>{item.cover_url ? <img src={coverSrc(item.cover_url)} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = 'none'; }} /> : null}<div className="today-book-fallback" aria-hidden="true"><BookOpen size={21} strokeWidth={1.2} /><span>{title}</span><i /></div></div><h3>{title}</h3><p>{item.creator_name || c('today.calm.fromLibrary', 'From your library')}</p></Link>; })}
+     </div>
+   </Panel>;
+ }

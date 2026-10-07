@@ -43,7 +43,7 @@ export default function StepSolverRenderer({ payload, lang, onAnswer, locked }) 
             <div key={i} className={`rounded-2xl border-2 p-4 ${
               state === 'correct' ? 'border-emerald-300 bg-emerald-50'
               : state === 'wrong' ? 'border-rose-300 bg-rose-50'
-              : canEdit ? 'border-sky-200 bg-white'
+              : canEdit ? 'border-blue-200 bg-white'
               : 'border-line bg-zinc-50 opacity-60'
             }`}>
               <div className="flex items-center gap-2 mb-2">
@@ -67,14 +67,14 @@ export default function StepSolverRenderer({ payload, lang, onAnswer, locked }) 
                     setValues(next);
                   }}
                   disabled={!canEdit && !(state === 'wrong')}
-                  className="flex-1 h-11 px-3 rounded-xl border border-line font-mono text-sm focus:outline-none focus:border-sky-500"
+                  className="flex-1 h-11 px-3 rounded-xl border border-line font-mono text-sm focus:outline-none focus:border-blue-500"
                   placeholder={canEdit ? 'Type your step…' : 'Complete previous step first'}
                 />
                 {canEdit && state !== 'correct' && (
                   <button
                     onClick={() => checkStep(i)}
                     disabled={!values[i].trim()}
-                    className="h-11 px-4 rounded-xl bg-sky-600 text-white font-bold hover:bg-sky-700 disabled:opacity-40"
+                    className="h-11 px-4 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 disabled:opacity-40"
                   >
                     Check
                   </button>

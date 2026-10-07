@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import {
   X, CheckCheck, Inbox, Bell, MessageSquare, GraduationCap,
@@ -74,12 +75,13 @@ export default function NotificationDrawer({
 
   const unread = items.filter((n) => !n.read_at).length;
 
-  return (
-    <div className="fixed inset-0 z-[60]">
+  // Portal to <body>: the header/page wrappers create stacking contexts that would trap a fixed child behind the page.
+  return createPortal(
+    <div className="fixed inset-0 z-[1000]">
       <div className="absolute inset-0 bg-zinc-900/40" onClick={onClose} aria-hidden />
 
       <aside
-        className="absolute inset-y-0 right-0 flex w-full max-w-[420px] flex-col bg-white shadow-2xl"
+        className="absolute inset-y-0 end-0 flex w-full max-w-[420px] flex-col bg-white shadow-2xl"
         role="dialog"
         aria-label={t('notif.notifications')}
       >
@@ -212,6 +214,7 @@ export default function NotificationDrawer({
           </button>
         </div>
       </aside>
-    </div>
+    </div>,
+    document.body,
   );
 }

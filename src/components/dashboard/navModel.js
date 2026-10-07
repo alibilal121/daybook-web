@@ -15,7 +15,7 @@ import {
   TrendingUp, ListChecks, Medal, Trophy, Gem,
   LayoutGrid, HeartPulse, Wallet, Briefcase, LayoutDashboard,
   Users, HeartHandshake, UserPlus, Rss,
-  MessageCircle, UserCircle, Settings,
+  MessageCircle, UserCircle, Settings, Book,
 } from 'lucide-react';
 
 // Kept 1:1 with Flutter lib/screens/dashboard/dashboard_screen.dart.
@@ -30,21 +30,31 @@ export const NAV_SECTIONS = [
     Icon: Calendar, ActiveIcon: CalendarCheck,
   },
 
+  // Books you own (free or bought) live in the Library, whether or not you are in school.
+  { kind: 'link', id: 'library', to: '/library', label: 'Library', labelKey: 'nav.library', Icon: Book },
+
+  // Language learning and School are separate products with their own features; they never share a group.
   {
-    kind: 'group', id: 'learning', label: 'Learning', labelKey: 'nav.learning', Icon: Library,
+    kind: 'group', id: 'languages', label: 'Language learning', labelKey: 'nav.languageLearning', Icon: Languages,
     items: [
-      { to: '/learn',             label: 'Languages',  labelKey: 'nav.languages',   Icon: BookOpen },
-      { to: '/school',            label: 'School',     labelKey: 'dashboard.school', Icon: GraduationCap },
-      { to: '/review',            label: 'Review',     labelKey: 'page.review',     Icon: RotateCcw },
+      { to: '/learn',             label: 'Courses',    labelKey: 'nav.courses',     Icon: BookOpen },
+      { to: '/review',            label: 'Review',     labelKey: 'nav.wordReview',  Icon: RotateCcw },
       { to: '/learn/hear-it',     label: 'Hear it',    labelKey: 'nav.hearIt',      Icon: Ear },
-      { to: '/learn/vocabulary',  label: 'Vocabulary', labelKey: 'page.vocabulary', Icon: Languages },
-      { to: '/learn/stories',     label: 'Stories',    labelKey: 'page.stories',    Icon: BookMarked },
-      { to: '/school/mock-exams', label: 'Mock exams', labelKey: 'page.mockExams',  Icon: ClipboardList },
-      { to: '/school/mastery',    label: 'Mastery',    labelKey: 'page.mastery',    Icon: Target },
+      { to: '/learn/vocabulary',  label: 'Vocabulary', labelKey: 'page.vocabulary', Icon: BookMarked },
+      { to: '/learn/stories',     label: 'Stories',    labelKey: 'page.stories',    Icon: Library },
     ],
   },
   {
-    kind: 'group', id: 'practice', label: 'Practice', labelKey: 'page.practice', Icon: Dumbbell,
+    kind: 'group', id: 'school', label: 'School', labelKey: 'nav.schoolGroup', Icon: GraduationCap,
+    items: [
+      { to: '/school',            label: 'Subjects',   labelKey: 'nav.subjects',      Icon: LayoutList },
+      { to: '/school/review',     label: 'Review',     labelKey: 'nav.schoolReview',  Icon: RotateCcw },
+      { to: '/school/mock-exams', label: 'Mock exams', labelKey: 'page.mockExams',    Icon: ClipboardList },
+      { to: '/school/mastery',    label: 'Mastery',    labelKey: 'page.mastery',      Icon: Target },
+    ],
+  },
+  {
+    kind: 'group', id: 'practice', label: 'Language practice', labelKey: 'nav.languagePractice', Icon: Dumbbell,
     items: [
       { to: '/practice',          label: 'All practice', labelKey: 'nav.allPractice', Icon: LayoutList },
       { to: '/practice/speaking', label: 'Speaking',     labelKey: 'page.speaking',   Icon: Mic },
@@ -99,7 +109,7 @@ export const NAV_SECTIONS = [
    the person is deeper in that part of the app. */
 export const MOBILE_TABS = [
   { id: 'home',     to: '/',        labelKey: 'common.home',       label: 'Home',     Icon: Calendar,       ActiveIcon: CalendarCheck, exact: true },
-  { id: 'learning', to: '/learn',   labelKey: 'nav.learning',      label: 'Learning', Icon: BookOpen,       covers: ['/practice'] },
+  { id: 'learning', to: '/learn',   labelKey: 'nav.languageLearning', label: 'Languages', Icon: BookOpen,    covers: ['/practice', '/review'] },
   { id: 'school',   to: '/school',  labelKey: 'dashboard.school',  label: 'School',   Icon: GraduationCap },
   { id: 'chat',     to: '/chat',    labelKey: 'nav.chat',          label: 'Chat',     Icon: MessageCircle,  badge: 'chat' },
   { id: 'profile',  to: '/profile', labelKey: 'dashboard.profile', label: 'You',      Icon: UserCircle,     covers: ['/settings', '/social', '/gamification'] },
@@ -145,7 +155,7 @@ export function loadOpenGroups() {
     const raw = localStorage.getItem(GROUPS_KEY);
     if (raw) return new Set(JSON.parse(raw));
   } catch { /* storage blocked — fall through to defaults */ }
-  return new Set(['learning']);
+  return new Set(['languages', 'school']);
 }
 
 export function saveOpenGroups(set) {
