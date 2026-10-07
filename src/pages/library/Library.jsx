@@ -19,6 +19,7 @@ export default function Library() {
   const [adding, setAdding] = useState(false);
   const [removed, setRemoved] = useState(null); // books taken off the shelf (null = not opened yet)
   const [showRemoved, setShowRemoved] = useState(false);
+  const [flt, setFlt] = useState({ language: '', type: '', stage: '' });
 
   useSetPageTitle({ title: q('libTitle'), subtitle: q('libSub') });
 
@@ -56,6 +57,14 @@ export default function Library() {
       list.forEach((b) => api.get(`/marketplace/books/${b.id}/progress`).then((p) => { if (p.data && p.data.ok !== false) setProgress((m) => ({ ...m, [b.id]: p.data })); }).catch(() => {}));
     }).catch(() => setBooks([]));
   }, []);
+
+  const LANG_NAMES = { ar: ['Arabic', 'العربية'], en: ['English', 'الإنكليزية'], fr: ['French', 'الفرنسية'], es: ['Spanish', 'الإسبانية'], de: ['German', 'الألمانية'], tr: ['Turkish', 'التركية'], zh: ['Chinese', 'الصينية'], ja: ['Japanese', 'اليابانية'], ko: ['Korean', 'الكورية'], ku: ['Kurdish', 'الكردية'], it: ['Italian', 'الإيطالية'] };
+  const langName = (c) => (LANG_NAMES[c] ? LANG_NAMES[c][lang === 'ar' || lang === 'ku' ? 1 : 0] : c);
+  const langsHere = [...new Set((books || []).map((b) => b.language).filter(Boolean))];
+  const shown = (books || []).filter((b) => (!flt.language || b.language === flt.language)
+    && (!flt.stage || b.stage === flt.stage)
+    && (!flt.type || (flt.type === 'audio' ? b.has_audio : b.has_text)));
+  const STAGE_KEYS = { kg: 'stKg', primary: 'stPrimary', middle: 'stMiddle', secondary: 'stSecondary', adult: 'stAdult' };
 
   return (
     <div className="h-full overflow-y-auto">
@@ -100,8 +109,20 @@ export default function Library() {
 
         {books && books.length > 0 && (
           <>
+            <div className="mb-4 flex flex-wrap gap-2" role="group">
+              <select aria-label={q('fLanguage')} value={flt.language} onChange={(e) => setFlt({ ...flt, language: e.target.value })} className="h-9 rounded-lg border border-zinc-200 bg-white px-2 text-sm">
+                <option value="">{q('fLanguage')}: {q('fAll')}</option>{langsHere.map((c) => <option key={c} value={c}>{langName(c)}</option>)}
+              </select>
+              <select aria-label={q('fType')} value={flt.type} onChange={(e) => setFlt({ ...flt, type: e.target.value })} className="h-9 rounded-lg border border-zinc-200 bg-white px-2 text-sm">
+                <option value="">{q('fType')}: {q('fAll')}</option><option value="audio">{q('fAudio')}</option><option value="text">{q('fText')}</option>
+              </select>
+              <select aria-label={q('fStage')} value={flt.stage} onChange={(e) => setFlt({ ...flt, stage: e.target.value })} className="h-9 rounded-lg border border-zinc-200 bg-white px-2 text-sm">
+                <option value="">{q('fStage')}: {q('fAll')}</option>{Object.entries(STAGE_KEYS).map(([c, k]) => <option key={c} value={c}>{q(k)}</option>)}
+              </select>
+            </div>
+            {shown.length === 0 && <p className="rounded-2xl border border-dashed border-zinc-300 bg-white px-4 py-8 text-center text-sm text-zinc-500">{q('noMatch')}</p>}
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-              {books.map((b) => {
+              {shown.map((b) => {
                 const p = progress[b.id]; const pct = p?.overall_pct || 0; const cover = mediaUrl(b.cover_url);
                 return (
                   <Link key={b.id} to={`/library/${b.id}`} className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition hover:border-emerald-300 hover:shadow-md">

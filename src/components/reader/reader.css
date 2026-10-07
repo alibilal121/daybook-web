@@ -53,12 +53,18 @@ html[dir="rtl"] .reader-progress > div { margin-left:auto; }
 .reader-kicker { display:flex; gap:1rem; flex-wrap:wrap; font-size:.78rem; color:var(--muted); font-weight:600; letter-spacing:.02em; margin-bottom:1.25rem; }
 
 .reader-article { font-size:var(--reader-size, 17.5px); line-height:1.85; }
-.reader-article h1 { font-size:1.9em; line-height:1.2; font-weight:800; letter-spacing:-.01em; margin:0 0 1.2em; font-family: Inter, 'Cairo', system-ui, sans-serif; }
-.reader-article h2 { font-size:1.4em; line-height:1.3; font-weight:800; margin:2.2em 0 .7em; font-family: Inter, 'Cairo', system-ui, sans-serif; }
-.reader-article h3 { font-size:1.15em; font-weight:700; margin:1.8em 0 .5em; font-family: Inter, 'Cairo', system-ui, sans-serif; color:var(--accent); }
+.reader-article h1 { font-size:1.9em; line-height:1.2; font-weight:800; letter-spacing:-.01em; margin:0 0 1.2em; padding-bottom:.45em; border-bottom:3px solid var(--accent); font-family: Inter, 'Cairo', system-ui, sans-serif; }
+.reader-article h2 { font-size:1.4em; line-height:1.3; font-weight:800; margin:2.4em 0 .9em; padding-bottom:.4em; border-bottom:2px solid var(--line); position:relative; font-family: Inter, 'Cairo', system-ui, sans-serif; }
+.reader-article h2::after { content:''; position:absolute; inset-inline-start:0; bottom:-2px; width:3.2rem; height:2px; background:var(--accent); }
+.reader-article > h2:first-child, .reader-article > h1:first-child { margin-top:0; }
+.reader-article h3 { font-size:1.15em; font-weight:700; margin:1.9em 0 .6em; padding-bottom:.25em; border-bottom:1px dashed var(--line); font-family: Inter, 'Cairo', system-ui, sans-serif; color:var(--accent); }
 .reader-article p { margin:0 0 1.15em; white-space:pre-wrap; overflow-wrap:anywhere; }
 .reader-article ul { margin:0 0 1.2em; padding-inline-start:1.4em; list-style:disc; }
-.reader-article li { margin:.35em 0; padding-inline-start:.2em; }
+.reader-article li { margin:.5em 0; padding-inline-start:.3em; }
+.reader-article li::marker { color:var(--accent); }
+.reader-article p + p { margin-top:-.1em; }
+.reader-article p { max-width:68ch; }
+.reader-article code:not(pre code) { padding:.1em .4em; border-radius:.35em; background:var(--panel); border:1px solid var(--line); font-size:.9em; }
 .reader-article > p:first-of-type:not(:only-child) { font-size:1.06em; }
 .reader-empty { color:var(--muted); text-align:center; padding:3rem 0; }
 
