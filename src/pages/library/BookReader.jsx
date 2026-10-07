@@ -4,9 +4,10 @@ import { ArrowRight, ArrowLeft, Check, ChevronLeft, ChevronRight, Clock, Lock } 
 import api from '../../api/client';
 import ArticleBlocks from '../../components/reader/ArticleBlocks';
 import FileViewer from '../../components/reader/FileViewer';
+import AudioPlayer from '../../components/reader/AudioPlayer';
 import ReaderShell from '../../components/reader/ReaderShell';
 import { useLocale } from '../../contexts/LocaleContext';
-import { fileBlockOf, fill, isReadable, pick, useLibText } from './libHelpers';
+import { audioBlockOf, fileBlockOf, fill, isReadable, pick, useLibText } from './libHelpers';
 
 export default function BookReader() {
   const { bookId, lessonId } = useParams();
@@ -97,20 +98,21 @@ export default function BookReader() {
 
   // article chapters: position = scroll ratio, restored on open
   const file = fileBlockOf(data?.content);
+  const audio = audioBlockOf(data?.content);
   const onScroll = useCallback(() => {
-    const el = scroller.current; if (!el || file) return;
+    const el = scroller.current; if (!el || file || audio) return;
     const ratio = Math.min(1, el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight));
     onPosition({ scroll: Number(ratio.toFixed(4)) }, Math.round(ratio * 100));
-  }, [file, onPosition]);
+  }, [file, audio, onPosition]);
   useEffect(() => {
-    if (state !== 'ok' || !data || file) return;
+    if (state !== 'ok' || !data || file || audio) return;
     const r = data.saved?.position?.scroll || 0;
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const el = scroller.current; if (!el) return;
       el.scrollTop = r * Math.max(0, el.scrollHeight - el.clientHeight);
       if (r > 0.02) { setToast(q('resumed')); setTimeout(() => setToast(''), 2500); }
     }));
-  }, [state, data, file]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [state, data, file, audio]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const go = (l) => { if (!l || l.locked) return; flush(); nav(`/library/${bookId}/read/${l.id}`); };
   const finishAndNext = () => {
@@ -159,7 +161,9 @@ export default function BookReader() {
             <span>{fill(q('chapterOf'), { i: data.position.index, n: data.position.total })}</span>
             {data.lesson.estimated_minutes ? <span className="inline-flex items-center gap-1"><Clock size={13} /> {fill(q('minRead'), { n: data.lesson.estimated_minutes })}</span> : null}
           </div>
-          {file
+          {audio
+            ? <AudioPlayer key={lessonId} block={audio} saved={data.saved?.position} onPosition={onPosition} />
+            : file
             ? <FileViewer key={lessonId} url={fileUrl} kind={file.props?.kind} scrollerRef={scroller} saved={data.saved?.position} onPosition={onPosition} />
             : <ArticleBlocks content={data.content} />}
 

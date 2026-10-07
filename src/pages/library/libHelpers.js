@@ -27,7 +27,8 @@ export function splitCredit(desc) {
   return { text: s.slice(0, m.index).trim(), source: m[1], license: m[2].trim() };
 }
 
-export const TEXT_BLOCKS = new Set(['heading', 'paragraph', 'text', 'bulletList', 'bullet_list', 'list', 'code', 'file']);
+export const TEXT_BLOCKS = new Set(['heading', 'paragraph', 'text', 'bulletList', 'bullet_list', 'list', 'code', 'file', 'audio']);
 /** True when every block can be read in the reader (otherwise the chapter has exercises and opens in the lesson player). */
 export const isReadable = (content) => Array.isArray(content?.blocks) && content.blocks.every((b) => TEXT_BLOCKS.has(b.type));
+export const audioBlockOf = (content) => (content?.blocks || []).find((b) => b.type === 'audio' && Array.isArray(b.props?.tracks) && b.props.tracks.length) || null;
 export const fileBlockOf = (content) => (content?.blocks || []).find((b) => b.type === 'file') || null;
