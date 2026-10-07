@@ -6,7 +6,11 @@ import { useChat } from '../../contexts/ChatContext';
 /* ───────────────────────────────────────────────────────────────── */
 
 import { MOBILE_TABS, isTabActive } from './navModel';
+import { Book } from 'lucide-react';
 import { useSetupStatus, schoolHidden } from '../../lib/setupStatus';
+
+// People who are not in school get their books in the School tab's place.
+const LIBRARY_TAB = { id: 'library', to: '/library', labelKey: 'nav.library', label: 'Library', Icon: Book };
 
 export default function MobileNav() {
   const setup = useSetupStatus();
@@ -25,7 +29,7 @@ export default function MobileNav() {
       className="shrink-0 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
     >
       <div className="flex h-[60px]">
-        {MOBILE_TABS.filter((tab) => !(schoolHidden(setup) && tab.id === 'school')).map((tab) => {
+        {MOBILE_TABS.map((tab) => (schoolHidden(setup) && tab.id === 'school' ? LIBRARY_TAB : tab)).map((tab) => {
           const active = isTabActive(tab, pathname);
           const Icon = active && tab.ActiveIcon ? tab.ActiveIcon : tab.Icon;
           const unread = tab.badge === 'chat' ? unreadCount : 0;

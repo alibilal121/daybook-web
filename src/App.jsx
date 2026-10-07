@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useLocale } from './contexts/LocaleContext';
 import { useSetupStatus, schoolHidden } from './lib/setupStatus';
 import PrivateRoute from './components/PrivateRoute';
@@ -24,7 +24,10 @@ const StarredMessages = lazy(() => import('./pages/chat/StarredMessages'));
 const Courses = lazy(() => import('./pages/learning/Courses'));
 const CourseDetail = lazy(() => import('./pages/learning/CourseDetail'));
 const Lesson = lazy(() => import('./pages/learning/Lesson'));
-const PurchasedBookHome = lazy(() => import('./pages/school/PurchasedBookHome'));
+const Library = lazy(() => import('./pages/library/Library'));
+const BookPage = lazy(() => import('./pages/library/BookPage'));
+const BookReader = lazy(() => import('./pages/library/BookReader'));
+function BookRedirect() { const { bookId } = useParams(); return <Navigate to={`/library/${bookId}`} replace />; }
 
 const PracticeHub = lazy(() => import('./pages/practice/PracticeHub'));
 const MatchMadness = lazy(() => import('./pages/practice/MatchMadness'));
@@ -193,7 +196,11 @@ export default function App() {
               {/* School curriculum */}
           <Route path="/school"                          element={<PrivateRoute><SchoolHome /></PrivateRoute>} />
           <Route path="/school/subjects/:gradeId/:subjectId" element={<PrivateRoute><SubjectHome /></PrivateRoute>} />
-          <Route path="/school/books/:bookId" element={<PurchasedBookHome />} />
+          <Route path="/school/books/:bookId" element={<BookRedirect />} />
+          {/* Library: the learner's books, one book's page, and the reader (works with or without School) */}
+          <Route path="/library" element={<Library />} />
+          <Route path="/library/:bookId" element={<BookPage />} />
+          <Route path="/library/:bookId/read/:lessonId?" element={<BookReader />} />
           <Route path="/school/lessons/:lessonId"        element={<SchoolLesson />} />
           <Route path="/school/review" element={<SchoolReviewPage />} />
                     <Route path="/school/mock-exams"                     element={<PrivateRoute><MockExamList /></PrivateRoute>} />

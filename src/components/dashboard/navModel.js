@@ -15,7 +15,7 @@ import {
   TrendingUp, ListChecks, Medal, Trophy, Gem,
   LayoutGrid, HeartPulse, Wallet, Briefcase, LayoutDashboard,
   Users, HeartHandshake, UserPlus, Rss,
-  MessageCircle, UserCircle, Settings,
+  MessageCircle, UserCircle, Settings, Book,
 } from 'lucide-react';
 
 // Kept 1:1 with Flutter lib/screens/dashboard/dashboard_screen.dart.
@@ -29,6 +29,9 @@ export const NAV_SECTIONS = [
     label: 'Home', labelKey: 'common.home',
     Icon: Calendar, ActiveIcon: CalendarCheck,
   },
+
+  // Books you own (free or bought) live in the Library, whether or not you are in school.
+  { kind: 'link', id: 'library', to: '/library', label: 'Library', labelKey: 'nav.library', Icon: Book },
 
   // Language learning and School are separate products with their own features; they never share a group.
   {

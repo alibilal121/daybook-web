@@ -21,6 +21,9 @@ export const SEARCH_INDEX = [
   { section: 'search.sectionLanguage', label: 'practice.roleplay',        to: '/practice/roleplay',     keywords: 'roleplay scenarios chat' },
   { section: 'search.sectionLanguage', label: 'practice.radio',           to: '/practice/radio',        keywords: 'radio listening audio' },
 
+  // ── Library ──
+  { section: 'search.sectionLanguage', label: 'nav.library', to: '/library', keywords: 'library books reading pdf epub study' },
+
   // ── School ──
   { section: 'search.sectionSchool', label: 'nav.school',           to: '/school',                keywords: 'school curriculum grade subject' },
   { section: 'search.sectionSchool', label: 'page.review',          to: '/school/review',    keywords: 'school review srs spaced' },

@@ -12,6 +12,7 @@ const nav = {
   'nav.languagePractice': ['Language practice', 'تدريب اللغة'],
   'nav.practiceGroup': ['Practice', 'التدريب'],
   'nav.schoolGroup': ['School', 'المدرسة'],
+  'nav.library': ['Library', 'المكتبة'],
 };
 
 const build = (index) => {
