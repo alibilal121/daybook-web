@@ -18,6 +18,7 @@ export const SpeedQuizBlock = makeGame(function SpeedQuiz({ props, onAnswer, loc
   const [qi, setQi] = useState(0);
   const [lives, setLives] = useState(maxLives);
   const [score, setScore] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
   const [streak, setStreak] = useState(0);
   const [picked, setPicked] = useState(null);
   const [time, setTime] = useState(secs);
@@ -35,7 +36,7 @@ export const SpeedQuizBlock = makeGame(function SpeedQuiz({ props, onAnswer, loc
     if (time <= 0) {
       // timeout
       setPicked(-1); setStreak(0); setLives(l => Math.max(0, l - 1)); sfx('bad');
-      timers.set(() => advance(), 900);
+      timers.set(() => advance(correctCount, Math.max(0, lives - 1)), 900);
       return undefined;
     }
     const id = setTimeout(() => setTime(t => t - 1), 1000);
@@ -45,11 +46,11 @@ export const SpeedQuizBlock = makeGame(function SpeedQuiz({ props, onAnswer, loc
   if (questions.length < 1) return <Empty type={type} text="Add at least one question." />;
   if (!started) return <GameShell type={type} title={props.title}><PrimaryBtn theme={theme} onClick={() => setStarted(true)}>{t('lesson.startActivity')}</PrimaryBtn></GameShell>;
 
-  const advance = () => {
+  const advance = (nextCorrect = correctCount, nextLives = lives) => {
     setPicked(null);
     setTime(secs);
-    if (lives <= 0) { finish(score, questions.length); return; }
-    if (qi + 1 >= questions.length) { finish(score, questions.length); return; }
+    if (nextLives <= 0) { finish(nextCorrect, questions.length); return; }
+    if (qi + 1 >= questions.length) { finish(nextCorrect, questions.length); return; }
     setQi(qi + 1);
   };
 
@@ -59,11 +60,11 @@ export const SpeedQuizBlock = makeGame(function SpeedQuiz({ props, onAnswer, loc
     const ok = orderedOptions[i].origIdx === 0;
     if (ok) {
       const bonus = Math.max(1, Math.round((time / secs) * 10)) + streak;
-      setScore(s => s + bonus); setStreak(st => st + 1); sfx('good');
+      setCorrectCount(n => n + 1); setScore(s => s + bonus); setStreak(st => st + 1); sfx('good');
     } else {
       setStreak(0); setLives(l => Math.max(0, l - 1)); sfx('bad');
     }
-    timers.set(() => advance(), 900);
+    timers.set(() => advance(correctCount + (ok ? 1 : 0), ok ? lives : Math.max(0, lives - 1)), 900);
   };
 
   const timePct = (time / secs) * 100;
