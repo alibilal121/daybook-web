@@ -1,5 +1,5 @@
 // logicGames.jsx — put in order, group sort, odd one out, memory match.
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useRef } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import {
   GameShell, Empty, Tile, PrimaryBtn, GhostBtn, Stat, Media,
@@ -79,6 +79,8 @@ export const SortOrderBlock = makeGame(function SortOrder({ props, onAnswer, loc
               className={`flex items-center gap-3 rounded-xl border-2 px-3 py-2.5 cursor-grab active:cursor-grabbing ${cls}`}>
               <span className="grid h-8 w-8 place-items-center rounded-lg bg-zinc-100 text-sm font-bold tabular-nums text-zinc-700">{i + 1}</span>
               <span className="flex-1 text-base font-medium" dir="auto">{it.text}</span>
+              <button type="button" aria-label={`${t('lesson.moveUp')}: ${it.text}`} disabled={locked || !!result || i === 0} onClick={() => swap(i, i - 1)}>↑</button>
+              <button type="button" aria-label={`${t('lesson.moveDown')}: ${it.text}`} disabled={locked || !!result || i === items.length - 1} onClick={() => swap(i, i + 1)}>↓</button>
               <svg viewBox="0 0 24 24" width="18" height="18" className="text-zinc-300" aria-hidden="true">
                 <circle cx="9" cy="6" r="1.5" fill="currentColor" /><circle cx="15" cy="6" r="1.5" fill="currentColor" />
                 <circle cx="9" cy="12" r="1.5" fill="currentColor" /><circle cx="15" cy="12" r="1.5" fill="currentColor" />

@@ -4,6 +4,9 @@
 import extra from './fallback.extra.js';
 
 const nav = {
+  'lesson.moveUp': ['Move up', 'حرّك إلى أعلى'],
+  'lesson.moveDown': ['Move down', 'حرّك إلى أسفل'],
+  'lesson.startActivity': ['Start activity', 'ابدأ النشاط'],
   'nav.languageLearning': ['Language learning', 'تعلّم اللغات'],
   'nav.courses': ['Courses', 'الدورات'],
   'nav.subjects': ['Subjects', 'المواد الدراسية'],

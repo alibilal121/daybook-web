@@ -11,6 +11,7 @@ import {
 export const SpeedQuizBlock = makeGame(function SpeedQuiz({ props, onAnswer, locked, replay, seed }) {
   const { t } = useLocale();
   const type = 'custom.speedQuiz'; const theme = themeOf(type);
+  const [started, setStarted] = useState(false);
   const questions = arr(props.questions).filter(q => q && nonEmpty(q.q) && arr(q.options).length >= 2);
   const secs = clamp(int(props.seconds, 12), 3, 120);
   const maxLives = clamp(int(props.lives, 3), 1, 9);
@@ -30,7 +31,7 @@ export const SpeedQuizBlock = makeGame(function SpeedQuiz({ props, onAnswer, loc
 
   // countdown timer
   useEffect(() => {
-    if (!cur || picked != null || result || locked) return undefined;
+    if (!started || !cur || picked != null || result || locked) return undefined;
     if (time <= 0) {
       // timeout
       setPicked(-1); setStreak(0); setLives(l => Math.max(0, l - 1)); sfx('bad');
@@ -39,9 +40,10 @@ export const SpeedQuizBlock = makeGame(function SpeedQuiz({ props, onAnswer, loc
     }
     const id = setTimeout(() => setTime(t => t - 1), 1000);
     return () => clearTimeout(id);
-  }, [time, cur, picked, result, locked]);
+  }, [started, time, cur, picked, result, locked]);
 
   if (questions.length < 1) return <Empty type={type} text="Add at least one question." />;
+  if (!started) return <GameShell type={type} title={props.title}><PrimaryBtn theme={theme} onClick={() => setStarted(true)}>{t('lesson.startActivity')}</PrimaryBtn></GameShell>;
 
   const advance = () => {
     setPicked(null);
@@ -108,6 +110,7 @@ export const SpeedQuizBlock = makeGame(function SpeedQuiz({ props, onAnswer, loc
 export const BalloonPopBlock = makeGame(function BalloonPop({ props, onAnswer, locked, replay, seed }) {
   const { t } = useLocale();
   const type = 'custom.balloonPop'; const theme = themeOf(type);
+  const [started, setStarted] = useState(false);
   const correct = arr(props.correct).filter(nonEmpty);
   const wrong = arr(props.wrong).filter(nonEmpty);
   const gameSecs = clamp(int(props.seconds, 30), 10, 180);
@@ -123,7 +126,7 @@ export const BalloonPopBlock = makeGame(function BalloonPop({ props, onAnswer, l
 
   // spawn balloons
   useEffect(() => {
-    if (result || locked) return undefined;
+    if (!started || result || locked) return undefined;
     const id = setInterval(() => {
       setBubbles(prev => {
         const isCorrectNext = Math.random() < correct.length / Math.max(1, correct.length + wrong.length);
@@ -139,22 +142,23 @@ export const BalloonPopBlock = makeGame(function BalloonPop({ props, onAnswer, l
       });
     }, 650);
     return () => clearInterval(id);
-  }, [result, locked]);
+  }, [started, result, locked]);
 
   // countdown
   useEffect(() => {
-    if (result || locked) return undefined;
-    if (time <= 0) { finish(correct.length, Math.max(1, correct.length + misses * 0.5)); return undefined; }
+    if (!started || result || locked) return undefined;
+    if (time <= 0) { finish(score, Math.max(1, correct.length + misses * 0.5)); return undefined; }
     const id = setTimeout(() => setTime(t => t - 1), 1000);
     return () => clearTimeout(id);
-  }, [time, result, locked]);
+  }, [started, time, result, locked]);
 
   if (!correct.length || !wrong.length) return <Empty type={type} text="Add correct and wrong items." />;
+  if (!started) return <GameShell type={type} title={props.title}><p dir="auto">{props.prompt}</p><PrimaryBtn theme={theme} onClick={() => setStarted(true)}>{t('lesson.startActivity')}</PrimaryBtn></GameShell>;
 
   const pop = (b) => {
     if (result || locked) return;
     if (b.correct) {
-      sfx('pop'); setScore(s => s + 1); setPopped(p => new Set(p).add(b.text));
+      sfx('pop'); if (!popped.has(b.text)) setScore(s => s + 1); setPopped(p => new Set(p).add(b.text));
     } else {
       sfx('bad'); setMisses(m => m + 1);
     }
