@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, ExternalLink, Library as LibraryIcon } from 'lucide-react';
+import { BookOpen, ExternalLink, FileText, Library as LibraryIcon, Plus, Trash2 } from 'lucide-react';
+import UploadBook from '../../components/reader/UploadBook';
 import api from '../../api/client';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
@@ -14,8 +15,16 @@ export default function Library() {
   const { q } = useLibText();
   const [books, setBooks] = useState(null);
   const [progress, setProgress] = useState({});
+  const [mine, setMine] = useState([]);
+  const [adding, setAdding] = useState(false);
 
   useSetPageTitle({ title: q('libTitle'), subtitle: q('libSub') });
+
+  useEffect(() => { api.get('/library/mine').then((r) => setMine(Array.isArray(r.data) ? r.data : [])).catch(() => {}); }, []);
+  const removeMine = async (b) => {
+    if (!window.confirm(q('confirmRemove'))) return;
+    try { await api.delete(`/library/mine/${b.id}`); setMine((m) => m.filter((x) => x.id !== b.id)); } catch { /* stays in the list */ }
+  };
 
   useEffect(() => {
     api.get('/marketplace/my-purchases').then((r) => {
@@ -28,6 +37,33 @@ export default function Library() {
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto w-full max-w-5xl px-4 py-6 pb-24 sm:px-6">
+        {/* the learner's own uploads */}
+        <section className="mb-10" aria-labelledby="mine-h">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <div><h2 id="mine-h" className="text-lg font-extrabold tracking-tight">{q('myUploads')}</h2><p className="text-sm text-zinc-500">{q('myUploadsSub')}</p></div>
+            <button type="button" onClick={() => setAdding(true)} className="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white hover:bg-emerald-700"><Plus size={16} /> {q('addBook')}</button>
+          </div>
+          {mine.length === 0 ? (
+            <p className="rounded-2xl border border-dashed border-zinc-300 bg-white px-4 py-6 text-center text-sm text-zinc-500">{q('noMine')}</p>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {mine.map((b) => (
+                <div key={b.id} className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white p-3">
+                  <Link to={`/library/mine/${b.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+                    <span className="flex h-14 w-11 shrink-0 flex-col items-center justify-center rounded-lg bg-emerald-50 text-emerald-700"><FileText size={20} /><span className="mt-0.5 text-[9px] font-extrabold uppercase">{b.kind}</span></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-bold" dir="auto">{b.title}</span>
+                      <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-zinc-100"><span className="block h-full bg-emerald-500" style={{ width: (b.progress_pct || 0) + '%' }} /></span>
+                      <span className="mt-1 block text-xs text-zinc-500" dir="ltr">{b.progress_pct > 0 ? fill(q('percentRead'), { n: b.progress_pct }) : q('startReading')}</span>
+                    </span>
+                  </Link>
+                  <button type="button" onClick={() => removeMine(b)} aria-label={q('remove')} title={q('remove')} className="rounded-lg p-2 text-zinc-400 hover:bg-rose-50 hover:text-rose-600"><Trash2 size={16} /></button>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
         {books === null && <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">{[1, 2, 3, 4].map((i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-zinc-200" />)}</div>}
 
         {books && books.length === 0 && (
@@ -66,6 +102,7 @@ export default function Library() {
           </>
         )}
       </div>
+      {adding && <UploadBook onClose={() => setAdding(false)} onAdded={(b) => { setMine((m) => [b, ...m]); setAdding(false); }} />}
     </div>
   );
 }

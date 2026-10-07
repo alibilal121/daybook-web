@@ -8,7 +8,7 @@ const PdfViewer = lazy(() => import('./PdfViewer'));
 const EpubViewer = lazy(() => import('./EpubViewer'));
 
 /** Fetches a chapter's file (it needs the sign-in token, so it can't be a plain link) and opens it in its viewer. */
-export default function FileViewer({ bookId, lessonId, kind, scrollerRef, saved, onPosition }) {
+export default function FileViewer({ url, kind, scrollerRef, saved, onPosition }) {
   const { q } = useLibText();
   const [data, setData] = useState(null);
   const [pct, setPct] = useState(0);
@@ -17,13 +17,13 @@ export default function FileViewer({ bookId, lessonId, kind, scrollerRef, saved,
   useEffect(() => {
     let dead = false;
     setData(null); setFailed(false); setPct(0);
-    api.get(`/marketplace/books/${bookId}/lessons/${lessonId}/file`, {
+    api.get(url, {
       responseType: 'arraybuffer',
       timeout: 180000, // book files can be large
       onDownloadProgress: (e) => { if (e.total && !dead) setPct(Math.round((e.loaded / e.total) * 100)); },
     }).then((r) => { if (!dead) setData(r.data); }).catch(() => { if (!dead) setFailed(true); });
     return () => { dead = true; };
-  }, [bookId, lessonId]);
+  }, [url]);
 
   if (failed) return <p className="reader-empty">{q('fileFailed')}</p>;
   if (!data) {

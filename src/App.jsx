@@ -27,6 +27,7 @@ const Lesson = lazy(() => import('./pages/learning/Lesson'));
 const Library = lazy(() => import('./pages/library/Library'));
 const BookPage = lazy(() => import('./pages/library/BookPage'));
 const BookReader = lazy(() => import('./pages/library/BookReader'));
+const MyBookReader = lazy(() => import('./pages/library/MyBookReader'));
 function BookRedirect() { const { bookId } = useParams(); return <Navigate to={`/library/${bookId}`} replace />; }
 
 const PracticeHub = lazy(() => import('./pages/practice/PracticeHub'));
@@ -199,6 +200,7 @@ export default function App() {
           <Route path="/school/books/:bookId" element={<BookRedirect />} />
           {/* Library: the learner's books, one book's page, and the reader (works with or without School) */}
           <Route path="/library" element={<Library />} />
+          <Route path="/library/mine/:id" element={<MyBookReader />} />
           <Route path="/library/:bookId" element={<BookPage />} />
           <Route path="/library/:bookId/read/:lessonId?" element={<BookReader />} />
           <Route path="/school/lessons/:lessonId"        element={<SchoolLesson />} />
