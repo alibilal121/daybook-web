@@ -9,6 +9,8 @@ import { useChat } from '../../contexts/ChatContext';
 /* ───────────────────────────────────────────────────────────────── */
 
 import { NAV_SECTIONS, isActiveItem } from './navModel';
+import { LifeBuoy } from 'lucide-react';
+import { openSupport, useSupportInfo } from '../support/SupportButton';
 import { useSetupStatus, schoolHidden } from '../../lib/setupStatus';
 
 /**
@@ -50,6 +52,7 @@ export default function MobileDrawer({ open, onClose, onOpenSearch }) {
 
   if (!open) return null;
 
+  const supportOn = !!useSupportInfo()?.enabled;
   const links = NAV_SECTIONS.filter((s) => s.kind === 'link' && s.id !== 'today');
   const groups = NAV_SECTIONS.filter((s) => s.kind === 'group' && !(hideSchool && s.id === 'school'));
   const home = NAV_SECTIONS.find((s) => s.id === 'today');
@@ -149,6 +152,16 @@ export default function MobileDrawer({ open, onClose, onOpenSearch }) {
 
           <div className="mt-4 flex flex-col gap-px border-t border-line pt-3">
             {links.map((item) => <Row key={item.id} item={item} />)}
+            {supportOn && (
+              <button
+                type="button"
+                onClick={() => { onClose(); openSupport(); }}
+                className="relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 font-medium text-slate transition-colors active:bg-raised"
+              >
+                <LifeBuoy size={16} strokeWidth={1.8} className="shrink-0 text-mute" />
+                <span className="sidebar-label min-w-0 flex-1 text-start">{label('nav.support', 'Support')}</span>
+              </button>
+            )}
           </div>
         </nav>
 

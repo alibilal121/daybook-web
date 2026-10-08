@@ -7,6 +7,9 @@ import PublicRoute from './components/PublicRoute';
 import AppShell from './components/AppShell';
 
 const Login = lazy(() => import('./pages/auth/Login'));
+const ForgotPassword = lazy(() => import('./pages/auth/PasswordPages').then((m) => ({ default: m.ForgotPassword })));
+const ResetPassword = lazy(() => import('./pages/auth/PasswordPages').then((m) => ({ default: m.ResetPassword })));
+const ChangePassword = lazy(() => import('./pages/auth/PasswordPages').then((m) => ({ default: m.ChangePassword })));
 const ContentPage = lazy(() => import('./pages/legal/ContentPage'));
 const Register = lazy(() => import('./pages/auth/Register'));
 const LanguagePicker = lazy(() => import('./pages/onboarding/LanguagePicker'));
@@ -115,6 +118,9 @@ export default function App() {
       {/* Public */}
       <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
       <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/settings/password" element={<PrivateRoute><ChangePassword /></PrivateRoute>} />
 
       {/* Onboarding */}
       <Route path="/welcome" element={<PrivateRoute><Setup /></PrivateRoute>} />

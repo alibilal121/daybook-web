@@ -210,7 +210,7 @@ function ErrorNote({ message }) {
 //  Main component
 // ═══════════════════════════════════════════════════════
 export default function Login() {
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const nav = useNavigate();
   const { login, loginWithGoogle, loginWithApple, completeLogin } = useAuth();
   const isWide = useIsWide(900);
@@ -324,6 +324,12 @@ export default function Login() {
           loading={loading}
           loadingLabel="Opening your day"
         >{t('auto.open_my_day')}</PrimaryButton>
+      </div>
+
+      <div style={{ textAlign: 'center', marginTop: 6 }}>
+        <Link to="/forgot-password" style={{ fontSize: 13, textDecoration: 'underline', color: C.slate }}>
+          {lang === 'ar' ? 'نسيت كلمة المرور؟' : 'Forgot your password?'}
+        </Link>
       </div>
 
       <div

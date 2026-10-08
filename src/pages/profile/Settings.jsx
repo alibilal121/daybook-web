@@ -175,7 +175,7 @@ export default function Settings() {
               icon={<Lock size={18} className="text-zinc-400" />}
               label={t('settings.changePassword')}
               sub={t('settings.changePasswordSub')}
-              onClick={() => nav('/forgot-password')}
+              onClick={() => nav('/settings/password')}
             />
           </Section>
 <Section id="study" title={t('settings.rows.study')}><SchoolLevelSetting /></Section>

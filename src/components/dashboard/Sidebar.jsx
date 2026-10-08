@@ -3,7 +3,7 @@ import { uiText } from "../../lib/uiText.js";
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  Search, ChevronRight, ChevronsLeft, Menu, Leaf, FileText, Sun, Moon,
+  Search, ChevronRight, ChevronsLeft, Menu, Leaf, FileText, Sun, Moon, LifeBuoy,
 } from 'lucide-react';
 
 /* ── project wiring — keep your own paths if these differ ────────── */
@@ -11,6 +11,7 @@ import { useLocale } from '../../contexts/LocaleContext';
 import { useSetupStatus, schoolHidden } from '../../lib/setupStatus';
 import { useChat } from '../../contexts/ChatContext';
 import { pagesApi } from '../../api/pages';
+import { openSupport, useSupportInfo } from '../support/SupportButton';
 /* ───────────────────────────────────────────────────────────────── */
 
 import {
@@ -305,6 +306,7 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
   };
 
   const topLink = NAV_SECTIONS.find((s) => s.kind === 'link' && s.id === 'today');
+  const supportOn = !!useSupportInfo()?.enabled;
   const setup = useSetupStatus();
   const hideSchool = schoolHidden(setup);
   const groups = useMemo(() => NAV_SECTIONS.filter((s) => s.kind === 'group' && !(hideSchool && s.id === 'school')), [hideSchool]);
@@ -415,6 +417,19 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
               />
             ))}
 
+            {supportOn && (
+              <li className="relative">
+                <button
+                  type="button"
+                  onClick={openSupport}
+                  className="sidebar-row group relative flex w-full items-center gap-2.5 rounded-xl px-2.5 text-start font-medium text-slate transition-colors duration-150 hover:bg-raised hover:text-ink"
+                >
+                  <LifeBuoy size={16} strokeWidth={1.8} className="shrink-0 text-mute" />
+                  <span className="sidebar-label min-w-0 flex-1 text-start">{label('nav.support', 'Support')}</span>
+                </button>
+              </li>
+            )}
+
             {legalPages.length > 0 && (
               <li className="mt-3 border-t border-line pt-3">
                 <ul className="flex flex-col gap-px">
@@ -476,6 +491,7 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
                 unread={item.badge === 'chat' ? unreadCount : 0}
               />
             ))}
+            {supportOn && <RailTile Icon={LifeBuoy} text={label('nav.support', 'Support')} onClick={openSupport} />}
           </ul>
         )}
       </nav>

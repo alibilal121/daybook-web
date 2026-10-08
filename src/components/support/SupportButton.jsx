@@ -16,6 +16,20 @@ const T = {
 };
 
 let infoCache = null;
+const OPEN_EVENT = 'erydu:open-support';
+
+/** Opens the support panel from anywhere (the side menu "Support" item). */
+export function openSupport() { window.dispatchEvent(new Event(OPEN_EVENT)); }
+
+/** Support settings from the server (cached); `enabled` is false until the owner turns Support on. */
+export function useSupportInfo() {
+  const [info, setInfo] = useState(infoCache);
+  useEffect(() => {
+    if (infoCache) return;
+    api.get('/support/info').then((r) => { infoCache = r.data; setInfo(r.data); }).catch(() => {});
+  }, []);
+  return info;
+}
 
 /** Floating Support button on every page: chat with the team (existing chat), email, WhatsApp. Hidden until the owner turns it on. */
 export default function SupportButton() {
@@ -23,17 +37,18 @@ export default function SupportButton() {
   const tx = T[lang === 'ar' ? 'ar' : 'en'];
   const nav = useNavigate();
   const loc = useLocation();
-  const [info, setInfo] = useState(infoCache);
+  const info = useSupportInfo();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (infoCache) return;
-    api.get('/support/info').then((r) => { infoCache = r.data; setInfo(r.data); }).catch(() => {});
+    const show = () => setOpen(true);
+    window.addEventListener(OPEN_EVENT, show);
+    return () => window.removeEventListener(OPEN_EVENT, show);
   }, []);
 
-  if (!info || !info.enabled) return null;
+  if (!info || !info.enabled || !open) return null;
   // The chat has its own message box at the bottom: stay out of the way there.
   if (loc.pathname.startsWith('/chat') || loc.pathname.startsWith('/lesson')) return null;
 
@@ -50,9 +65,9 @@ export default function SupportButton() {
   const hours = lang === 'ar' ? info.hours_ar || info.hours_en : info.hours_en || info.hours_ar;
 
   return (
-    <div className="fixed bottom-24 end-4 z-40 md:bottom-6 md:end-6">
+    <div className="fixed inset-x-4 bottom-24 z-[60] md:inset-x-auto md:bottom-6 md:start-20">
       {open && (
-        <div className="mb-3 w-72 rounded-2xl border border-line bg-white p-4 shadow-xl" role="dialog" aria-label={tx.title}>
+        <div className="mb-3 w-full max-w-sm md:w-80 rounded-2xl border border-line bg-white p-4 shadow-xl" role="dialog" aria-label={tx.title}>
           <div className="flex items-start justify-between">
             <div><div className="font-extrabold text-ink">{tx.title}</div><div className="text-sm text-slate">{tx.sub}</div></div>
             <button onClick={() => setOpen(false)} aria-label={tx.close} className="p-1 text-slate"><X size={18} /></button>
@@ -80,10 +95,6 @@ export default function SupportButton() {
           {error && <div className="mt-2 text-sm font-bold text-rose-700" role="alert">{error}</div>}
         </div>
       )}
-      <button onClick={() => setOpen((v) => !v)} aria-label={tx.open} aria-expanded={open}
-        className="ms-auto flex h-12 w-12 items-center justify-center rounded-full bg-black text-white shadow-lg">
-        <LifeBuoy size={22} />
-      </button>
     </div>
   );
 }
