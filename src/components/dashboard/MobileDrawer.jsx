@@ -1,3 +1,4 @@
+import './navigation.css';
 import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { X, Search, Bookmark, Sun, Moon } from 'lucide-react';
@@ -69,16 +70,16 @@ export default function MobileDrawer({ open, onClose, onOpenSearch }) {
         to={item.to}
         aria-current={active ? 'page' : undefined}
         className={[
-          'relative flex items-center gap-3 rounded-xl py-2.5 transition-colors',
+          'relative flex min-h-11 items-center gap-3 rounded-xl py-2.5 transition-colors',
           nested ? 'ps-3 pe-3' : 'px-3',
-          active ? 'bg-pine/[0.09] font-bold text-ink' : 'font-semibold text-slate active:bg-raised',
+          active ? 'bg-pine/[0.09] font-medium text-ink' : 'font-medium text-slate active:bg-raised',
         ].join(' ')}
       >
         {active && (
           <span aria-hidden="true" className="absolute inset-y-2 -start-3 w-[3px] rounded-full bg-pine" />
         )}
-        <Icon size={19} strokeWidth={active ? 2.2 : 1.8} className={active ? 'text-pine' : 'text-mute'} />
-        <span className="flex-1 truncate text-[14.5px]">{label(item.labelKey, item.label)}</span>
+        <Icon size={16} strokeWidth={active ? 2.2 : 1.8} className={active ? 'shrink-0 text-pine' : 'shrink-0 text-mute'} />
+        <span className="sidebar-label min-w-0 flex-1 text-start">{label(item.labelKey, item.label)}</span>
         {item.badge === 'chat' && unreadCount > 0 && (
           <span className="rounded-full bg-pine px-1.5 py-0.5 text-2xs font-bold leading-none text-surface">
             {unreadCount > 99 ? '99+' : unreadCount}
@@ -128,7 +129,7 @@ export default function MobileDrawer({ open, onClose, onOpenSearch }) {
             className="flex w-full items-center gap-2 rounded-xl border border-line bg-raised px-3 py-2.5 text-slate"
           >
             <Search size={16} strokeWidth={2} className="text-mute" />
-            <span className="text-sm font-semibold">{label('appbar.search', 'Search')}</span>
+            <span className="sidebar-label">{label('nav.coherent.search', 'Search')}</span>
           </button>
         </div>
 
@@ -136,8 +137,8 @@ export default function MobileDrawer({ open, onClose, onOpenSearch }) {
           {home && <Row item={home} />}
 
           {groups.map((section) => (
-            <section key={section.id} className="mt-4">
-              <h2 className="mb-1 px-3 text-xs font-bold text-mute">
+            <section key={section.id} className="mt-3">
+              <h2 className="sidebar-label mb-1 px-3 text-slate">
                 {label(section.labelKey, section.label)}
               </h2>
               <div className="flex flex-col gap-px">
@@ -159,8 +160,8 @@ export default function MobileDrawer({ open, onClose, onOpenSearch }) {
           >
             {dark ? <Sun size={19} strokeWidth={1.9} className="text-mute" />
                   : <Moon size={19} strokeWidth={1.9} className="text-mute" />}
-            <span className="text-[14.5px] font-semibold">
-              {dark ? label('settings.lightMode', 'Light mode') : label('settings.darkMode', 'Dark mode')}
+            <span className="sidebar-label">
+              {dark ? label('nav.coherent.lightMode', 'Light mode') : label('nav.coherent.darkMode', 'Dark mode')}
             </span>
           </button>
         </div>

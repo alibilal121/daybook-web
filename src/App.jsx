@@ -135,7 +135,6 @@ export default function App() {
         <Route path="/body" element={<Home />} />
         <Route path="/ledger" element={<Home />} />
         <Route path="/work" element={<Home />} />
-        <Route path="/widgets" element={<Home />} />
 
         {/* Learning */}
         <Route path="/learn" element={<Courses />} />

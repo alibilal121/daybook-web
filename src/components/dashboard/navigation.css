@@ -1,0 +1,16 @@
+/* Shared navigation rhythm. Page typography must not change these labels. */
+.original-sidebar .sidebar-label,
+html[lang='ar'] body .original-sidebar .sidebar-label {
+  font-family: inherit;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  letter-spacing: 0 !important;
+}
+.original-sidebar .sidebar-row {
+  min-height: 32px;
+  padding-block: 6px;
+}
+.calm-mobile-nav span:not(.tabular-nums) {
+  font-weight: 500 !important;
+}

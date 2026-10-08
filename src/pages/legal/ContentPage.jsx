@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { pagesApi } from '../../api/pages';
 import MarkdownPreview from '../../components/pages/MarkdownPreview';
+import './ContentPage.css';
 
 function currentLang() {
   return (
@@ -78,8 +79,19 @@ export default function ContentPage() {
   const title = isAr ? (page.title_ar || page.title_en) : (page.title_en || page.title_ar);
   const body  = isAr ? (page.body_ar  || page.body_en ) : (page.body_en  || page.body_ar );
 
+  // The CMS body may repeat the page title and its authored update date.
+  // Present those once, without changing the stored policy wording.
+  const lines = String(body || '').split('\n');
+  const first = lines.findIndex(line => line.trim());
+  if (first >= 0 && lines[first].trim().replace(/^#\s+/, '') === title) lines.splice(first, 1);
+  const dateIndex = lines.findIndex(line => line.trim());
+  const dateLine = dateIndex >= 0 ? lines[dateIndex].trim().replace(/^\*\*|\*\*$/g, '') : '';
+  const authoredDate = /^(Last updated|آخر تحديث)\s*:/i.test(dateLine) ? dateLine : null;
+  if (authoredDate) lines.splice(dateIndex, 1);
+  const displayBody = lines.join('\n').trim();
+
   return (
-    <article className="mx-auto max-w-3xl px-6 py-12" dir={wrapDir}>
+    <article className="legal-page" dir={wrapDir}>
       <Link
         to="/"
         className="mb-6 inline-block text-xs font-medium text-zinc-500 hover:text-emerald-700"
@@ -92,15 +104,15 @@ export default function ContentPage() {
       }>
         {title}
       </h1>
-      {page.updated_at && (
-        <p className={'mt-2 text-xs text-zinc-500 ' + (isAr ? 'text-right' : 'text-left')}>
-          {isAr
-            ? `آخر تحديث: ${new Date(page.updated_at).toLocaleDateString('ar')}`
-            : `Last updated: ${new Date(page.updated_at).toLocaleDateString()}`}
+      {(authoredDate || page.updated_at) && (
+        <p className="legal-updated">
+          {authoredDate || (isAr
+            ? `آخر تحديث: ${new Date(page.updated_at).toLocaleDateString('ar', { year: 'numeric', month: 'long', day: 'numeric' })}`
+            : `Last updated: ${new Date(page.updated_at).toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' })}`)}
         </p>
       )}
-      <div className={'mt-6 ' + (isAr ? 'text-right' : 'text-left')}>
-        <MarkdownPreview text={body} />
+      <div className="legal-content">
+        <MarkdownPreview text={displayBody} />
       </div>
     </article>
   );

@@ -1,0 +1,41 @@
+/* Settings uses the dashboard palette; controls retain their existing behavior. */
+.settings-layout { width: min(1180px, 100%); margin-inline: auto; padding: 24px 32px 48px; }
+.settings-heading { margin-bottom: 26px; }
+.settings-heading h1, html[lang='ar'] .settings-heading h1 { margin: 0; color: rgb(var(--c-ink)); font-size: 26px; line-height: 1.4; font-weight: 600 !important; }
+.settings-heading p { margin: 7px 0 0; font-size: 13px; line-height: 1.7; color: rgb(var(--c-slate)); }
+.settings-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.settings-column { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.settings-section { min-width: 0; }
+.settings-section-title, html[lang='ar'] .settings-section-title { margin: 0 0 10px; padding-inline: 2px; font-size: 15px; line-height: 1.5; font-weight: 600 !important; color: rgb(var(--c-ink)); letter-spacing: 0; }
+.settings-card { background: rgb(var(--c-surface)); border: 1px solid rgb(var(--c-line)); border-radius: 16px; overflow: hidden; }
+.settings-card > * + * { border-color: rgb(var(--c-line)); }
+.settings-row { min-height: 76px; padding: 16px 18px; gap: 12px; text-align: start; }
+.settings-icon { width: 34px; height: 34px; border-radius: 10px; background: rgb(var(--c-raised)); color: rgb(var(--c-slate)); }
+.settings-label, html[lang='ar'] .settings-label { font-size: 14px; line-height: 1.5; font-weight: 500 !important; color: rgb(var(--c-ink)); }
+.settings-description, html[lang='ar'] .settings-description { line-height: 1.65; color: rgb(var(--c-slate)); font-weight: 400 !important; overflow-wrap: anywhere; white-space: normal; }
+.settings-action:hover { background: rgb(var(--c-raised)); }
+.settings-control-block { padding: 18px; }
+.settings-page select { flex-shrink: 0; width: 128px; min-height: 38px; max-width: 40%; border: 1px solid rgb(var(--c-line)); border-radius: 9px; padding-inline: 10px; background: rgb(var(--c-surface)); color: rgb(var(--c-ink)); font-size: 13px; }
+.settings-page button:focus-visible, .settings-page select:focus-visible, .settings-page input:focus-visible { outline: 2px solid rgb(var(--c-pine)); outline-offset: 3px; }
+.settings-page [aria-pressed='true'] { box-shadow: 0 0 0 1px rgb(var(--c-pine)); }
+.settings-bottom { margin-top: 28px; padding-top: 24px; border-top: 1px solid rgb(var(--c-line)); display: grid; grid-template-columns: 1fr; gap: 20px; }
+.settings-bottom #about .settings-row { min-height: 64px; }
+.settings-bottom #danger .settings-card { border: 0; background: transparent; }
+.settings-signout { padding: 16px 18px; border: 1px solid rgb(var(--c-line)); border-radius: 14px; background: rgb(var(--c-surface)); }
+[dir='rtl'] .settings-chevron { transform: rotate(180deg); }
+@media (max-width: 1100px) {
+  .settings-layout { padding-inline: 24px; }
+}
+@media (max-width: 899px) {
+  .settings-columns { grid-template-columns: 1fr; gap: 22px; }
+}
+@media (max-width: 600px) {
+  .settings-layout { padding: 18px 16px 36px; }
+  .settings-heading { margin-bottom: 22px; }
+  .settings-heading h1, html[lang='ar'] .settings-heading h1 { font-size: 23px; }
+  .settings-row { padding: 15px 14px; gap: 10px; }
+  .settings-control-block { padding: 16px 14px; }
+  .settings-page select { width: 110px; font-size: 12px; padding-inline: 7px; }
+  .settings-bottom #danger .bg-rose-50\/40 { flex-wrap: wrap; }
+  .settings-bottom #danger .bg-rose-50\/40 > button { margin-inline-start: 30px; }
+}

@@ -7,7 +7,6 @@ export const SEARCH_INDEX = [
   { section: 'search.sectionDaily', label: 'page.body',    to: '/body',     keywords: 'health fitness body' },
   { section: 'search.sectionDaily', label: 'page.ledger',  to: '/ledger',   keywords: 'money finance ledger' },
   { section: 'search.sectionDaily', label: 'page.work',    to: '/work',     keywords: 'work tasks projects' },
-  { section: 'search.sectionDaily', label: 'page.widgets', to: '/widgets',  keywords: 'widgets dashboard' },
 
   // ── Language ──
   { section: 'search.sectionLanguage', label: 'nav.learn',                to: '/learn',                 keywords: 'learn courses language' },

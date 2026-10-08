@@ -1,3 +1,4 @@
+import './navigation.css';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -65,22 +66,22 @@ function NavRow({ item, active, unread, nested = false }) {
         to={item.to}
         aria-current={active ? 'page' : undefined}
         className={[
-          'group relative flex items-center gap-2.5 rounded-xl py-[7px] transition-colors duration-150',
+          'sidebar-row group relative flex items-center gap-2.5 rounded-xl transition-colors duration-150',
           nested ? 'ps-3 pe-2.5' : 'px-2.5',
           active
-            ? 'bg-pine/[0.09] text-ink font-bold'
-            : 'text-slate font-semibold hover:bg-raised hover:text-ink',
+            ? 'bg-pine/[0.09] text-ink font-medium'
+            : 'text-slate font-medium hover:bg-raised hover:text-ink',
         ].join(' ')}
       >
         {active && <Ribbon inset={nested ? '-start-[2px]' : '-start-2'} />}
         {Icon && (
           <Icon
-            size={nested ? 16 : 18}
+            size={16}
             strokeWidth={active ? 2.2 : 1.8}
             className={`shrink-0 ${active ? 'text-pine' : 'text-mute'}`}
           />
         )}
-        <span className="min-w-0 flex-1 truncate text-sm">{text}</span>
+        <span className="sidebar-label min-w-0 flex-1 text-start">{text}</span>
         {item.badge === 'chat' && <Badge count={unread} />}
       </Link>
     </li>
@@ -100,17 +101,17 @@ function Group({ section, open, onToggle, loc, unread }) {
         onClick={onToggle}
         aria-expanded={open}
         className={[
-          'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-[7px] text-start transition-colors duration-150',
+          'sidebar-row flex w-full items-center gap-2.5 rounded-xl px-2.5 text-start transition-colors duration-150',
           holdsActive && !open ? 'text-ink' : 'text-slate hover:text-ink',
           'hover:bg-raised',
         ].join(' ')}
       >
         <Icon
-          size={18}
+          size={16}
           strokeWidth={1.8}
           className={`shrink-0 ${holdsActive ? 'text-pine' : 'text-mute'}`}
         />
-        <span className="min-w-0 flex-1 truncate text-sm font-bold">
+        <span className="sidebar-label min-w-0 flex-1 text-start">
           {label(section.labelKey, section.label)}
         </span>
         {/* Closed group holding the current page keeps a trace of it */}
@@ -200,11 +201,11 @@ function ThemeToggle({ expanded }) {
       <button
         type="button"
         onClick={() => apply(!dark)}
-        title={dark ? label('settings.lightMode', 'Light mode') : label('settings.darkMode', 'Dark mode')}
-        aria-label={dark ? label('settings.lightMode', 'Light mode') : label('settings.darkMode', 'Dark mode')}
+        title={dark ? label('nav.coherent.lightMode', 'Light mode') : label('nav.coherent.darkMode', 'Dark mode')}
+        aria-label={dark ? label('nav.coherent.lightMode', 'Light mode') : label('nav.coherent.darkMode', 'Dark mode')}
         className="mx-auto flex h-11 w-11 items-center justify-center rounded-[14px] text-mute transition-colors hover:bg-raised hover:text-ink"
       >
-        {dark ? <Sun size={18} strokeWidth={1.9} /> : <Moon size={18} strokeWidth={1.9} />}
+        {dark ? <Sun size={16} strokeWidth={1.9} /> : <Moon size={16} strokeWidth={1.9} />}
       </button>
     );
   }
@@ -212,12 +213,12 @@ function ThemeToggle({ expanded }) {
   return (
     <div
       role="group"
-      aria-label={label('settings.appearance', 'Appearance')}
+      aria-label={label('nav.coherent.appearance', 'Appearance')}
       className="flex items-center gap-1 rounded-xl bg-raised p-1"
     >
       {[
-        { on: false, Icon: Sun, text: label('settings.lightMode', 'Light') },
-        { on: true, Icon: Moon, text: label('settings.darkMode', 'Dark') },
+        { on: false, Icon: Sun, text: label('nav.coherent.light', 'Light') },
+        { on: true, Icon: Moon, text: label('nav.coherent.dark', 'Dark') },
       ].map(({ on, Icon, text }) => (
         <button
           key={text}
@@ -225,7 +226,7 @@ function ThemeToggle({ expanded }) {
           onClick={() => apply(on)}
           aria-pressed={dark === on}
           className={[
-            'flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition-colors',
+            'sidebar-label flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 transition-colors',
             dark === on ? 'bg-surface text-ink shadow-soft' : 'text-slate hover:text-ink',
           ].join(' ')}
         >
@@ -325,7 +326,7 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
               aria-label={label('auto.collapse_sidebar', 'Collapse sidebar')}
               className="shrink-0 rounded-lg p-1.5 text-mute transition-colors hover:bg-raised hover:text-ink"
             >
-              <ChevronsLeft size={18} strokeWidth={2} className="rtl:-scale-x-100" />
+              <ChevronsLeft size={16} strokeWidth={2} className="rtl:-scale-x-100" />
             </button>
           </>
         ) : (
@@ -349,8 +350,8 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
             className="flex w-full items-center gap-2 rounded-xl border border-line bg-raised px-2.5 py-2 text-slate transition-colors hover:border-pine/40 hover:text-ink"
           >
             <Search size={15} strokeWidth={2} className="shrink-0 text-mute" />
-            <span className="flex-1 truncate text-start text-sm font-semibold">
-              {label('appbar.search', 'Search')}
+            <span className="sidebar-label flex-1 text-start">
+              {label('nav.coherent.search', 'Search')}
             </span>
             <kbd className="shrink-0 rounded-md border border-line bg-surface px-1.5 py-0.5 text-2xs font-bold text-mute">
               {IS_MAC ? '⌘K' : 'Ctrl K'}
@@ -360,8 +361,8 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
           <button
             type="button"
             onClick={onOpenSearch}
-            title={label('appbar.search', 'Search')}
-            aria-label={label('appbar.search', 'Search')}
+            title={label('nav.coherent.search', 'Search')}
+            aria-label={label('nav.coherent.search', 'Search')}
             className="mx-auto flex h-11 w-11 items-center justify-center rounded-[14px] text-mute transition-colors hover:bg-raised hover:text-ink"
           >
             <Search size={19} strokeWidth={2} />
@@ -413,13 +414,13 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
                           to={'/legal/' + p.slug}
                           aria-current={active ? 'page' : undefined}
                           className={[
-                            'group relative flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-colors',
+                            'sidebar-row group relative flex items-center gap-2.5 rounded-xl px-2.5 transition-colors',
                             active ? 'text-ink' : 'text-mute hover:bg-raised hover:text-slate',
                           ].join(' ')}
                         >
                           {active && <Ribbon inset="-start-2" />}
-                          <FileText size={14} strokeWidth={1.9} className="shrink-0" />
-                          <span className="truncate">{pickTitle(p, lang) || p.slug}</span>
+                          <FileText size={16} strokeWidth={1.9} className="shrink-0" />
+                          <span className="sidebar-label">{pickTitle(p, lang) || p.slug}</span>
                         </Link>
                       </li>
                     );
