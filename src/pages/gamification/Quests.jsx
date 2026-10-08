@@ -8,8 +8,7 @@ import api from '../../api/client';
 import { useLocale } from '../../contexts/LocaleContext';
 export default function Quests() {
   const rewards = useRewards();
-  const { t, locale } = useLocale();
-  const isAr = (locale || '').startsWith('ar');
+  const { t } = useLocale();
   const nav = useNavigate();
   const [quests, setQuests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -83,7 +82,8 @@ export default function Quests() {
 }
 
 function QuestCard({ quest }) {
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
+  const isAr = (lang || '').startsWith('ar');
   const target = quest.target || 1;
   const progress = quest.progress || 0;
   const done = quest.completed || progress >= target;
@@ -115,7 +115,7 @@ function QuestCard({ quest }) {
             </div>
           </div>
 
-          {quest.description && (
+          {(quest.description || (isAr && quest.description_ar)) && (
             <div className="text-sm text-zinc-500 mb-3">
               {(isAr && quest.description_ar) ? quest.description_ar : quest.description}
             </div>
