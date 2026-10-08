@@ -82,10 +82,12 @@ export default function Pro() {
                 </div>
               </div>
               {desc(p) && <p className="text-sm text-slate mt-1">{desc(p)}</p>}
-              <button onClick={() => go('/subscriptions/checkout', { plan_code: p.code }, p.code)} disabled={!!busy}
-                className="mt-4 w-full h-12 rounded-2xl bg-amber-500 text-white font-extrabold uppercase tracking-wide shadow-[0_4px_0_0_#b45309] active:translate-y-[4px] active:shadow-none transition disabled:opacity-50">
-                {tx.subscribe}
-              </button>
+              {p.stripe_ok !== false && (
+                <button onClick={() => go('/subscriptions/checkout', { plan_code: p.code }, p.code)} disabled={!!busy}
+                  className="mt-4 w-full h-12 rounded-2xl bg-amber-500 text-white font-extrabold uppercase tracking-wide shadow-[0_4px_0_0_#b45309] active:translate-y-[4px] active:shadow-none transition disabled:opacity-50">
+                  {tx.subscribe}
+                </button>
+              )}
               <ManualPay item={{ plan_code: p.code }} />
             </div>
           )))}
