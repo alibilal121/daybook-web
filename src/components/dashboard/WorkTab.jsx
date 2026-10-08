@@ -66,17 +66,6 @@ export default function WorkTab() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
-      {/* Why card */}
-      <div className="lg:col-span-2 bg-emerald-600 rounded-xl p-6 text-white">
-        <div className="flex items-center gap-2 mb-3">
-          <Sparkles size={16} />
-          <span className="text-[11px] font-semibold tracking-[0.15em] uppercase opacity-80">{t('auto.why_im_here')}</span>
-        </div>
-        <p className="text-[17px] leading-relaxed font-medium max-w-2xl">
-          {t('work.whyBody')}
-        </p>
-      </div>
-
       {/* Log a win */}
       <div className="bg-white rounded-xl border border-zinc-200 p-5">
         <div className="flex items-center gap-2 mb-1">
