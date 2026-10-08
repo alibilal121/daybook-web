@@ -1,4 +1,5 @@
 import { TopicIllustration } from '../../components/lesson/TopicIllustration';
+import ProBanner from '../../components/pro/ProBanner';
 import { unitScene } from '../../lib/courseVisuals';
 import { useEffect, useState } from 'react';
 import { useRewards } from '../../hooks/useRewards';
@@ -108,6 +109,7 @@ export default function CourseDetail() {
       {/* Winding path */}
       <main className="flex-1 overflow-y-auto">
         <div className="py-8 pb-32">
+          <ProBanner />
           {reviewDue > 0 && (
             <div className="max-w-md mx-auto px-6 mb-6">
               <Link
