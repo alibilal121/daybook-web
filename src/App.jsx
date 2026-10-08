@@ -48,6 +48,7 @@ const Profile = lazy(() => import('./pages/profile/Profile'));
 const UserProfile = lazy(() => import('./pages/profile/UserProfile'));
 const Security2FA = lazy(() => import('./pages/profile/Security2FA'));
 const PhoneVerify = lazy(() => import('./pages/profile/PhoneVerify'));
+const SupportPage = lazy(() => import('./pages/support/Support'));
 const Settings = lazy(() => import('./pages/profile/Settings'));
 const BlockedUsers = lazy(() => import('./pages/settings/BlockedUsers'));
 const SpeakingList = lazy(() => import('./pages/practice/SpeakingList'));
@@ -197,6 +198,7 @@ export default function App() {
         <Route path="/u/:userId" element={<UserProfile />} />
         <Route path="/profile/security" element={<Security2FA />} />
         <Route path="/profile/phone" element={<PhoneVerify />} />
+        <Route path="/support" element={<SupportPage />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/settings/blocked" element={<BlockedUsers />} />
               {/* School curriculum */}
