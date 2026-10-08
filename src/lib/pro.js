@@ -14,7 +14,7 @@ export const PRO_TEXT = {
     back: 'Back', goPro: 'Go Pro', paidThanks: 'Thank you! Your Pro access will appear in a moment.',
   },
   ar: {
-    title: 'إيريدو برو', subtitle: 'تعلّم بلا حدود يومية.',
+    title: 'اريدو برو', subtitle: 'تعلّم بلا حدود يومية.',
     free: 'الخطة المجانية', pro: 'أنت مشترك في برو', proUntil: 'برو حتى {date}', cancelsAt: 'ينتهي في {date} (لن يتجدد)',
     pastDue: 'فشلت آخر عملية دفع. حدّث بطاقتك للاحتفاظ ببرو.', manage: 'إدارة الفوترة',
     subscribe: 'اشترك في برو', month: 'شهر', year: 'سنة', per: '/', loading: 'جارٍ التحميل…', none: 'برو غير متاح بعد. عد قريبًا.',

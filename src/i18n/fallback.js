@@ -83,6 +83,7 @@ const nav = {
   "nav.coherent.account": ["Account", "الحساب"],
   "nav.coherent.settings": ["Settings", "الإعدادات"],
   "nav.coherent.search": ["Search", "البحث"],
+  "nav.support": ["Support", "الدعم"],
   "nav.coherent.light": ["Light", "فاتح"],
   "nav.coherent.dark": ["Dark", "داكن"],
   "nav.coherent.appearance": ["Appearance", "المظهر"],

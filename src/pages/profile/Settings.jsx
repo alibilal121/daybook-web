@@ -159,9 +159,38 @@ export default function Settings() {
             <h1>{t('nav.coherent.settings')}</h1>
             <p>{t('settings.desktop.subtitle')}</p>
           </header>
-<div className="settings-shell">
-<SettingsNav />
 <div className="settings-list">
+<Section id="notifications" title={t('settings.rows.notifications')}>
+            <Row
+              icon={pushGranted ? <BellRing size={18} className="text-emerald-600" />
+                  : pushDenied ? <BellOff size={18} className="text-rose-500" />
+                  : <Bell size={18} className="text-zinc-400" />}
+              label={t('settings.pushNotifications')}
+              sub={
+                pushGranted
+                  ? t('settings.pushEnabledSub')
+                  : pushDenied
+                  ? t('settings.pushBlockedSub')
+                  : t('settings.pushPromptSub')
+              }
+              right={
+                pushGranted ? (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                    <Check size={11} strokeWidth={3} />{t('settings.rows.enabled')}</span>
+                ) : pushDenied ? (
+                  <span className="text-xs font-medium text-rose-500 bg-rose-50 px-2.5 py-1 rounded-full">{t('auto.blocked')}</span>
+                ) : (
+                  <button
+                    onClick={enablePush}
+                    disabled={enablingPush}
+                    className="px-3 h-9 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700 active:scale-[0.98] transition disabled:opacity-50"
+                  >
+                    {enablingPush ? t('settings.enabling') : t('settings.enable')}
+                  </button>
+                )
+              }
+            />
+          </Section>
 <Section id="account" title={t('settings.rows.account')}>
             <Row
               icon={<User size={18} className="text-zinc-400" />}
@@ -192,7 +221,6 @@ export default function Settings() {
               onClick={() => nav('/profile/phone')}
             />
           </Section>
-<Section id="study" title={t('settings.rows.study')}><SchoolLevelSetting /></Section>
 <Section id="preferences" title={t('auto.preferences')}>
             <ToggleRow
               icon={settings.sound
@@ -255,37 +283,6 @@ export default function Settings() {
       <option value="12h">{t('settings.desktop.hours12')}</option>
     </select>} />
 </Section>
-<Section id="notifications" title={t('settings.rows.notifications')}>
-            <Row
-              icon={pushGranted ? <BellRing size={18} className="text-emerald-600" />
-                  : pushDenied ? <BellOff size={18} className="text-rose-500" />
-                  : <Bell size={18} className="text-zinc-400" />}
-              label={t('settings.pushNotifications')}
-              sub={
-                pushGranted
-                  ? t('settings.pushEnabledSub')
-                  : pushDenied
-                  ? t('settings.pushBlockedSub')
-                  : t('settings.pushPromptSub')
-              }
-              right={
-                pushGranted ? (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
-                    <Check size={11} strokeWidth={3} />{t('settings.rows.enabled')}</span>
-                ) : pushDenied ? (
-                  <span className="text-xs font-medium text-rose-500 bg-rose-50 px-2.5 py-1 rounded-full">{t('auto.blocked')}</span>
-                ) : (
-                  <button
-                    onClick={enablePush}
-                    disabled={enablingPush}
-                    className="px-3 h-9 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700 active:scale-[0.98] transition disabled:opacity-50"
-                  >
-                    {enablingPush ? t('settings.enabling') : t('settings.enable')}
-                  </button>
-                )
-              }
-            />
-          </Section>
 <Section id="privacy" title={t('settings.privacy')}>
             <SelectRow
               icon={<MessageCircle size={18} className="text-zinc-400" />}
@@ -340,6 +337,7 @@ export default function Settings() {
               }}
             />
           </Section>
+<Section id="study" title={t('settings.rows.study')}><SchoolLevelSetting /></Section>
 <Section id="about" title={t('settings.rows.about')}>
             <Row
               icon={<Info size={18} className="text-zinc-400" />}
@@ -347,6 +345,7 @@ export default function Settings() {
               right={<span className="settings-value" dir="ltr">Daybook Web v1.0</span>}
             />
           </Section>
+<LegalSection />
 <Section id="danger" title={t('auto.danger_zone') || 'Danger zone'}>
             <div className="flex flex-col gap-3">
               {deletionStatus?.pending ? (
@@ -384,7 +383,7 @@ export default function Settings() {
           </Section>
 <div className="settings-section"><div className="settings-card"><Row icon={<LogOut size={18} />} label={t('auto.sign_out')} sub={t('auto.youll_be_returned_to_the_login_page')}
   right={<button type="button" className="settings-secondary" onClick={handleLogout}>{t('auto.sign_out')}</button>} /></div></div>
-</div></div></div>
+</div></div>
       {showDeleteModal && (
         <DeleteAccountModal
           onClose={() => setShowDeleteModal(false)}
@@ -503,34 +502,20 @@ function DeleteAccountModal({ onClose, onDeleted }) {
   );
 }
 
-/** Jump list built from the sections on the page: a sticky side list on desktop, scrolling chips on phones. */
-function SettingsNav() {
-  const [items, setItems] = useState([]);
-  const [active, setActive] = useState('');
-  useEffect(() => {
-    const secs = Array.from(document.querySelectorAll('.settings-section[id]'));
-    setItems(secs.map((el) => ({ id: el.id, title: el.querySelector('h2')?.textContent || el.id })));
-    if (!secs.length || typeof IntersectionObserver === 'undefined') return undefined;
-    const root = document.querySelector('.settings-page main');
-    const io = new IntersectionObserver((entries) => {
-      const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-      if (vis) setActive(vis.target.id);
-    }, { root, rootMargin: '-10% 0px -70% 0px' });
-    secs.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-  const go = (id) => (e) => {
-    e.preventDefault();
-    setActive(id);
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-  if (items.length < 2) return null;
+function LegalSection() {
+  const { t, lang } = useLocale();
+  const nav = useNavigate();
+  const [pages, setPages] = useState([]);
+  useEffect(() => { api.get('/legal/pages').then((r) => setPages(Array.isArray(r.data) ? r.data : [])).catch(() => {}); }, []);
+  if (!pages.length) return null;
   return (
-    <nav className="settings-nav" aria-label="Settings sections">
-      {items.map((it) => (
-        <a key={it.id} href={`#${it.id}`} onClick={go(it.id)} aria-current={active === it.id ? 'true' : undefined}>{it.title}</a>
+    <Section id="legal" title={t('sidebar.legal') === 'sidebar.legal' ? (lang === 'ar' ? 'قانوني' : 'Legal') : t('sidebar.legal')}>
+      {pages.map((p) => (
+        <ActionRow key={p.slug} icon={<Info size={18} className="text-zinc-400" />}
+          label={(lang === 'ar' ? p.title_ar || p.title : p.title || p.title_ar) || p.slug}
+          sub="" onClick={() => nav('/legal/' + p.slug)} />
       ))}
-    </nav>
+    </Section>
   );
 }
 

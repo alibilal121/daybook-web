@@ -289,14 +289,6 @@ export default function ChatList() {
         )}
       </div>
 
-      {/* ── FAB: New chat (phones only — the tab strip carries ➕ on larger screens) ── */}
-      <Link
-        to="/chat/new"
-        aria-label={t('chat.newChat') || 'New chat'}
-        className="fixed bottom-20 end-5 z-30 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-lg shadow-emerald-700/30 transition duration-150 hover:-translate-y-0.5 hover:shadow-xl active:scale-95 md:hidden dark:shadow-black/40"
-      >
-        <Plus className="h-6 w-6" strokeWidth={2.4} />
-      </Link>
     </div>
   );
 }
