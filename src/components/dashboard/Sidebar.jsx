@@ -65,7 +65,7 @@ function NavRow({ item, active, unread, nested = false }) {
         to={item.to}
         aria-current={active ? 'page' : undefined}
         className={[
-          'group relative flex items-center gap-2.5 rounded-xl py-[7px] transition-colors duration-150',
+          'group relative flex min-h-10 items-center gap-2.5 rounded-xl py-2 transition-colors duration-150',
           nested ? 'ps-3 pe-2.5' : 'px-2.5',
           active
             ? 'bg-pine/[0.09] text-ink font-bold'
@@ -75,12 +75,12 @@ function NavRow({ item, active, unread, nested = false }) {
         {active && <Ribbon inset={nested ? '-start-[2px]' : '-start-2'} />}
         {Icon && (
           <Icon
-            size={nested ? 16 : 18}
+            size={18}
             strokeWidth={active ? 2.2 : 1.8}
             className={`shrink-0 ${active ? 'text-pine' : 'text-mute'}`}
           />
         )}
-        <span className="min-w-0 flex-1 truncate text-sm">{text}</span>
+        <span className="min-w-0 flex-1 text-start text-sm leading-5">{text}</span>
         {item.badge === 'chat' && <Badge count={unread} />}
       </Link>
     </li>

@@ -69,7 +69,7 @@ export default function MobileDrawer({ open, onClose, onOpenSearch }) {
         to={item.to}
         aria-current={active ? 'page' : undefined}
         className={[
-          'relative flex items-center gap-3 rounded-xl py-2.5 transition-colors',
+          'relative flex min-h-11 items-center gap-3 rounded-xl py-2.5 transition-colors',
           nested ? 'ps-3 pe-3' : 'px-3',
           active ? 'bg-pine/[0.09] font-bold text-ink' : 'font-semibold text-slate active:bg-raised',
         ].join(' ')}
@@ -77,8 +77,8 @@ export default function MobileDrawer({ open, onClose, onOpenSearch }) {
         {active && (
           <span aria-hidden="true" className="absolute inset-y-2 -start-3 w-[3px] rounded-full bg-pine" />
         )}
-        <Icon size={19} strokeWidth={active ? 2.2 : 1.8} className={active ? 'text-pine' : 'text-mute'} />
-        <span className="flex-1 truncate text-[14.5px]">{label(item.labelKey, item.label)}</span>
+        <Icon size={19} strokeWidth={active ? 2.2 : 1.8} className={active ? 'shrink-0 text-pine' : 'shrink-0 text-mute'} />
+        <span className="min-w-0 flex-1 text-start text-[14.5px] leading-5">{label(item.labelKey, item.label)}</span>
         {item.badge === 'chat' && unreadCount > 0 && (
           <span className="rounded-full bg-pine px-1.5 py-0.5 text-2xs font-bold leading-none text-surface">
             {unreadCount > 99 ? '99+' : unreadCount}

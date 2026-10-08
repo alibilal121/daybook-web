@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Bell } from 'lucide-react';
 import { useNotifications } from '../../hooks/useNotifications';
 import NotificationDrawer from './NotificationDrawer';
@@ -14,6 +14,8 @@ export default function NotificationBell() {
     remove,
     refresh,
   } = useNotifications();
+
+  const handleClose = useCallback(() => setOpen(false), []);
 
   const handleOpen = () => {
     setOpen(true);
@@ -44,8 +46,9 @@ export default function NotificationBell() {
 
       <NotificationDrawer
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={handleClose}
         items={items}
+        unreadCount={unreadCount}
         loading={loading}
         onMarkRead={markRead}
         onMarkAllRead={markAllRead}
