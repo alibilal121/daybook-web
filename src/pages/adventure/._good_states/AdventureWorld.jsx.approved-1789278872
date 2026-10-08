@@ -1,0 +1,1431 @@
+// src/pages/adventure/AdventureWorld.jsx
+// Celestial Archive — orchestration only. Rendering lives in engine/*.
+
+import { useEffect, useRef, useState, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useTheme } from '../../contexts/ThemeContext';
+import { useLocale } from '../../contexts/LocaleContext';
+
+import SoundPicker from './SoundPicker.jsx';
+import ChooseStage from './ChooseStage.jsx';
+import { readStoredMaterial, clearStoredMaterial } from './engine/materials.js';
+import {
+  API, DRIFT_ACCEL, DRIFT_DAMP, MAX_SPEED, REACH, PAL,
+  UI as UI_DARK,
+  UI_LIGHT,
+  authHeaders, clamp, lerp, rgba, rgb,
+  buildWorld, drawCharacter, drawGrimoire, drawOrnamentFrame, roundRectPath,
+  drawSky, drawClouds, drawBirds,
+  Audio,
+  drawCompanion, companionAnnounceArrival, resetCompanion,
+  pickWeather, drawWeather,
+} from './engine/index.js';
+
+/* =====================================================================
+   The sky is bright, so chrome is frosted cream with ink text. UI tokens
+   live in engine/constants.js so every screen picks up the same surface.
+   ===================================================================== */
+const shadow = {
+  panel: '0 24px 70px rgba(0,0,0,0.62), inset 0 1px 0 rgba(255,240,200,0.06)',
+  lift:  '0 10px 34px rgba(0,0,0,0.5)',
+};
+
+
+/* ---------- theme-reactive UI tokens ---------- */
+function useUI() {
+  const ctx = useTheme();
+  const mode = ctx?.mode || 'system';
+  let prefersDark = false;
+  if (typeof window !== 'undefined' && window.matchMedia) {
+    prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  const isDark = mode === 'dark' || (mode === 'system' && prefersDark);
+  return isDark ? UI_DARK : UI_LIGHT;
+}
+
+export default function AdventureWorld() {
+  const UI = useUI();
+  const { lang } = useLocale();
+  const isAr = lang === 'ar';
+
+  const h1style = { fontFamily: UI.serif, fontSize: 44, color: UI.goldLit, fontWeight: 600, letterSpacing: 2.5, marginBottom: 6, textShadow: '0 0 70px rgba(232,200,122,0.32)' };
+  const h2style = { fontFamily: UI.arabic, fontSize: 18, color: UI.textDim, fontWeight: 400, direction: 'rtl' };
+  const kbd = { background: 'rgba(232,200,122,0.10)', border: `1px solid ${UI.edge}`, borderRadius: 3, padding: '2px 8px', fontSize: 10, color: UI.gold, fontFamily: UI.sans, letterSpacing: 1, fontWeight: 600 };
+  const pill = { background: 'transparent', border: `1px solid ${UI.edge}`, borderRadius: 999, padding: '5px 14px', fontSize: 10.5, color: UI.gold, fontFamily: UI.sans, letterSpacing: 1, fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' };
+  const cta = { background: `linear-gradient(135deg, ${UI.goldLit}, #C4765A)`, border: 'none', borderRadius: 999, padding: '14px 40px', color: UI.ink, fontSize: 14.5, fontWeight: 700, cursor: 'pointer', boxShadow: '0 10px 36px rgba(232,160,92,0.32)', fontFamily: UI.sans };
+  const navigate = useNavigate();
+  const canvasRef = useRef(null);
+  const bookPanelRef = useRef(null);
+  const interactBtnRef = useRef(null);
+  const detailsBtnRef = useRef(null);
+  const pageTurnRef = useRef(null);
+  const pageLeftRef = useRef(null);
+  const pageRightRef = useRef(null);
+  const joystickRef = useRef(null);
+  const joystickKnobRef = useRef(null);
+  const hoverRef = useRef(null);
+  const stepTimeRef = useRef(0);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [needsEnrollment, setNeedsEnrollment] = useState(false);
+  const [needsAvatar, setNeedsAvatar] = useState(false);
+  const [avatarBases, setAvatarBases] = useState([]);
+  const [bookInfo, setBookInfo] = useState({ en: '', ar: '', locked: false });
+  const [soundOn, setSoundOn] = useState(true);
+  const [weather] = useState(() => pickWeather());
+  const [chosenMaterial, setChosenMaterial] = useState(() => readStoredMaterial());
+  const [bookUnits, setBookUnits] = useState(null);
+  const [soundOpen, setSoundOpen] = useState(false);
+
+  // When a book is chosen, fetch its units (chapters).
+  useEffect(() => {
+    if (!chosenMaterial) { setBookUnits(null); return; }
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`${API}/adventure/books/${chosenMaterial}/units`, {
+          headers: authHeaders(),
+        });
+        if (!res.ok) throw new Error(`units: ${res.status}`);
+        const data = await res.json();
+        if (!cancelled) setBookUnits(data);
+      } catch (e) {
+        console.warn('[units]', e.message);
+        if (!cancelled) setBookUnits({ units: [] });
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [chosenMaterial]);
+  const [arrivalUnlock, setArrivalUnlock] = useState(() => {
+    try {
+      if (sessionStorage.getItem('adventure:arrived-unlock')) {
+        const id = sessionStorage.getItem('adventure:arrived-unlock-id');
+        sessionStorage.removeItem('adventure:arrived-unlock');
+        sessionStorage.removeItem('adventure:arrived-unlock-id');
+        return id || true;
+      }
+    } catch {}
+    return null;
+  });
+  // auto-dismiss the arrival toast after a few seconds
+  useEffect(() => {
+    if (!arrivalUnlock) return;
+    const t = setTimeout(() => setArrivalUnlock(null), 4200);
+    return () => clearTimeout(t);
+  }, [arrivalUnlock]);
+
+  // Arrival unlock → play the cinematic (Phase B).
+  useEffect(() => {
+    if (!arrivalUnlock || arrivalUnlock === true) return;
+    const book = (stateRef.current.locations || []).find(l => l.id === arrivalUnlock);
+    if (!book) return; // fall back to the old toast
+    try { Audio.unlock(); } catch {}
+    setCinematic({ book });
+  }, [arrivalUnlock]);
+  const [cinematic, setCinematic] = useState(null);
+  const beaconRef = useRef(new Set());
+  const [hudStats, setHudStats] = useState({ xp: 0, gems: 0, steps: 0, unlocked: 0, total: 0 });
+  const [questCount, setQuestCount] = useState(0);
+  const [bagCount, setBagCount] = useState(0);
+
+  const stateRef = useRef({
+    locations: null, progress: null, avatar: null,
+    engine: null, nearBook: null, opening: null
+  });
+
+  /* ---------- fetch ---------- */
+  const fetchAll = useCallback(async () => {
+    setLoading(true); setError(null);
+    setNeedsEnrollment(false); setNeedsAvatar(false);
+    try {
+      const headers = authHeaders();
+      const [locRes, progRes, avRes, qRes, iRes] = await Promise.all([
+        fetch(`${API}/adventure/locations`, { headers }),
+        fetch(`${API}/adventure/progress`, { headers }).catch(() => ({ ok: false })),
+        fetch(`${API}/adventure/avatars/me`, { headers }).catch(() => ({ ok: false })),
+        fetch(`${API}/adventure/quests`, { headers }).catch(() => ({ ok: false })),
+        fetch(`${API}/adventure/inventory`, { headers }).catch(() => ({ ok: false })),
+      ]);
+
+      if (locRes.status === 403) {
+        const body = await locRes.json().catch(() => ({}));
+        if (body.needs_enrollment) { setNeedsEnrollment(true); return; }
+      }
+      if (!locRes.ok) throw new Error(`Locations: ${locRes.status}`);
+
+      const locations = await locRes.json();
+      const progress = progRes.ok ? await progRes.json() : { current_location_id: null, steps_within_segment: 0, unlocked_location_ids: [] };
+      const avatar = avRes.ok ? await avRes.json() : null;
+      const quests = qRes.ok ? await qRes.json() : [];
+      const inv = iRes.ok ? await iRes.json() : [];
+
+      stateRef.current.locations = locations;
+      stateRef.current.quests = Array.isArray(quests) ? quests : [];
+      stateRef.current.progress = progress;
+      stateRef.current.avatar = avatar;
+
+      const unlocked = (progress?.unlocked_location_ids || []).length || 0;
+      setHudStats({
+        xp: avatar?.xp ?? 0,
+        gems: avatar?.gems ?? 0,
+        steps: progress?.steps_within_segment ?? 0,
+        unlocked,
+        total: locations.length,
+      });
+      setQuestCount(Array.isArray(quests) ? quests.filter(q => !q.claimed).length : 0);
+      setBagCount(Array.isArray(inv) ? inv.reduce((a, b) => a + (b.quantity || 1), 0) : 0);
+
+      if (!avatar || !avatar.base_code) {
+        const basesRes = await fetch(`${API}/adventure/avatars/bases`, { headers });
+        const bases = basesRes.ok ? await basesRes.json() : [
+          { id: 'base-boy', code: 'boy', title_en: 'Boy', title_ar: 'ولد' },
+          { id: 'base-girl', code: 'girl', title_en: 'Girl', title_ar: 'بنت' }
+        ];
+        setAvatarBases(bases);
+        setNeedsAvatar(true);
+        return;
+      }
+      setLoading(false);
+    } catch (e) {
+      console.error('[Adventure]', e);
+      setError(e.message || 'Failed to load');
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { fetchAll(); }, [fetchAll]);
+
+  /* ---------- avatar pick ---------- */
+  const [prevBook, setPrevBook] = useState(null);
+
+  const changeBook = useCallback(() => {
+    setPrevBook(chosenMaterial);
+    setChosenMaterial(null);
+    setBookUnits(null);
+  }, [chosenMaterial]);
+
+  const cancelChangeBook = useCallback(() => {
+    if (prevBook) {
+      setChosenMaterial(prevBook);
+      setPrevBook(null);
+    }
+  }, [prevBook]);
+
+  const selectAvatar = useCallback(async (code, id) => {
+    Audio.init(); Audio.select();
+    try {
+      await fetch(`${API}/adventure/avatars/select`, {
+        method: 'POST',
+        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ base_id: id || code, base_code: code })
+      });
+      stateRef.current.avatar = { ...(stateRef.current.avatar || {}), base_code: code };
+      setNeedsAvatar(false);
+      setLoading(false);
+    } catch (e) { setError('Could not save your choice.'); }
+  }, []);
+
+  /* ---------- engine boot ---------- */
+  useEffect(() => {
+    if (loading || error || needsEnrollment || needsAvatar || !chosenMaterial) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const locations = stateRef.current.locations;
+    const progress = stateRef.current.progress;
+    const avatar = stateRef.current.avatar;
+    if (!locations || !locations.length) return;
+    // If a book is chosen, wait for its units before building the world
+    if (chosenMaterial && !bookUnits) return;
+
+    const ctx = canvas.getContext('2d');
+    let w = 0, h = 0, dpr = 1;
+    const world = (() => {
+      if (bookUnits && bookUnits.units && bookUnits.units.length > 0) {
+        const nodes = bookUnits.units.map(u => ({
+          id: u.id,
+          code: u.code,
+          title_ar: u.title_ar,
+          title_en: u.title_en,
+          accent_color: bookUnits.accent_color || '#3B82F6',
+          grade_id: '',
+          subject_id: '',
+          subject_code: bookUnits.subject_code || '',
+          _isUnit: true,
+          _lessonCount: u.lesson_count,
+          _completedCount: u.completed_count,
+          _firstLessonId: (u.lessons && u.lessons[0] && u.lessons[0].id) || null,
+        }));
+        const fakeProgress = {
+          unlocked_location_ids: bookUnits.units.filter(u => !u.locked).map(u => u.id),
+          current_location_id: (bookUnits.units.find(u => u.current) || {}).id || null,
+          steps_within_segment: 0,
+        };
+        return buildWorld(nodes, fakeProgress);
+      }
+      // fallback: show only the chosen book (single node)
+      const focus = locations.filter(l => l.id === chosenMaterial);
+      return buildWorld(focus.length ? focus : locations, progress);
+    })();
+    // birds behind the grimoires vs. birds crossing in front of the player
+    const flocksFar = world.flocks.filter(f => f.depth < 0.5);
+    const flocksNear = world.flocks.filter(f => f.depth >= 0.5);
+
+    const storedRider = (() => {
+      try { return localStorage.getItem('adventure_rider'); } catch { return null; }
+    })();
+    const defaultRider = avatar.base_code === 'girl' ? 'scholar' : 'seeker';
+    const baseStyle = {
+      code: avatar.base_code || 'boy',
+      style: 'broomrider',
+      variant: storedRider || defaultRider,
+      skin: avatar.base_code === 'girl' ? '#F4CBA4' : '#EFC098',
+    };
+    const HAIR = {
+      'cos-hair-1': { color: '#2B1E17' }, 'cos-hair-2': { color: '#3B2418' },
+      'cos-hair-3': { color: '#5C3A22' }, 'cos-hair-4': { color: '#2A1810' },
+      'cos-hair-5': { color: '#6B3B22' }, 'cos-hair-6': { color: '#8B2E2E' },
+    };
+    const TOP = {
+      'cos-top-1': { cloakA: '#4A7AB5', cloakB: '#2E4E7E' },
+      'cos-top-2': { cloakA: '#8B4A8B', cloakB: '#5C2E5C' },
+      'cos-top-3': { cloakA: '#C4765A', cloakB: '#7A3A22' },
+    };
+    const hairStyle = HAIR[avatar.equipped_hair_id] || null;
+    const topStyle = TOP[avatar.equipped_top_id] || null;
+
+    const player = {
+      x: world.books[0].x - 380,
+      y: world.books[0].y + 40,
+      vx: 0, vy: 0, phase: 0,
+    };
+    const cam = { x: player.x, y: player.y };
+
+    let t = 0, last = performance.now(), raf = 0, running = false;
+    let nearBook = null;
+    let opening = null;
+    let transitionDone = false;
+
+    const keys = new Set();
+    const trail = [];
+    let trailTimer = 0;
+    const particles = [];
+
+    let joyActive = false, joyId = -1;
+    let joyOrigin = { x: 0, y: 0 }, joyVec = { x: 0, y: 0 };
+    let driftTarget = null;
+
+    /* ---- direct style writes, not classList ----
+       Every one of these elements carries an inline opacity, which a class
+       selector cannot override. Driving .style keeps it out of React's
+       render path so the loop stays allocation-free. */
+    const show = (el, on, extra) => {
+      if (!el) return;
+      el.style.opacity = on ? '1' : '0';
+      el.style.pointerEvents = on ? 'auto' : 'none';
+      if (extra) Object.assign(el.style, extra);
+    };
+
+    function resize() {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      const rect = canvas.getBoundingClientRect();
+      w = rect.width; h = rect.height;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    const onResize = () => resize();
+    window.addEventListener('resize', onResize);
+    resize();
+
+    function onKeyDown(e) {
+      const k = e.key.toLowerCase();
+      if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'enter', 'e'].includes(k)) e.preventDefault();
+      keys.add(k);
+      if ((k === ' ' || k === 'enter' || k === 'e') && nearBook && !nearBook.locked && !opening) triggerOpen(nearBook);
+    }
+    function onKeyUp(e) { keys.delete(e.key.toLowerCase()); }
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+
+    function canvasPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+    function onPointerDown(e) {
+      Audio.init();
+      const p = canvasPos(e);
+      if (e.pointerType === 'touch') {
+        if (p.x < w * 0.45) {
+          joyActive = true; joyId = e.pointerId; joyOrigin = p; joyVec = { x: 0, y: 0 };
+          if (joystickRef.current) {
+            joystickRef.current.style.left = p.x + 'px';
+            joystickRef.current.style.top = p.y + 'px';
+            joystickRef.current.style.opacity = '1';
+          }
+          canvas.setPointerCapture(e.pointerId);
+        } else {
+          const hit = hitBook(p.x, p.y);
+          if (hit && hit.hot && !hit.locked) { triggerOpen(hit); return; }
+          driftTarget = screenToWorld(p.x, p.y);
+        }
+      } else {
+        const hit = hitBook(p.x, p.y);
+        if (hit && hit.hot) {
+          if (e.button === 2 && !hit.locked) { navigate(`/adventure/location/${hit.loc.id}`); return; }
+          if (!hit.locked) { triggerOpen(hit); return; }
+        }
+        driftTarget = screenToWorld(p.x, p.y);
+      }
+    }
+    function onPointerMove(e) {
+      if (joyActive && e.pointerId === joyId) {
+        const p = canvasPos(e);
+        const dx = p.x - joyOrigin.x, dy = p.y - joyOrigin.y;
+        const max = 55, mag = Math.hypot(dx, dy);
+        const k = mag > max ? max / mag : 1;
+        const kx = dx * k, ky = dy * k;
+        joyVec.x = kx / max; joyVec.y = ky / max;
+        if (joystickKnobRef.current) {
+          joystickKnobRef.current.style.transform = `translate(calc(-50% + ${kx}px), calc(-50% + ${ky}px))`;
+        }
+      }
+    }
+    function onPointerUp(e) {
+      if (e.pointerId === joyId) {
+        joyActive = false; joyId = -1; joyVec = { x: 0, y: 0 };
+        if (joystickRef.current) joystickRef.current.style.opacity = '0';
+        if (joystickKnobRef.current) joystickKnobRef.current.style.transform = 'translate(-50%, -50%)';
+      }
+    }
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('pointercancel', onPointerUp);
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+    function screenToWorld(sx, sy) {
+      return {
+        x: clamp(sx - w * 0.5 + cam.x, 60, world.width - 60),
+        y: clamp(sy - h * 0.5 + cam.y, -900, 900),
+      };
+    }
+    function hitBook(sx, sy) {
+      for (const b of world.books) {
+        // culled books keep last-frame coordinates; without this a click in
+        // empty space can land on a book that scrolled off screen
+        if (!b.onScreen) continue;
+        const d = Math.hypot(sx - b.sx, sy - b.sy);
+        if (d < 120 * (b.sscale || 1)) return b;
+      }
+      return null;
+    }
+
+    function triggerOpen(book) {
+      if (opening || book.locked) return;
+      opening = { book, t: 0 };
+      Audio.open();
+      for (let i = 0; i < 60; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 60 + Math.random() * 240;
+        const life = 1.1 + Math.random() * 0.8;
+        particles.push({
+          x: book.x, y: book.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+          life, maxLife: life,          // was two separate randoms, so alpha
+          color: book.accent,            // could start above 1 and pop
+          size: 1.6 + Math.random() * 3.4,
+        });
+      }
+    }
+
+    function update(dt) {
+      if (opening) {
+        opening.t += dt;
+        const p = Math.min(1, opening.t / 1.05);
+        const e = 1 - Math.pow(1 - p, 3);
+        const b = opening.book;
+        cam.x = lerp(cam.x, b.x, Math.min(1, dt * 5.5));
+        cam.y = lerp(cam.y, b.y, Math.min(1, dt * 5.5));
+        b.glow = 1 + e * 1.6;
+        if (p >= 1 && !transitionDone) {
+          transitionDone = true;
+          if (pageTurnRef.current) {
+            pageTurnRef.current.style.opacity = '1';
+            if (pageLeftRef.current) pageLeftRef.current.style.transform = 'rotateY(-88deg)';
+            if (pageRightRef.current) pageRightRef.current.style.transform = 'rotateY(88deg)';
+          }
+          setTimeout(() => {
+            const loc = b.loc;
+            if (loc._isUnit) {
+              if (loc._firstLessonId) navigate(`/school/lessons/${loc._firstLessonId}`);
+              else console.warn('[adventure] unit has no lessons:', loc.id);
+            } else {
+              navigate(`/school/subjects/${loc.grade_id}/${loc.subject_id}`);
+            }
+          }, 720);
+        }
+        t += dt;
+        return;
+      }
+
+      let ix = 0, iy = 0;
+      if (keys.has('a') || keys.has('arrowleft')) ix -= 1;
+      if (keys.has('d') || keys.has('arrowright')) ix += 1;
+      if (keys.has('w') || keys.has('arrowup')) iy -= 1;
+      if (keys.has('s') || keys.has('arrowdown')) iy += 1;
+      if (joyActive && (Math.abs(joyVec.x) > 0.12 || Math.abs(joyVec.y) > 0.12)) {
+        ix = joyVec.x; iy = joyVec.y; driftTarget = null;
+      }
+      if (ix === 0 && iy === 0 && driftTarget) {
+        const dx = driftTarget.x - player.x;
+        const dy = driftTarget.y - player.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 22) driftTarget = null;
+        else { ix = dx / d; iy = dy / d; }
+      }
+      const mag = Math.hypot(ix, iy);
+      let tx = 0, ty = 0;
+      if (mag > 0.08) { const m = Math.min(1, mag); tx = (ix / mag) * m; ty = (iy / mag) * m; }
+
+      player.vx += tx * DRIFT_ACCEL * dt;
+      player.vy += ty * DRIFT_ACCEL * dt;
+      const damp = Math.exp(-DRIFT_DAMP * dt);
+      player.vx *= damp;
+      player.vy *= damp;
+      const sp = Math.hypot(player.vx, player.vy);
+      if (sp > MAX_SPEED) {
+        player.vx = (player.vx / sp) * MAX_SPEED;
+        player.vy = (player.vy / sp) * MAX_SPEED;
+      }
+      player.x = clamp(player.x + player.vx * dt, 60, world.width - 60);
+      player.y = clamp(player.y + player.vy * dt, -900, 900);
+
+      const speed01 = Math.min(1, Math.hypot(player.vx, player.vy) / MAX_SPEED);
+      player.phase += dt * (1 + speed01 * 1.5);
+
+      Audio.setMotion(speed01);
+
+      const tx_cam = player.x + player.vx * 0.22;
+      const ty_cam = player.y + player.vy * 0.22;
+      const cl = Math.min(1, dt * 3.4);
+      cam.x = lerp(cam.x, tx_cam, cl);
+      cam.y = lerp(cam.y, ty_cam, cl);
+
+      trailTimer += dt;
+      if (trailTimer > 0.028) {
+        trailTimer = 0;
+        trail.unshift({ x: player.x, y: player.y });
+        if (trail.length > 22) trail.pop();
+      }
+      for (let i = 0; i < trail.length; i++) {
+        const p = trail[i];
+        p.x -= player.vx * dt * 0.06 * (1 - i / trail.length);
+        p.y -= player.vy * dt * 0.06 * (1 - i / trail.length);
+      }
+
+      let best = null, bestD = Infinity;
+      for (const b of world.books) {
+        const d = Math.hypot(b.x - player.x, b.y - player.y);
+        const near = d < REACH;
+        const wasHot = b.hot;
+        b.hot = near;
+        b.glow = lerp(b.glow, near ? 1 : 0, Math.min(1, dt * 6));
+        if (near && d < bestD) { bestD = d; best = b; }
+        if (near && !wasHot && !b.locked) Audio.hover();
+      }
+      if (best !== nearBook) {
+        nearBook = best;
+        stateRef.current.nearBook = best;
+        if (best) {
+          setBookInfo({
+            en: best.loc.title_en || '',
+            ar: best.loc.title_ar || '',
+            locked: best.locked,
+          });
+          show(bookPanelRef.current, true, { transform: 'translateX(-50%) translateY(0)' });
+          show(interactBtnRef.current, !best.locked, { transform: 'scale(1)' });
+          show(detailsBtnRef.current, !best.locked);
+        } else {
+          show(bookPanelRef.current, false, { transform: 'translateX(-50%) translateY(18px)' });
+          show(interactBtnRef.current, false, { transform: 'scale(0.88)' });
+          show(detailsBtnRef.current, false);
+        }
+      }
+
+      Audio.setProximity(best ? best.glow : 0);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life -= dt;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        p.vx *= 0.94; p.vy *= 0.94;
+      }
+
+      t += dt;
+    }
+
+    function render() {
+      const camSX = w * 0.5 - cam.x;
+      const camSY = h * 0.5 - cam.y;
+
+      drawSky(ctx, w, h, cam, t, PAL);
+      drawClouds(ctx, w, h, cam, t, world.clouds);
+      drawBirds(ctx, w, h, cam, t, flocksFar);
+
+      /* constellation thread between unlocked books — drawn as a faint
+         continuous line under a brighter dashed one, so it reads as a
+         charted route rather than a dotted border */
+      ctx.save();
+      ctx.lineCap = 'round';
+      for (let pass = 0; pass < 2; pass++) {
+        ctx.beginPath();
+        for (let i = 0; i < world.books.length - 1; i++) {
+          const a = world.books[i], b = world.books[i + 1];
+          if (a.locked || b.locked) continue;
+          ctx.moveTo(camSX + a.x, camSY + a.y);
+          ctx.lineTo(camSX + b.x, camSY + b.y);
+        }
+        if (pass === 0) {
+          ctx.setLineDash([]);
+          ctx.strokeStyle = 'rgba(122, 84, 34, 0.10)';
+          ctx.lineWidth = 3;
+        } else {
+          ctx.setLineDash([2, 10]);
+          ctx.lineDashOffset = -t * 14;
+          ctx.strokeStyle = 'rgba(138, 96, 36, 0.55)';
+          ctx.lineWidth = 1.2;
+        }
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      let hottestBook = null, hottestGlow = 0;
+      const questsByLocation = new Map();
+      for (const q of (stateRef.current.quests || [])) {
+        if (!q.location_id || q.claimed) continue;
+        const prior = questsByLocation.get(q.location_id);
+        if (!prior || (!prior.complete && q.complete)) {
+          questsByLocation.set(q.location_id, q);
+        }
+      }
+      for (const b of world.books) {
+        const sx = camSX + b.x;
+        const sy = camSY + b.y;
+        const bob = Math.sin(t * 1.4 + b.bob) * 8;
+        const hot = b.glow;
+        if (hot > hottestGlow) { hottestGlow = hot; hottestBook = b; }
+
+        // record position before culling, and flag it, so hitBook can tell
+        // "off screen" apart from "stale"
+        b.sx = sx; b.sy = sy; b.sscale = 1 + hot * 0.08;
+        b.onScreen = !(sx < -300 || sx > w + 300);
+        if (!b.onScreen) continue;
+
+        // pool of light beneath a reachable book
+        // a warm haze, drawn normally — 'screen' over a cream sky is a no-op
+        if (hot > 0.02 && !b.locked) {
+          ctx.save();
+          const gr = ctx.createRadialGradient(sx, sy + bob, 0, sx, sy + bob, 200);
+          gr.addColorStop(0, `rgba(255, 238, 198, ${0.62 * hot})`);
+          gr.addColorStop(0.55, `rgba(255, 226, 170, ${0.22 * hot})`);
+          gr.addColorStop(1, 'rgba(255, 226, 170, 0)');
+          ctx.fillStyle = gr;
+          ctx.beginPath(); ctx.arc(sx, sy + bob, 200, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        // persistent beacon over a book unlocked this session
+        if (beaconRef.current.has(b.loc.id)) {
+          const bx = sx, byBot = sy + bob, byTop = byBot - 460;
+          const pulse = 0.65 + 0.35 * Math.sin(t * 2.0);
+          const bg = ctx.createLinearGradient(0, byTop, 0, byBot);
+          bg.addColorStop(0, 'rgba(255,224,150,0)');
+          bg.addColorStop(0.55, `rgba(255,224,150,${0.22 * pulse})`);
+          bg.addColorStop(1, `rgba(255,236,180,${0.60 * pulse})`);
+          ctx.save();
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.moveTo(bx - 34, byBot);
+          ctx.lineTo(bx - 7, byTop);
+          ctx.lineTo(bx + 7, byTop);
+          ctx.lineTo(bx + 34, byBot);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.translate(sx, sy + bob);
+        ctx.scale(b.sscale, b.sscale);
+        const p = b.current ? (progress?.steps_within_segment || 0) / 3 : 0;
+        drawGrimoire(ctx, 130, 200, b.loc, t, hot > 0.35, b.accent, b.locked, b.current, p);
+        ctx.restore();
+
+        
+        // quest marker — gold ! if claimable, blue dot if in progress
+        if (!b.locked) {
+          const quest = questsByLocation.get(b.loc.id);
+          if (quest) {
+            const qx = sx;
+            const qy = sy + bob - 165 - Math.sin(t * 3 + b.bob) * 3;
+            const isClaimable = !!quest.complete;
+            const pulse = 0.75 + 0.25 * Math.sin(t * 2.6 + b.bob);
+            ctx.save();
+            if (isClaimable) {
+              const badgeR = 15 + pulse * 3;
+              const bg = ctx.createRadialGradient(qx, qy, 0, qx, qy, badgeR * 2.2);
+              bg.addColorStop(0,   `rgba(255,220,120,${0.50 * pulse})`);
+              bg.addColorStop(0.6, `rgba(255,200,80,${0.22 * pulse})`);
+              bg.addColorStop(1,   'rgba(255,200,80,0)');
+              ctx.fillStyle = bg;
+              ctx.beginPath(); ctx.arc(qx, qy, badgeR * 2.2, 0, Math.PI * 2); ctx.fill();
+              const grad = ctx.createLinearGradient(qx - badgeR, qy - badgeR, qx + badgeR, qy + badgeR);
+              grad.addColorStop(0, PAL.goldBright);
+              grad.addColorStop(1, PAL.gold);
+              ctx.fillStyle = grad;
+              ctx.beginPath(); ctx.arc(qx, qy, badgeR, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = 'rgba(255,240,200,0.9)';
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+              ctx.fillStyle = PAL.ink;
+              ctx.font = `900 ${Math.round(badgeR * 1.3)}px ${UI.sans}`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('!', qx, qy + 1);
+            } else {
+              const dotR = 5 + pulse * 2;
+              ctx.fillStyle = `rgba(80,150,240,${0.85 * pulse})`;
+              ctx.beginPath(); ctx.arc(qx, qy, dotR, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = `rgba(180,220,255,${0.9 * pulse})`;
+              ctx.lineWidth = 1.2;
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+        }
+
+      }
+
+      if (hottestGlow > 0.35 && hottestBook) {
+        const _id = hottestBook.loc && hottestBook.loc.id;
+        if (_id && _id !== hoverRef.current) { hoverRef.current = _id; Audio.hover(); }
+      } else { hoverRef.current = null; }
+
+      /* Trail: one tapering ribbon. drawCharacter already emits sparkles
+         from the same array — the old stacked radial blobs on top of those
+         read as a single gold smear. */
+      if (trail.length > 2) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (let i = trail.length - 1; i > 0; i--) {
+          const a = 1 - i / trail.length;
+          const p0 = trail[i], p1 = trail[i - 1];
+          ctx.globalAlpha = a * a * 0.46;
+          ctx.strokeStyle = rgba({ r: 255, g: 226, b: 164 }, 1);
+          ctx.lineWidth = 1 + a * 5;
+          ctx.beginPath();
+          ctx.moveTo(camSX + p0.x, camSY + p0.y);
+          ctx.lineTo(camSX + p1.x, camSY + p1.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+
+      for (const p of particles) {
+        const a = p.life / p.maxLife;
+        ctx.globalAlpha = a;
+        ctx.fillStyle = rgb(p.color);
+        ctx.beginPath();
+        ctx.arc(camSX + p.x, camSY + p.y, p.size * a, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      {
+        const _sp = Math.min(1, Math.hypot(player.vx, player.vy) / MAX_SPEED);
+        const _now = performance.now();
+        if (_sp > 0.15 && _now - stepTimeRef.current > 400 - _sp * 160) {
+          stepTimeRef.current = _now;
+          Audio.step(_sp);
+        }
+      }
+
+      drawCharacter(ctx, camSX + player.x, camSY + player.y, t, player.phase,
+        Math.min(1, Math.hypot(player.vx, player.vy) / MAX_SPEED),
+        trail.map(p => ({ x: camSX + p.x, y: camSY + p.y })),
+        baseStyle, hairStyle, topStyle);
+
+      // companion wisp
+
+      drawBirds(ctx, w, h, cam, t, flocksNear);
+
+      // warm vignette: enough to seat the frame, not enough to read as night
+      const vg = ctx.createRadialGradient(
+        w / 2, h * 0.46, Math.min(w, h) * 0.34,
+        w / 2, h * 0.46, Math.max(w, h) * 0.82
+      );
+      vg.addColorStop(0, 'rgba(120,82,36,0)');
+      vg.addColorStop(0.62, 'rgba(120,82,36,0.10)');
+      vg.addColorStop(1, 'rgba(108,70,28,0.38)');
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, w, h);
+
+      drawWeather(ctx, w, h, t, weather);
+
+      drawOrnamentFrame(ctx, w, h);
+
+      if (opening) {
+        const p = Math.min(1, opening.t / 1.05);
+        ctx.fillStyle = `rgba(240,228,200,${p * p * 0.7})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+    }
+
+    function loop(now) {
+      if (!running) return;
+      raf = requestAnimationFrame(loop);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      update(dt);
+      render();
+    }
+
+    stateRef.current.engine = {
+      start() { if (running) return; running = true; last = performance.now(); raf = requestAnimationFrame(loop); },
+      stop() { running = false; cancelAnimationFrame(raf); },
+    };
+    stateRef.current.engine.start();
+
+    return () => {
+      running = false;
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('pointerup', onPointerUp);
+      canvas.removeEventListener('pointercancel', onPointerUp);
+    };
+  }, [loading, error, needsEnrollment, needsAvatar, chosenMaterial, bookUnits, navigate]);
+
+  const handleInteract = useCallback(() => {
+    const near = stateRef.current.nearBook;
+    if (near && !near.locked) window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
+  }, []);
+  const handleDetails = useCallback(() => {
+    const near = stateRef.current.nearBook;
+    if (near) navigate(`/adventure/location/${near.loc.id}`);
+  }, [navigate]);
+  const toggleSound = useCallback(() => {
+    Audio.init();
+    setSoundOn(prev => {
+      const next = !prev;
+      Audio.setEnabled(next);
+      return next;
+    });
+  }, []);
+
+  useEffect(() => { if (needsEnrollment) navigate('/school'); }, [needsEnrollment, navigate]);
+
+  const playable = !loading && !error && !needsAvatar && !needsEnrollment;
+  const atlasPct = hudStats.total ? hudStats.unlocked / hudStats.total : 0;
+
+  return (
+    <div style={{ position: 'relative', width: '100vw', height: '100vh', overflow: 'hidden', background: PAL.sky0 }}>
+      <canvas ref={canvasRef} style={{ display: 'block', width: '100%', height: '100%', touchAction: 'none', cursor: 'crosshair' }} />
+
+      {playable && (
+        <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 10 }}>
+
+          
+          {/* arrived-from-lesson toast */}
+          {arrivalUnlock && (
+            <div
+              className="arrival-toast"
+              style={{
+                position: 'absolute', top: 96, left: '50%', transform: 'translateX(-50%)',
+                padding: '12px 26px', borderRadius: 999,
+                background: `linear-gradient(135deg, ${UI.goldLit}, #C4765A)`,
+                color: UI.ink,
+                fontFamily: UI.sans, fontSize: 12.5, fontWeight: 800,
+                letterSpacing: 1.6, textTransform: 'uppercase',
+                boxShadow: '0 12px 44px rgba(232,200,122,0.45), 0 0 0 6px rgba(232,200,122,0.08)',
+                zIndex: 25, pointerEvents: 'none',
+                animation: 'fadeOut 4.2s ease-in forwards',
+              }}
+            >
+              ✨ New location unlocked
+            </div>
+          )}
+{/* ---- HUD ---- */}
+          <div style={{
+            position: 'absolute', top: 32, left: 34, pointerEvents: 'auto',
+            padding: '14px 22px 12px', borderRadius: 4,
+            background: UI.glass, backdropFilter: UI.blur, WebkitBackdropFilter: UI.blur,
+            border: `1px solid ${UI.edge}`, boxShadow: shadow.lift,
+          }}>
+            <div style={{ display: 'flex', gap: 20, alignItems: 'baseline' }}>
+              <InkStat label={isAr ? 'الخبرة' : 'XP'} value={hudStats.xp} />
+              <Rune />
+              <InkStat label={isAr ? 'الجواهر' : 'Gems'} value={hudStats.gems} />
+              <Rune />
+              <InkStat label={isAr ? 'الخطوات' : 'Steps'} value={`${hudStats.steps}/3`} />
+              <Rune />
+              <InkStat label={isAr ? 'الأطلس' : 'Atlas'} value={`${hudStats.unlocked}/${hudStats.total}`} />
+            </div>
+            {/* the Atlas fraction is the one number that describes the whole
+                run, so it gets a meter rather than sitting as another digit */}
+            <div style={{ marginTop: 11, height: 2, background: 'rgba(184,134,47,0.18)', borderRadius: 2, overflow: 'hidden' }}>
+              <div style={{
+                width: `${Math.round(atlasPct * 100)}%`, height: '100%',
+                background: `linear-gradient(90deg, rgba(232,200,122,0.45), ${PAL.goldBright})`,
+                boxShadow: `0 0 10px ${PAL.goldDim}`,
+                transition: 'width 0.8s cubic-bezier(0.16,1,0.3,1)',
+              }} />
+            </div>
+          </div>
+
+          {/* ---- top right ---- */}
+          <div style={{ position: 'absolute', top: 32, right: 34, display: 'flex', gap: 10, pointerEvents: 'auto' }}>
+            <Medallion onClick={() => setSoundOpen(o => !o)} title="Sound" active={soundOpen}>♪</Medallion>
+            <Medallion onClick={() => navigate('/school')} title="Back">{'‹'}</Medallion>
+          </div>
+
+          {soundOpen && (
+            <div style={{
+              position: 'absolute', top: 84, right: 34, zIndex: 40, pointerEvents: 'auto',
+              minWidth: 240, padding: 16, borderRadius: 6,
+              background: UI.glassDeep, backdropFilter: UI.blur, WebkitBackdropFilter: UI.blur,
+              border: `1px solid ${UI.edge}`, boxShadow: shadow.panel,
+            }}>
+              <div style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                marginBottom: 12, paddingBottom: 10, borderBottom: `1px solid ${UI.edge}`,
+              }}>
+                <span style={{ fontFamily: UI.sans, fontSize: 9.5, letterSpacing: 2, textTransform: 'uppercase', color: PAL.goldDim }}>Sound</span>
+                <button onClick={toggleSound} style={{
+                  ...pill, color: soundOn ? PAL.ink : PAL.goldDim,
+                  background: soundOn ? PAL.gold : 'transparent',
+                  borderColor: soundOn ? PAL.gold : UI.edge,
+                }}>{soundOn ? 'On' : 'Off'}</button>
+              </div>
+              <SoundPicker
+                soundOn={soundOn}
+                onToggle={toggleSound}
+                onClose={() => setSoundOpen(false)}
+              />
+            </div>
+          )}
+
+          {/* ---- right rail ---- */}
+          <div style={{ position: 'absolute', right: 34, top: '50%', transform: 'translateY(-50%)', display: 'flex', flexDirection: 'column', gap: 12, pointerEvents: 'auto' }}>
+            <Medallion big label="Passport" ar="الجواز" onClick={() => navigate('/adventure/passport')}>🗺</Medallion>
+            <Medallion big label="Quests" ar="المهام" badge={questCount} onClick={() => navigate('/adventure/quests')}>📜</Medallion>
+            <Medallion big label="Bag" ar="الحقيبة" badge={bagCount} onClick={() => navigate('/adventure/inventory')}>🎒</Medallion>
+            <Medallion big label="Customize" ar="تخصيص" onClick={() => navigate('/adventure/avatar')}>🎨</Medallion>
+            <Medallion big label="Change Book" ar="تغيير الكتاب" onClick={changeBook}>🔄</Medallion>
+          </div>
+
+          {/* ---- book panel ---- */}
+          <div ref={bookPanelRef} style={{
+            position: 'absolute', bottom: 88, left: '50%',
+            transform: 'translateX(-50%) translateY(18px)',
+            opacity: 0, pointerEvents: 'none',
+            transition: 'opacity 0.4s cubic-bezier(0.16,1,0.3,1), transform 0.42s cubic-bezier(0.16,1,0.3,1)',
+            minWidth: 360, maxWidth: 'calc(100vw - 140px)',
+            padding: '20px 34px 18px',
+            textAlign: 'center',
+            background: UI.glassDeep,
+            backdropFilter: UI.blur, WebkitBackdropFilter: UI.blur,
+            border: `1px solid ${UI.edge}`,
+            borderRadius: 5,
+            boxShadow: shadow.panel,
+          }}>
+            <div style={{ fontFamily: UI.sans, fontSize: 9.5, letterSpacing: 2.6, textTransform: 'uppercase', color: PAL.goldDim }}>{bookInfo.en}</div>
+            <div style={{ marginTop: 7, fontFamily: UI.arabic, fontSize: 27, fontWeight: 700, color: PAL.parchment, direction: 'rtl', lineHeight: 1.3 }}>{bookInfo.ar}</div>
+
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, marginTop: 16, paddingTop: 14, borderTop: `1px solid ${UI.edge}` }}>
+              {bookInfo.locked ? (
+                <div style={{ fontFamily: UI.sans, fontSize: 11, color: PAL.goldDim, letterSpacing: 0.4 }}>
+                  🔒&nbsp;&nbsp;Finish the previous locations&nbsp;&nbsp;·&nbsp;&nbsp;<span style={{ direction: 'rtl', fontFamily: UI.arabic }}>أكمل المواقع السابقة</span>
+                </div>
+              ) : (
+                <>
+                  <span style={{ fontFamily: UI.sans, fontSize: 11, color: PAL.parchmentDim, letterSpacing: 0.3 }}>
+                    Press&nbsp;<kbd style={kbd}>SPACE</kbd>&nbsp;to enter
+                  </span>
+                  <Rune />
+                  <button
+                    ref={detailsBtnRef}
+                    onClick={handleDetails}
+                    style={{ ...pill, opacity: 0, transition: 'opacity 0.24s' }}
+                  >Details</button>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* ---- joystick ---- */}
+          <div ref={joystickRef} style={{
+            position: 'absolute', zIndex: 20, width: 128, height: 128, borderRadius: '50%',
+            border: `1px solid ${UI.edge}`,
+            background: 'radial-gradient(circle at 50% 50%, rgba(255,252,244,0.62), rgba(240,222,190,0.42))',
+            backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)',
+            pointerEvents: 'none', opacity: 0, transition: 'opacity 0.22s',
+            transform: 'translate(-50%,-50%)',
+            boxShadow: '0 6px 22px rgba(110,72,28,0.16)',
+          }}>
+            <div ref={joystickKnobRef} style={{
+              position: 'absolute', top: '50%', left: '50%', width: 46, height: 46,
+              borderRadius: '50%',
+              background: 'radial-gradient(circle at 35% 28%, #F3D98F, #A8761F)',
+              transform: 'translate(-50%,-50%)',
+              boxShadow: '0 4px 18px rgba(122,84,30,0.42)',
+            }} />
+          </div>
+
+          {/* ---- interact ---- */}
+          <button ref={interactBtnRef} onClick={handleInteract} style={{
+            position: 'absolute', right: 36, bottom: 112, zIndex: 20,
+            width: 76, height: 76, borderRadius: '50%',
+            background: 'radial-gradient(circle at 35% 28%, #F0CE7A, #B4601F)',
+            border: '1.5px solid rgba(255,246,224,0.75)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            color: PAL.ink, fontFamily: UI.sans, fontSize: 10, fontWeight: 800, letterSpacing: 1.5,
+            opacity: 0, pointerEvents: 'none', transform: 'scale(0.88)',
+            transition: 'opacity 0.28s, transform 0.28s cubic-bezier(0.16,1,0.3,1)',
+            boxShadow: '0 10px 30px rgba(122,84,30,0.34), 0 0 0 7px rgba(184,134,47,0.10)',
+            cursor: 'pointer',
+          }}>ENTER</button>
+        </div>
+      )}
+
+      {loading && (
+        <Overlay>
+          <RuneOrnament />
+          <h1 style={h1style}>Opening the Atlas</h1>
+          <h2 style={h2style}>جارٍ فتح الأطلس</h2>
+        </Overlay>
+      )}
+
+      {error && !loading && (
+        <Overlay>
+          <div style={{
+            background: UI.glassDeep,
+            backdropFilter: UI.blur, WebkitBackdropFilter: UI.blur,
+            border: `1px solid ${UI.edge}`,
+            borderRadius: 5, padding: '40px 44px',
+            maxWidth: 460, boxShadow: shadow.panel
+          }}>
+            <h1 style={{ ...h1style, color: '#9C3A2E', textShadow: 'none' }}>The Atlas is Silent</h1>
+            <h2 style={h2style}>الأطلس صامت</h2>
+            <p style={{ color: PAL.parchmentDim, fontSize: 13.5, lineHeight: 1.8, margin: '18px 0 26px', fontFamily: UI.sans }}>{error}</p>
+            <button onClick={fetchAll} style={cta}>Try Again · حاول مجدداً</button>
+          </div>
+        </Overlay>
+      )}
+
+      {needsAvatar && !loading && !error && (
+        <Overlay>
+          <h1 style={h1style}>Choose Your Spirit</h1>
+          <h2 style={h2style}>اختر روحك</h2>
+          <div style={{ display: 'flex', gap: 48, justifyContent: 'center', flexWrap: 'wrap', marginTop: 40 }}>
+            {avatarBases.map(base => (
+              <AvatarCard key={base.code} base={base} onPick={() => selectAvatar(base.code, base.id)} />
+            ))}
+          </div>
+        </Overlay>
+      )}
+
+      {/* opening ritual — one time, before the world starts */}
+      {!loading && !error && !needsEnrollment && !needsAvatar && !chosenMaterial &&
+       stateRef.current.locations && stateRef.current.locations.length > 0 && (
+        <ChooseStage
+          baseCode={stateRef.current.avatar?.base_code || 'boy'}
+          locations={stateRef.current.locations}
+          onComplete={(id) => setChosenMaterial(id)}
+          onCancel={cancelChangeBook}
+        />
+      )}
+
+      {cinematic && (
+        <CinematicOverlay
+          key={cinematic.book.id}
+          book={cinematic.book}
+          onDone={() => {
+            beaconRef.current.add(cinematic.book.id);
+            setCinematic(null);
+          }}
+        />
+      )}
+
+      {/* ---- page turn ---- */}
+      <div ref={pageTurnRef} style={{
+        position: 'absolute', inset: 0, zIndex: 100, pointerEvents: 'none',
+        perspective: 1800, opacity: 0, transition: 'opacity 0.14s'
+      }}>
+        <div ref={pageLeftRef} style={{
+          position: 'absolute', top: 0, height: '100%', width: '50%', left: 0,
+          background: 'linear-gradient(to right, #F5E6C8, #E2CE9E)',
+          transformOrigin: 'left center',
+          transform: 'rotateY(0deg)',
+          transition: 'transform 0.66s cubic-bezier(0.6,0,0.35,1)',
+          boxShadow: 'inset -30px 0 60px rgba(120,80,30,0.22)'
+        }} />
+        <div ref={pageRightRef} style={{
+          position: 'absolute', top: 0, height: '100%', width: '50%', left: '50%',
+          background: 'linear-gradient(to left, #F5E6C8, #E2CE9E)',
+          transformOrigin: 'right center',
+          transform: 'rotateY(0deg)',
+          transition: 'transform 0.66s cubic-bezier(0.6,0,0.35,1)',
+          boxShadow: 'inset 30px 0 60px rgba(120,80,30,0.22)'
+        }} />
+      </div>
+      <style>{`
+        @keyframes fadeOut {
+          0%, 60% { opacity: 1; transform: translateX(-50%) translateY(0); }
+          100%    { opacity: 0; transform: translateX(-50%) translateY(-12px); }
+        }
+      `}</style>
+      {/* fadeOutKey */}
+
+    </div>
+  );
+}
+
+/* ---------- presentational subcomponents ---------- */
+
+function CinematicOverlay({ book, onDone }) {
+  const [t, setT] = useState(0);
+  const startRef = useRef(performance.now());
+  const doneRef = useRef(false);
+
+  useEffect(() => {
+    let raf;
+    const tick = (now) => {
+      const elapsed = (now - startRef.current) / 1000;
+      setT(elapsed);
+      if (elapsed >= 5.5) {
+        if (!doneRef.current) { doneRef.current = true; onDone(); }
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [onDone]);
+
+  const darken  = Math.min(1, t / 0.5);
+  const rise    = Math.min(1, Math.max(0, (t - 0.5) / 1.5));
+  const textIn  = Math.min(1, Math.max(0, (t - 2.0) / 0.8));
+  const fadeOut = Math.max(0, (t - 4.5) / 1.0);
+  const bookY   = (1 - rise) * 120;
+
+  const titleEn = book.title_en || book.subject_name_en || '';
+  const titleAr = book.title_ar || book.subject_name_ar || '';
+
+  return (
+    <div
+      onClick={onDone}
+      style={{
+        position: 'absolute', inset: 0, zIndex: 200,
+        background: `radial-gradient(ellipse at 50% 45%, rgba(22,12,44,${0.78 * darken}), rgba(8,4,22,${0.96 * darken}))`,
+        backdropFilter: `blur(${10 * darken}px)`,
+        WebkitBackdropFilter: `blur(${10 * darken}px)`,
+        opacity: 1 - fadeOut,
+        transition: 'opacity 0.4s',
+        cursor: 'pointer',
+        overflow: 'hidden',
+      }}
+    >
+      {/* soft gold halo behind the book */}
+      <div style={{
+        position: 'absolute', left: '50%', top: '42%',
+        width: 420, height: 420,
+        marginLeft: -210, marginTop: -210,
+        background: `radial-gradient(circle, rgba(255,220,140,${0.22 * rise}), transparent 60%)`,
+        pointerEvents: 'none',
+      }} />
+
+      {/* rising beam of light */}
+      <div style={{
+        position: 'absolute', left: '50%', top: `calc(42% + ${bookY}px)`,
+        width: 3, height: `${420 * rise}px`,
+        marginLeft: -1.5,
+        background: 'linear-gradient(to top, rgba(255,236,180,0.95), rgba(255,220,140,0))',
+        boxShadow: `0 0 ${36 * rise}px rgba(255,220,140,0.85)`,
+        opacity: rise * (1 - fadeOut * 0.7),
+        pointerEvents: 'none',
+      }} />
+
+      {/* the book glyph */}
+      <div style={{
+        position: 'absolute', left: '50%', top: '42%',
+        transform: `translate(-50%, -50%) translateY(${bookY}px) scale(${0.65 + rise * 0.35}) rotate(${rise * 9}deg)`,
+        fontSize: 130,
+        filter: `drop-shadow(0 0 ${44 * rise}px rgba(255,220,140,${0.85 * rise}))`,
+        opacity: rise * (1 - fadeOut),
+        transition: 'transform 0.15s linear',
+        pointerEvents: 'none',
+      }}>📖</div>
+
+      {/* headline + book title */}
+      <div style={{
+        position: 'absolute', left: '50%', top: '62%',
+        transform: 'translateX(-50%)',
+        textAlign: 'center',
+        width: '82%', maxWidth: 560,
+        opacity: textIn * (1 - fadeOut),
+        transition: 'opacity 0.25s',
+        pointerEvents: 'none',
+      }}>
+        <div style={{
+          fontFamily: '"Cormorant Garamond","Playfair Display",Georgia,serif',
+          fontSize: 40, letterSpacing: 4, fontWeight: 500,
+          color: '#E8C87A',
+          textShadow: '0 0 44px rgba(232,200,122,0.75)',
+          marginBottom: 10,
+        }}>New Location Unlocked</div>
+
+        <div style={{
+          fontFamily: '"Cairo","Tajawal","Noto Naskh Arabic",system-ui,sans-serif',
+          fontSize: 22, direction: 'rtl',
+          color: '#C8A866',
+          marginBottom: 30,
+        }}>موقع جديد مفتوح</div>
+
+        <div style={{
+          width: 90, height: 1, margin: '0 auto 26px',
+          background: 'linear-gradient(to right, transparent, #E8C87A, transparent)',
+        }} />
+
+        <div style={{
+          fontFamily: '"Cormorant Garamond","Playfair Display",Georgia,serif',
+          fontSize: 26, letterSpacing: 2,
+          color: '#F0DCB0',
+          marginBottom: 8,
+        }}>{titleEn}</div>
+
+        <div style={{
+          fontFamily: '"Cairo","Tajawal","Noto Naskh Arabic",system-ui,sans-serif',
+          fontSize: 18, direction: 'rtl',
+          color: '#D4B882',
+        }}>{titleAr}</div>
+      </div>
+
+      {/* bottom hint */}
+      <div style={{
+        position: 'absolute', left: '50%', bottom: 42,
+        transform: 'translateX(-50%)',
+        fontFamily: '"Inter", system-ui, sans-serif',
+        fontSize: 10.5, letterSpacing: 3,
+        color: 'rgba(232,200,122,0.55)',
+        textTransform: 'uppercase',
+        opacity: (textIn * 0.7) * (1 - fadeOut),
+        pointerEvents: 'none',
+      }}>Tap to continue</div>
+    </div>
+  );
+}
+
+
+function Overlay({ children }) {
+  return (
+    <div style={{
+      position: 'absolute', inset: 0, zIndex: 50,
+      display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+      background: 'radial-gradient(ellipse at 50% 42%, rgba(255,250,238,0.94), rgba(240,222,190,0.97))',
+      backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
+      textAlign: 'center', padding: 40
+    }}>{children}</div>
+  );
+}
+
+/* the X-rune from RuneOrnament, reused as the separator everywhere —
+   one motif instead of three different divider shapes */
+function Rune() {
+  const UI = useUI();
+  return (
+    <span style={{
+      display: 'inline-block', width: 7, height: 7, flex: '0 0 auto',
+      borderTop: `1px solid ${PAL.goldDim}`, borderRight: `1px solid ${PAL.goldDim}`,
+      transform: 'rotate(45deg)', opacity: 0.7, alignSelf: 'center',
+    }} />
+  );
+}
+
+function InkStat({ label, value }) {
+  const UI = useUI();
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+      <span style={{ fontFamily: UI.sans, fontSize: 8.5, letterSpacing: 2, textTransform: 'uppercase', color: PAL.goldDim }}>{label}</span>
+      <span style={{ fontFamily: UI.serif, fontSize: 21, color: PAL.parchment, fontWeight: 600, lineHeight: 1.1, marginTop: 1 }}>{value}</span>
+    </div>
+  );
+}
+
+function Medallion({ children, onClick, title, label, ar, badge, big, active }) {
+  const UI = useUI();
+  const { lang } = useLocale();
+  const [hover, setHover] = useState(false);
+  const lit = hover || active;
+  const displayTitle = label ? (lang === 'ar' ? ar : label) : title;
+  return (
+    <button
+      onClick={onClick}
+      title={displayTitle}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      style={{
+        position: 'relative',
+        width: big ? 48 : 38, height: big ? 48 : 38,
+        borderRadius: '50%',
+        background: lit
+          ? 'radial-gradient(circle at 32% 26%, rgba(255,246,224,0.98), rgba(246,228,196,0.92))'
+          : 'radial-gradient(circle at 32% 26%, rgba(255,252,244,0.88), rgba(250,238,214,0.78))',
+        backdropFilter: UI.blur, WebkitBackdropFilter: UI.blur,
+        border: `1px solid ${lit ? UI.edgeLit : UI.edge}`,
+        color: lit ? PAL.goldBright : PAL.gold,
+        fontSize: big ? 19 : 15,
+        cursor: 'pointer',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        transition: 'all 0.22s cubic-bezier(0.16,1,0.3,1)',
+        transform: lit ? 'translateY(-1px)' : 'none',
+        boxShadow: lit
+          ? '0 0 0 5px rgba(184,134,47,0.14), 0 8px 22px rgba(110,72,28,0.20)'
+          : '0 0 0 3px rgba(184,134,47,0.07), 0 5px 14px rgba(110,72,28,0.13)',
+        fontFamily: UI.serif,
+      }}
+    >
+      {children}
+      {badge > 0 && (
+        <span style={{
+          position: 'absolute', top: -3, right: -3,
+          background: `linear-gradient(135deg, ${PAL.goldBright}, ${PAL.gold})`,
+          color: PAL.ink,
+          fontSize: 9.5, fontWeight: 800, borderRadius: 10,
+          minWidth: 17, height: 17, padding: '0 5px',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          border: '2px solid rgba(255,250,240,0.95)',
+          fontFamily: UI.sans,
+        }}>{badge}</span>
+      )}
+    </button>
+  );
+}
+
+function RuneOrnament() {
+  const UI = useUI();
+  const ref = useRef(null);
+  useEffect(() => {
+    const cvs = ref.current; if (!cvs) return;
+    const ctx = cvs.getContext('2d');
+    let raf, t = 0;
+    function draw() {
+      t += 0.016;
+      const W = 140, H = 140;
+      ctx.clearRect(0, 0, W, H);
+      const cx = W / 2, cy = H / 2;
+      ctx.strokeStyle = 'rgba(184,134,47,0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(cx, cy, 56, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(184,134,47,0.26)';
+      ctx.beginPath(); ctx.arc(cx, cy, 40, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 6; i++) {
+        const a = t * 0.8 + i * (Math.PI / 3);
+        const x = cx + Math.cos(a) * 48;
+        const y = cy + Math.sin(a) * 48;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(a + Math.PI / 2);
+        ctx.strokeStyle = PAL.gold;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(-4, -4); ctx.lineTo(4, 4);
+        ctx.moveTo(4, -4); ctx.lineTo(-4, 4);
+        ctx.stroke();
+        ctx.restore();
+      }
+      const pulse = 0.5 + 0.5 * Math.sin(t * 2.2);
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 20 + pulse * 8);
+      g.addColorStop(0, `rgba(212,168,67,${0.6 * pulse + 0.2})`);
+      g.addColorStop(1, 'rgba(212,168,67,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(cx, cy, 30, 0, Math.PI * 2); ctx.fill();
+      raf = requestAnimationFrame(draw);
+    }
+    draw();
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return <canvas ref={ref} width={140} height={140} style={{ display: 'block', marginBottom: 24 }} />;
+}
+
+function AvatarCard({ base, onPick }) {
+  const UI = useUI();
+  const ref = useRef(null);
+  const [hover, setHover] = useState(false);
+
+  useEffect(() => {
+    const cvs = ref.current; if (!cvs) return;
+    const ctx = cvs.getContext('2d');
+    // `style` was missing here, so this fell through to drawSpirit and the
+    // picker showed hooded spirits while the world showed broomriders
+    const storedRider = (() => { try { return localStorage.getItem('adventure_rider'); } catch { return null; } })();
+    const baseStyle = {
+      code: base.code,
+      style: 'broomrider',
+      variant: storedRider || (base.code === 'girl' ? 'scholar' : 'seeker'),
+      skin: base.code === 'girl' ? '#F4CBA4' : '#EFC098',
+    };
+    const trail = [];
+    let ct = 0, raf;
+    function anim() {
+      ct += 0.016;
+      ctx.clearRect(0, 0, 220, 220);
+      ctx.save();
+      ctx.translate(110, 132);
+      ctx.scale(1.7, 1.7);
+      trail.unshift({ x: -34, y: 4 });
+      if (trail.length > 13) trail.pop();
+      for (let i = 0; i < trail.length; i++) trail[i].x -= 1.1;
+      drawCharacter(ctx, 0, 0, ct, 0, 0.28, trail, baseStyle, null, null, null, null);
+      ctx.restore();
+      raf = requestAnimationFrame(anim);
+    }
+    anim();
+    return () => cancelAnimationFrame(raf);
+  }, [base.code]);
+
+  return (
+    <button
+      onClick={onPick}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      style={{
+        background: hover
+          ? 'radial-gradient(circle at 50% 28%, rgba(255,250,236,0.96), rgba(248,232,202,0.90))'
+          : 'radial-gradient(circle at 50% 28%, rgba(255,252,244,0.86), rgba(252,242,222,0.78))',
+        border: `1px solid ${hover ? UI.edgeLit : UI.edge}`,
+        borderRadius: 5, padding: '26px 32px 22px',
+        cursor: 'pointer', color: 'inherit',
+        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8,
+        minWidth: 208,
+        transition: 'all 0.3s cubic-bezier(0.16,1,0.3,1)',
+        transform: hover ? 'translateY(-5px)' : 'none',
+        boxShadow: hover
+          ? '0 0 0 6px rgba(184,134,47,0.12), 0 24px 54px rgba(110,72,28,0.22)'
+          : '0 10px 28px rgba(110,72,28,0.15)',
+      }}
+    >
+      <canvas ref={ref} width={220} height={220} style={{ display: 'block' }} />
+      <div style={{ fontFamily: UI.serif, fontSize: 21, color: PAL.goldBright, fontWeight: 600, letterSpacing: 0.6 }}>{base.title_en || base.code}</div>
+      <div style={{ fontFamily: UI.arabic, fontSize: 17, color: PAL.parchmentDim, direction: 'rtl' }}>{base.title_ar || base.code}</div>
+      <div style={{ marginTop: 6, fontFamily: UI.sans, fontSize: 9, letterSpacing: 2.6, color: hover ? PAL.gold : PAL.goldDim, textTransform: 'uppercase', transition: 'color 0.22s' }}>Choose</div>
+    </button>
+  );
+}

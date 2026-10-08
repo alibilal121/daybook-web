@@ -1,0 +1,337 @@
+// BookMap.jsx — the gate map for one book (subject × term).
+//
+// Layout:
+//   ┌─ Header: back, subject, progress, balance star ─┐
+//   │ ── UNIT 1 name ──                               │
+//   │  [1] [2] [3] [4] [5] [6] …                     │
+//   │ ── UNIT 2 name ──                               │
+//   │  [7] [8] [9] …                                  │
+//   └────────────────────────────────────────────────┘
+//
+// Rules enforced by backend (see gateService.js):
+//   • Gate 1 always open
+//   • Gate N unlocked iff gate N-1 is passed
+//   • Never blocked across books — the star just nudges the student
+
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import { ArrowLeft, Lock, Check, Star, Play, ListTree, LayoutGrid } from 'lucide-react';
+import { adventureApi } from '../../api/adventure';
+
+export default function BookMap() {
+  const { bookId } = useParams();
+  const nav = useNavigate();
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState(null);
+  const [lastVisitedLessonId, setLastVisitedLessonId] = useState(null);
+  const [view, setView] = useState('grid'); // 'grid' | 'tree'
+
+  useEffect(() => {
+    if (!bookId) return;
+    try {
+      const saved = localStorage.getItem('adventure_last_gate_' + bookId);
+      if (saved) setLastVisitedLessonId(saved);
+    } catch {}
+    let alive = true;
+    setLoading(true);
+    adventureApi.bookGates(bookId)
+      .then(d => { if (alive) { setData(d); setErr(null); } })
+      .catch(e => { if (alive) setErr(e?.message || 'Failed to load'); })
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+  }, [bookId]);
+
+  // Group gates by unit (in unit rank_order)
+  const gateGroups = useMemo(() => {
+    if (!data) return [];
+    const map = new Map();
+    for (const u of data.units) map.set(u.id, []);
+    map.set('_orphan', []);
+    for (const g of data.gates) {
+      const key = g.unit_id && map.has(g.unit_id) ? g.unit_id : '_orphan';
+      map.get(key).push(g);
+    }
+    const groups = [];
+    for (const u of data.units) {
+      const gs = map.get(u.id) || [];
+      if (gs.length) groups.push({ unit: u, gates: gs });
+    }
+    const orphans = map.get('_orphan') || [];
+    if (orphans.length) groups.push({ unit: { id: '_orphan', title_en: 'More', title_ar: 'المزيد' }, gates: orphans });
+    return groups;
+  }, [data]);
+
+  const openGate = (gate) => {
+    if (gate.unlocked) {
+      try { localStorage.setItem('adventure_last_gate_' + bookId, gate.lesson_id); } catch {}
+      setLastVisitedLessonId(gate.lesson_id);
+      nav('/adventure/gate/' + gate.lesson_id + '?book=' + bookId);
+      return;
+    }
+    const prev = gate.blockedBy?.title_en || gate.blockedBy?.title_ar || 'the previous gate';
+    toast.info(`Pass "${prev}" to unlock`);
+  };
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center text-zinc-400 text-sm">Loading map…</div>;
+  }
+  if (err || !data) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3 text-zinc-500 text-sm">
+        <div>{err || 'Book not found'}</div>
+        <button onClick={() => nav(-1)} className="text-xs text-emerald-700 hover:underline">Go back</button>
+      </div>
+    );
+  }
+
+  const { book, progress, balance } = data;
+  // Only honour the last-visited gate if it's still a valid "next" gate.
+  // If it's now passed (or was locked), fall through to backend's current gate.
+  const lastVisitedGate = lastVisitedLessonId
+    ? data.gates.find(g => g.lesson_id === lastVisitedLessonId)
+    : null;
+  const effectiveCurrentGateId = (lastVisitedGate && lastVisitedGate.unlocked && !lastVisitedGate.passed)
+    ? lastVisitedLessonId
+    : data.currentGateId;
+  const pct = Math.round((progress.percent || 0) * 100);
+
+  return (
+    <div className="min-h-screen bg-zinc-50 pb-24">
+      {/* Header */}
+      <div className="sticky top-0 z-20 bg-white border-b border-zinc-200 px-4 py-3 flex items-center gap-3">
+        <button
+          onClick={() => nav(-1)}
+          className="p-1.5 -my-1.5 rounded-lg hover:bg-zinc-100 transition"
+          aria-label="Back"
+        >
+          <ArrowLeft size={20} className="text-zinc-600" />
+        </button>
+        <div className="flex-1 min-w-0">
+          <div className="text-sm font-semibold text-zinc-800 truncate">
+            {book.subject_name_en || book.title_en}
+          </div>
+          <div className="text-xs text-zinc-500">
+            {progress.passed} / {progress.total} passed · {pct}%
+          </div>
+        </div>
+        {balance?.is_target && (
+          <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider font-bold text-amber-700 bg-amber-100 px-2 py-1 rounded">
+            <Star size={11} className="fill-amber-500 text-amber-500" />
+            Focus
+          </span>
+        )}
+        <button
+          onClick={() => setView(v => v === 'grid' ? 'tree' : 'grid')}
+          className="p-1.5 -my-1.5 rounded-lg hover:bg-zinc-100 transition"
+          title={view === 'grid' ? 'Tree view' : 'Grid view'}
+          aria-label="Toggle view"
+        >
+          {view === 'grid'
+            ? <ListTree size={18} className="text-zinc-600" />
+            : <LayoutGrid size={18} className="text-zinc-600" />}
+        </button>
+      </div>
+
+      {/* Progress bar */}
+      <div className="px-4 pt-4">
+        <div className="h-1.5 bg-zinc-200 rounded-full overflow-hidden">
+          <div
+            className="h-full rounded-full transition-all duration-500"
+            style={{
+              width: `${Math.max(pct, 0)}%`,
+              background: book.subject_color || '#10b981',
+            }}
+          />
+        </div>
+      </div>
+
+      {/* Gate groups */}
+      <div className="px-4 py-6 space-y-8">
+        {view === 'tree' ? (
+          <TreeView gates={data.gates} units={data.units} effectiveCurrentGateId={effectiveCurrentGateId} openGate={openGate} />
+        ) : (
+        gateGroups.map(({ unit, gates }, gi) => (
+          <section key={unit.id || gi}>
+            {/* Unit banner */}
+            <div className="flex items-center gap-3 mb-4">
+              <div className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
+                {unit.title_en || unit.title_ar || 'Unit'}
+              </div>
+              <div className="flex-1 h-px bg-zinc-200" />
+              <div className="text-[10px] font-medium text-zinc-400">
+                {gates.filter(g => g.passed).length} / {gates.length}
+              </div>
+            </div>
+
+            {/* Gate grid */}
+            <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-3">
+              {gates.map(gate => (
+                <GateBadge
+                  key={gate.lesson_id}
+                  gate={gate}
+                  isEffectiveCurrent={gate.lesson_id === effectiveCurrentGateId}
+                  onClick={() => openGate(gate)}
+                />
+              ))}
+            </div>
+          </section>
+        ))}
+
+        ))}
+        {view === 'grid' && gateGroups.length === 0 && (
+          <div className="text-center text-sm text-zinc-400 py-12">
+            No lessons in this book yet.
+          </div>
+        )}
+      </div>
+
+      {/* Footer hint */}
+      <div className="px-4 pb-4 text-center text-[11px] text-zinc-400">
+        {balance?.is_target
+          ? '⭐ This book is behind — finishing it will balance your progress.'
+          : 'Keep going. Every gate builds on the last.'}
+      </div>
+    </div>
+  );
+}
+
+
+
+function TreeView({ gates, units, effectiveCurrentGateId, openGate }) {
+  const unitMap = new Map(units.map(u => [u.id, u]));
+
+  // Group gates by unit in the same order as the API returned (already sorted)
+  const groups = [];
+  for (const u of units) {
+    const gs = gates.filter(g => g.unit_id === u.id);
+    if (gs.length) groups.push({ unit: u, gates: gs });
+  }
+  const orphans = gates.filter(g => !g.unit_id || !unitMap.has(g.unit_id));
+  if (orphans.length) groups.push({ unit: { id: '_orphan', title_en: 'More', title_ar: 'المزيد' }, gates: orphans });
+
+  return (
+    <div className="relative">
+      {groups.map(({ unit, gates: gs }, gi) => (
+        <section key={unit.id || gi} className="relative">
+          {/* Unit banner */}
+          <div className="flex items-center gap-3 mb-4 mt-2">
+            <div className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
+              {unit.title_en || unit.title_ar || 'Unit'}
+            </div>
+            <div className="flex-1 h-px bg-zinc-200" />
+            <div className="text-[10px] font-medium text-zinc-400">
+              {gs.filter(g => g.passed).length} / {gs.length}
+            </div>
+          </div>
+
+          {/* Vertical path */}
+          <div className="relative pl-6 pb-6">
+            {/* The rail */}
+            <div
+              className="absolute left-3 top-1 bottom-1 w-0.5 bg-zinc-200"
+              aria-hidden
+            />
+            <ul className="space-y-3">
+              {gs.map(g => {
+                const isCurrent = g.lesson_id === effectiveCurrentGateId;
+                let dot = 'bg-zinc-300 border-zinc-300 text-white';
+                let label = 'text-zinc-400';
+                let icon = <Lock size={11} className="text-zinc-500" />;
+                if (g.passed) {
+                  dot = 'bg-emerald-500 border-emerald-500 text-white';
+                  label = 'text-emerald-800';
+                  icon = <Check size={11} className="text-white" strokeWidth={3} />;
+                } else if (g.unlocked) {
+                  dot = 'bg-amber-100 border-amber-400 text-amber-900 ring-2 ring-amber-200';
+                  label = 'text-amber-900 font-semibold';
+                  icon = <Play size={10} className="text-amber-700 fill-amber-500" />;
+                }
+                if (isCurrent && !g.passed) {
+                  dot = 'bg-amber-200 border-amber-500 text-amber-900 ring-4 ring-amber-100';
+                }
+                return (
+                  <li key={g.lesson_id} className="relative">
+                    {/* Dot on the rail */}
+                    <button
+                      onClick={() => openGate(g)}
+                      disabled={!g.unlocked && !g.passed}
+                      className={`absolute -left-[18px] top-2 w-6 h-6 rounded-full border-2 flex items-center justify-center transition ${dot} ${g.unlocked || g.passed ? 'cursor-pointer hover:scale-110' : 'cursor-not-allowed'}`}
+                      aria-label={`Gate ${g.index}`}
+                    >
+                      {icon}
+                    </button>
+
+                    {/* Card */}
+                    <button
+                      onClick={() => openGate(g)}
+                      disabled={!g.unlocked && !g.passed}
+                      className={`w-full text-left rounded-lg border px-3 py-2 transition ${
+                        g.passed ? 'border-emerald-200 bg-emerald-50/50 hover:bg-emerald-50'
+                        : g.unlocked ? 'border-amber-200 bg-white hover:bg-amber-50'
+                        : 'border-zinc-200 bg-zinc-50 opacity-70 cursor-not-allowed'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-bold text-zinc-400 w-6 shrink-0">
+                          #{g.index}
+                        </span>
+                        <span className={`text-sm flex-1 truncate ${label}`}>
+                          {g.title_en || g.title_ar || `Gate ${g.index}`}
+                        </span>
+                        {g.starred && !g.passed && (
+                          <Star size={12} className="fill-amber-400 text-amber-500 shrink-0" />
+                        )}
+                        {g.passed && (
+                          <span className="text-[9px] uppercase tracking-wider font-semibold text-emerald-600 shrink-0">
+                            Passed
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function GateBadge({ gate, isEffectiveCurrent, onClick }) {
+  const size = 'w-16 h-16 sm:w-20 sm:h-20';
+
+  let color = '';
+  let overlay = null;
+
+  if (gate.passed) {
+    color = 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100';
+    overlay = <Check size={16} className="text-emerald-600" strokeWidth={3} />;
+  } else if (gate.unlocked) {
+    color = 'bg-white border-amber-300 text-amber-900 hover:bg-amber-50 ring-2 ring-amber-200 animate-pulse-slow';
+    overlay = <Play size={14} className="text-amber-600 fill-amber-500" />;
+  } else {
+    color = 'bg-zinc-100 border-zinc-200 text-zinc-400 hover:bg-zinc-150';
+    overlay = <Lock size={13} className="text-zinc-400" />;
+  }
+
+  return (
+    <button
+      onClick={onClick}
+      title={gate.title_en || gate.title_ar || `Gate ${gate.index}`}
+      className={`relative ${size} rounded-2xl border-2 flex flex-col items-center justify-center transition shadow-sm ${color}`}
+    >
+      {(gate.starred || isEffectiveCurrent) && (
+        <Star
+          size={12}
+          className="absolute -top-1 -right-1 fill-amber-400 text-amber-500 drop-shadow"
+        />
+      )}
+      <div className="text-base sm:text-lg font-bold leading-none">{gate.index}</div>
+      <div className="mt-1">{overlay}</div>
+    </button>
+  );
+}

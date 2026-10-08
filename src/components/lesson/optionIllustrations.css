@@ -1,0 +1,1 @@
+.option-picture{display:flex;align-items:center;justify-content:center;flex:none;width:112px;height:86px;border-radius:14px;background:#faf5e8;overflow:hidden}.option-picture>img{display:block;width:100%;height:100%;object-fit:contain}.option-card-illustrated{min-height:126px}@media(max-width:480px){.option-picture{width:82px;height:60px}.option-card-illustrated{min-height:94px}}

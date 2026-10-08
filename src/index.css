@@ -1,0 +1,213 @@
+/* Fonts must be imported before the Tailwind directives.
+   Nunito carries the Latin UI; Rubik covers Arabic so RTL stops
+   falling back to whatever the OS happens to have. */
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ═══════════════════════════════════════════════════════════════
+   1. Tokens — one place to change the whole product's colour
+   ═══════════════════════════════════════════════════════════════ */
+@layer base {
+  :root {
+    /* Daylight: cool paper, pine ink */
+    --c-paper:   241 244 240;  /* #F1F4F0 */
+    --c-surface: 255 255 255;  /* #FFFFFF */
+    --c-raised:  244 247 243;  /* #F4F7F3 */
+
+    --c-ink:   16 32 28;       /* #10201C */
+    --c-slate: 95 112 105;     /* #5F7069 */
+    --c-mute:  122 139 132;    /* #7A8B84 */
+
+    --c-line:  221 228 223;    /* #DDE4DF */
+    --c-pine:  43 110 99;      /* #2B6E63 */
+
+    --c-sky:    62 154 216;    /* Body   */
+    --c-amber:  198 128 20;    /* Ledger */
+    --c-violet: 106 76 232;    /* Work   */
+    /* Semantic (same values as the Flutter app's tokens.dart) */
+    --c-success: 22 163 74;    /* #16A34A */
+    --c-warning: 245 158 11;   /* #F59E0B */
+    --c-danger:  225 29 72;    /* #E11D48 */
+    --c-info:    14 165 233;   /* #0EA5E9 */
+    --c-accent:  249 115 22;   /* #F97316 streak / XP */
+
+    --sheet-dir: -1;           /* drawers enter from the start edge */
+    color-scheme: light;
+  }
+
+  /* Nightfall: the same paper, seen on a forest floor.
+     Deliberately green-black rather than neutral zinc — the brand
+     should still be legible with the lights off. */
+  html.dark {
+    --c-paper:   12 19 17;     /* #0C1311 */
+    --c-surface: 20 28 25;     /* #141C19 */
+    --c-raised:  28 38 34;     /* #1C2622 */
+
+    --c-ink:   232 239 234;    /* #E8EFEA */
+    --c-slate: 145 163 155;    /* #91A39B */
+    --c-mute:  113 133 125;    /* #71857D */
+
+    --c-line:  34 48 43;       /* #22302B */
+    --c-pine:  82 194 168;     /* #52C2A8 */
+
+    --c-sky:    109 182 234;
+    --c-amber:  240 183 96;
+    --c-violet: 164 143 255;
+    --c-success: 22 163 74;
+    --c-warning: 245 158 11;
+    --c-danger:  225 29 72;
+    --c-info:    14 165 233;
+    --c-accent:  251 146 60;   /* #FB923C */
+    color-scheme: dark;
+  }
+
+  [dir='rtl'] { --sheet-dir: 1; }
+
+  html, body, #root { height: 100%; }
+
+  body {
+    @apply bg-paper text-ink font-sans;
+    font-weight: 500;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overscroll-behavior-y: none;
+  }
+
+  /* Arabic sets a touch larger — Rubik's x-height runs small next to Nunito. */
+  [lang='ar'] body, [dir='rtl'] body { font-size: 1.02em; }
+
+  * { -webkit-tap-highlight-color: transparent; }
+
+  /* One visible, consistent focus ring across the product. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-pine/55 ring-offset-2 ring-offset-paper;
+  }
+
+  ::selection { background: rgb(var(--c-pine) / 0.18); }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--c-line));
+    border: 3px solid transparent;
+    background-clip: padding-box;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: rgb(var(--c-mute)); background-clip: padding-box; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   2. Motion — only ever in answer to something the person did
+   ═══════════════════════════════════════════════════════════════ */
+@keyframes pageEnter { from { opacity: 0; } to { opacity: 1; } }
+.page-enter { animation: pageEnter 120ms ease-out; }
+
+@keyframes revealLine { from { width: 0%; } to { width: 100%; } }
+@keyframes revealFade { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   3. Legacy dark-mode shims
+   ───────────────────────────────────────────────────────────────
+   Pages not yet moved onto the tokens above still paint themselves
+   with bg-white / text-zinc-*. These keep them readable at night.
+   Delete each line as you migrate a page to bg-surface / text-ink.
+   ═══════════════════════════════════════════════════════════════ */
+html.dark .bg-white       { background-color: rgb(var(--c-surface)) !important; }
+html.dark .bg-zinc-50     { background-color: rgb(var(--c-paper))   !important; }
+html.dark .bg-zinc-100    { background-color: rgb(var(--c-raised))  !important; }
+html.dark .border-zinc-200{ border-color: rgb(var(--c-line))        !important; }
+html.dark .border-zinc-100{ border-color: rgb(var(--c-line))        !important; }
+html.dark .divide-zinc-100 > * + * { border-color: rgb(var(--c-line)) !important; }
+html.dark .text-zinc-900  { color: rgb(var(--c-ink))   !important; }
+html.dark .text-zinc-800  { color: rgb(var(--c-ink))   !important; }
+html.dark .text-zinc-700  { color: rgb(var(--c-ink) / 0.86) !important; }
+html.dark .text-zinc-600  { color: rgb(var(--c-slate)) !important; }
+html.dark .text-zinc-500  { color: rgb(var(--c-slate)) !important; }
+html.dark .text-zinc-400  { color: rgb(var(--c-mute))  !important; }
+html.dark .hover\:bg-zinc-100:hover { background-color: rgb(var(--c-raised)) !important; }
+html.dark .hover\:bg-zinc-50:hover  { background-color: rgb(var(--c-raised)) !important; }
+html.dark .bg-emerald-50    { background-color: rgb(var(--c-pine) / 0.14) !important; }
+html.dark .text-emerald-900,
+html.dark .text-emerald-800,
+html.dark .text-emerald-700 { color: rgb(var(--c-pine)) !important; }
+
+/* Colour changes shouldn't strobe when the theme flips. */
+html, body { transition: background-color 180ms ease, color 180ms ease; }
+/* ═══════════════════════════════════════════════════════════════
+   4. Chat
+   ───────────────────────────────────────────────────────────────
+   The thread is a page in the daybook: dot-grid journal paper, lit
+   by a soft pine glow under the header. The dots fade out towards
+   the composer so the newest messages always sit on calm paper.
+   Everything is built from the theme tokens, so night mode is the
+   same page on the forest floor rather than an inverted copy.
+   ═══════════════════════════════════════════════════════════════ */
+.chat-wallpaper {
+  --wp-glow: 0.13;
+  --wp-dot: 0.16;
+  --wp-fade: 0.9;
+  background-color: rgb(var(--c-paper));
+  background-image:
+    /* light from above */
+    radial-gradient(120% 55% at 50% -12%, rgb(var(--c-pine) / var(--wp-glow)), transparent 62%),
+    /* dots dissolve towards the composer */
+    linear-gradient(to bottom, rgb(var(--c-paper) / 0) 0%, rgb(var(--c-paper) / 0.35) 45%, rgb(var(--c-paper) / var(--wp-fade)) 100%),
+    /* journal dot grid */
+    radial-gradient(circle, rgb(var(--c-pine) / var(--wp-dot)) 1px, transparent 1.4px);
+  background-size: 100% 100%, 100% 100%, 22px 22px;
+  background-position: 0 0, 0 0, 11px 11px;
+}
+html.dark .chat-wallpaper {
+  --wp-glow: 0.10;
+  --wp-dot: 0.09;
+  --wp-fade: 0.85;
+}
+
+/* Sent bubbles get a little dimension; received ones sit on the page. */
+.chat-bubble-sent {
+  background-image: linear-gradient(to bottom right, #d9fdd3, #c8f5c0);
+  box-shadow: 0 1px 1px rgb(16 32 28 / 0.06);
+}
+html.dark .chat-bubble-sent {
+  background-image: linear-gradient(to bottom right, #005c4b, #004a3d);
+  box-shadow: none;
+}
+.chat-bubble-received {
+  background-color: rgb(var(--c-surface));
+  box-shadow: 0 1px 1px rgb(16 32 28 / 0.07), 0 0 0 1px rgb(var(--c-line) / 0.6);
+}
+html.dark .chat-bubble-received {
+  background-color: rgb(var(--c-raised));
+  box-shadow: 0 0 0 1px rgb(var(--c-line) / 0.7);
+}
+
+/* Typing: a soft wave rather than three independent hops. */
+@keyframes chatTyping {
+  0%, 60%, 100% { transform: translateY(0);    opacity: 0.45; }
+  30%           { transform: translateY(-4px); opacity: 1; }
+}
+.chat-typing-dot {
+  animation: chatTyping 1.25s ease-in-out infinite;
+}
+.chat-typing-dot:nth-child(2) { animation-delay: 0.16s; }
+.chat-typing-dot:nth-child(3) { animation-delay: 0.32s; }
+
+/* Menus and popovers answer a tap: grow from where they were opened. */
+@keyframes chatPop {
+  from { opacity: 0; transform: scale(0.96) translateY(-4px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.chat-pop { animation: chatPop 140ms ease-out both; }
