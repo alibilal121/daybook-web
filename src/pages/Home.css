@@ -1,0 +1,24 @@
+/* Shared compact layout for the four daily-life pages. */
+.life-page {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 20px 32px 70px;
+}
+.life-page-heading { margin: 0 0 18px; }
+.life-page .life-page-heading h1,
+html[lang='ar'] .life-page .life-page-heading h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.4;
+  font-weight: 600 !important;
+  letter-spacing: 0;
+}
+@media (max-width: 1199px) {
+  .life-page { padding-inline: 24px; }
+}
+@media (max-width: 600px) {
+  .life-page { padding: 16px 16px 40px; }
+  .life-page-heading { margin-bottom: 16px; }
+  .life-page .life-page-heading h1,
+  html[lang='ar'] .life-page .life-page-heading h1 { font-size: 22px; }
+}
