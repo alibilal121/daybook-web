@@ -10,7 +10,7 @@
 import {
   Calendar, CalendarCheck, Library, BookOpen, BookMarked, Languages,
   GraduationCap, RotateCcw, Target, ClipboardList, Ear,
-  Dumbbell, LayoutList, Mic, Drama, Shuffle, Radio, Flag,
+  LayoutList, Mic, Drama, Shuffle, Radio, Flag,
   Gamepad2, Compass, Swords, Backpack, Stamp,
   TrendingUp, ListChecks, Medal, Trophy, Gem,
   LayoutGrid, HeartPulse, Wallet, Briefcase,
@@ -31,6 +31,9 @@ export const NAV_SECTIONS = [
     Icon: Calendar, ActiveIcon: CalendarCheck,
   },
 
+  // Erydu Pro: shown as a card right under Home (see ProNavCard), not as a plain row.
+  { kind: 'link', id: 'pro', to: '/pro', label: 'Erydu Pro', labelKey: 'nav.pro', Icon: Sparkles },
+
   // Books you own (free or bought) live in the Library, whether or not you are in school.
   { kind: 'link', id: 'library', to: '/library', label: 'Library', labelKey: 'nav.coherent.library', Icon: Book },
 
@@ -43,6 +46,12 @@ export const NAV_SECTIONS = [
       { to: '/learn/hear-it',     label: 'Listening',    labelKey: 'nav.coherent.listening',      Icon: Ear },
       { to: '/learn/vocabulary',  label: 'Vocabulary', labelKey: 'nav.coherent.vocabulary', Icon: BookMarked },
       { to: '/learn/stories',     label: 'Stories',    labelKey: 'nav.coherent.stories',    Icon: Library },
+      { to: '/practice',          label: 'Exercises', labelKey: 'nav.coherent.exercises', Icon: LayoutList },
+      { to: '/practice/speaking', label: 'Speaking',     labelKey: 'nav.coherent.speaking',   Icon: Mic },
+      { to: '/practice/roleplay', label: 'Roleplay scenarios',     labelKey: 'nav.coherent.roleplay',   Icon: Drama },
+      { to: '/practice/match',    label: 'Matching',        labelKey: 'nav.coherent.matching',      Icon: Shuffle },
+      { to: '/practice/radio',    label: 'Radio',        labelKey: 'nav.coherent.radio',      Icon: Radio },
+      { to: '/practice/quests',   label: 'Challenges',   labelKey: 'nav.coherent.challenges',  Icon: Flag },
     ],
   },
   {
@@ -52,17 +61,6 @@ export const NAV_SECTIONS = [
       { to: '/school/review',     label: 'Lesson review', labelKey: 'nav.coherent.lessonReview',  Icon: RotateCcw },
       { to: '/school/mock-exams', label: 'Practice exams', labelKey: 'nav.coherent.practiceExams',    Icon: ClipboardList },
       { to: '/school/mastery',    label: 'Subject mastery', labelKey: 'nav.coherent.mastery',      Icon: Target },
-    ],
-  },
-  {
-    kind: 'group', id: 'practice', label: 'Practice', labelKey: 'nav.coherent.practice', Icon: Dumbbell,
-    items: [
-      { to: '/practice',          label: 'Exercises', labelKey: 'nav.coherent.exercises', Icon: LayoutList },
-      { to: '/practice/speaking', label: 'Speaking',     labelKey: 'nav.coherent.speaking',   Icon: Mic },
-      { to: '/practice/roleplay', label: 'Roleplay scenarios',     labelKey: 'nav.coherent.roleplay',   Icon: Drama },
-      { to: '/practice/match',    label: 'Matching',        labelKey: 'nav.coherent.matching',      Icon: Shuffle },
-      { to: '/practice/radio',    label: 'Radio',        labelKey: 'nav.coherent.radio',      Icon: Radio },
-      { to: '/practice/quests',   label: 'Challenges',   labelKey: 'nav.coherent.challenges',  Icon: Flag },
     ],
   },
   {
@@ -81,7 +79,6 @@ export const NAV_SECTIONS = [
       { to: '/learn/achievements',       label: 'Achievements', labelKey: 'nav.coherent.achievements', Icon: Medal },
       { to: '/gamification/leaderboard', label: 'Rankings',  labelKey: 'nav.coherent.leaderboard',  Icon: Trophy },
       { to: '/gamification/shop',        label: 'Shop',         labelKey: 'nav.coherent.shop',         Icon: Gem },
-      { to: '/pro', label: 'Erydu Pro', labelKey: 'nav.pro', Icon: Sparkles },
     ],
   },
   {

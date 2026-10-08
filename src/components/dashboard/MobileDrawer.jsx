@@ -11,6 +11,7 @@ import { useChat } from '../../contexts/ChatContext';
 import { NAV_SECTIONS, isActiveItem } from './navModel';
 import { LifeBuoy } from 'lucide-react';
 import { openSupport, useSupportInfo } from '../support/SupportButton';
+import ProNavCard from '../pro/ProNavCard';
 import { useSetupStatus, schoolHidden } from '../../lib/setupStatus';
 
 /**
@@ -53,7 +54,7 @@ export default function MobileDrawer({ open, onClose, onOpenSearch }) {
   if (!open) return null;
 
   const supportOn = !!useSupportInfo()?.enabled;
-  const links = NAV_SECTIONS.filter((s) => s.kind === 'link' && s.id !== 'today');
+  const links = NAV_SECTIONS.filter((s) => s.kind === 'link' && s.id !== 'today' && s.id !== 'pro');
   const groups = NAV_SECTIONS.filter((s) => s.kind === 'group' && !(hideSchool && s.id === 'school'));
   const home = NAV_SECTIONS.find((s) => s.id === 'today');
   const dark = document.documentElement.classList.contains('dark');
@@ -138,6 +139,7 @@ export default function MobileDrawer({ open, onClose, onOpenSearch }) {
 
         <nav className="flex-1 overflow-y-auto px-4 py-3">
           {home && <Row item={home} />}
+          <div className="my-2"><ProNavCard onNavigate={onClose} /></div>
 
           {groups.map((section) => (
             <section key={section.id} className="mt-3">

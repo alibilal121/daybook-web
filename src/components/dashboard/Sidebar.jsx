@@ -12,6 +12,7 @@ import { useSetupStatus, schoolHidden } from '../../lib/setupStatus';
 import { useChat } from '../../contexts/ChatContext';
 import { pagesApi } from '../../api/pages';
 import { openSupport, useSupportInfo } from '../support/SupportButton';
+import ProNavCard from '../pro/ProNavCard';
 /* ───────────────────────────────────────────────────────────────── */
 
 import {
@@ -311,7 +312,7 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
   const hideSchool = schoolHidden(setup);
   const groups = useMemo(() => NAV_SECTIONS.filter((s) => s.kind === 'group' && !(hideSchool && s.id === 'school')), [hideSchool]);
   const utilityLinks = useMemo(
-    () => NAV_SECTIONS.filter((s) => s.kind === 'link' && s.id !== 'today'),
+    () => NAV_SECTIONS.filter((s) => s.kind === 'link' && s.id !== 'today' && s.id !== 'pro'),
     []
   );
 
@@ -392,6 +393,7 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
         {expanded ? (
           <ul className="flex flex-col gap-px">
             {topLink && <NavRow item={topLink} active={isActiveItem(topLink, loc)} />}
+            <li className="px-0.5 py-1.5"><ProNavCard /></li>
 
             <li aria-hidden="true" className="my-2 border-t border-line" />
 
@@ -466,6 +468,8 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
                 to={topLink.to}
               />
             )}
+
+            <li className="py-1"><ProNavCard compact /></li>
 
             <li aria-hidden="true" className="mx-3 my-1.5 border-t border-line" />
 
