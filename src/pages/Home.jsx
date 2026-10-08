@@ -3,7 +3,6 @@ import TodayTab from '../components/dashboard/TodayTab';
 import BodyTab from '../components/dashboard/BodyTab';
 import LedgerTab from '../components/dashboard/LedgerTab';
 import WorkTab from '../components/dashboard/WorkTab';
-import WidgetsTab from '../components/dashboard/WidgetsTab';
 import { useLocale } from '../contexts/LocaleContext';
 import './Home.css';
 
@@ -11,7 +10,6 @@ const LIFE_PAGES = {
   '/body': { title: 'nav.coherent.health', Component: BodyTab },
   '/ledger': { title: 'nav.coherent.finances', Component: LedgerTab },
   '/work': { title: 'nav.coherent.work', Component: WorkTab },
-  '/widgets': { title: 'nav.coherent.tools', Component: WidgetsTab },
 };
 
 export default function Home() {

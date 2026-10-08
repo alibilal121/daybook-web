@@ -13,7 +13,7 @@ import {
   Dumbbell, LayoutList, Mic, Drama, Shuffle, Radio, Flag,
   Gamepad2, Compass, Swords, Backpack, Stamp,
   TrendingUp, ListChecks, Medal, Trophy, Gem,
-  LayoutGrid, HeartPulse, Wallet, Briefcase, LayoutDashboard,
+  LayoutGrid, HeartPulse, Wallet, Briefcase,
   Users, HeartHandshake, UserPlus, Rss,
   MessageCircle, UserCircle, Settings, Book,
 } from 'lucide-react';
@@ -88,7 +88,6 @@ export const NAV_SECTIONS = [
       { to: '/body',    label: 'Health',    labelKey: 'nav.coherent.health',    Icon: HeartPulse,      tone: 'sky' },
       { to: '/ledger',  label: 'Finances',  labelKey: 'nav.coherent.finances',  Icon: Wallet,          tone: 'amber' },
       { to: '/work',    label: 'Work',    labelKey: 'nav.coherent.work',    Icon: Briefcase,       tone: 'violet' },
-      { to: '/widgets', label: 'Tools', labelKey: 'nav.coherent.tools', Icon: LayoutDashboard },
     ],
   },
   {
