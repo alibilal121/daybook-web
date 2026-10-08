@@ -51,3 +51,20 @@ No review currently pending.
 
 **Notes:**
 - 
+### 2026-10-08 — Independent Review Agent — APPROVED (code review)
+
+**Feature / Change:** Full-width desktop setting rows and explicit school grade/branch selection.
+
+**Validation:**
+- Reviewed Settings.jsx and Settings.css diff, WeeklyGoal.jsx, fallback.js, new SchoolLevelSetting.jsx and school API contracts.
+- Settings APIs, privacy options, push registration, theme, language, logout and account-deletion behavior remain intact.
+- School selection requires Apply; Cancel restores saved values. Failed/malformed option requests disable enrollment, failed saves retain the draft, and original API ID types are preserved.
+- Weekly goal's existing API and shared status update are preserved; its settings-only layout leaves other consumers unchanged.
+- `git diff --check` passed. Parent reports changed entries compile through esbuild; full production build is unavailable in this partial checkout.
+
+**Findings:** No blocking implementation regression found. Labels, pressed states, select labels and status/error announcements are present.
+
+**Required fixes:** None from code review.
+
+**Notes:** Parent retains responsive visual verification and school draft interaction validation. Specifically check narrow desktop content widths with the app sidebar: the three-column row has a minimum width around 550px before outer padding. GitHub-only scope; this review does not claim live deployment or a production build.
+

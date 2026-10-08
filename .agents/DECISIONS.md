@@ -1,3 +1,7 @@
+### 2026-10-08 — Revised Settings desktop layout
+
+User requested one setting per full-width row, replacing the previous two-column cards. School selection uses grade/branch dropdowns with draft Apply/Cancel and explicit loading/error/retry states. Same-grade branch changes are supported. User explicitly requested GitHub-only completion while server is offline; this revision is not deployed. Changed React components bundle successfully with esbuild. JSDOM checks passed for draft/no-write, cancel, required branch, same-grade branch save, and failed save retention. Full application production build and live visual verification remain pending because only the relevant source subset is available locally.
+
 # Cross-Agent Decisions
 
 Record decisions that affect multiple agents or platforms.
@@ -32,3 +36,4 @@ The implementation agent and independent Review/QA Agent are separate roles. A s
 **Affected areas:**
 
 **Follow-up:**
+

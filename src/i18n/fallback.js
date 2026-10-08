@@ -4,6 +4,34 @@
 import extra from './fallback.extra.js';
 
 const nav = {
+  "settings.rows.schoolLevel": ["School level", "المرحلة الدراسية"],
+  "settings.rows.schoolHelp": ["Choose the level and branch for your subjects.", "اختر المرحلة والفرع لعرض موادك الدراسية."],
+  "settings.rows.schoolCurrent": ["Current", "الحالي"],
+  "settings.rows.schoolNotSelected": ["Not selected", "غير محدد"],
+  "settings.rows.grade": ["Grade", "المرحلة"],
+  "settings.rows.branch": ["Branch", "الفرع"],
+  "settings.rows.schoolChooseGrade": ["Choose a grade", "اختر المرحلة"],
+  "settings.rows.schoolChooseBranch": ["Choose a branch", "اختر الفرع"],
+  "settings.rows.apply": ["Apply", "تطبيق"],
+  "settings.rows.cancel": ["Cancel", "إلغاء"],
+  "settings.rows.saving": ["Saving…", "جارٍ الحفظ…"],
+  "settings.rows.loading": ["Loading…", "جارٍ التحميل…"],
+  "settings.rows.retry": ["Retry", "إعادة المحاولة"],
+  "settings.rows.schoolSaved": ["School level saved.", "تم حفظ المرحلة الدراسية."],
+  "settings.rows.schoolSaveError": ["Could not save. Please try again.", "تعذر الحفظ. حاول مرة أخرى."],
+  "settings.rows.schoolLoadError": ["Could not load school levels.", "تعذر تحميل المراحل الدراسية."],
+  "settings.rows.schoolNoLevels": ["No school levels available.", "لا توجد مراحل دراسية متاحة."],
+
+  "settings.rows.account": ["Account", "الحساب"],
+  "settings.rows.appearance": ["Appearance", "المظهر"],
+  "settings.rows.language": ["Language", "اللغة"],
+  "settings.rows.notifications": ["Notifications", "الإشعارات"],
+  "settings.rows.about": ["About the app", "عن التطبيق"],
+  "settings.rows.study": ["School", "الدراسة"],
+  "settings.rows.themeHelp": ["Choose the appearance of the app.", "اختر مظهر التطبيق."],
+  "settings.rows.change": ["Change", "تغيير"],
+  "settings.rows.enabled": ["Enabled", "مفعّلة"],
+
   "settings.desktop.subtitle": ["Manage your account, learning and privacy.", "إدارة حسابك وتفضيلات التعلّم والخصوصية."],
   "settings.desktop.onlineStatus": ["Online status", "حالة الاتصال"],
   "settings.desktop.onlineStatusHelp": ["Let others see your online status and last seen time.", "السماح للآخرين برؤية حالة اتصالك وآخر ظهور."],
@@ -88,3 +116,4 @@ const build = (index) => {
 };
 
 export const FALLBACK = { en: build(0), ar: build(1) };
+

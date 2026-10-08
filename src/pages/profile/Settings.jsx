@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import {Bell, BellOff, BellRing, Globe, Sun, Moon, Monitor,
   Volume2, VolumeX, Target, User, Lock, LogOut,
-  ChevronRight, Mail, Shield, Info, ExternalLink,
-  Check, Sparkles, GraduationCap, ChevronDown, ChevronLeft,
+  ChevronRight, Mail, Info,
+  Check, Sparkles,
   Trash2, AlertTriangle, X, Loader2,
   MessageCircle, Search, Eye, BarChart2, Circle, Clock } from 'lucide-react';
 import WeeklyGoal from '../../components/WeeklyGoal';
 import api from '../../api/client';
-import { schoolApi } from '../../api/school';
+import SchoolLevelSetting from './SchoolLevelSetting';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -22,7 +22,7 @@ export default function Settings() {
   const { t } = useLocale();
   const nav = useNavigate();
   const { user, logout } = useAuth();
-  const { lang, setLang, learningLang, setLearningLang } = useLocale();
+  const { lang, setLang, learningLang } = useLocale();
   const { mode: themeMode, setMode: setThemeMode } = useTheme();
   const { status: pushStatus, register: registerPush } = usePush();
 
@@ -57,84 +57,6 @@ export default function Settings() {
       .then(r => setDeletionStatus(r.data))
       .catch(() => {});
   }, []);
-
-  // ── Study Level management ──
-  const [grades, setGrades] = useState([]);
-  const [currentGrade, setCurrentGrade] = useState(null);
-  const [showGradePicker, setShowGradePicker] = useState(false);
-  const [changingGrade, setChangingGrade] = useState(false);
-  const [open, setOpen] = useState(false);
-  const [step, setStep] = useState('grade');
-  const [pendingGrade, setPendingGrade] = useState(null);
-  const [currentBranch, setCurrentBranch] = useState(null);
-  const [branches, setBranches] = useState([]);
-  const [branchesByGrade, setBranchesByGrade] = useState({});
-
-  useEffect(() => {
-    Promise.all([
-      schoolApi.listGrades(lang).catch(() => []),
-      schoolApi.myCurriculum().catch(() => null),
-      schoolApi.listBranches(null, lang).catch(() => []),
-    ]).then(([g, c, b]) => {
-      const __byGrade = {};
-      (Array.isArray(b) ? b : []).forEach(br => {
-        if (!br || !br.grade_id) return;
-        if (!__byGrade[br.grade_id]) __byGrade[br.grade_id] = [];
-        __byGrade[br.grade_id].push(br);
-      });
-      setBranchesByGrade(__byGrade);
-      const arr = Array.isArray(g) ? g : [];
-      setGrades(arr);
-      if (c && c.grade_id) {
-        const gr = arr.find(function(x){ return x.id === c.grade_id; });
-        setCurrentGrade(gr || { id: c.grade_id, name_ar: c.grade_id, name_en: c.grade_id });
-        if (c.branch_id) setCurrentBranch((Array.isArray(b) ? b : []).find(x => x.id === c.branch_id) || null);
-      }
-    });
-  }, [lang]);
-
-  const handleChangeGrade = async (gradeId) => {
-    if (!gradeId) { setShowGradePicker(false); return; }
-
-    let brs = (branchesByGrade && branchesByGrade[gradeId]) || [];
-    if (brs.length === 0) {
-      try { brs = (await schoolApi.listBranches(gradeId, lang)) || []; } catch { brs = []; }
-    }
-
-    if (Array.isArray(brs) && brs.length > 0) {
-      setBranches(brs);
-      setPendingGrade(gradeId);
-      return;
-    }
-
-    if (currentGrade && gradeId === currentGrade.id) {
-      setShowGradePicker(false);
-      return;
-    }
-
-    await submitEnroll(gradeId, null);
-  };
-
-  const submitEnroll = async (gradeId, branchId) => {
-    setChangingGrade(true);
-    try {
-      await schoolApi.enroll(gradeId, branchId);
-      toast.success(lang === 'ar' ? 'تم تحديث المرحلة الدراسية' : 'Study level updated');
-      const gr = grades.find(g => g.id === gradeId);
-      if (gr) setCurrentGrade(gr);
-      if (branchId) {
-        const allBranches = Object.values(branchesByGrade).flat();
-        setCurrentBranch(allBranches.find(b => b.id === branchId) || null);
-      } else {
-        setCurrentBranch(null);
-      }
-      setOpen(false);
-    } catch (err) {
-      toast.error(lang === 'ar' ? 'تعذر تغيير المرحلة' : 'Failed to change level');
-    } finally {
-      setChangingGrade(false);
-    }
-  };
 
   useEffect(() => {
     api.get('/settings')
@@ -237,18 +159,17 @@ export default function Settings() {
             <h1>{t('nav.coherent.settings')}</h1>
             <p>{t('settings.desktop.subtitle')}</p>
           </header>
-          <div className="settings-columns">
-            <div className="settings-column">
-<Section id="account" title={t('auto.account')}>
+<div className="settings-list">
+<Section id="account" title={t('settings.rows.account')}>
             <Row
               icon={<User size={18} className="text-zinc-400" />}
               label={t('settings.username')}
-              sub={user?.username || '—'}
+              right={<span className="settings-value" dir="auto">{user?.username || '—'}</span>}
             />
             <Row
               icon={<Mail size={18} className="text-zinc-400" />}
               label={t('settings.email')}
-              sub={user?.email || '—'}
+              right={<span className="settings-value" dir="auto">{user?.email || '—'}</span>}
             />
             <ActionRow
               icon={<Lock size={18} className="text-zinc-400" />}
@@ -257,11 +178,33 @@ export default function Settings() {
               onClick={() => nav('/forgot-password')}
             />
           </Section>
-<Section id="language" title={t('auto.language')}>
+<Section id="study" title={t('settings.rows.study')}><SchoolLevelSetting /></Section>
+<Section id="preferences" title={t('auto.preferences')}>
+            <ToggleRow
+              icon={settings.sound
+                ? <Volume2 size={18} className="text-emerald-600" />
+                : <VolumeX size={18} className="text-zinc-400" />}
+              label={t('settings.soundEffects')}
+              sub={settings.sound ? t('settings.soundOnSub') : t('settings.soundOffSub')}
+              value={settings.sound}
+              onToggle={toggleSound}
+            />
+
+<Row icon={<Target size={18} />} label={t('auto.daily_goal')} sub={t('auto.lessons_to_complete_each_day')}
+  right={<div className="settings-goal-controls">
+    <div className="settings-segments settings-number-segments" role="group" aria-label={t('auto.daily_goal')}>
+      {[1, 2, 3, 5, 10].map(n => <button type="button" key={n} aria-pressed={dailyGoalInput === n} onClick={() => setDailyGoalInput(n)}>{n}</button>)}
+    </div>
+    {dailyGoalInput !== settings.dailyGoal && <button type="button" onClick={saveDailyGoal} disabled={saving} className="settings-primary">
+      {saving ? t('settings.saving') : t('settings.saveGoal')}
+    </button>}
+  </div>} />
+<WeeklyGoal editable layout="settings" />
+</Section>
+<Section id="language" title={t('settings.rows.language')}>
             <Row
               icon={<Globe size={18} className="text-zinc-400" />}
               label={t('settings.interfaceLanguage')}
-              sub={lang === 'ar' ? 'العربية' : 'English'}
               right={
                 <select
                   aria-label={t('settings.interfaceLanguage')}
@@ -281,51 +224,24 @@ export default function Settings() {
               onClick={() => nav('/change-language')}
             />
           </Section>
-<Section id="appearance" title={t('auto.appearance')}>
-            <div className="settings-control-block p-4">
-              <div className="text-sm font-semibold text-zinc-900 mb-3">{t('auto.theme')}</div>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: 'light',  Icon: Sun,     label: t('settings.themeLight') },
-                  { id: 'dark',   Icon: Moon,    label: t('settings.themeDark') },
-                  { id: 'system', Icon: Monitor, label: t('settings.themeSystem') },
-                ].map(({ id, Icon, label }) => (
-                  <button
-                    key={id}
-                    aria-pressed={themeMode === id}
-                    onClick={() => setThemeMode(id)}
-                    className={`flex flex-col items-center gap-1.5 py-3 rounded-lg border-2 transition ${
-                      themeMode === id
-                        ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
-                        : 'border-zinc-200 text-zinc-600 hover:border-zinc-300'
-                    }`}
-                  >
-                    <Icon size={18} strokeWidth={1.75} />
-                    <span className="text-xs font-medium">{label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="settings-row flex items-center gap-3 p-4 border-t border-zinc-100">
-              <div className="w-9 h-9 rounded-lg bg-zinc-50 flex items-center justify-center shrink-0">
-                <Clock size={18} className="text-zinc-400" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-sm font-semibold text-zinc-900">{t('settings.desktop.timeFormat')}</div>
-                <div className="text-xs text-zinc-500 mt-0.5">{t('settings.desktop.timeFormatHelp')}</div>
-              </div>
-              <select
-                aria-label={t('settings.desktop.timeFormat')}
-                value={timeFormat}
-                onChange={e => setTimeFormat(e.target.value)}
-                className="text-sm font-medium text-zinc-700 bg-zinc-50 border border-zinc-200 rounded-lg px-3 h-9 focus:border-emerald-600 focus:outline-none"
-              >
-                <option value="24h">{t('settings.desktop.hours24')}</option>
-                <option value="12h">{t('settings.desktop.hours12')}</option>
-              </select>
-            </div>
-          </Section>
-<Section id="notifications" title={t('auto.notifications')}>
+<Section id="appearance" title={t('settings.rows.appearance')}>
+  <Row icon={<Monitor size={18} />} label={t('auto.theme')} sub={t('settings.rows.themeHelp')}
+    right={<div className="settings-segments" role="group" aria-label={t('auto.theme')}>
+      {[
+        { id: 'light', Icon: Sun, label: t('settings.themeLight') },
+        { id: 'dark', Icon: Moon, label: t('settings.themeDark') },
+        { id: 'system', Icon: Monitor, label: t('settings.themeSystem') },
+      ].map(({ id, Icon, label }) => <button key={id} type="button" aria-pressed={themeMode === id} onClick={() => setThemeMode(id)}>
+        <Icon size={16} /><span>{label}</span>
+      </button>)}
+    </div>} />
+  <Row icon={<Clock size={18} />} label={t('settings.desktop.timeFormat')} sub={t('settings.desktop.timeFormatHelp')}
+    right={<select aria-label={t('settings.desktop.timeFormat')} value={timeFormat} onChange={e => setTimeFormat(e.target.value)}>
+      <option value="24h">{t('settings.desktop.hours24')}</option>
+      <option value="12h">{t('settings.desktop.hours12')}</option>
+    </select>} />
+</Section>
+<Section id="notifications" title={t('settings.rows.notifications')}>
             <Row
               icon={pushGranted ? <BellRing size={18} className="text-emerald-600" />
                   : pushDenied ? <BellOff size={18} className="text-rose-500" />
@@ -341,7 +257,7 @@ export default function Settings() {
               right={
                 pushGranted ? (
                   <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
-                    <Check size={11} strokeWidth={3} />{t('auto.on')}</span>
+                    <Check size={11} strokeWidth={3} />{t('settings.rows.enabled')}</span>
                 ) : pushDenied ? (
                   <span className="text-xs font-medium text-rose-500 bg-rose-50 px-2.5 py-1 rounded-full">{t('auto.blocked')}</span>
                 ) : (
@@ -355,56 +271,6 @@ export default function Settings() {
                 )
               }
             />
-          </Section>
-</div><div className="settings-column">
-<Section id="preferences" title={t('auto.preferences')}>
-            <ToggleRow
-              icon={settings.sound
-                ? <Volume2 size={18} className="text-emerald-600" />
-                : <VolumeX size={18} className="text-zinc-400" />}
-              label={t('settings.soundEffects')}
-              sub={settings.sound ? t('settings.soundOnSub') : t('settings.soundOffSub')}
-              value={settings.sound}
-              onToggle={toggleSound}
-            />
-
-            <div className="settings-control-block p-4">
-              <div className="flex items-start gap-3 mb-3">
-                <div className="w-9 h-9 rounded-lg bg-zinc-50 flex items-center justify-center shrink-0">
-                  <Target size={18} className="text-zinc-400" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-sm font-semibold text-zinc-900">{t('auto.daily_goal')}</div>
-                  <div className="text-xs text-zinc-500 mt-0.5">{t('auto.lessons_to_complete_each_day')}</div>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                {[1, 2, 3, 5, 10].map(n => (
-                  <button
-                    key={n}
-                    aria-pressed={dailyGoalInput === n}
-                    onClick={() => setDailyGoalInput(n)}
-                    className={`flex-1 h-10 rounded-lg border-2 text-sm font-semibold transition ${
-                      dailyGoalInput === n
-                        ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
-                        : 'border-zinc-200 text-zinc-600 hover:border-zinc-300'
-                    }`}
-                  >
-                    {n}
-                  </button>
-                ))}
-              </div>
-              {dailyGoalInput !== settings.dailyGoal && (
-                <button
-                  onClick={saveDailyGoal}
-                  disabled={saving}
-                  className="w-full mt-3 h-10 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition disabled:opacity-50"
-                >
-                  {saving ? t('settings.saving') : t('settings.saveGoal')}
-                </button>
-              )}
-            </div>
-            <div className="border-t border-zinc-100"><WeeklyGoal editable /></div>
           </Section>
 <Section id="privacy" title={t('settings.privacy')}>
             <SelectRow
@@ -460,126 +326,11 @@ export default function Settings() {
               }}
             />
           </Section>
-<Section id="study" title={lang === 'ar' ? 'المرحلة الدراسية' : 'Study Level'}>
-          <button
-            onClick={() => {
-              if (open && step === 'grade') { setOpen(false); }
-              else { setOpen(true); setStep('grade'); setPendingGrade(null); }
-            }}
-            className="w-full flex items-center gap-3 px-5 py-4 text-start transition-colors hover:bg-zinc-50"
-          >
-            <GraduationCap size={18} className="text-emerald-600 shrink-0" />
-            <div className="flex-1 min-w-0">
-              <div className="text-sm font-medium text-zinc-800">
-                {lang === 'ar' ? 'المرحلة الحالية' : 'Current level'}
-              </div>
-              <div className="text-xs text-zinc-500 mt-0.5">
-                {currentGrade
-                  ? [
-                      lang === 'ar' ? currentGrade.name_ar : currentGrade.name_en,
-                      currentBranch ? (lang === 'ar' ? currentBranch.name_ar : currentBranch.name_en) : null
-                    ].filter(Boolean).join(' · ')
-                  : (lang === 'ar' ? 'غير محدد — اضغط للاختيار' : 'Not set — tap to choose')}
-              </div>
-            </div>
-            <ChevronDown
-              size={18}
-              className={`text-zinc-400 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
-            />
-          </button>
-
-          {open && (
-            <div className="border-t border-zinc-100 bg-zinc-50/70">
-              {step === 'grade' && (
-                <ul className="py-1">
-                  {(!grades || grades.length === 0) && (
-                    <li className="px-5 py-6 text-center text-xs text-zinc-400">
-                      {lang === 'ar' ? 'لا توجد مراحل متاحة' : 'No levels available'}
-                    </li>
-                  )}
-                  {(grades || []).map(g => {
-                    const isCurrent = currentGrade && currentGrade.id === g.id;
-                    const hasBranch = (branchesByGrade?.[g.id] || []).length > 0;
-                    return (
-                      <li key={g.id}>
-                        <button
-                          disabled={changingGrade}
-                          onClick={async () => {
-                            const brs = branchesByGrade?.[g.id] || [];
-                            if (brs.length > 0 && !isCurrent) {
-                              setPendingGrade(g.id);
-                              setStep('branch');
-                            } else if (isCurrent) {
-                              setOpen(false);
-                            } else {
-                              await submitEnroll(g.id, null);
-                            }
-                          }}
-                          className={`w-full flex items-center gap-3 px-5 py-3 text-start transition hover:bg-white disabled:opacity-50 ${isCurrent ? 'bg-emerald-50/60' : ''}`}
-                        >
-                          <div className="flex-1 min-w-0 flex items-center gap-2 flex-wrap">
-                            <span className={`text-sm ${isCurrent ? 'font-semibold text-emerald-800' : 'font-medium text-zinc-800'}`}>
-                              {lang === 'ar' ? g.name_ar : g.name_en}
-                            </span>
-                            {hasBranch && (
-                              <span className="text-[9px] uppercase tracking-wider font-semibold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">
-                                {lang === 'ar' ? 'فرع' : 'Branch'}
-                              </span>
-                            )}
-                            {isCurrent && (
-                              <span className="text-[9px] uppercase tracking-wider font-semibold text-emerald-600">
-                                {lang === 'ar' ? 'الحالية' : 'Current'}
-                              </span>
-                            )}
-                          </div>
-                          <ChevronRight size={14} className="text-zinc-300 shrink-0" />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-
-              {step === 'branch' && (
-                <ul className="py-1">
-                  <li>
-                    <button
-                      onClick={() => { setStep('grade'); setPendingGrade(null); }}
-                      className="w-full flex items-center gap-2 px-5 py-2.5 text-start text-xs text-zinc-500 hover:text-zinc-800 hover:bg-white transition"
-                    >
-                      <ChevronLeft size={14} />
-                      {lang === 'ar' ? 'رجوع' : 'Back'}
-                    </button>
-                  </li>
-                  {(branchesByGrade?.[pendingGrade] || []).map(b => {
-                    const isCurrentB = currentBranch && currentBranch.id === b.id;
-                    return (
-                      <li key={b.id}>
-                        <button
-                          disabled={changingGrade}
-                          onClick={() => submitEnroll(pendingGrade, b.id)}
-                          className={`w-full flex items-center gap-3 px-5 py-3 text-start transition hover:bg-white disabled:opacity-50 ${isCurrentB ? 'bg-emerald-50/60' : ''}`}
-                        >
-                          <div className={`flex-1 text-sm ${isCurrentB ? 'font-semibold text-emerald-800' : 'font-medium text-zinc-800'}`}>
-                            {lang === 'ar' ? b.name_ar : b.name_en}
-                          </div>
-                          <ChevronRight size={14} className="text-zinc-300 shrink-0" />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </div>
-          )}
-        </Section>
-</div></div>
-<div className="settings-bottom">
-<Section id="about" title={t('auto.about')}>
+<Section id="about" title={t('settings.rows.about')}>
             <Row
               icon={<Info size={18} className="text-zinc-400" />}
               label={t('settings.version')}
-              sub="Daybook Web v1.0"
+              right={<span className="settings-value" dir="ltr">Daybook Web v1.0</span>}
             />
           </Section>
 <Section id="danger" title={t('auto.danger_zone') || 'Danger zone'}>
@@ -612,45 +363,13 @@ export default function Settings() {
                   </div>
                 </div>
               ) : (
-                <div className="flex items-start justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50/40 p-4">
-                  <div className="flex items-start gap-3 min-w-0 flex-1">
-                    <Trash2 size={18} className="text-rose-600 shrink-0 mt-0.5" />
-                    <div className="min-w-0">
-                      <div className="text-sm font-semibold text-rose-900">
-                        {t('auto.delete_account') || 'Delete account'}
-                      </div>
-                      <div className="text-xs text-rose-700/80 mt-1">
-                        {t('auto.delete_account_help') || 'Permanently delete your account and all your data. You have 30 days to change your mind.'}
-                      </div>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => setShowDeleteModal(true)}
-                    className="shrink-0 inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700"
-                  >
-                    <Trash2 size={13} /> {t('auto.delete_account') || 'Delete account'}
-                  </button>
-                </div>
+<Row icon={<Trash2 size={18} />} label={t('auto.delete_account')} sub={t('auto.delete_account_help')}
+  right={<button type="button" onClick={() => setShowDeleteModal(true)} className="settings-secondary settings-danger-action">{t('auto.delete_account')}</button>} />
               )}
             </div>
           </Section>
-          {/* ═══ Sign out ═══ */}
-          <button
-            onClick={handleLogout}
-            className="settings-signout w-full flex items-center gap-3 text-start transition-colors group"
-          >
-            <LogOut
-              size={18}
-              strokeWidth={1.75}
-              className="text-zinc-400 group-hover:text-red-600 transition-colors shrink-0"
-            />
-            <div className="flex-1">
-              <div className="text-sm font-medium text-zinc-700 group-hover:text-red-700 transition-colors">{t('auto.sign_out')}</div>
-              <div className="text-xs text-zinc-400">{t('auto.youll_be_returned_to_the_login_page')}</div>
-            </div>
-          </button>
-
-
+<Row icon={<LogOut size={18} />} label={t('auto.sign_out')} sub={t('auto.youll_be_returned_to_the_login_page')}
+  right={<button type="button" className="settings-secondary" onClick={handleLogout}>{t('auto.sign_out')}</button>} />
 </div></div>
       {showDeleteModal && (
         <DeleteAccountModal
@@ -776,7 +495,7 @@ function Section({ id, title, children }) {
       <h2 id={id + '-title'} className="settings-section-title">
         {title}
       </h2>
-      <div className="settings-card divide-y divide-zinc-100">
+      <div className="settings-card">
         {children}
       </div>
     </section>
@@ -785,105 +504,37 @@ function Section({ id, title, children }) {
 
 function Row({ icon, label, sub, right }) {
   return (
-    <div className="settings-row flex items-center gap-3 p-4">
-      <div className="settings-icon w-9 h-9 rounded-lg flex items-center justify-center shrink-0">
-        {icon}
-      </div>
-      <div className="flex-1 min-w-0">
-        <div className="settings-label text-sm">{label}</div>
-        {sub && <div className="settings-description text-xs mt-0.5">{sub}</div>}
-      </div>
-      {right}
+    <div className="settings-row">
+      <div className="settings-row-label"><span className="settings-icon" aria-hidden="true">{icon}</span><span>{label}</span></div>
+      <div className="settings-description">{sub}</div>
+      <div className="settings-row-control">{right}</div>
     </div>
   );
 }
 
-function ActionRow({ icon, label, sub, onClick, external }) {
-  return (
-    <button
-      onClick={onClick}
-      className="settings-row settings-action w-full flex items-center gap-3 p-4 transition text-start group"
-    >
-      <div className="settings-icon w-9 h-9 rounded-lg flex items-center justify-center shrink-0 group-hover:bg-white transition">
-        {icon}
-      </div>
-      <div className="flex-1 min-w-0">
-        <div className="settings-label text-sm">{label}</div>
-        {sub && <div className="settings-description text-xs mt-0.5">{sub}</div>}
-      </div>
-      {external ? (
-        <ExternalLink
-          size={14}
-          className="text-zinc-300 group-hover:text-zinc-500 shrink-0 transition"
-        />
-      ) : (
-        <ChevronRight
-          size={16}
-          className="settings-chevron text-zinc-300 group-hover:text-zinc-500 transition-all shrink-0"
-        />
-      )}
+function ActionRow({ icon, label, sub, onClick }) {
+  const { t } = useLocale();
+  return <Row icon={icon} label={label} sub={sub} right={
+    <button type="button" onClick={onClick} className="settings-secondary" aria-label={label}>
+      {t('settings.rows.change')}<ChevronRight size={15} className="settings-chevron" aria-hidden="true" />
     </button>
-  );
+  } />;
 }
 
 function ToggleRow({ icon, label, sub, value, onToggle }) {
-  return (
-    <div className="settings-row flex items-center gap-3 p-4">
-      <div className="settings-icon w-9 h-9 rounded-lg flex items-center justify-center shrink-0">
-        {icon}
-      </div>
-      <div className="flex-1 min-w-0">
-        <div className="settings-label text-sm">{label}</div>
-        {sub && <div className="settings-description text-xs mt-0.5">{sub}</div>}
-      </div>
-      <button
-        onClick={onToggle}
-        aria-checked={value}
-        role="switch"
-        aria-label={label}
-        dir="ltr"
-        className={`w-11 h-6 rounded-full transition-colors shrink-0 relative ${
-          value ? 'bg-emerald-600' : 'bg-zinc-300'
-        }`}
-      >
-        <span
-          className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${
-            value ? 'translate-x-5' : 'translate-x-0'
-          }`}
-        />
-      </button>
-    </div>
-  );
+  return <Row icon={icon} label={label} sub={sub} right={
+    <button type="button" onClick={onToggle} aria-checked={value} role="switch" aria-label={label} dir="ltr"
+      className={'settings-switch ' + (value ? 'is-on' : '')}><span /></button>
+  } />;
 }
 
 function SelectRow({ icon, label, sub, value, onChange }) {
   const { t } = useLocale();
-  return (
-    <div className="settings-row flex items-center gap-3 p-4">
-      <div className="settings-icon w-9 h-9 rounded-lg flex items-center justify-center shrink-0">
-        {icon}
-      </div>
-      <div className="flex-1 min-w-0">
-        <div className="settings-label text-sm">{label}</div>
-        {sub && <div className="settings-description text-xs mt-0.5">{sub}</div>}
-      </div>
-      <select
-        aria-label={label}
-        value={value}
-        onChange={e => onChange(e.target.value)}
-        className="text-sm font-medium text-zinc-700 bg-zinc-50 border border-zinc-200 rounded-lg px-3 h-9 focus:border-emerald-600 focus:outline-none"
-      >
-        <option value="everyone">{t('settings.everyone')}</option>
-        <option value="friends">{t('auto.friends')}</option>
-        <option value="nobody">{t('settings.nobody')}</option>
-      </select>
-    </div>
-  );
-}
-
-function dateShort() {
-  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const d = new Date();
-  return `${days[d.getDay()]} · ${d.getDate()} ${months[d.getMonth()]}`;
+  return <Row icon={icon} label={label} sub={sub} right={
+    <select aria-label={label} value={value} onChange={e => onChange(e.target.value)}>
+      <option value="everyone">{t('settings.everyone')}</option>
+      <option value="friends">{t('auto.friends')}</option>
+      <option value="nobody">{t('settings.nobody')}</option>
+    </select>
+  } />;
 }
