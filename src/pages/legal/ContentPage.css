@@ -18,3 +18,23 @@
   .legal-content { margin-top: 22px; }
   .legal-content :is(h1,h2), html[lang='ar'] .legal-content :is(h1,h2) { font-size: 18px; }
 }
+
+/* Keep policy copy calm and readable, including Arabic global font overrides. */
+.legal-page { margin-block: 24px; background: var(--surface, #fff); border: 1px solid var(--line, #e3e7e2); border-radius: 18px; }
+.legal-content p, .legal-content li,
+html[lang='ar'] .legal-content p, html[lang='ar'] .legal-content li {
+  font-size: 16px; font-weight: 400 !important; line-height: 1.85;
+}
+.legal-content strong, html[lang='ar'] .legal-content strong { font-weight: 600 !important; }
+.legal-content :is(h1,h2), html[lang='ar'] .legal-content :is(h1,h2) {
+  font-size: 19px; margin-top: 24px; padding-bottom: 8px;
+  border-bottom: 1px solid var(--line, #e3e7e2);
+}
+.legal-content > div > p:first-child { margin-top: 0; }
+.legal-content ul { margin-block: 12px 20px; }
+@media (max-width: 900px) { .legal-page { margin-inline: 20px; } }
+@media (max-width: 600px) {
+  .legal-page { margin: 16px 12px 28px; padding: 20px 18px 28px; border-radius: 14px; }
+  .legal-content p, .legal-content li,
+  html[lang='ar'] .legal-content p, html[lang='ar'] .legal-content li { font-size: 15px; }
+}
