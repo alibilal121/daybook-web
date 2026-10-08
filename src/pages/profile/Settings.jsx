@@ -15,6 +15,7 @@ import { useLocale } from '../../contexts/LocaleContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { usePush } from '../../lib/push/PushProvider';
 import { languageLabel } from '../../i18n/languages';
+import './Settings.css';
 
 export default function Settings() {
   const navigate = useNavigate();
@@ -229,26 +230,102 @@ export default function Settings() {
   }
 
   return (
-    <div className="h-full flex flex-col">
-
+    <div className="settings-page h-full flex flex-col">
       <main className="flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-[1100px] px-4 py-6 pb-24 sm:px-6 lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-10 lg:px-10">
-          <SettingsIndex
-            items={[
-              ['notifications', t('auto.notifications')],
-              ['account', t('auto.account')],
-              ['preferences', t('auto.preferences')],
-              ['privacy', t('settings.privacy')],
-              ['language', t('auto.language')],
-              ['appearance', t('auto.appearance')],
-              ['about', t('auto.about')],
-              ['danger', t('auto.danger_zone') || 'Danger zone'],
-            ]}
-          />
-          <div className="min-w-0 max-w-3xl space-y-6">
-
-          {/* ═══ Notifications ═══ */}
-          <Section id="notifications" title={t('auto.notifications')}>
+        <div className="settings-layout">
+          <header className="settings-heading">
+            <h1>{t('nav.coherent.settings')}</h1>
+            <p>{t('settings.desktop.subtitle')}</p>
+          </header>
+          <div className="settings-columns">
+            <div className="settings-column">
+<Section id="account" title={t('auto.account')}>
+            <Row
+              icon={<User size={18} className="text-zinc-400" />}
+              label={t('settings.username')}
+              sub={user?.username || '—'}
+            />
+            <Row
+              icon={<Mail size={18} className="text-zinc-400" />}
+              label={t('settings.email')}
+              sub={user?.email || '—'}
+            />
+            <ActionRow
+              icon={<Lock size={18} className="text-zinc-400" />}
+              label={t('settings.changePassword')}
+              sub={t('settings.changePasswordSub')}
+              onClick={() => nav('/forgot-password')}
+            />
+          </Section>
+<Section id="language" title={t('auto.language')}>
+            <Row
+              icon={<Globe size={18} className="text-zinc-400" />}
+              label={t('settings.interfaceLanguage')}
+              sub={lang === 'ar' ? 'العربية' : 'English'}
+              right={
+                <select
+                  aria-label={t('settings.interfaceLanguage')}
+                  value={lang}
+                  onChange={e => setLang(e.target.value)}
+                  className="text-sm font-medium text-zinc-700 bg-zinc-50 border border-zinc-200 rounded-lg px-3 h-9 focus:border-emerald-600 focus:outline-none"
+                >
+                  <option value="en">{t('auto.english')}</option>
+                  <option value="ar">العربية</option>
+                </select>
+              }
+            />
+            <ActionRow
+              icon={<Sparkles size={18} className="text-zinc-400" />}
+              label={t('settings.learningLanguage')}
+              sub={learningLang ? languageLabel(learningLang, lang) : t('settings.notSet')}
+              onClick={() => nav('/change-language')}
+            />
+          </Section>
+<Section id="appearance" title={t('auto.appearance')}>
+            <div className="settings-control-block p-4">
+              <div className="text-sm font-semibold text-zinc-900 mb-3">{t('auto.theme')}</div>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { id: 'light',  Icon: Sun,     label: t('settings.themeLight') },
+                  { id: 'dark',   Icon: Moon,    label: t('settings.themeDark') },
+                  { id: 'system', Icon: Monitor, label: t('settings.themeSystem') },
+                ].map(({ id, Icon, label }) => (
+                  <button
+                    key={id}
+                    aria-pressed={themeMode === id}
+                    onClick={() => setThemeMode(id)}
+                    className={`flex flex-col items-center gap-1.5 py-3 rounded-lg border-2 transition ${
+                      themeMode === id
+                        ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
+                        : 'border-zinc-200 text-zinc-600 hover:border-zinc-300'
+                    }`}
+                  >
+                    <Icon size={18} strokeWidth={1.75} />
+                    <span className="text-xs font-medium">{label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="settings-row flex items-center gap-3 p-4 border-t border-zinc-100">
+              <div className="w-9 h-9 rounded-lg bg-zinc-50 flex items-center justify-center shrink-0">
+                <Clock size={18} className="text-zinc-400" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-semibold text-zinc-900">{t('settings.desktop.timeFormat')}</div>
+                <div className="text-xs text-zinc-500 mt-0.5">{t('settings.desktop.timeFormatHelp')}</div>
+              </div>
+              <select
+                aria-label={t('settings.desktop.timeFormat')}
+                value={timeFormat}
+                onChange={e => setTimeFormat(e.target.value)}
+                className="text-sm font-medium text-zinc-700 bg-zinc-50 border border-zinc-200 rounded-lg px-3 h-9 focus:border-emerald-600 focus:outline-none"
+              >
+                <option value="24h">{t('settings.desktop.hours24')}</option>
+                <option value="12h">{t('settings.desktop.hours12')}</option>
+              </select>
+            </div>
+          </Section>
+<Section id="notifications" title={t('auto.notifications')}>
             <Row
               icon={pushGranted ? <BellRing size={18} className="text-emerald-600" />
                   : pushDenied ? <BellOff size={18} className="text-rose-500" />
@@ -279,29 +356,8 @@ export default function Settings() {
               }
             />
           </Section>
-
-          {/* ═══ Account ═══ */}
-          <Section id="account" title={t('auto.account')}>
-            <Row
-              icon={<User size={18} className="text-zinc-400" />}
-              label={t('settings.username')}
-              sub={user?.username || '—'}
-            />
-            <Row
-              icon={<Mail size={18} className="text-zinc-400" />}
-              label={t('settings.email')}
-              sub={user?.email || '—'}
-            />
-            <ActionRow
-              icon={<Lock size={18} className="text-zinc-400" />}
-              label={t('settings.changePassword')}
-              sub={t('settings.changePasswordSub')}
-              onClick={() => nav('/forgot-password')}
-            />
-          </Section>
-
-          {/* ═══ Preferences ═══ */}
-          <Section id="preferences" title={t('auto.preferences')}>
+</div><div className="settings-column">
+<Section id="preferences" title={t('auto.preferences')}>
             <ToggleRow
               icon={settings.sound
                 ? <Volume2 size={18} className="text-emerald-600" />
@@ -312,7 +368,7 @@ export default function Settings() {
               onToggle={toggleSound}
             />
 
-            <div className="p-4">
+            <div className="settings-control-block p-4">
               <div className="flex items-start gap-3 mb-3">
                 <div className="w-9 h-9 rounded-lg bg-zinc-50 flex items-center justify-center shrink-0">
                   <Target size={18} className="text-zinc-400" />
@@ -326,6 +382,7 @@ export default function Settings() {
                 {[1, 2, 3, 5, 10].map(n => (
                   <button
                     key={n}
+                    aria-pressed={dailyGoalInput === n}
                     onClick={() => setDailyGoalInput(n)}
                     className={`flex-1 h-10 rounded-lg border-2 text-sm font-semibold transition ${
                       dailyGoalInput === n
@@ -349,9 +406,7 @@ export default function Settings() {
             </div>
             <div className="border-t border-zinc-100"><WeeklyGoal editable /></div>
           </Section>
-
-          {/* ═══ Privacy ═══ */}
-          <Section id="privacy" title={t('settings.privacy')}>
+<Section id="privacy" title={t('settings.privacy')}>
             <SelectRow
               icon={<MessageCircle size={18} className="text-zinc-400" />}
               label={t('settings.whoCanMessage')}
@@ -395,8 +450,8 @@ export default function Settings() {
             />
             <ToggleRow
               icon={<Circle size={18} className="text-zinc-400" />}
-              label="Show online status"
-              sub="Let others see when you're online and your last seen time"
+              label={t('settings.desktop.onlineStatus')}
+              sub={t('settings.desktop.onlineStatusHelp')}
               value={privacy.showOnlineStatus}
               onToggle={() => {
                 const next = !privacy.showOnlineStatus;
@@ -405,77 +460,7 @@ export default function Settings() {
               }}
             />
           </Section>
-
-          {/* ═══ Language ═══ */}
-          <Section id="language" title={t('auto.language')}>
-            <Row
-              icon={<Globe size={18} className="text-zinc-400" />}
-              label={t('settings.interfaceLanguage')}
-              sub={lang === 'ar' ? 'العربية' : 'English'}
-              right={
-                <select
-                  value={lang}
-                  onChange={e => setLang(e.target.value)}
-                  className="text-sm font-medium text-zinc-700 bg-zinc-50 border border-zinc-200 rounded-lg px-3 h-9 focus:border-emerald-600 focus:outline-none"
-                >
-                  <option value="en">{t('auto.english')}</option>
-                  <option value="ar">العربية</option>
-                </select>
-              }
-            />
-            <ActionRow
-              icon={<Sparkles size={18} className="text-zinc-400" />}
-              label={t('settings.learningLanguage')}
-              sub={learningLang ? languageLabel(learningLang, lang) : t('settings.notSet')}
-              onClick={() => nav('/change-language')}
-            />
-          </Section>
-
-          {/* ═══ Appearance ═══ */}
-          <Section id="appearance" title={t('auto.appearance')}>
-            <div className="p-4">
-              <div className="text-sm font-semibold text-zinc-900 mb-3">{t('auto.theme')}</div>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: 'light',  Icon: Sun,     label: t('settings.themeLight') },
-                  { id: 'dark',   Icon: Moon,    label: t('settings.themeDark') },
-                  { id: 'system', Icon: Monitor, label: t('settings.themeSystem') },
-                ].map(({ id, Icon, label }) => (
-                  <button
-                    key={id}
-                    onClick={() => setThemeMode(id)}
-                    className={`flex flex-col items-center gap-1.5 py-3 rounded-lg border-2 transition ${
-                      themeMode === id
-                        ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
-                        : 'border-zinc-200 text-zinc-600 hover:border-zinc-300'
-                    }`}
-                  >
-                    <Icon size={18} strokeWidth={1.75} />
-                    <span className="text-xs font-medium">{label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="flex items-center gap-3 p-4 border-t border-zinc-100">
-              <div className="w-9 h-9 rounded-lg bg-zinc-50 flex items-center justify-center shrink-0">
-                <Clock size={18} className="text-zinc-400" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-sm font-semibold text-zinc-900">Time format</div>
-                <div className="text-xs text-zinc-500 mt-0.5">How message times are displayed</div>
-              </div>
-              <select
-                value={timeFormat}
-                onChange={e => setTimeFormat(e.target.value)}
-                className="text-sm font-medium text-zinc-700 bg-zinc-50 border border-zinc-200 rounded-lg px-3 h-9 focus:border-emerald-600 focus:outline-none"
-              >
-                <option value="24h">24-hour</option>
-                <option value="12h">12-hour</option>
-              </select>
-            </div>
-          </Section>
-
-                    <Section title={lang === 'ar' ? 'المرحلة الدراسية' : 'Study Level'}>
+<Section id="study" title={lang === 'ar' ? 'المرحلة الدراسية' : 'Study Level'}>
           <button
             onClick={() => {
               if (open && step === 'grade') { setOpen(false); }
@@ -588,18 +573,16 @@ export default function Settings() {
             </div>
           )}
         </Section>
-
-{/* ═══ About ═══ */}
-          <Section id="about" title={t('auto.about')}>
+</div></div>
+<div className="settings-bottom">
+<Section id="about" title={t('auto.about')}>
             <Row
               icon={<Info size={18} className="text-zinc-400" />}
               label={t('settings.version')}
               sub="Daybook Web v1.0"
             />
           </Section>
-
-          {/* ═══ Danger Zone ═══ */}
-          <Section id="danger" title={t('auto.danger_zone') || 'Danger zone'}>
+<Section id="danger" title={t('auto.danger_zone') || 'Danger zone'}>
             <div className="flex flex-col gap-3">
               {deletionStatus?.pending ? (
                 <div className="rounded-xl border border-warning/40 bg-warning/10 p-4">
@@ -651,11 +634,10 @@ export default function Settings() {
               )}
             </div>
           </Section>
-
           {/* ═══ Sign out ═══ */}
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-5 py-4 rounded-xl bg-white border border-zinc-200 text-start transition-colors hover:bg-red-50 group"
+            className="settings-signout w-full flex items-center gap-3 text-start transition-colors group"
           >
             <LogOut
               size={18}
@@ -668,13 +650,8 @@ export default function Settings() {
             </div>
           </button>
 
-          {/* Footer */}
-          <div className="text-center text-xs text-zinc-400 pt-2 pb-4">{t('auto.made_with_by_eryducom')}</div>
 
-          </div>
-        </div>
-              
-
+</div></div>
       {showDeleteModal && (
         <DeleteAccountModal
           onClose={() => setShowDeleteModal(false)}
@@ -793,70 +770,28 @@ function DeleteAccountModal({ onClose, onDeleted }) {
   );
 }
 
-// Desktop-only index of the sections; highlights the one in view and scrolls to the clicked one.
-function SettingsIndex({ items }) {
-  const [active, setActive] = useState(items[0]?.[0]);
-  useEffect(() => {
-    const els = items.map(([id]) => document.getElementById(id)).filter(Boolean);
-    if (!els.length || typeof IntersectionObserver === 'undefined') return undefined;
-    const io = new IntersectionObserver((entries) => {
-      const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-      if (visible) setActive(visible.target.id);
-    }, { rootMargin: '-10% 0px -70% 0px' });
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const go = (id) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    setActive(id);
-  };
-  return (
-    <nav aria-label="Settings" className="sticky top-6 hidden h-fit lg:block">
-      <ul className="space-y-0.5">
-        {items.map(([id, label]) => (
-          <li key={id}>
-            <button
-              onClick={() => go(id)}
-              aria-current={active === id ? 'true' : undefined}
-              className={`w-full rounded-lg px-3 py-2 text-start text-sm font-semibold transition ${
-                active === id ? 'bg-emerald-50 text-emerald-700' : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800'
-              } ${id === 'danger' ? 'mt-3 border-t border-zinc-200 pt-3' : ''}`}
-            >
-              {label}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
-
 function Section({ id, title, children }) {
   return (
-    <div id={id} className="scroll-mt-6">
-      <div className="text-xs font-medium tracking-[0.15em] uppercase text-zinc-400 mb-2 px-1">
+    <section id={id} className="settings-section scroll-mt-6" aria-labelledby={id + '-title'}>
+      <h2 id={id + '-title'} className="settings-section-title">
         {title}
-      </div>
-      <div className="bg-white rounded-xl border border-zinc-200 divide-y divide-zinc-100 overflow-hidden">
+      </h2>
+      <div className="settings-card divide-y divide-zinc-100">
         {children}
       </div>
-    </div>
+    </section>
   );
 }
 
 function Row({ icon, label, sub, right }) {
   return (
-    <div className="flex items-center gap-3 p-4">
-      <div className="w-9 h-9 rounded-lg bg-zinc-50 flex items-center justify-center shrink-0">
+    <div className="settings-row flex items-center gap-3 p-4">
+      <div className="settings-icon w-9 h-9 rounded-lg flex items-center justify-center shrink-0">
         {icon}
       </div>
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-semibold text-zinc-900">{label}</div>
-        {sub && <div className="text-xs text-zinc-500 mt-0.5 truncate">{sub}</div>}
+        <div className="settings-label text-sm">{label}</div>
+        {sub && <div className="settings-description text-xs mt-0.5">{sub}</div>}
       </div>
       {right}
     </div>
@@ -867,14 +802,14 @@ function ActionRow({ icon, label, sub, onClick, external }) {
   return (
     <button
       onClick={onClick}
-      className="w-full flex items-center gap-3 p-4 hover:bg-zinc-50 transition text-start group"
+      className="settings-row settings-action w-full flex items-center gap-3 p-4 transition text-start group"
     >
-      <div className="w-9 h-9 rounded-lg bg-zinc-50 flex items-center justify-center shrink-0 group-hover:bg-white transition">
+      <div className="settings-icon w-9 h-9 rounded-lg flex items-center justify-center shrink-0 group-hover:bg-white transition">
         {icon}
       </div>
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-semibold text-zinc-900">{label}</div>
-        {sub && <div className="text-xs text-zinc-500 mt-0.5 truncate">{sub}</div>}
+        <div className="settings-label text-sm">{label}</div>
+        {sub && <div className="settings-description text-xs mt-0.5">{sub}</div>}
       </div>
       {external ? (
         <ExternalLink
@@ -884,7 +819,7 @@ function ActionRow({ icon, label, sub, onClick, external }) {
       ) : (
         <ChevronRight
           size={16}
-          className="text-zinc-300 group-hover:text-zinc-500 group-hover:translate-x-0.5 transition-all shrink-0"
+          className="settings-chevron text-zinc-300 group-hover:text-zinc-500 transition-all shrink-0"
         />
       )}
     </button>
@@ -893,18 +828,19 @@ function ActionRow({ icon, label, sub, onClick, external }) {
 
 function ToggleRow({ icon, label, sub, value, onToggle }) {
   return (
-    <div className="flex items-center gap-3 p-4">
-      <div className="w-9 h-9 rounded-lg bg-zinc-50 flex items-center justify-center shrink-0">
+    <div className="settings-row flex items-center gap-3 p-4">
+      <div className="settings-icon w-9 h-9 rounded-lg flex items-center justify-center shrink-0">
         {icon}
       </div>
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-semibold text-zinc-900">{label}</div>
-        {sub && <div className="text-xs text-zinc-500 mt-0.5">{sub}</div>}
+        <div className="settings-label text-sm">{label}</div>
+        {sub && <div className="settings-description text-xs mt-0.5">{sub}</div>}
       </div>
       <button
         onClick={onToggle}
         aria-checked={value}
         role="switch"
+        aria-label={label}
         dir="ltr"
         className={`w-11 h-6 rounded-full transition-colors shrink-0 relative ${
           value ? 'bg-emerald-600' : 'bg-zinc-300'
@@ -923,15 +859,16 @@ function ToggleRow({ icon, label, sub, value, onToggle }) {
 function SelectRow({ icon, label, sub, value, onChange }) {
   const { t } = useLocale();
   return (
-    <div className="flex items-center gap-3 p-4">
-      <div className="w-9 h-9 rounded-lg bg-zinc-50 flex items-center justify-center shrink-0">
+    <div className="settings-row flex items-center gap-3 p-4">
+      <div className="settings-icon w-9 h-9 rounded-lg flex items-center justify-center shrink-0">
         {icon}
       </div>
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-semibold text-zinc-900">{label}</div>
-        {sub && <div className="text-xs text-zinc-500 mt-0.5">{sub}</div>}
+        <div className="settings-label text-sm">{label}</div>
+        {sub && <div className="settings-description text-xs mt-0.5">{sub}</div>}
       </div>
       <select
+        aria-label={label}
         value={value}
         onChange={e => onChange(e.target.value)}
         className="text-sm font-medium text-zinc-700 bg-zinc-50 border border-zinc-200 rounded-lg px-3 h-9 focus:border-emerald-600 focus:outline-none"
