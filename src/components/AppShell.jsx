@@ -38,6 +38,17 @@ export default function AppShell() {
   // hand still wins until the window changes size again.
   useEffect(() => { setExpanded(bp === 'wide'); }, [bp]);
 
+  // The shell scrolls inside <main>. Keep the browser window itself from
+  // scrolling, otherwise the whole shell slides up and leaves a blank area.
+  useEffect(() => {
+    const html = document.documentElement;
+    const prev = [html.style.overflow, document.body.style.overflow];
+    html.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    window.scrollTo(0, 0);
+    return () => { html.style.overflow = prev[0]; document.body.style.overflow = prev[1]; };
+  }, []);
+
   useEffect(() => {
     const onKey = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -54,7 +65,7 @@ export default function AppShell() {
   // ── Fullscreen: no chrome ──
   if (isFullscreenAlways(loc.pathname) || (isMobile && isFullscreenMobileOnly(loc.pathname))) {
     return (
-      <div data-calm-section={loc.pathname.split('/')[1] || 'home'} className="calm-app h-screen w-screen overflow-y-auto overflow-x-hidden bg-paper">
+      <div data-calm-section={loc.pathname.split('/')[1] || 'home'} className="calm-app h-[100dvh] w-screen overflow-y-auto overflow-x-hidden bg-paper">
         <Outlet />
       </div>
     );
@@ -92,7 +103,7 @@ export default function AppShell() {
 
   // ── Desktop: sidebar + bar ──
   return (
-    <div data-calm-section={loc.pathname.split('/')[1] || 'home'} className="calm-app flex h-screen overflow-hidden bg-paper">
+    <div data-calm-section={loc.pathname.split('/')[1] || 'home'} className="calm-app flex h-[100dvh] overflow-hidden bg-paper">
       <Sidebar
         expanded={expanded}
         onToggle={() => setExpanded((v) => !v)}
