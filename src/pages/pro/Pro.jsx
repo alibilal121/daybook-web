@@ -4,6 +4,7 @@ import { Sparkles } from 'lucide-react';
 import api from '../../api/client';
 import { useLocale } from '../../contexts/LocaleContext';
 import { proText, fill } from '../../lib/pro';
+import ManualPay from '../../components/pro/ManualPay';
 
 export default function Pro() {
   const { lang } = useLocale();
@@ -85,6 +86,7 @@ export default function Pro() {
                 className="mt-4 w-full h-12 rounded-2xl bg-amber-500 text-white font-extrabold uppercase tracking-wide shadow-[0_4px_0_0_#b45309] active:translate-y-[4px] active:shadow-none transition disabled:opacity-50">
                 {tx.subscribe}
               </button>
+              <ManualPay item={{ plan_code: p.code }} />
             </div>
           )))}
           {error && <p className="text-center text-rose-700 font-bold mt-2" role="alert">{error}</p>}
