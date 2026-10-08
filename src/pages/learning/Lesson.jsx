@@ -14,6 +14,7 @@ import { useLocale } from '../../contexts/LocaleContext';
 import { Challenge } from '../../components/lesson/Challenge';
 import { SlowAudioButton } from '../../components/lesson/SlowAudioButton';
 import { tOr } from '../../lib/tOr';
+import DailyLimit from '../../components/pro/DailyLimit';
 import { sounds } from '../../lib/sounds';
 import { WordBank } from '../../components/lesson/WordBank';
 import { MatchingExercise } from '../../components/lesson/MatchingExercise';
@@ -103,6 +104,7 @@ function LessonPlayer() {
 
   const [lesson, setLesson] = useState(null);
   const [exercises, setExercises] = useState([]);
+  const [dailyLimit, setDailyLimit] = useState(null); // set when the free daily lesson is used up
   const [idx, setIdx] = useState(0);
   const [selected, setSelected] = useState(null);
   const [wordBankAnswer, setWordBankAnswer] = useState([]);
@@ -146,7 +148,10 @@ function LessonPlayer() {
 
     Promise.all([
       api.get(`/learning/lessons/${lessonId}`).catch(() => ({ data: null })),
-      api.get(`/learning/lessons/${lessonId}/exercises`).catch(() => ({ data: [] })),
+      api.get(`/learning/lessons/${lessonId}/exercises`).catch((e) => (
+        e?.response?.status === 403 && e.response.data?.code === 'DAILY_LESSON_LIMIT'
+          ? { data: [], limit: e.response.data }
+          : { data: [] })),
       api
         .get(`/learning/progress/attempt/${lessonId}`)
         .catch(() => ({ data: { exists: false } })),
@@ -154,6 +159,7 @@ function LessonPlayer() {
       .then(([lRes, eRes, aRes]) => {
         if (cancelled) return;
 
+        if (eRes.limit) { setDailyLimit(eRes.limit); return; }
         const lessonData = lRes.data || null;
         const rawList = Array.isArray(eRes.data) ? eRes.data : eRes.data?.exercises || [];
         // Lesson Studio saves 'match' and 'speaking'; the renderers know them
@@ -764,6 +770,8 @@ function LessonPlayer() {
       </div>
     );
   }
+
+  if (dailyLimit) return <DailyLimit info={dailyLimit} />;
 
   // ── No exercises ─────────────────────────
   if (!ex) {
