@@ -159,6 +159,8 @@ export default function Settings() {
             <h1>{t('nav.coherent.settings')}</h1>
             <p>{t('settings.desktop.subtitle')}</p>
           </header>
+<div className="settings-shell">
+<SettingsNav />
 <div className="settings-list">
 <Section id="account" title={t('settings.rows.account')}>
             <Row
@@ -380,9 +382,9 @@ export default function Settings() {
               )}
             </div>
           </Section>
-<Row icon={<LogOut size={18} />} label={t('auto.sign_out')} sub={t('auto.youll_be_returned_to_the_login_page')}
-  right={<button type="button" className="settings-secondary" onClick={handleLogout}>{t('auto.sign_out')}</button>} />
-</div></div>
+<div className="settings-section"><div className="settings-card"><Row icon={<LogOut size={18} />} label={t('auto.sign_out')} sub={t('auto.youll_be_returned_to_the_login_page')}
+  right={<button type="button" className="settings-secondary" onClick={handleLogout}>{t('auto.sign_out')}</button>} /></div></div>
+</div></div></div>
       {showDeleteModal && (
         <DeleteAccountModal
           onClose={() => setShowDeleteModal(false)}
@@ -498,6 +500,37 @@ function DeleteAccountModal({ onClose, onDeleted }) {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Jump list built from the sections on the page: a sticky side list on desktop, scrolling chips on phones. */
+function SettingsNav() {
+  const [items, setItems] = useState([]);
+  const [active, setActive] = useState('');
+  useEffect(() => {
+    const secs = Array.from(document.querySelectorAll('.settings-section[id]'));
+    setItems(secs.map((el) => ({ id: el.id, title: el.querySelector('h2')?.textContent || el.id })));
+    if (!secs.length || typeof IntersectionObserver === 'undefined') return undefined;
+    const root = document.querySelector('.settings-page main');
+    const io = new IntersectionObserver((entries) => {
+      const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+      if (vis) setActive(vis.target.id);
+    }, { root, rootMargin: '-10% 0px -70% 0px' });
+    secs.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+  const go = (id) => (e) => {
+    e.preventDefault();
+    setActive(id);
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  if (items.length < 2) return null;
+  return (
+    <nav className="settings-nav" aria-label="Settings sections">
+      {items.map((it) => (
+        <a key={it.id} href={`#${it.id}`} onClick={go(it.id)} aria-current={active === it.id ? 'true' : undefined}>{it.title}</a>
+      ))}
+    </nav>
   );
 }
 
