@@ -9,6 +9,7 @@ import AppBar from './AppBar';
 import PushPrompt from './notifications/PushPrompt';
 import DeleteAccountBanner from './account/DeleteAccountBanner';
 import SearchPalette from './search/SearchPalette';
+import SupportButton from './support/SupportButton';
 
 // Fullscreen ALWAYS (desktop + mobile) — the page brings its own chrome.
 const FULLSCREEN_ALWAYS = [
@@ -75,6 +76,7 @@ export default function AppShell() {
           </div>
         </main>
         <PushPrompt />
+        <SupportButton />
         <MobileNav />
         <MobileDrawer
           open={menuOpen}
@@ -105,6 +107,7 @@ export default function AppShell() {
         </main>
         <PushPrompt />
       </div>
+      <SupportButton />
       <SearchPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
     </div>
   );

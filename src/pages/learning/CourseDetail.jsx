@@ -1,4 +1,5 @@
 import { uiText } from "../../lib/uiText.js";
+import ProBanner from '../../components/pro/ProBanner';
 import { TopicIllustration } from '../../components/lesson/TopicIllustration';
 import { StoryCard } from '../../components/learning/StoryCard';
 import { tOr } from '../../lib/tOr';
@@ -124,6 +125,7 @@ export default function CourseDetail() {
       {/* Winding path */}
       <main className="flex-1 overflow-y-auto">
         <div className="py-8 pb-32">
+          <ProBanner />
           {reviewDue > 0 && (
             <div className="max-w-md mx-auto px-6 mb-6">
               <Link

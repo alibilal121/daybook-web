@@ -22,6 +22,7 @@ const ChatSearch = lazy(() => import('./pages/chat/ChatSearch'));
 const StarredMessages = lazy(() => import('./pages/chat/StarredMessages'));
 
 const Courses = lazy(() => import('./pages/learning/Courses'));
+const Pro = lazy(() => import('./pages/pro/Pro'));
 const CourseDetail = lazy(() => import('./pages/learning/CourseDetail'));
 const Lesson = lazy(() => import('./pages/learning/Lesson'));
 const Library = lazy(() => import('./pages/library/Library'));
@@ -137,6 +138,7 @@ export default function App() {
 
         {/* Learning */}
         <Route path="/learn" element={<Courses />} />
+        <Route path="/pro" element={<Pro />} />
         <Route path="/learn/:courseId" element={<CourseDetail />} />
         <Route path="/lesson/:lessonId" element={<Lesson />} />
 
