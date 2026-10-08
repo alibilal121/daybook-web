@@ -4,6 +4,28 @@
 import extra from './fallback.extra.js';
 
 const nav = {
+  "settings.rows.account": ["Account", "الحساب"],
+  "settings.rows.appearance": ["Appearance", "المظهر"],
+  "settings.rows.language": ["Language", "اللغة"],
+  "settings.rows.notifications": ["Notifications", "الإشعارات"],
+  "settings.rows.about": ["About the app", "عن التطبيق"],
+  "settings.rows.study": ["School", "الدراسة"],
+  "settings.rows.themeHelp": ["Choose the appearance of the app.", "اختر مظهر التطبيق."],
+  "settings.rows.change": ["Change", "تغيير"],
+  "settings.rows.enabled": ["Enabled", "مفعّلة"],
+  "settings.rows.schoolLevel": ["School level", "المرحلة الدراسية"],
+  "settings.rows.schoolHelp": ["Your level determines the subjects you see.", "تحدد مرحلتك المواد الدراسية التي تظهر لك."],
+  "settings.rows.branch": ["Study branch", "الفرع الدراسي"],
+  "settings.rows.chooseGrade": ["Choose your level", "اختر مرحلتك"],
+  "settings.rows.chooseBranch": ["Choose your branch", "اختر الفرع"],
+  "settings.rows.current": ["Current selection", "الاختيار الحالي"],
+  "settings.rows.apply": ["Apply", "تطبيق"],
+  "settings.rows.studySaved": ["School level updated", "تم تحديث المرحلة الدراسية"],
+  "settings.rows.studyFailed": ["Could not update your school level. Try again.", "تعذر تحديث المرحلة الدراسية. حاول مرة أخرى."],
+  "settings.rows.loading": ["Loading school levels…", "جارٍ تحميل المراحل…"],
+  "settings.rows.loadFailed": ["School levels could not be loaded.", "تعذر تحميل المراحل الدراسية."],
+  "settings.rows.retry": ["Retry", "إعادة المحاولة"],
+
   "settings.desktop.subtitle": ["Manage your account, learning and privacy.", "إدارة حسابك وتفضيلات التعلّم والخصوصية."],
   "settings.desktop.onlineStatus": ["Online status", "حالة الاتصال"],
   "settings.desktop.onlineStatusHelp": ["Let others see your online status and last seen time.", "السماح للآخرين برؤية حالة اتصالك وآخر ظهور."],

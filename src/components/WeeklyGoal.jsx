@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BookOpen } from 'lucide-react';
 import { toast } from 'react-toastify';
 import api from '../api/client';
 import { makeUseText } from '../lib/useText';
@@ -10,7 +11,7 @@ const GOALS = [25, 50, 100, 200, 300];
 const fill = (s, vars = {}) => Object.entries(vars).reduce((o, [k, v]) => o.split(`{${k}}`).join(v), s);
 
 /** Weekly new-word goal: a progress bar, and (editable) the size picker. */
-export default function WeeklyGoal({ editable = false }) {
+export default function WeeklyGoal({ editable = false, layout }) {
   const { q } = useText();
   const status = useSetupStatus();
   const [saving, setSaving] = useState(false);
@@ -26,6 +27,18 @@ export default function WeeklyGoal({ editable = false }) {
     catch { toast.error(q('failed')); }
     finally { setSaving(false); }
   };
+
+  if (layout === 'settings') {
+    return <div className="settings-row">
+      <div className="settings-row-label"><span className="settings-icon"><BookOpen size={18} /></span><span>{q('weeklyGoalLabel')}</span></div>
+      <div className="settings-description">{goal > 0 ? fill(q('weeklyProgress'), { done, goal }) : null}</div>
+      <div className="settings-row-control">
+        <div className="settings-segments settings-number-segments" role="group" aria-label={q('weeklyGoalLabel')}>
+          {GOALS.map(n => <button type="button" key={n} onClick={() => pick(n)} disabled={saving} aria-pressed={goal === n}>{n}</button>)}
+        </div>
+      </div>
+    </div>;
+  }
 
   return (
     <div className="p-4">
