@@ -4,6 +4,14 @@
 import extra from './fallback.extra.js';
 
 const nav = {
+  "settings.desktop.subtitle": ["Manage your account, learning and privacy.", "إدارة حسابك وتفضيلات التعلّم والخصوصية."],
+  "settings.desktop.onlineStatus": ["Online status", "حالة الاتصال"],
+  "settings.desktop.onlineStatusHelp": ["Let others see your online status and last seen time.", "السماح للآخرين برؤية حالة اتصالك وآخر ظهور."],
+  "settings.desktop.timeFormat": ["Time format", "تنسيق الوقت"],
+  "settings.desktop.timeFormatHelp": ["Choose how message times are displayed.", "اختر طريقة عرض وقت الرسائل."],
+  "settings.desktop.hours24": ["24-hour", "٢٤ ساعة"],
+  "settings.desktop.hours12": ["12-hour", "١٢ ساعة"],
+
   "nav.coherent.languages": ["Languages", "اللغات"],
   "nav.coherent.school": ["School", "الدراسة"],
   "nav.coherent.practice": ["Practice", "التدريب"],
