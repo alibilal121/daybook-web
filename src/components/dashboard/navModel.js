@@ -45,12 +45,12 @@ export const NAV_SECTIONS = [
     ],
   },
   {
-    kind: 'group', id: 'school', label: 'School', labelKey: 'nav.schoolGroup', Icon: GraduationCap,
+    kind: 'group', id: 'school', label: 'School', labelKey: 'nav.schoolStudy', Icon: GraduationCap,
     items: [
-      { to: '/school',            label: 'Subjects',   labelKey: 'nav.subjects',      Icon: LayoutList },
-      { to: '/school/review',     label: 'Review',     labelKey: 'nav.schoolReview',  Icon: RotateCcw },
-      { to: '/school/mock-exams', label: 'Mock exams', labelKey: 'page.mockExams',    Icon: ClipboardList },
-      { to: '/school/mastery',    label: 'Mastery',    labelKey: 'page.mastery',      Icon: Target },
+      { to: '/school',            label: 'Subjects',   labelKey: 'nav.studySubjects',      Icon: LayoutList },
+      { to: '/school/review',     label: 'Lesson review', labelKey: 'nav.studyReview',  Icon: RotateCcw },
+      { to: '/school/mock-exams', label: 'Practice exams', labelKey: 'nav.studyExams',    Icon: ClipboardList },
+      { to: '/school/mastery',    label: 'Learning progress', labelKey: 'nav.studyProgress',      Icon: Target },
     ],
   },
   {

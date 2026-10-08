@@ -4,6 +4,15 @@
 import extra from './fallback.extra.js';
 
 const nav = {
+  'nav.schoolStudy': ['School', 'الدراسة'],
+  'nav.studySubjects': ['Subjects', 'المواد الدراسية'],
+  'nav.studyReview': ['Lesson review', 'مراجعة الدروس'],
+  'nav.studyExams': ['Practice exams', 'اختبارات تدريبية'],
+  'nav.studyProgress': ['Learning progress', 'تقدّمك الدراسي'],
+  'notif.inboxUnread': ['Unread', 'غير مقروءة'],
+  'notif.markAllRead': ['Mark all as read', 'قراءة الكل'],
+  'notif.inboxChat': ['Messages', 'المحادثات'],
+
   'lesson.startActivity': ['Start activity', 'ابدأ النشاط'],
   'lesson.moveUp': ['Move up', 'حرّك إلى أعلى'],
   'lesson.moveDown': ['Move down', 'حرّك إلى أسفل'],

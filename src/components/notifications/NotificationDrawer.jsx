@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import {
   X, CheckCheck, Bell, MessageCircle, GraduationCap, Users,
@@ -24,7 +25,7 @@ const CATEGORY = {
   achievement: { Icon: Trophy,        tone: 'amber'  },
   system:      { Icon: Bell,          tone: 'gray'   },
 };
-const CATEGORY_ORDER = ['learning', 'social', 'achievement', 'system'];
+const CATEGORY_ORDER = ['learning', 'social', 'achievement', 'chat', 'system'];
 
 const catTone = (c) => TONE[CATEGORY[c]?.tone] || TONE.gray;
 const catIcon = (c) => CATEGORY[c]?.Icon || Bell;
@@ -41,26 +42,45 @@ function dayBucket(dateStr) {
   return 3;
 }
 
-function formatTime(dateStr) {
+function formatTime(dateStr, lang) {
   const d = new Date(dateStr);
   const b = dayBucket(dateStr);
-  if (b <= 1) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  if (b <= 1) return d.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleDateString(lang, { month: 'short', day: 'numeric' });
 }
 
 export default function NotificationDrawer({
-  open, onClose, items = [], loading,
+  open, onClose, items = [], loading, unreadCount: totalUnread,
   onMarkRead, onMarkAllRead, onRemove,
 }) {
-  const { t } = useLocale();
+  const { t, lang, isRtl } = useLocale();
   const nav = useNavigate();
   const [filter, setFilter] = useState('all');
+  const dialogRef = useRef(null);
+  const closeRef = useRef(null);
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e) => { if (e.key === 'Escape') onClose?.(); };
+    const previousFocus = document.activeElement;
+    closeRef.current?.focus();
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); onClose?.(); }
+      if (e.key !== 'Tab') return;
+      const controls = [...(dialogRef.current?.querySelectorAll('button, a[href], [tabindex="0"]') || [])]
+        .filter((el) => !el.disabled && el.getClientRects().length);
+      const first = controls[0], last = controls[controls.length - 1];
+      if (!first) return;
+      if (e.shiftKey && (document.activeElement === first || !dialogRef.current.contains(document.activeElement))) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !dialogRef.current.contains(document.activeElement))) {
+        e.preventDefault(); first.focus();
+      }
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      if (previousFocus?.isConnected) previousFocus.focus();
+    };
   }, [open, onClose]);
 
   useEffect(() => {
@@ -70,13 +90,9 @@ export default function NotificationDrawer({
     return () => { document.body.style.overflow = prev; };
   }, [open]);
 
-  // Chat has its own tab + unread badge, so chat notifications are hidden here.
-  const all = useMemo(
-    () => (items || []).filter((n) => n.category !== 'chat'),
-    [items]
-  );
-
-  const unreadCount = useMemo(() => all.filter((n) => !n.read_at).length, [all]);
+  // The bell and inbox represent the same categories and server unread total.
+  const all = items || [];
+  const unreadCount = totalUnread ?? all.filter((n) => !n.read_at).length;
 
   const presentCats = useMemo(() => {
     const s = new Set();
@@ -127,7 +143,7 @@ export default function NotificationDrawer({
   };
 
   const catLabel = (cat) => {
-    if (cat === 'chat') return t('nav.chat') || 'Chat';
+    if (cat === 'chat') return t('notif.inboxChat');
     if (cat === 'learning') {
       const v = t('nav.learning'); return v === 'nav.learning' ? 'Learning' : v;
     }
@@ -147,24 +163,26 @@ export default function NotificationDrawer({
 
   if (!open) return null;
 
-  return (
-    <div className="fixed inset-0 z-[60]">
+  return createPortal(
+    <div className="fixed inset-0 z-[100]" dir={isRtl ? 'rtl' : 'ltr'}>
       <div className="absolute inset-0 bg-zinc-900/40" onClick={onClose} aria-hidden />
 
       <aside
-        className="absolute inset-y-0 right-0 flex w-full max-w-[460px] flex-col bg-paper shadow-2xl"
+        ref={dialogRef}
+        className="absolute inset-y-0 end-0 flex w-full max-w-[460px] flex-col bg-paper shadow-2xl"
         role="dialog"
+        aria-modal="true"
         aria-label={t('notif.notifications')}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-line bg-surface px-5 py-4">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-4 py-4 sm:px-5">
           <div className="min-w-0">
             <h2 className="text-base font-extrabold tracking-tight text-ink truncate">
               {t('notif.notifications')}
             </h2>
             <p className="mt-0.5 text-xs text-slate">
               {unreadCount > 0
-                ? `${unreadCount} ${t('notif.unread') || 'unread'}`
+                ? `${unreadCount} ${t('notif.inboxUnread')}`
                 : (t('notif.allCaughtUp') || "You're all caught up")}
             </p>
           </div>
@@ -175,10 +193,11 @@ export default function NotificationDrawer({
                 className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold
                            text-pine hover:bg-pine/10 transition-colors"
               >
-                <CheckCheck size={14} /> {t('auto.mark_all') || 'Mark all'}
+                <CheckCheck size={14} /> {t('notif.markAllRead')}
               </button>
             )}
             <button
+              ref={closeRef}
               onClick={onClose}
               aria-label={t('notif.close') || 'Close'}
               className="flex h-8 w-8 items-center justify-center rounded-lg text-mute
@@ -191,7 +210,7 @@ export default function NotificationDrawer({
 
         {/* Filter chips */}
         {all.length > 0 && (
-          <div className="bg-surface border-b border-line px-3 py-2 overflow-x-auto whitespace-nowrap
+          <div className="shrink-0 bg-surface border-b border-line px-3 py-3 overflow-x-auto whitespace-nowrap
                           [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <FilterChip
               label={t('notif.all') || 'All'}
@@ -199,7 +218,7 @@ export default function NotificationDrawer({
               onClick={() => setFilter('all')}
             />
             <FilterChip
-              label={t('notif.unread') || 'Unread'}
+              label={t('notif.inboxUnread')}
               count={unreadCount}
               selected={effectiveFilter === 'unread'}
               onClick={() => setFilter('unread')}
@@ -217,7 +236,7 @@ export default function NotificationDrawer({
         )}
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 space-y-4 sm:px-4">
           {loading && all.length === 0 ? (
             <Skeleton />
           ) : visible.length === 0 ? (
@@ -234,6 +253,7 @@ export default function NotificationDrawer({
                       key={n.id}
                       n={n}
                       t={t}
+                      lang={lang}
                       first={i === 0}
                       onClick={() => handleRowClick(n)}
                       onRemove={onRemove}
@@ -245,7 +265,8 @@ export default function NotificationDrawer({
           )}
         </div>
       </aside>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -256,7 +277,7 @@ function FilterChip({ label, count = 0, dot, selected, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 mr-2 h-8 px-3.5 rounded-full
+      className={`inline-flex items-center gap-1.5 me-2 h-8 px-3.5 rounded-full
                   text-sm font-bold transition-colors border
                   ${selected
                     ? 'bg-pine text-white border-pine'
@@ -282,7 +303,7 @@ function FilterChip({ label, count = 0, dot, selected, onClick }) {
   );
 }
 
-function Row({ n, t, first, onClick, onRemove }) {
+function Row({ n, t, lang, first, onClick, onRemove }) {
   const isUnread = !n.read_at;
   const cat = n.category || 'system';
   const tint = catTone(cat);
@@ -293,7 +314,7 @@ function Row({ n, t, first, onClick, onRemove }) {
       role="button"
       tabIndex={0}
       onClick={onClick}
-      onKeyDown={(e) => { if (e.key === 'Enter') onClick?.(); }}
+      onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onClick?.(); } }}
       className={`group flex items-start gap-3 px-3.5 py-3 cursor-pointer
                   transition-colors
                   ${!first ? 'border-t border-line' : ''}
@@ -314,18 +335,18 @@ function Row({ n, t, first, onClick, onRemove }) {
         <div className="flex items-start gap-2">
           <div className={`flex-1 min-w-0 line-clamp-2 text-sm break-words
                           ${isUnread ? 'text-ink font-extrabold' : 'text-ink font-semibold'}`}>
-            {n.title || 'Notification'}
+            <span dir="auto">{n.title || t('notif.notifications')}</span>
           </div>
           <div className="shrink-0 flex flex-col items-end gap-1.5">
             <span className={`text-[11px] tabular-nums ${isUnread ? 'text-pine font-bold' : 'text-mute font-medium'}`}>
-              {formatTime(n.created_at)}
+              {formatTime(n.created_at, lang)}
             </span>
             {isUnread && <span className="w-[9px] h-[9px] rounded-full bg-pine" />}
           </div>
         </div>
         {n.body && (
           <p className="mt-0.5 line-clamp-2 break-words text-xs text-slate [overflow-wrap:anywhere] leading-snug">
-            {n.body}
+            <span dir="auto">{n.body}</span>
           </p>
         )}
       </div>
@@ -335,7 +356,7 @@ function Row({ n, t, first, onClick, onRemove }) {
         onClick={(e) => { e.stopPropagation(); onRemove?.(n.id); }}
         aria-label={t('notif.dismiss') || 'Dismiss'}
         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md
-                   text-mute opacity-0 group-hover:opacity-100 transition-opacity
+                   text-mute opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity
                    hover:bg-red-50 hover:text-danger"
       >
         <Trash2 size={14} />
