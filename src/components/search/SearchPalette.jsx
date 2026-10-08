@@ -1,18 +1,52 @@
 import { uiText } from "../../lib/uiText.js";
 // SearchPalette.jsx — Ctrl+K / Cmd+K overlay.
 // Searches: static nav index + users (API) + messages (API) + recent users.
+// Visual language matches Flutter's SearchPaletteScreen (DayTone palette,
+// 22px cards, scope chips, guide sections, preview 4 + See all).
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, X, CornerDownLeft, Users, MessageSquare, Trash2 } from 'lucide-react';
+import {
+  Search, X, CornerDownLeft, Users, MessageSquare, Trash2,
+  LayoutGrid, ChevronRight, Sparkles,
+} from 'lucide-react';
 import api from '../../api/client';
 import { SEARCH_INDEX } from './searchIndex';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useAuth } from '../../contexts/AuthContext';
 
+const TONE = {
+  blue:'#3E88F7', sky:'#32ADE6', teal:'#30B0C7', green:'#34C759',
+  amber:'#F5A300', orange:'#FF9500', red:'#FF3B30', pink:'#FF2D55',
+  purple:'#AF52DE', indigo:'#5856D6', gray:'#8E8E93',
+};
+const hexRgba = (hex, a) => {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+};
+
 const RECENT_KEY_BASE = 'search_recent_users_v1';
 const recentKeyFor = (userId) => `${RECENT_KEY_BASE}_${userId ?? 'anon'}`;
 const MAX_RECENT = 10;
+const PREVIEW = 4;
+const QUICK_ROUTES = ['/learn', '/school', '/review', '/practice', '/social/friends', '/settings'];
+
+const SCOPES = [
+  { key: 'all',      labelKey: 'notif.all',     fallback: 'All',      Icon: Search },
+  { key: 'people',   labelKey: 'search.people', fallback: 'People',   Icon: Users },
+  { key: 'pages',    labelKey: 'search.pages',  fallback: 'Pages',    Icon: LayoutGrid },
+  { key: 'messages', labelKey: 'search.messages', fallback: 'Messages', Icon: MessageSquare },
+];
+
+// DayTone avatars — Telegram-style colour picked from the name.
+const AVATAR_TONES = [
+  '#E17076','#FAA774','#A695E7','#7BC862','#6EC9CB','#65AADD','#EE7AAE',
+];
+function avatarTone(name) {
+  let h = 0;
+  for (let i = 0; i < (name || '').length; i++) h = (h * 31 + name.charCodeAt(i)) | 0;
+  return AVATAR_TONES[Math.abs(h) % AVATAR_TONES.length];
+}
 
 function loadRecent(key) {
   try {
@@ -20,15 +54,20 @@ function loadRecent(key) {
     if (!raw) return [];
     const list = JSON.parse(raw);
     return Array.isArray(list) ? list : [];
-  } catch {
-    return [];
-  }
+  } catch { return []; }
+}
+function saveRecent(key, list) {
+  try { localStorage.setItem(key, JSON.stringify(list.slice(0, MAX_RECENT))); } catch {}
 }
 
-function saveRecent(key, list) {
-  try {
-    localStorage.setItem(key, JSON.stringify(list.slice(0, MAX_RECENT)));
-  } catch {}
+function routeIcon(route) {
+  const table = [
+    ['/chat', MessageSquare], ['/school', Users], ['/learn', Sparkles],
+    ['/practice', Sparkles], ['/social', Users], ['/settings', Sparkles],
+    ['/profile', Users], ['/notifications', Sparkles],
+  ];
+  const m = table.find(([k]) => route === k || route.startsWith(k + '/') || route.startsWith(k));
+  return m ? m[1] : ChevronRight;
 }
 
 export default function SearchPalette({ open, onClose }) {
@@ -37,6 +76,7 @@ export default function SearchPalette({ open, onClose }) {
   const recentKey = recentKeyFor(user?.id);
   const nav = useNavigate();
   const [query, setQuery] = useState('');
+  const [scope, setScope] = useState('all');
   const [highlighted, setHighlighted] = useState(0);
   const [recent, setRecent] = useState([]);
   const [people, setPeople] = useState([]);
@@ -46,25 +86,18 @@ export default function SearchPalette({ open, onClose }) {
   const debounceRef = useRef(null);
   const seqRef = useRef(0);
 
-  // Load recent on mount
-  useEffect(() => {
-    setRecent(loadRecent(recentKey));
-  }, []);
+  useEffect(() => { setRecent(loadRecent(recentKey)); }, []);
 
-  // Reset on open + focus input
   useEffect(() => {
     if (open) {
-      setQuery('');
-      setHighlighted(0);
-      setPeople([]);
-      setMessages([]);
+      setQuery(''); setHighlighted(0); setScope('all');
+      setPeople([]); setMessages([]);
       setRecent(loadRecent(recentKey));
-      const t = setTimeout(() => inputRef.current?.focus(), 30);
-      return () => clearTimeout(t);
+      const id = setTimeout(() => inputRef.current?.focus(), 30);
+      return () => clearTimeout(id);
     }
   }, [open]);
 
-  // Escape closes
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); onClose(); } };
@@ -72,27 +105,24 @@ export default function SearchPalette({ open, onClose }) {
     return () => document.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
-  // Debounced API search
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     const q = query.trim();
     if (q.length < 2) {
-      setPeople([]);
-      setMessages([]);
-      setLoading(false);
+      setPeople([]); setMessages([]); setLoading(false);
       return;
     }
     setLoading(true);
     debounceRef.current = setTimeout(async () => {
       const seq = ++seqRef.current;
       try {
-        const [peopleRes, chatRes] = await Promise.allSettled([
+        const [p, m] = await Promise.allSettled([
           api.get(`/social/search?q=${encodeURIComponent(q)}`),
           api.get(`/chat/search?q=${encodeURIComponent(q)}&limit=50`),
         ]);
         if (seq !== seqRef.current) return;
-        setPeople(peopleRes.status === 'fulfilled' ? (peopleRes.value.data || []) : []);
-        setMessages(chatRes.status === 'fulfilled' ? (chatRes.value.data || []) : []);
+        setPeople(p.status === 'fulfilled' ? (p.value.data || []) : []);
+        setMessages(m.status === 'fulfilled' ? (m.value.data || []) : []);
       } finally {
         if (seq === seqRef.current) setLoading(false);
       }
@@ -100,7 +130,6 @@ export default function SearchPalette({ open, onClose }) {
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
   }, [query]);
 
-  // Navigation results (static index, filtered)
   const navResults = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return SEARCH_INDEX;
@@ -110,49 +139,77 @@ export default function SearchPalette({ open, onClose }) {
     });
   }, [query, tr]);
 
-  const showRecent = query.trim().length === 0 && recent.length > 0;
-  const showPeople = query.trim().length >= 2 && people.length > 0;
-  const showMessages = query.trim().length >= 2 && messages.length > 0;
-  const showNav = navResults.length > 0;
+  const trimmed = query.trim();
+  const tooShort = trimmed.length < 2;
+  const empty = trimmed.length === 0;
 
-  // Flat list for keyboard navigation — order matches visual order
+  const wantPeople   = scope === 'all' || scope === 'people';
+  const wantPages    = scope === 'all' || scope === 'pages';
+  const wantMessages = scope === 'all' || scope === 'messages';
+
+  const hasPeople   = wantPeople   && people.length > 0;
+  const hasPages    = wantPages    && navResults.length > 0;
+  const hasMessages = wantMessages && messages.length > 0;
+
+  const preview = scope === 'all';
+
+  const showRecent = empty && recent.length > 0 && (scope === 'all' || scope === 'people');
+  const showGuide  = empty && scope !== 'pages';
+  const showQuick  = empty && scope === 'all' && QUICK_ROUTES.length > 0;
+
+  const guideRows = [
+    { key: 'people',   Icon: Users,        tone: 'green',  label: tr('search.people') || 'People',    sub: 'Find friends by their username' },
+    { key: 'pages',    Icon: LayoutGrid,   tone: 'purple', get label() { return uiText("Pages & features"); },                  sub: 'Lessons, practice, school, settings…' },
+    { key: 'messages', Icon: MessageSquare,tone: 'blue',   label: tr('search.messages') || 'Messages',sub: 'Words from any of your chats' },
+  ];
+
+  const quickLinks = useMemo(
+    () => QUICK_ROUTES.map((r) => SEARCH_INDEX.find((e) => e.to === r)).filter(Boolean),
+    []
+  );
+
+  // Flat list for keyboard nav — matches visual order.
   const flat = useMemo(() => {
     const out = [];
     if (showRecent) for (const r of recent) out.push({ kind: 'recent', data: r });
-    if (showPeople) for (const u of people) out.push({ kind: 'person', data: u });
-    if (showMessages) for (const m of messages) out.push({ kind: 'message', data: m });
-    if (showNav) for (const n of navResults) out.push({ kind: 'nav', data: n });
+    if (showGuide)  for (const g of guideRows) out.push({ kind: 'guide', data: g });
+    if (showQuick)  for (const q of quickLinks) out.push({ kind: 'nav', data: q });
+    if (empty && scope === 'pages') for (const p of navResults) out.push({ kind: 'nav', data: p });
+    if (hasPeople)   for (const u of (preview ? people.slice(0, PREVIEW) : people)) out.push({ kind: 'person', data: u });
+    if (hasPages)    for (const n of (preview ? navResults.slice(0, PREVIEW) : navResults)) out.push({ kind: 'nav', data: n });
+    if (hasMessages) for (const m of (preview ? messages.slice(0, PREVIEW) : messages)) out.push({ kind: 'message', data: m });
     return out;
-  }, [showRecent, recent, showPeople, people, showMessages, messages, showNav, navResults]);
+  }, [showRecent, recent, showGuide, showQuick, quickLinks, empty, scope,
+      navResults, hasPeople, people, hasPages, hasMessages, messages, preview]);
 
   const activeItem = flat[highlighted];
 
   const goToItem = (item) => {
     if (!item) return;
     if (item.kind === 'recent' || item.kind === 'person') {
-      const u = item.data;
-      addRecent({ id: u.id, username: u.username });
-      nav(`/u/${u.id}`);
+      addRecent({ id: item.data.id, username: item.data.username });
+      nav(`/u/${item.data.id}`);
     } else if (item.kind === 'message') {
       nav(`/chat/${item.data.conversationId}`);
+    } else if (item.kind === 'guide') {
+      setScope(item.data.key);
+      setHighlighted(0);
+      inputRef.current?.focus();
+      return;
     } else {
       nav(item.data.to);
     }
     onClose();
   };
 
-  const addRecent = (user) => {
-    const next = [{ ...user }, ...recent.filter((r) => r.id !== user.id)].slice(0, MAX_RECENT);
-    setRecent(next);
-    saveRecent(recentKey, next);
+  const addRecent = (u) => {
+    const next = [u, ...recent.filter((r) => r.id !== u.id)].slice(0, MAX_RECENT);
+    setRecent(next); saveRecent(recentKey, next);
   };
-
-  const removeRecent = (userId) => {
-    const next = recent.filter((r) => r.id !== userId);
-    setRecent(next);
-    saveRecent(recentKey, next);
+  const removeRecent = (id) => {
+    const next = recent.filter((r) => r.id !== id);
+    setRecent(next); saveRecent(recentKey, next);
   };
-
   const clearRecent = () => {
     setRecent([]);
     try { localStorage.removeItem(recentKey); } catch {}
@@ -173,165 +230,248 @@ export default function SearchPalette({ open, onClose }) {
 
   if (!open) return null;
 
-  // Helper: compute flat index for a rendered item
-  const idxOf = (predicate) => flat.findIndex(predicate);
-
+  const idxOf = (pred) => flat.findIndex(pred);
   const isEmpty =
-    !showRecent && !showPeople && !showMessages && !showNav;
+    !showRecent && !showGuide && !showQuick && !hasPeople && !hasPages && !hasMessages
+    && !(empty && scope === 'pages' && navResults.length > 0);
 
   return (
     <div
-      className="fixed inset-0 z-[9999] bg-zinc-900/50 backdrop-blur-sm flex items-start justify-center pt-20 md:pt-24 px-3 md:px-4"
+      className="fixed inset-0 z-[9999] bg-zinc-900/50 backdrop-blur-sm flex items-start justify-center pt-16 md:pt-24 px-3 md:px-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl overflow-hidden border border-zinc-200 dark:border-zinc-800"
+        className="w-full max-w-2xl bg-surface rounded-[22px] shadow-2xl overflow-hidden border border-line"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Input */}
-        <div className="flex items-center gap-3 px-4 h-14 border-b border-zinc-200 dark:border-zinc-800">
-          <Search size={18} className="text-zinc-400 shrink-0" />
+        <div className="flex items-center gap-3 px-4 h-14 border-b border-line">
+          <Search size={18} className="text-mute shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => { setQuery(e.target.value); setHighlighted(0); }}
             onKeyDown={onKeyDown}
-            placeholder={tr('search.placeholder')}
+            placeholder={tr('search.placeholder') || 'Search…'}
             autoComplete="off"
             spellCheck={false}
-            className="flex-1 bg-transparent text-[15px] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 outline-none"
+            className="flex-1 bg-transparent text-[15px] text-ink placeholder:text-mute outline-none"
           />
           {loading && (
-            <div className="w-4 h-4 border-2 border-zinc-200 border-t-emerald-600 rounded-full animate-spin" />
+            <div className="w-4 h-4 border-2 border-line border-t-pine rounded-full animate-spin" />
           )}
           <button
             type="button"
             onClick={onClose}
-            aria-label={tr('search.closeSearch')}
-            className="p-1.5 rounded-md text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+            aria-label={tr('search.closeSearch') || 'Close search'}
+            className="p-1.5 rounded-md text-mute hover:bg-raised transition"
           >
             <X size={16} />
           </button>
         </div>
 
+        {/* Scope chips */}
+        <div className="border-b border-line px-3 py-2 overflow-x-auto whitespace-nowrap
+                        [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {SCOPES.map((s) => (
+            <ScopeChip
+              key={s.key}
+              label={tr(s.labelKey) || s.fallback}
+              Icon={s.Icon}
+              selected={scope === s.key}
+              onClick={() => { setScope(s.key); setHighlighted(0); inputRef.current?.focus(); }}
+            />
+          ))}
+        </div>
+
         {/* Results */}
-        <div className="max-h-[60vh] overflow-y-auto py-2">
+        <div className="max-h-[62vh] overflow-y-auto px-3 py-3 space-y-4">
           {isEmpty ? (
             <div className="px-4 py-12 text-center">
-              <p className="text-sm text-zinc-500">
-                {query.trim().length > 0
-                  ? `${tr('search.noResults') || 'No results for'} "${query.trim()}"`
+              <p className="text-sm text-slate">
+                {trimmed.length > 0
+                  ? `${tr('search.noResults') || 'No results for'} "${trimmed}"`
                   : (tr('search.typeToSearch') || 'Type to search')}
               </p>
             </div>
           ) : (
             <>
-              {/* RECENT */}
+              {/* Recent people (idle) */}
               {showRecent && (
-                <Section
-                  label={tr('search.recent') || 'Recent'}
-                  right={
-                    <button
-                      onClick={clearRecent}
-                      className="text-[10px] text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition flex items-center gap-1"
-                    >
-                      <Trash2 size={10} /> {tr('search.clearRecent') || 'Clear'}
-                    </button>
-                  }
-                >
-                  {recent.map((u) => {
-                    const idx = idxOf((x) => x.kind === 'recent' && x.data.id === u.id);
-                    return (
-                      <ResultRow
-                        key={`recent-${u.id}`}
-                        icon={<Users size={14} className="text-zinc-400" />}
-                        label={`@${u.username}`}
-                        active={idx === highlighted}
-                        onMouseEnter={() => idx >= 0 && setHighlighted(idx)}
-                        onClick={() => goToItem({ kind: 'recent', data: u })}
+                <div className="space-y-2">
+                  <Header title={tr('search.recent') || 'Recent'}
+                          action={tr('search.clear') || 'Clear'}
+                          onAction={clearRecent} />
+                  <div className="flex gap-3 px-1.5 overflow-x-auto pb-1
+                                  [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    {recent.map((u) => (
+                      <RecentAvatar
+                        key={u.id}
+                        username={u.username}
+                        onTap={() => goToItem({ kind: 'recent', data: u })}
                         onRemove={() => removeRecent(u.id)}
                       />
-                    );
-                  })}
-                </Section>
+                    ))}
+                  </div>
+                </div>
               )}
 
-              {/* PEOPLE */}
-              {showPeople && (
-                <Section label={tr('search.people') || 'People'}>
-                  {people.map((u) => {
-                    const idx = idxOf((x) => x.kind === 'person' && x.data.id === u.id);
-                    return (
-                      <ResultRow
-                        key={`person-${u.id}`}
-                        icon={<Users size={14} className="text-emerald-600" />}
-                        label={`@${u.username}`}
-                        right={u.isFriend ? tr('auto.friends') : u.alreadyRequested ? tr('auto.request_sent') : null}
-                        active={idx === highlighted}
-                        onMouseEnter={() => idx >= 0 && setHighlighted(idx)}
-                        onClick={() => goToItem({ kind: 'person', data: u })}
-                      />
-                    );
-                  })}
-                </Section>
+              {/* Guide (idle) */}
+              {showGuide && (
+                <div className="space-y-2">
+                  <Header title={empty
+                    ? (tr('search.whatYouCanSearch') || 'What you can search')
+                    : (tr('search.tip') || 'Tip')} />
+                  <Card>
+                    {guideRows
+                      .filter((g) => scope === 'all' || scope === g.key)
+                      .map((g, i) => {
+                        const idx = idxOf((x) => x.kind === 'guide' && x.data.key === g.key);
+                        return (
+                          <Row
+                            key={g.key}
+                            first={i === 0}
+                            active={idx === highlighted}
+                            onMouseEnter={() => idx >= 0 && setHighlighted(idx)}
+                            onClick={() => goToItem({ kind: 'guide', data: g })}
+                            leading={<IconTile tone={g.tone}><g.Icon size={16} /></IconTile>}
+                            title={g.label}
+                            subtitle={g.sub}
+                            trailing={scope === 'all' ? <ChevronRight size={16} className="text-mute" /> : null}
+                          />
+                        );
+                      })}
+                  </Card>
+                </div>
               )}
 
-              {/* MESSAGES */}
-              {showMessages && (
-                <Section label={tr('search.messages') || 'Messages'}>
-                  {messages.map((m) => {
-                    const idx = idxOf((x) => x.kind === 'message' && x.data.id === m.id);
-                    const title = m.conversationTitle || m.senderUsername || 'Chat';
-                    return (
-                      <ResultRow
-                        key={`msg-${m.id}`}
-                        icon={<MessageSquare size={14} className="text-sky-600" />}
-                        label={m.body ? m.body.slice(0, 60) : (m.attachmentType || 'Message')}
-                        sub={title}
-                        active={idx === highlighted}
-                        onMouseEnter={() => idx >= 0 && setHighlighted(idx)}
-                        onClick={() => goToItem({ kind: 'message', data: m })}
-                      />
-                    );
-                  })}
-                </Section>
+              {/* Quick links (idle, all scope) */}
+              {showQuick && (
+                <div className="space-y-2">
+                  <Header title={tr('search.quickLinks') || 'Quick links'} />
+                  <div className="flex flex-wrap gap-2 px-1">
+                    {quickLinks.map((e) => (
+                      <button
+                        key={e.to}
+                        onClick={() => { nav(e.to); onClose(); }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full
+                                   bg-surface border border-line text-sm text-ink font-semibold
+                                   hover:bg-raised transition"
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-pine" />
+                        {tr(e.label)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               )}
 
-              {/* NAVIGATION */}
-              {showNav && (
-                <Section
-                  label={
-                    showRecent || showPeople || showMessages
-                      ? (tr('search.navigation') || 'Navigation')
-                      : null
-                  }
-                >
-                  {navResults.map((item, i) => {
-                    const idx = idxOf((x) => x.kind === 'nav' && x.data.to === item.to);
-                    return (
-                      <ResultRow
-                        key={`nav-${item.to}-${i}`}
-                        label={tr(item.label)}
-                        right={tr(item.section)}
-                        active={idx === highlighted}
-                        onMouseEnter={() => idx >= 0 && setHighlighted(idx)}
-                        onClick={() => goToItem({ kind: 'nav', data: item })}
-                      />
-                    );
-                  })}
-                </Section>
+              {/* People results */}
+              {hasPeople && (
+                <div className="space-y-2">
+                  <Header
+                    title={tr('search.people') || 'People'}
+                    count={people.length}
+                    action={preview && people.length > PREVIEW ? (tr('search.seeAll') || 'See all') : null}
+                    onAction={() => { setScope('people'); setHighlighted(0); }}
+                  />
+                  <Card>
+                    {(preview ? people.slice(0, PREVIEW) : people).map((u, i) => {
+                      const idx = idxOf((x) => x.kind === 'person' && x.data.id === u.id);
+                      return (
+                        <Row
+                          key={u.id}
+                          first={i === 0}
+                          active={idx === highlighted}
+                          onMouseEnter={() => idx >= 0 && setHighlighted(idx)}
+                          onClick={() => goToItem({ kind: 'person', data: u })}
+                          leading={<AvatarBubble name={u.username} size={40} />}
+                          title={<Highlight text={`@${u.username}`} query={query} />}
+                          trailing={u.isFriend ? (
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full"
+                                  style={{ backgroundColor: hexRgba(TONE.green, 0.12), color: TONE.green }}>
+                              {tr('auto.friends')}
+                            </span>
+                          ) : <ChevronRight size={16} className="text-mute" />}
+                        />
+                      );
+                    })}
+                  </Card>
+                </div>
+              )}
+
+              {/* Pages results */}
+              {hasPages && (
+                <div className="space-y-2">
+                  <Header
+                    title={tr('search.pages') || 'Pages'}
+                    count={navResults.length}
+                    action={preview && navResults.length > PREVIEW ? (tr('search.seeAll') || 'See all') : null}
+                    onAction={() => { setScope('pages'); setHighlighted(0); }}
+                  />
+                  <Card>
+                    {(preview ? navResults.slice(0, PREVIEW) : navResults).map((item, i) => {
+                      const idx = idxOf((x) => x.kind === 'nav' && x.data.to === item.to);
+                      return (
+                        <Row
+                          key={`${item.to}-${i}`}
+                          first={i === 0}
+                          active={idx === highlighted}
+                          onMouseEnter={() => idx >= 0 && setHighlighted(idx)}
+                          onClick={() => goToItem({ kind: 'nav', data: item })}
+                          leading={<IconTile tone="pine">{(() => {
+                            const I = routeIcon(item.to); return <I size={16} />;
+                          })()}</IconTile>}
+                          title={<Highlight text={tr(item.label)} query={query} />}
+                          subtitle={tr(item.section)}
+                          trailing={<ChevronRight size={16} className="text-mute" />}
+                        />
+                      );
+                    })}
+                  </Card>
+                </div>
+              )}
+
+              {/* Messages results */}
+              {hasMessages && (
+                <div className="space-y-2">
+                  <Header
+                    title={tr('search.messages') || 'Messages'}
+                    count={messages.length}
+                    action={preview && messages.length > PREVIEW ? (tr('search.seeAll') || 'See all') : null}
+                    onAction={() => { setScope('messages'); setHighlighted(0); }}
+                  />
+                  <Card>
+                    {(preview ? messages.slice(0, PREVIEW) : messages).map((m, i) => {
+                      const idx = idxOf((x) => x.kind === 'message' && x.data.id === m.id);
+                      const title = m.conversationTitle || m.senderUsername || 'Chat';
+                      return (
+                        <Row
+                          key={m.id}
+                          first={i === 0}
+                          active={idx === highlighted}
+                          onMouseEnter={() => idx >= 0 && setHighlighted(idx)}
+                          onClick={() => goToItem({ kind: 'message', data: m })}
+                          leading={<AvatarBubble name={title} size={40} />}
+                          title={title}
+                          subtitle={<Highlight text={m.body || m.attachmentType || 'Message'} query={query} maxLines={2} />}
+                        />
+                      );
+                    })}
+                  </Card>
+                </div>
               )}
             </>
           )}
         </div>
 
         {/* Footer */}
-        <div className="px-4 py-2 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[11px] text-zinc-400 dark:text-zinc-500">
+        <div className="px-4 py-2 border-t border-line flex items-center justify-between text-[11px] text-mute">
           <span className="flex items-center gap-3">
-            <span><kbd className="px-1 border border-zinc-300 dark:border-zinc-700 rounded text-[10px]">↑↓</kbd>{uiText(" navigate")}</span>
-            <span><kbd className="px-1 border border-zinc-300 dark:border-zinc-700 rounded text-[10px] inline-flex items-center"><CornerDownLeft size={9} /></kbd>{uiText(" open")}</span>
-            <span><kbd className="px-1 border border-zinc-300 dark:border-zinc-700 rounded text-[10px]">{uiText("esc")}</kbd>{uiText(" close")}</span>
+            <span><kbd className="px-1 border border-line rounded text-[10px]">↑↓</kbd>{uiText(" navigate")}</span>
+            <span><kbd className="px-1 border border-line rounded text-[10px] inline-flex items-center"><CornerDownLeft size={9} /></kbd>{uiText(" open")}</span>
+            <span><kbd className="px-1 border border-line rounded text-[10px]">{uiText("esc")}</kbd>{uiText(" close")}</span>
           </span>
           <span>{flat.length}{uiText(" result")}{flat.length !== 1 ? uiText("s") : ''}</span>
         </div>
@@ -340,57 +480,133 @@ export default function SearchPalette({ open, onClose }) {
   );
 }
 
-function Section({ label, right, children }) {
+// ── Pieces ────────────────────────────────────────────────────────────
+
+function Header({ title, count = 0, action, onAction }) {
   return (
-    <div className="mb-2">
-      {label && (
-        <div className="px-4 pt-2 pb-1 flex items-center justify-between">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-            {label}
-          </span>
-          {right}
-        </div>
+    <div className="flex items-center px-1.5 h-8">
+      <span className="text-xs font-bold text-slate">{title}</span>
+      {count > 0 && <span className="ml-1.5 text-[11px] text-mute font-bold">{count}</span>}
+      <span className="flex-1" />
+      {action && onAction && (
+        <button onClick={onAction}
+                className="text-xs font-bold text-pine hover:underline">
+          {action}
+        </button>
       )}
-      <ul>{children}</ul>
     </div>
   );
 }
 
-function ResultRow({ icon, label, sub, right, active, onMouseEnter, onClick, onRemove }) {
+function Card({ children }) {
   return (
-    <li className="relative">
-      <button
-        type="button"
-        onMouseEnter={onMouseEnter}
-        onClick={onClick}
-        className={`w-full flex items-center gap-3 px-4 py-2.5 pe-10 text-start text-[14px] transition ${
-          active
-            ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100'
-            : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/50'
-        }`}
-      >
-        {icon && <span className="shrink-0">{icon}</span>}
-        <span className="flex-1 truncate">
-          {label}
-          {sub && <span className="text-[11px] text-zinc-400 ml-2">· {sub}</span>}
-        </span>
-        {right && (
-          <span className="text-[10px] text-zinc-400 dark:text-zinc-500 font-medium shrink-0">
-            {right}
-          </span>
-        )}
+    <div className="bg-surface rounded-[18px] border border-line overflow-hidden">
+      {children}
+    </div>
+  );
+}
+
+function Row({ first, active, onMouseEnter, onClick, leading, title, subtitle, trailing }) {
+  return (
+    <button
+      type="button"
+      onMouseEnter={onMouseEnter}
+      onClick={onClick}
+      className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-start transition-colors
+                  ${!first ? 'border-t border-line' : ''}
+                  ${active ? 'bg-pine/[0.08]' : 'hover:bg-raised'}`}
+    >
+      {leading && <span className="shrink-0">{leading}</span>}
+      <span className="flex-1 min-w-0">
+        <span className="block text-sm text-ink font-semibold truncate">{title}</span>
+        {subtitle && <span className="block text-xs text-slate truncate mt-0.5">{subtitle}</span>}
+      </span>
+      {trailing && <span className="shrink-0">{trailing}</span>}
+    </button>
+  );
+}
+
+function IconTile({ tone = 'pine', size = 36, children }) {
+  const color = tone === 'pine' ? 'var(--c-pine)' : (TONE[tone] || TONE.gray);
+  const bg = tone === 'pine'
+    ? 'rgb(var(--c-pine) / 0.12)'
+    : hexRgba(color, 0.14);
+  return (
+    <div
+      className="flex items-center justify-center shrink-0"
+      style={{
+        width: size, height: size, backgroundColor: bg, color,
+        borderRadius: size * 0.3,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function AvatarBubble({ name, size = 40 }) {
+  const tone = avatarTone(name);
+  const initial = (name || '?')[0].toUpperCase();
+  return (
+    <div
+      className="rounded-full flex items-center justify-center font-bold text-white shrink-0"
+      style={{
+        width: size, height: size,
+        background: `linear-gradient(to bottom, ${hexRgba(tone, 0.78)}, ${tone})`,
+        fontSize: size * 0.42,
+      }}
+    >
+      {initial}
+    </div>
+  );
+}
+
+function RecentAvatar({ username, onTap, onRemove }) {
+  return (
+    <div className="relative shrink-0" style={{ width: 66 }}>
+      <button onClick={onTap} className="block mx-auto">
+        <AvatarBubble name={username} size={56} />
       </button>
-      {onRemove && (
-        <button
-          type="button"
-          onMouseEnter={onMouseEnter}
-          onClick={(e) => { e.stopPropagation(); onRemove(); }}
-          className="absolute end-2 top-1/2 -translate-y-1/2 p-1.5 rounded text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-200 transition"
-          title={uiText("Remove")}
-        >
-          <X size={14} />
-        </button>
-      )}
-    </li>
+      <button
+        onClick={(e) => { e.stopPropagation(); onRemove(); }}
+        className="absolute -top-0.5 -right-0.5 w-5 h-5 rounded-full bg-mute text-paper
+                   border-2 border-paper flex items-center justify-center hover:bg-ink transition"
+        aria-label={uiText("Remove")}
+      >
+        <X size={10} />
+      </button>
+      <div className="mt-1.5 text-xs font-semibold text-ink text-center truncate">
+        {username}
+      </div>
+    </div>
+  );
+}
+
+function ScopeChip({ label, Icon, selected, onClick }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`inline-flex items-center gap-1.5 mr-2 h-8 px-3 rounded-full text-sm font-bold border transition
+                  ${selected
+                    ? 'bg-pine text-white border-pine'
+                    : 'bg-surface text-ink border-line hover:bg-raised'}`}
+    >
+      <Icon size={14} className={selected ? 'text-white' : 'text-mute'} />
+      <span>{label}</span>
+    </button>
+  );
+}
+
+function Highlight({ text, query, maxLines = 1 }) {
+  const q = (query || '').trim();
+  const s = String(text || '');
+  const i = q ? s.toLowerCase().indexOf(q.toLowerCase()) : -1;
+  if (i < 0) return <span className="truncate inline-block max-w-full">{s}</span>;
+  return (
+    <span className="truncate inline-block max-w-full">
+      {s.slice(0, i)}
+      <span className="text-pine font-extrabold">{s.slice(i, i + q.length)}</span>
+      {s.slice(i + q.length)}
+    </span>
   );
 }

@@ -1,48 +1,60 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  X, CheckCheck, Inbox, Bell, MessageSquare, GraduationCap,
-  Users, Settings, Trash2, Trophy,
+  X, CheckCheck, Bell, MessageCircle, GraduationCap, Users,
+  Trophy, Trash2, BellOff, Check,
 } from 'lucide-react';
 import { useLocale } from '../../contexts/LocaleContext';
 
-const CATEGORY_META = {
-  chat:     { icon: MessageSquare, tone: 'bg-emerald-50 text-emerald-700' },
-  learning: { icon: GraduationCap, tone: 'bg-blue-50 text-blue-700' },
-  social:   { icon: Users,         tone: 'bg-purple-50 text-purple-700' },
-  system:   { icon: Settings,      tone: 'bg-zinc-100 text-zinc-700' },
-  achievement: { icon: Trophy,     tone: 'bg-amber-50 text-amber-700' },
+// ── Flutter DayTone palette (exact iOS system tints) ──────────────────
+const TONE = {
+  blue:'#3E88F7', sky:'#32ADE6', teal:'#30B0C7', green:'#34C759',
+  amber:'#F5A300', orange:'#FF9500', red:'#FF3B30', pink:'#FF2D55',
+  purple:'#AF52DE', indigo:'#5856D6', gray:'#8E8E93',
+};
+const hexRgba = (hex, a) => {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
 };
 
-function timeAgo(iso) {
-  if (!iso) return '';
-  try {
-    const then = new Date(iso).getTime();
-    const diff = Math.max(0, Date.now() - then);
-    const m = Math.floor(diff / 60_000);
-    if (m < 1) return 'now';
-    if (m < 60) return `${m}m`;
-    const h = Math.floor(m / 60);
-    if (h < 24) return `${h}h`;
-    const d = Math.floor(h / 24);
-    if (d < 7) return `${d}d`;
-    return new Date(iso).toLocaleDateString();
-  } catch {
-    return '';
-  }
+const CATEGORY = {
+  chat:        { Icon: MessageCircle, tone: 'green'  },
+  learning:    { Icon: GraduationCap, tone: 'blue'   },
+  social:      { Icon: Users,         tone: 'purple' },
+  achievement: { Icon: Trophy,        tone: 'amber'  },
+  system:      { Icon: Bell,          tone: 'gray'   },
+};
+const CATEGORY_ORDER = ['learning', 'social', 'achievement', 'system'];
+
+const catTone = (c) => TONE[CATEGORY[c]?.tone] || TONE.gray;
+const catIcon = (c) => CATEGORY[c]?.Icon || Bell;
+
+function dayBucket(dateStr) {
+  const d = new Date(dateStr);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  d.setHours(0, 0, 0, 0);
+  const diff = Math.round((today - d) / 86400000);
+  if (diff <= 0) return 0;
+  if (diff === 1) return 1;
+  if (diff < 7) return 2;
+  return 3;
+}
+
+function formatTime(dateStr) {
+  const d = new Date(dateStr);
+  const b = dayBucket(dateStr);
+  if (b <= 1) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
 }
 
 export default function NotificationDrawer({
-  open,
-  onClose,
-  items = [],
-  loading,
-  onMarkRead,
-  onMarkAllRead,
-  onRemove,
+  open, onClose, items = [], loading,
+  onMarkRead, onMarkAllRead, onRemove,
 }) {
   const { t } = useLocale();
   const nav = useNavigate();
+  const [filter, setFilter] = useState('all');
 
   useEffect(() => {
     if (!open) return;
@@ -58,7 +70,49 @@ export default function NotificationDrawer({
     return () => { document.body.style.overflow = prev; };
   }, [open]);
 
-  if (!open) return null;
+  // Chat has its own tab + unread badge, so chat notifications are hidden here.
+  const all = useMemo(
+    () => (items || []).filter((n) => n.category !== 'chat'),
+    [items]
+  );
+
+  const unreadCount = useMemo(() => all.filter((n) => !n.read_at).length, [all]);
+
+  const presentCats = useMemo(() => {
+    const s = new Set();
+    for (const n of all) s.add(n.category || 'system');
+    const ordered = CATEGORY_ORDER.filter((c) => s.has(c));
+    const extras = [...s].filter((c) => !CATEGORY_ORDER.includes(c));
+    return [...ordered, ...extras];
+  }, [all]);
+
+  // A category filter that no longer has items falls back to All.
+  const effectiveFilter =
+    filter === 'all' || filter === 'unread' || presentCats.includes(filter)
+      ? filter
+      : 'all';
+
+  const visible = useMemo(() => {
+    if (effectiveFilter === 'unread') return all.filter((n) => !n.read_at);
+    if (effectiveFilter !== 'all') {
+      return all.filter((n) => (n.category || 'system') === effectiveFilter);
+    }
+    return all;
+  }, [all, effectiveFilter]);
+
+  const groups = useMemo(() => {
+    const g = {};
+    for (const n of visible) {
+      const b = dayBucket(n.created_at);
+      (g[b] = g[b] || []).push(n);
+    }
+    return g;
+  }, [visible]);
+
+  const bucketKeys = useMemo(
+    () => Object.keys(groups).map(Number).sort((a, b) => a - b),
+    [groups]
+  );
 
   const handleRowClick = async (n) => {
     if (!n.read_at) await onMarkRead?.(n.id);
@@ -72,146 +126,260 @@ export default function NotificationDrawer({
     }
   };
 
-  const unread = items.filter((n) => !n.read_at).length;
+  const catLabel = (cat) => {
+    if (cat === 'chat') return t('nav.chat') || 'Chat';
+    if (cat === 'learning') {
+      const v = t('nav.learning'); return v === 'nav.learning' ? 'Learning' : v;
+    }
+    if (cat === 'social') {
+      const v = t('notif.social'); return v === 'notif.social' ? 'Social' : v;
+    }
+    if (cat === 'achievement') return t('nav.achievements') || 'Achievements';
+    const v = t('notif.system'); return v === 'notif.system' ? 'System' : v;
+  };
+
+  const bucketLabel = (b) => {
+    const key = ['notif.today', 'notif.yesterday', 'notif.thisWeek', 'notif.earlier'][b];
+    const fallback = ['Today', 'Yesterday', 'This week', 'Earlier'][b];
+    const v = t(key);
+    return !v || v === key ? fallback : v;
+  };
+
+  if (!open) return null;
 
   return (
     <div className="fixed inset-0 z-[60]">
       <div className="absolute inset-0 bg-zinc-900/40" onClick={onClose} aria-hidden />
 
       <aside
-        className="absolute inset-y-0 right-0 flex w-full max-w-[420px] flex-col bg-white shadow-2xl"
+        className="absolute inset-y-0 right-0 flex w-full max-w-[460px] flex-col bg-paper shadow-2xl"
         role="dialog"
         aria-label={t('notif.notifications')}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-4">
-          <div>
-            <h2 className="text-sm font-semibold text-zinc-900">{t('notif.notifications')}</h2>
-            <p className="mt-0.5 text-xs text-zinc-500">
-              {unread > 0 ? `${unread} unread` : 'You\'re all caught up'}
+        <div className="flex items-center justify-between border-b border-line bg-surface px-5 py-4">
+          <div className="min-w-0">
+            <h2 className="text-base font-extrabold tracking-tight text-ink truncate">
+              {t('notif.notifications')}
+            </h2>
+            <p className="mt-0.5 text-xs text-slate">
+              {unreadCount > 0
+                ? `${unreadCount} ${t('notif.unread') || 'unread'}`
+                : (t('notif.allCaughtUp') || "You're all caught up")}
             </p>
           </div>
-          <div className="flex items-center gap-1">
-            {unread > 0 && (
+          <div className="flex items-center gap-1 shrink-0">
+            {unreadCount > 0 && (
               <button
                 onClick={onMarkAllRead}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold
+                           text-pine hover:bg-pine/10 transition-colors"
               >
-                <CheckCheck className="h-3.5 w-3.5" />
-                Mark all read
+                <CheckCheck size={14} /> {t('auto.mark_all') || 'Mark all'}
               </button>
             )}
             <button
               onClick={onClose}
-              aria-label={t('notif.close')}
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700"
+              aria-label={t('notif.close') || 'Close'}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-mute
+                         hover:bg-raised transition-colors"
             >
-              <X className="h-4 w-4" />
+              <X size={16} />
             </button>
           </div>
         </div>
 
+        {/* Filter chips */}
+        {all.length > 0 && (
+          <div className="bg-surface border-b border-line px-3 py-2 overflow-x-auto whitespace-nowrap
+                          [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <FilterChip
+              label={t('notif.all') || 'All'}
+              selected={effectiveFilter === 'all'}
+              onClick={() => setFilter('all')}
+            />
+            <FilterChip
+              label={t('notif.unread') || 'Unread'}
+              count={unreadCount}
+              selected={effectiveFilter === 'unread'}
+              onClick={() => setFilter('unread')}
+            />
+            {presentCats.map((cat) => (
+              <FilterChip
+                key={cat}
+                label={catLabel(cat)}
+                dot={catTone(cat)}
+                selected={effectiveFilter === cat}
+                onClick={() => setFilter(cat)}
+              />
+            ))}
+          </div>
+        )}
+
         {/* Body */}
-        <div className="flex-1 overflow-y-auto">
-          {loading && items.length === 0 ? (
-            <div className="space-y-2 p-4">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="flex items-start gap-3 rounded-xl border border-zinc-200 p-3.5">
-                  <div className="h-9 w-9 shrink-0 animate-pulse rounded-lg bg-zinc-200/70" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-3 w-1/3 animate-pulse rounded bg-zinc-200/70" />
-                    <div className="h-3 w-3/4 animate-pulse rounded bg-zinc-200/70" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center px-6 py-20 text-center">
-              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-zinc-100">
-                <Inbox className="h-6 w-6 text-zinc-400" strokeWidth={1.75} />
-              </div>
-              <p className="text-sm font-medium text-zinc-800">{t('notif.noNotifications')}</p>
-              <p className="mt-1 max-w-xs text-xs text-zinc-500">
-                You'll see updates about messages, lessons, and friends here.
-              </p>
-            </div>
+        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+          {loading && all.length === 0 ? (
+            <Skeleton />
+          ) : visible.length === 0 ? (
+            <EmptyState filter={effectiveFilter} t={t} />
           ) : (
-            <ul className="divide-y divide-zinc-100">
-              {items.map((n) => {
-                const meta = CATEGORY_META[n.category] || CATEGORY_META.system;
-                const Icon = meta.icon;
-                const isUnread = !n.read_at;
-
-                return (
-                  <li key={n.id}>
-                    <div
-                      role="button"
-                      tabIndex={0}
+            bucketKeys.map((b) => (
+              <div key={b} className="space-y-2">
+                <div className="text-xs font-bold text-slate px-1.5">
+                  {bucketLabel(b)}
+                </div>
+                <div className="bg-surface rounded-[22px] border border-line overflow-hidden">
+                  {groups[b].map((n, i) => (
+                    <Row
+                      key={n.id}
+                      n={n}
+                      t={t}
+                      first={i === 0}
                       onClick={() => handleRowClick(n)}
-                      onKeyDown={(e) => { if (e.key === 'Enter') handleRowClick(n); }}
-                      className={`group flex cursor-pointer items-start gap-3 px-5 py-3.5 transition-colors ${
-                        isUnread ? 'bg-emerald-50/40 hover:bg-emerald-50/70' : 'hover:bg-zinc-50'
-                      }`}
-                    >
-                      {/* Icon */}
-                      <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${meta.tone}`}>
-                        {n.icon ? (
-                          <span className="text-base leading-none">{n.icon}</span>
-                        ) : (
-                          <Icon className="h-4 w-4" strokeWidth={2} />
-                        )}
-                      </div>
-
-                      {/* Body */}
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <div className={`truncate text-sm ${isUnread ? 'font-semibold text-zinc-900' : 'font-medium text-zinc-800'}`}>
-                            {n.title || 'Notification'}
-                          </div>
-                          <span className="shrink-0 text-[11px] tabular-nums text-zinc-400">
-                            {timeAgo(n.created_at)}
-                          </span>
-                        </div>
-                        {n.body && (
-                          <p className="mt-0.5 line-clamp-2 break-words text-xs text-zinc-600 [overflow-wrap:anywhere]">
-                            {n.body}
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Dismiss */}
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); onRemove?.(n.id); }}
-                        aria-label={t('notif.dismiss')}
-                        className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-zinc-400 opacity-0 transition-opacity hover:bg-rose-50 hover:text-rose-600 group-hover:opacity-100"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-
-                      {/* Unread dot */}
-                      {isUnread && (
-                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+                      onRemove={onRemove}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))
           )}
         </div>
-
-        {/* Footer */}
-        <div className="flex items-center justify-between border-t border-zinc-200 bg-zinc-50 px-5 py-2.5 text-xs text-zinc-500">
-          <span>{items.length} total</span>
-          <button
-            onClick={() => { onClose?.(); nav('/notifications'); }}
-            className="cursor-pointer font-medium text-emerald-700 hover:text-emerald-800"
-          >
-            View all
-          </button>
-        </div>
       </aside>
+    </div>
+  );
+}
+
+// ── Pieces ────────────────────────────────────────────────────────────
+
+function FilterChip({ label, count = 0, dot, selected, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`inline-flex items-center gap-1.5 mr-2 h-8 px-3.5 rounded-full
+                  text-sm font-bold transition-colors border
+                  ${selected
+                    ? 'bg-pine text-white border-pine'
+                    : 'bg-surface text-ink border-line hover:bg-raised'}`}
+    >
+      {dot && (
+        <span
+          className="w-2 h-2 rounded-full shrink-0"
+          style={{ backgroundColor: selected ? '#fff' : dot }}
+        />
+      )}
+      <span>{label}</span>
+      {count > 0 && (
+        <span
+          className={`min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-extrabold
+                      inline-flex items-center justify-center
+                      ${selected ? 'bg-white/25 text-white' : 'bg-pine text-white'}`}
+        >
+          {count > 99 ? '99+' : count}
+        </span>
+      )}
+    </button>
+  );
+}
+
+function Row({ n, t, first, onClick, onRemove }) {
+  const isUnread = !n.read_at;
+  const cat = n.category || 'system';
+  const tint = catTone(cat);
+  const Icon = catIcon(cat);
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={onClick}
+      onKeyDown={(e) => { if (e.key === 'Enter') onClick?.(); }}
+      className={`group flex items-start gap-3 px-3.5 py-3 cursor-pointer
+                  transition-colors
+                  ${!first ? 'border-t border-line' : ''}
+                  ${isUnread ? 'hover:bg-pine/[0.07]' : 'hover:bg-raised'}`}
+      style={isUnread ? { backgroundColor: 'rgb(var(--c-pine) / 0.04)' } : undefined}
+    >
+      {/* 44px circular tinted icon */}
+      <div
+        className="w-11 h-11 rounded-full flex items-center justify-center shrink-0"
+        style={{ backgroundColor: hexRgba(tint, 0.14), color: tint }}
+      >
+        {n.icon
+          ? <span className="text-[21px] leading-none">{n.icon}</span>
+          : <Icon size={20} strokeWidth={2} />}
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <div className="flex items-start gap-2">
+          <div className={`flex-1 min-w-0 line-clamp-2 text-sm break-words
+                          ${isUnread ? 'text-ink font-extrabold' : 'text-ink font-semibold'}`}>
+            {n.title || 'Notification'}
+          </div>
+          <div className="shrink-0 flex flex-col items-end gap-1.5">
+            <span className={`text-[11px] tabular-nums ${isUnread ? 'text-pine font-bold' : 'text-mute font-medium'}`}>
+              {formatTime(n.created_at)}
+            </span>
+            {isUnread && <span className="w-[9px] h-[9px] rounded-full bg-pine" />}
+          </div>
+        </div>
+        {n.body && (
+          <p className="mt-0.5 line-clamp-2 break-words text-xs text-slate [overflow-wrap:anywhere] leading-snug">
+            {n.body}
+          </p>
+        )}
+      </div>
+
+      <button
+        type="button"
+        onClick={(e) => { e.stopPropagation(); onRemove?.(n.id); }}
+        aria-label={t('notif.dismiss') || 'Dismiss'}
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md
+                   text-mute opacity-0 group-hover:opacity-100 transition-opacity
+                   hover:bg-red-50 hover:text-danger"
+      >
+        <Trash2 size={14} />
+      </button>
+    </div>
+  );
+}
+
+function EmptyState({ filter, t }) {
+  const isUnread = filter === 'unread';
+  const Icon = isUnread ? Check : BellOff;
+  const tint = isUnread ? TONE.green : TONE.gray;
+  const title = isUnread
+    ? (t('notif.allCaughtUp') || "You're all caught up")
+    : (t('auto.no_notifications_yet') || 'No notifications yet');
+  const sub = t('notif.emptyHint')
+    || 'Lessons, friends and achievements will show up here.';
+
+  return (
+    <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
+      <div
+        className="w-14 h-14 rounded-full flex items-center justify-center mb-4"
+        style={{ backgroundColor: hexRgba(tint, 0.14), color: tint }}
+      >
+        <Icon size={26} strokeWidth={1.75} />
+      </div>
+      <p className="text-sm font-bold text-ink">{title}</p>
+      <p className="mt-1 max-w-xs text-xs text-slate">{sub}</p>
+    </div>
+  );
+}
+
+function Skeleton() {
+  return (
+    <div className="space-y-3">
+      {[1, 2, 3, 4].map((i) => (
+        <div key={i} className="flex items-start gap-3 bg-surface rounded-[22px] border border-line p-3.5">
+          <div className="w-11 h-11 shrink-0 rounded-full bg-raised animate-pulse" />
+          <div className="flex-1 space-y-2">
+            <div className="h-3 w-1/3 rounded bg-raised animate-pulse" />
+            <div className="h-3 w-3/4 rounded bg-raised animate-pulse" />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
