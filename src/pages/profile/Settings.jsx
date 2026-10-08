@@ -6,7 +6,7 @@ import {Bell, BellOff, BellRing, Globe, Sun, Moon, Monitor,
   ChevronRight, Mail, Info,
   Check, Sparkles,
   Trash2, AlertTriangle, X, Loader2,
-  MessageCircle, Search, Eye, BarChart2, Circle, Clock } from 'lucide-react';
+  ShieldCheck, Smartphone, MessageCircle, Search, Eye, BarChart2, Circle, Clock } from 'lucide-react';
 import WeeklyGoal from '../../components/WeeklyGoal';
 import api from '../../api/client';
 import SchoolLevelSetting from './SchoolLevelSetting';
@@ -176,6 +176,18 @@ export default function Settings() {
               label={t('settings.changePassword')}
               sub={t('settings.changePasswordSub')}
               onClick={() => nav('/settings/password')}
+            />
+            <ActionRow
+              icon={<ShieldCheck size={18} className="text-zinc-400" />}
+              label={t('profile.twoFactor', { defaultValue: 'Two-factor authentication' })}
+              sub={t('profile.twoFactorSub', { defaultValue: 'Extra security for your account' })}
+              onClick={() => nav('/profile/security')}
+            />
+            <ActionRow
+              icon={<Smartphone size={18} className="text-zinc-400" />}
+              label={t('common.phone')}
+              sub={t('auth.verifyPhoneSubtitle')}
+              onClick={() => nav('/profile/phone')}
             />
           </Section>
 <Section id="study" title={t('settings.rows.study')}><SchoolLevelSetting /></Section>

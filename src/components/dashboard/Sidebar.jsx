@@ -393,8 +393,6 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
         {expanded ? (
           <ul className="flex flex-col gap-px">
             {topLink && <NavRow item={topLink} active={isActiveItem(topLink, loc)} />}
-            <li className="px-0.5 py-1.5"><ProNavCard /></li>
-
             <li aria-hidden="true" className="my-2 border-t border-line" />
 
             {groups.map((section) => (
@@ -418,6 +416,8 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
                 unread={unreadCount}
               />
             ))}
+
+            <li className="relative"><ProNavCard /></li>
 
             {supportOn && (
               <li className="relative">
@@ -469,8 +469,6 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
               />
             )}
 
-            <li className="py-1"><ProNavCard compact /></li>
-
             <li aria-hidden="true" className="mx-3 my-1.5 border-t border-line" />
 
             {groups.map((section) => (
@@ -495,6 +493,7 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
                 unread={item.badge === 'chat' ? unreadCount : 0}
               />
             ))}
+            <li className="relative"><ProNavCard compact /></li>
             {supportOn && <RailTile Icon={LifeBuoy} text={label('nav.support', 'Support')} onClick={openSupport} />}
           </ul>
         )}

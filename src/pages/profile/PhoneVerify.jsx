@@ -79,10 +79,10 @@ export default function PhoneVerify() {
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6">
       <Link
-        to="/profile"
+        to="/settings"
         className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-slate transition-colors hover:text-ink"
       >
-        <ArrowLeft className="h-3.5 w-3.5" />{uiText("Back to profile")}</Link>
+        <ArrowLeft className="h-3.5 w-3.5" />{uiText("Back to settings")}</Link>
 
       <div className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight text-ink">{t('common.phone')}</h1>

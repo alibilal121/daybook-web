@@ -139,7 +139,6 @@ export default function MobileDrawer({ open, onClose, onOpenSearch }) {
 
         <nav className="flex-1 overflow-y-auto px-4 py-3">
           {home && <Row item={home} />}
-          <div className="my-2"><ProNavCard onNavigate={onClose} /></div>
 
           {groups.map((section) => (
             <section key={section.id} className="mt-3">
@@ -154,6 +153,7 @@ export default function MobileDrawer({ open, onClose, onOpenSearch }) {
 
           <div className="mt-4 flex flex-col gap-px border-t border-line pt-3">
             {links.map((item) => <Row key={item.id} item={item} />)}
+            <ProNavCard onNavigate={onClose} />
             {supportOn && (
               <button
                 type="button"

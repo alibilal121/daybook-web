@@ -1,37 +1,43 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Sparkles, BadgeCheck } from 'lucide-react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useProStatus, proText } from '../../lib/pro';
 
-/** "Go Pro" card for the main side menu (gradient tile, badge, GO PRO pill). `compact` = round badge only. */
+/**
+ * "Go Pro" entry for the main side menu. Same look as every other menu row
+ * (green accent, same height); a small pill marks it as an upgrade.
+ * `compact` = rail tile (icon only).
+ */
 export default function ProNavCard({ compact = false, onNavigate }) {
   const { lang } = useLocale();
   const tx = proText(lang);
   const { data } = useProStatus();
+  const loc = useLocation();
   const isPro = !!data?.is_pro;
+  const active = loc.pathname.startsWith('/pro');
   const Icon = isPro ? BadgeCheck : Sparkles;
-  const sub = isPro ? tx.pro : (lang === 'ar' ? 'افتح الميزات المميزة' : 'Unlock premium features');
 
   if (compact) {
     return (
       <Link to="/pro" title={tx.title} aria-label={tx.title} onClick={onNavigate}
-        className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-amber-500 text-white shadow-md">
-        <Icon size={20} />
+        className={[
+          'mx-auto flex h-11 w-11 items-center justify-center rounded-[14px] transition-colors duration-150',
+          active ? 'bg-pine/[0.12] text-pine' : 'text-pine hover:bg-raised',
+        ].join(' ')}>
+        <Icon size={20} strokeWidth={2} />
       </Link>
     );
   }
   return (
-    <Link to="/pro" onClick={onNavigate}
-      className="flex items-center gap-3 rounded-2xl border border-amber-300/50 bg-gradient-to-br from-amber-100 to-amber-50 p-3 transition hover:from-amber-200 dark:from-amber-500/20 dark:to-amber-500/10 dark:border-amber-400/30">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-500 text-white shadow-md">
-        <Icon size={20} />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-extrabold text-ink">{tx.title}</span>
-        <span className="block truncate text-xs text-slate">{sub}</span>
-      </span>
+    <Link to="/pro" onClick={onNavigate} aria-current={active ? 'page' : undefined}
+      className={[
+        'sidebar-row group flex items-center gap-2.5 rounded-xl px-2.5 font-medium transition-colors duration-150',
+        active ? 'bg-pine/[0.09] text-ink' : 'text-slate hover:bg-raised hover:text-ink',
+      ].join(' ')}>
+      <Icon size={16} strokeWidth={1.9} className="shrink-0 text-pine" />
+      <span className="sidebar-label min-w-0 flex-1 truncate text-start">{isPro ? tx.pro : tx.title}</span>
       {!isPro && (
-        <span className="shrink-0 rounded-full bg-amber-500 px-2.5 py-1 text-[11px] font-extrabold uppercase text-white">{tx.goPro}</span>
+        <span className="ms-auto shrink-0 rounded-full bg-pine px-1.5 py-0.5 text-2xs font-bold uppercase leading-none text-surface">{tx.goPro}</span>
       )}
     </Link>
   );
