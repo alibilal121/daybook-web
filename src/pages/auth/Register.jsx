@@ -187,7 +187,7 @@ function ErrorNote({ message }) {
 }
 
 export default function Register() {
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const nav = useNavigate();
   const { register, completeLogin } = useAuth();
   const isWide = useIsWide(900);
@@ -289,6 +289,13 @@ export default function Register() {
           loadingLabel="Creating your daybook"
         >{t('auto.begin_my_daybook')}</PrimaryButton>
       </div>
+
+      <p style={{ margin: '4px 0 0', fontSize: 12, lineHeight: 1.6, textAlign: 'center', opacity: 0.75 }}>
+        {lang === 'ar' ? 'بإنشاء حساب فإنك توافق على ' : 'By creating an account you agree to our '}
+        <Link to="/legal/terms" target="_blank" style={{ textDecoration: 'underline' }}>{lang === 'ar' ? 'شروط الاستخدام' : 'Terms of Use'}</Link>
+        {lang === 'ar' ? ' و' : ' and '}
+        <Link to="/legal/privacy" target="_blank" style={{ textDecoration: 'underline' }}>{lang === 'ar' ? 'سياسة الخصوصية' : 'Privacy Policy'}</Link>.
+      </p>
 
       <div
         style={{
