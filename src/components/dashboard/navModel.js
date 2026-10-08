@@ -15,7 +15,7 @@ import {
   TrendingUp, ListChecks, Medal, Trophy, Gem,
   LayoutGrid, HeartPulse, Wallet, Briefcase, LayoutDashboard,
   Users, HeartHandshake, UserPlus, Rss,
-  MessageCircle, UserCircle, Settings, Book,
+  MessageCircle, UserCircle, Settings, Book, Sparkles,
 } from 'lucide-react';
 
 // Kept 1:1 with Flutter lib/screens/dashboard/dashboard_screen.dart.
@@ -80,6 +80,7 @@ export const NAV_SECTIONS = [
       { to: '/learn/achievements',       label: 'Achievements', labelKey: 'page.achievements', Icon: Medal },
       { to: '/gamification/leaderboard', label: 'Leaderboard',  labelKey: 'page.leaderboard',  Icon: Trophy },
       { to: '/gamification/shop',        label: 'Shop',         labelKey: 'page.shop',         Icon: Gem },
+      { to: '/pro',                      label: 'Erydu Pro',    labelKey: 'nav.pro',           Icon: Sparkles },
     ],
   },
   {
