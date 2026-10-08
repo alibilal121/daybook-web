@@ -210,8 +210,7 @@ export default function NotificationDrawer({
 
         {/* Filter chips */}
         {all.length > 0 && (
-          <div className="shrink-0 bg-surface border-b border-line px-3 py-3 overflow-x-auto whitespace-nowrap
-                          [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex shrink-0 flex-wrap gap-2 border-b border-line bg-surface px-3 py-3">
             <FilterChip
               label={t('notif.all') || 'All'}
               selected={effectiveFilter === 'all'}
@@ -277,7 +276,7 @@ function FilterChip({ label, count = 0, dot, selected, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 me-2 h-8 px-3.5 rounded-full
+      className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full
                   text-sm font-bold transition-colors border
                   ${selected
                     ? 'bg-pine text-white border-pine'
