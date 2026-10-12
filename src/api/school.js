@@ -7,7 +7,7 @@ export const schoolApi = {
   listBranches:     (gradeId, lang='en') => api.get(`${base}/branches`, { params: { grade_id: gradeId, lang }}).then(r => r.data),
   listSubjects:     (gradeId, lang='en') => api.get(`${base}/grades/${gradeId}/subjects`, { params: { lang } }).then(r => r.data),
   subjectTree:      (gradeId, subjectId, lang='en') => api.get(`${base}/grades/${gradeId}/subjects/${subjectId}/tree`, { params: { lang } }).then(r => r.data),
-  getLesson:        (lessonId, lang='en') => api.get(`${base}/lessons/${lessonId}`, { params: { lang } }).then(r => r.data),
+  getLesson:        (lessonId) => api.get(`${base}/lessons/${lessonId}`).then(r => r.data),
   logAttempt:       (body) => api.post(`${base}/attempts`, body).then(r => r.data),
   myMastery:        (lang='en', all=false) => api.get(`${base}/me/mastery`, { params: { lang, ...(all ? { all: 1 } : {}) } }).then(r => r.data),
   myCurriculum:     () => api.get(`${base}/me/curriculum`).then(r => r.data),
