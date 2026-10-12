@@ -591,7 +591,7 @@ export default function Lesson() {
     startedAt.current = Date.now();
 
     Promise.all([
-      schoolApi.getLesson(lessonId, locale).catch(e => { console.error(e); return null; }),
+      schoolApi.getLesson(lessonId).catch(e => { console.error(e); return null; }),
       schoolApi.getBlockAnswers(lessonId).catch(() => []),
     ])
       .then(([lessonData, blockAnswers]) => {
@@ -609,7 +609,7 @@ export default function Lesson() {
       });
 
     return () => { cancelled = true; };
-  }, [lessonId, locale]);
+  }, [lessonId]);
 
   // Parse the published block content, if any. Falls back to null.
   const publishedContent = useMemo(() => {
