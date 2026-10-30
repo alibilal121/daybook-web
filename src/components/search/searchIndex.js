@@ -5,16 +5,13 @@ export const SEARCH_INDEX = [
   // ── Daily ──
   { section: 'search.sectionDaily', label: 'nav.home',     to: '/',         keywords: 'home dashboard today' },
   { section: 'search.sectionDaily', label: 'page.body',    to: '/body',     keywords: 'health fitness body' },
-  { section: 'search.sectionDaily', label: 'page.ledger',  to: '/ledger',   keywords: 'money finance ledger' },
   { section: 'search.sectionDaily', label: 'page.work',    to: '/work',     keywords: 'work tasks projects' },
-  { section: 'search.sectionDaily', label: 'page.widgets', to: '/widgets',  keywords: 'widgets dashboard' },
 
   // ── Language ──
   { section: 'search.sectionLanguage', label: 'nav.learn',                to: '/learn',                 keywords: 'learn courses language' },
   { section: 'search.sectionLanguage', label: 'profile.vocabulary',       to: '/learn/vocabulary',      keywords: 'words vocabulary' },
   { section: 'search.sectionLanguage', label: 'learn.stories',            to: '/learn/stories',         keywords: 'reading stories' },
   { section: 'search.sectionLanguage', label: 'profile.achievements',     to: '/learn/achievements',    keywords: 'badges achievements' },
-  { section: 'search.sectionLanguage', label: 'nav.practice',             to: '/practice',              keywords: 'practice drills' },
   { section: 'search.sectionLanguage', label: 'practice.mistakes',        to: '/review?tab=mistakes',  keywords: 'errors mistakes review' },
   { section: 'search.sectionLanguage', label: 'game.matchMadness',        to: '/practice/match',        keywords: 'matching game quick reflex' },
   { section: 'search.sectionLanguage', label: 'practice.speaking',        to: '/practice/speaking',     keywords: 'speak speech voice' },

@@ -1,3 +1,5 @@
+import { EryduBadgeIcon } from '../../components/ui/EryduArt';
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Theater, ChevronRight, Sparkles, Target, Lock } from 'lucide-react';
@@ -25,7 +27,7 @@ export default function RoleplayList() {
   }, []);
 
   return (
-    <div className="h-full flex flex-col bg-zinc-50">
+    <div className="h-full flex flex-col bg-paper">
       <main className="flex-1 overflow-y-auto">
         <div className="w-full px-4 sm:px-6 lg:px-10 py-6 pb-24 max-w-[1600px] mx-auto">
 
@@ -50,10 +52,10 @@ export default function RoleplayList() {
           {/* ─── Section header ─── */}
           {!loading && scenarios.length > 0 && (
             <div className="flex items-center justify-between mb-3 px-1">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate">
                 {t('auto.all_scenarios') || 'All scenarios'}
               </h3>
-              <span className="text-xs font-semibold text-zinc-400 tabular-nums">
+              <span className="text-xs font-semibold text-mute tabular-nums">
                 {scenarios.length}
               </span>
             </div>
@@ -63,18 +65,18 @@ export default function RoleplayList() {
           {loading ? (
             <div className="grid gap-3 sm:grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3">
               {[1, 2, 3].map(i => (
-                <div key={i} className="h-28 bg-white rounded-2xl border border-zinc-200 animate-pulse" />
+                <div key={i} className="h-28 bg-surface rounded-2xl border border-line animate-pulse" />
               ))}
             </div>
           ) : scenarios.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-zinc-200 px-6 py-16 text-center">
+            <div className="rounded-2xl bg-surface border border-line px-6 py-16 text-center">
               <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50">
                 <Theater size={28} className="text-emerald-600" />
               </div>
-              <div className="text-base font-bold text-zinc-900 mb-1">
+              <div className="text-base font-bold text-ink mb-1">
                 {t('auto.no_scenarios_yet') || 'No scenarios yet'}
               </div>
-              <div className="text-sm text-zinc-500">
+              <div className="text-sm text-slate">
                 {t('auto.check_back_soon') || 'Check back soon'}
               </div>
             </div>
@@ -107,36 +109,36 @@ function ScenarioCard({ scenario, index, onClick, isAr }) {
     <button
       onClick={onClick}
       disabled={locked}
-      className={`group relative w-full overflow-hidden rounded-2xl bg-white border border-zinc-200 p-4 lg:p-5 text-start transition-all ${
+      className={`group relative w-full overflow-hidden rounded-2xl bg-surface border border-line p-4 lg:p-5 text-start transition-all ${
         locked
           ? 'opacity-60 cursor-not-allowed'
-          : 'hover:border-zinc-300 hover:shadow-sm'
+          : 'hover:border-line hover:shadow-sm'
       }`}
     >
       <div className="flex items-center gap-4">
         {/* Icon tile */}
         <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl text-2xl transition-transform ${
           locked
-            ? 'bg-zinc-100'
+            ? 'bg-raised'
             : 'bg-emerald-50 text-emerald-600 group-hover:scale-105'
         }`}>
-          {locked ? <Lock size={22} className="text-zinc-400" /> : (scenario.icon || '🎭')}
+          {locked ? <Lock size={22} className="text-mute" /> : <EryduBadgeIcon emoji={scenario.icon || '🎭'} size={28} />}
         </div>
 
         {/* Content */}
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 mb-0.5">
-            <span className="text-[10px] font-mono font-bold text-zinc-400 tabular-nums">
+            <span className="text-[10px] font-mono font-bold text-mute tabular-nums">
               #{String(index).padStart(2, '0')}
             </span>
           </div>
 
-          <div className="truncate text-[15px] font-bold tracking-tight text-zinc-900 mb-1">
+          <div className="truncate text-[15px] font-bold tracking-tight text-ink mb-1">
             {title}
           </div>
 
           {scenario.description && (
-            <div className="truncate text-xs text-zinc-500 mb-2">
+            <div className="truncate text-xs text-slate mb-2">
               {description}
             </div>
           )}
@@ -151,14 +153,13 @@ function ScenarioCard({ scenario, index, onClick, isAr }) {
             {scenario.xp_reward > 0 && (
               <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                 <Sparkles size={10} strokeWidth={2.5} />
-                +{scenario.xp_reward} XP
-              </span>
+                +{scenario.xp_reward}{uiText(" XP")}</span>
             )}
           </div>
         </div>
 
         {/* Chevron */}
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-zinc-50 text-zinc-400 transition-all group-hover:bg-emerald-50 group-hover:text-emerald-600">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-paper text-mute transition-all group-hover:bg-emerald-50 group-hover:text-emerald-600">
           <ChevronRight
             size={18}
             strokeWidth={2.75}

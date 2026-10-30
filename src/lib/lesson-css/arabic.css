@@ -1,0 +1,130 @@
+@font-face{font-family:Cairo;font-style:normal;font-weight:400;font-display:swap;src:url('https://fonts.gstatic.com/s/cairo/v31/SLXgc1nY6HkvangtZmpQdkhzfH5lkSs2SgRjCAGMQ1z0hOA-W1Q.ttf') format('truetype')}
+@font-face{font-family:Cairo;font-style:normal;font-weight:600;font-display:swap;src:url('https://fonts.gstatic.com/s/cairo/v31/SLXgc1nY6HkvangtZmpQdkhzfH5lkSs2SgRjCAGMQ1z0hD45W1Q.ttf') format('truetype')}
+@font-face{font-family:Cairo;font-style:normal;font-weight:700;font-display:swap;src:url('https://fonts.gstatic.com/s/cairo/v31/SLXgc1nY6HkvangtZmpQdkhzfH5lkSs2SgRjCAGMQ1z0hAc5W1Q.ttf') format('truetype')}
+@font-face{font-family:Cairo;font-style:normal;font-weight:800;font-display:swap;src:url('https://fonts.gstatic.com/s/cairo/v31/SLXgc1nY6HkvangtZmpQdkhzfH5lkSs2SgRjCAGMQ1z0hGA5W1Q.ttf') format('truetype')}
+@font-face{font-family:Rubik;font-style:normal;font-weight:400;font-display:swap;src:url('https://fonts.gstatic.com/s/rubik/v31/iJWZBXyIfDnIV5PNhY1KTN7Z-Yh-B4i1UA.ttf') format('truetype')}
+@font-face{font-family:Rubik;font-style:normal;font-weight:700;font-display:swap;src:url('https://fonts.gstatic.com/s/rubik/v31/iJWZBXyIfDnIV5PNhY1KTN7Z-Yh-4I-1UA.ttf') format('truetype')}
+@font-face{font-family:Amiri;font-style:normal;font-weight:400;font-display:swap;src:url('https://fonts.gstatic.com/s/amiri/v30/J7aRnpd8CGxBHqUp.ttf') format('truetype')}
+@font-face{font-family:Amiri;font-style:normal;font-weight:700;font-display:swap;src:url('https://fonts.gstatic.com/s/amiri/v30/J7acnpd8CGxBHp2VkZY4.ttf') format('truetype')}
+/* Grammar shares Literature's teal, ivory, gold and Arabic typography. */
+.arabic-lesson{--ar-ink:#3d3124;--ar-muted:#7d6b52;--ar-blue:#123f3d;--ar-teal:#1f5c5a;--ar-accent:#c9a44c;--ar-gold-text:#6b4d12;--ar-line:#e3d1a0;--ar-paper:#fffdf7;--ar-soft:#f7f1e0;--ar-chip:#f1e4bf;--ar-bg:#fdf9ee;--c-paper:253 249 238;--c-surface:255 253 247;--c-raised:247 241 224;--c-ink:61 49 36;--c-slate:125 107 82;--c-mute:125 107 82;--c-line:227 209 160;--c-pine:31 92 90;position:relative;isolation:isolate;direction:rtl;width:100%;max-width:none;margin:0;color:var(--ar-ink);background:linear-gradient(180deg,var(--ar-bg),#f5ead0);font-family:Rubik,Cairo,Tahoma,sans-serif;font-size:18px;line-height:2.05;padding-bottom:34px;overflow:hidden;color-scheme:light}
+.arabic-lesson *{box-sizing:border-box;min-width:0}
+.arabic-lesson:has(.ar-night:checked){--ar-ink:#eee4cb;--ar-muted:#bfae88;--ar-blue:#ecd28c;--ar-teal:#78b3a9;--ar-gold-text:#f0d78f;--ar-line:#48665c;--ar-paper:#1b3432;--ar-soft:#213f3b;--ar-chip:#2a4a45;--ar-bg:#162b29;--c-paper:22 43 41;--c-surface:27 52 50;--c-raised:33 63 59;--c-ink:238 228 203;--c-slate:191 174 136;--c-mute:191 174 136;--c-line:72 102 92;color-scheme:dark;background:linear-gradient(180deg,#162b29,#0f201f)}
+.arabic-lesson .ar-night{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.arabic-lesson .ar-night:focus-visible~.ar-hero .ar-night-label{outline:2px solid #fbe6b0;outline-offset:4px}
+.arabic-lesson :where(button,select,input,textarea,summary,a,[tabindex]):focus-visible{outline:2px solid var(--ar-accent);outline-offset:3px}
+.arabic-lesson [hidden]{display:none!important}
+.arabic-lesson p{font-family:Rubik,Cairo,Tahoma,sans-serif!important;font-size:18px;line-height:2.05;white-space:pre-line;overflow-wrap:break-word;margin:6px 0 14px;text-align:right}
+.arabic-lesson :is(h1,h2,h3,h4){color:var(--ar-blue);scroll-margin-top:90px}
+.arabic-lesson .ar-hero{position:relative;padding:44px 22px 76px;color:#f5ead0;background:linear-gradient(115deg,#123f3d,#1f5c5a);overflow:hidden}
+.arabic-lesson .ar-hero::after{content:"";position:absolute;width:280px;height:280px;border:1px solid #c9a44c29;border-radius:50%;inset-inline-end:-130px;top:-140px;pointer-events:none}
+.arabic-lesson .ar-hero-inner{position:relative;max-width:996px;margin:auto;padding-inline:28px;text-align:right}
+.arabic-lesson .ar-badge{display:flex;align-items:center;gap:10px;font:700 13px/1.9 Cairo,Tahoma,sans-serif;color:#e7d08c;margin-bottom:12px}
+.arabic-lesson .ar-badge::before{content:"";width:22px;height:2px;background:var(--ar-accent)}
+.lesson-custom-scope .arabic-lesson .ar-hero h1{font-family:Amiri,serif!important;font-size:60px!important;line-height:1.5!important;font-weight:700;color:#fbe6b0;margin:0;text-wrap:balance}
+.arabic-lesson .ar-hero .ar-subtitle,.arabic-lesson .ar-hero .ar-author{font-family:Cairo,Tahoma,sans-serif!important;font-size:15px;line-height:1.9;margin:10px 0 0;color:#d9ccaa}
+.arabic-lesson .ar-hero-actions{display:flex;gap:10px;margin-top:22px}
+.arabic-lesson .ar-night-label{display:inline-flex;align-items:center;gap:8px;min-height:42px;border:1px solid #e9ce8273;background:#fffdf70d;border-radius:11px;padding:7px 14px;font:700 14px/1.8 Cairo,Tahoma,sans-serif;color:#f3dfaa;cursor:pointer}
+.arabic-lesson .ar-night-label svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
+.arabic-lesson .ar-sheet{position:relative;z-index:1;width:calc(100% - 44px);max-width:996px;margin:-32px auto 0;padding:28px;border:1px solid var(--ar-line);border-radius:18px;background:var(--ar-paper);box-shadow:0 12px 28px #3d31240e}
+.arabic-lesson .ar-section{display:flex;align-items:center;margin:32px 0 16px;padding:0 0 10px;border-bottom:1px solid var(--ar-line)}
+.arabic-lesson .ar-section:first-child{margin-top:0}
+.lesson-custom-scope .arabic-lesson .ar-section h2{font-family:Amiri,serif!important;font-size:30px!important;line-height:1.6!important;margin:0;color:var(--ar-blue)}
+.arabic-lesson .ar-box,.arabic-lesson .ar-disclosure,.arabic-lesson .ar-visual{border:1px solid var(--ar-line);border-radius:16px;background:var(--ar-paper);margin:18px 0;overflow:hidden;max-width:100%}
+.arabic-lesson .ar-box{padding:18px 20px}.arabic-lesson .ar-box h3{font-family:Amiri,serif!important;font-size:25px;line-height:1.7;color:var(--ar-blue);margin:0 0 10px}
+.arabic-lesson .ar-example{border-inline-start:3px solid var(--ar-accent);background:var(--ar-soft)}
+.arabic-lesson .ar-reading{padding:4px 2px}
+.arabic-lesson .ar-objective p{font-family:Cairo,Tahoma,sans-serif!important;font-size:15px;line-height:1.9;color:var(--ar-muted);margin:0 0 24px}
+.arabic-lesson .ar-disclosure>summary{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;list-style:none;padding:14px 18px;min-height:48px;font:700 15px/1.9 Cairo,Tahoma,sans-serif;color:var(--ar-blue);background:var(--ar-soft)}
+.arabic-lesson .ar-disclosure>summary::-webkit-details-marker{display:none}
+.arabic-lesson .ar-disclosure>summary::after{content:"";width:8px;height:8px;flex:none;border:solid var(--ar-gold-text);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-inline:4px}
+.arabic-lesson .ar-disclosure[open]>summary::after{transform:rotate(225deg)}
+.arabic-lesson .ar-answer{padding:16px 20px}
+.arabic-lesson .ar-vtitle{font-family:Cairo,Tahoma,sans-serif!important;font-size:18px;line-height:1.9;font-weight:700;color:var(--ar-blue);margin:0;padding:13px 18px;background:var(--ar-soft);border-bottom:1px solid var(--ar-line)}
+.arabic-lesson .ar-caption{font-family:Cairo,Tahoma,sans-serif!important;font-size:13px!important;line-height:1.9;padding:10px 18px;margin:0;color:var(--ar-muted);border-top:1px solid var(--ar-line)}
+.arabic-lesson .ar-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--ar-accent) var(--ar-soft)}
+.arabic-lesson table{width:100%;border-collapse:collapse;font-size:18px;line-height:1.9;text-align:right}
+.arabic-lesson th,.arabic-lesson td{border:1px solid var(--ar-line);padding:13px 16px;vertical-align:top;white-space:pre-line;overflow-wrap:break-word}
+.arabic-lesson thead{background:#123f3d;color:#fbe6b0;font-size:16px}
+.arabic-lesson tbody th{color:var(--ar-blue);background:var(--ar-soft);font-weight:600}
+.arabic-lesson tbody tr:nth-child(even) td{background:var(--ar-soft)}
+.arabic-lesson .ar-wide{min-width:680px}
+.arabic-lesson .ar-study-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:14px 18px}
+.arabic-lesson .ar-study-button,.arabic-lesson .ar-choice{font-family:Cairo,Tahoma,sans-serif;font-size:14px;line-height:1.8;min-height:42px;border:1px solid var(--ar-line);border-radius:11px;padding:7px 14px;background:var(--ar-paper);color:var(--ar-blue);cursor:pointer}
+.arabic-lesson .ar-study-button:hover:not(:disabled),.arabic-lesson .ar-choice:hover:not(:disabled){background:var(--ar-soft);border-color:var(--ar-accent)}
+.arabic-lesson .ar-study-button[aria-pressed=true],.arabic-lesson .ar-primary{background:#123f3d;color:#fbe6b0;border-color:#123f3d}
+.arabic-lesson .ar-study-button.ar-primary:hover:not(:disabled),.arabic-lesson .ar-study-button[aria-pressed=true]:hover:not(:disabled){background:#1f5c5a;border-color:#1f5c5a;color:#fbe6b0}
+.arabic-lesson button:disabled{cursor:default;opacity:.55}
+.arabic-lesson .ar-choice:disabled.is-correct{opacity:1}
+.arabic-lesson .ar-rule-text{padding:8px 20px 20px;white-space:pre-line;line-height:2.2;font-family:Rubik,Cairo,Tahoma,sans-serif}
+.arabic-lesson .ar-rule-text select{font-family:Rubik,Cairo,Tahoma,sans-serif;max-width:100%;font-size:16px;min-height:42px;vertical-align:baseline;border:1px solid var(--ar-accent);border-radius:9px;padding:5px 8px;background:var(--ar-soft);color:var(--ar-blue);margin:3px 4px}
+.arabic-lesson .ar-rule-text select[aria-invalid=true]{border:2px solid #b54747;background:#fff0ed;color:#8d2e2e}
+.arabic-lesson .ar-study-help,.arabic-lesson p.ar-study-help{font-family:Cairo,Tahoma,sans-serif!important;font-size:13px!important;line-height:1.9!important;color:var(--ar-muted);margin:10px 18px}
+.arabic-lesson .ar-study-kicker,.arabic-lesson p.ar-study-kicker{font-family:Cairo,Tahoma,sans-serif!important;font-size:13px;line-height:1.9;color:var(--ar-muted);margin:0 0 10px}
+.arabic-lesson .ar-drill{padding:18px 20px}.arabic-lesson .ar-drill>.ar-study-help{margin-inline:0}
+.arabic-lesson .ar-choice-list{display:grid;gap:10px;margin:14px 0}
+.arabic-lesson .ar-choice{width:100%;text-align:right;font-family:Rubik,Cairo,Tahoma,sans-serif;font-size:17px;padding:12px 14px;line-height:1.95}
+.arabic-lesson .ar-choice.is-correct{background:#e5efe9;color:#174536;border-color:#5c8c72}
+.arabic-lesson .ar-choice.is-wrong{background:#fff0ed;color:#8d2e2e;border-color:#c67b75}
+.arabic-lesson .ar-feedback{border:1px solid var(--ar-line);border-radius:12px;background:var(--ar-soft);padding:12px 16px;margin:14px 18px!important;font-size:16px!important;line-height:1.95!important}
+.arabic-lesson .ar-feedback-correct{border-color:#5c8c72;background:#e5efe9;color:#174536}
+.arabic-lesson .ar-feedback-wrong{border-color:#c67b75;background:#fff0ed;color:#8d2e2e}
+.arabic-lesson .ar-variants{display:flex;flex-wrap:wrap;gap:8px;padding:10px 18px}
+.arabic-lesson .ar-variants button{min-height:42px;padding:7px 14px;border:1px solid var(--ar-line);border-radius:11px;background:var(--ar-paper);color:var(--ar-blue);font:700 14px/1.8 Cairo,Tahoma,sans-serif;cursor:pointer}
+.arabic-lesson .ar-variants button[aria-pressed=true]{border-color:var(--ar-accent);background:var(--ar-chip);color:var(--ar-gold-text)}
+.arabic-lesson .ar-experiment-body{padding:8px 20px 20px}
+.arabic-lesson .ar-experiment-body>.ar-study-help{margin-inline:0}
+.arabic-lesson p.ar-sentence{font-family:Amiri,serif!important;font-size:31px!important;line-height:2.25!important;color:var(--ar-blue);margin:8px 0 14px;white-space:pre-line;overflow-wrap:break-word}
+.arabic-lesson .ar-observation{padding:14px 18px;background:var(--ar-soft);border-inline-start:3px solid var(--ar-accent);border-radius:12px;white-space:pre-line;font-size:18px;line-height:2.05}
+.arabic-lesson .ar-token-list{display:flex;flex-wrap:wrap;gap:10px;padding:18px 20px}
+.arabic-lesson .ar-token{border:1px solid var(--ar-line);border-bottom:3px solid var(--ar-accent);border-radius:11px;background:var(--ar-soft);color:var(--ar-blue);padding:6px 16px;font:27px/1.8 Amiri,serif;cursor:pointer}
+.arabic-lesson .ar-token[aria-pressed=true]{background:#123f3d;color:#fbe6b0;border-color:#123f3d}
+.arabic-lesson .ar-token-result{padding:16px 20px;border-top:1px solid var(--ar-line);background:var(--ar-soft)}
+.arabic-lesson .ar-token-result dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:10px 0;line-height:1.95}
+.arabic-lesson .ar-token-result dt{font-weight:700;color:var(--ar-blue)}.arabic-lesson .ar-token-result dd{margin:0}
+.arabic-lesson .ar-builder{padding:16px 20px}.arabic-lesson .ar-builder>.ar-study-help{margin-inline:0}
+.arabic-lesson .ar-word-bank,.arabic-lesson .ar-built-sentence{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:14px;border:1px solid var(--ar-line);border-radius:12px;background:var(--ar-soft);margin:14px 0}
+.arabic-lesson .ar-built-sentence{min-height:82px;background:var(--ar-paper);border-style:dashed}
+.arabic-lesson .ar-word-tile{font:25px/1.8 Amiri,serif;min-height:46px;padding:3px 14px;border:1px solid var(--ar-line);border-radius:10px;background:var(--ar-paper);color:var(--ar-blue);cursor:pointer}
+.arabic-lesson .ar-word-tile:disabled{opacity:.28}.arabic-lesson .ar-word-tile.is-picked{background:var(--ar-chip)}
+.arabic-lesson .ar-practice{margin:16px 0;padding:0;max-width:100%}
+.arabic-lesson .ar-practice>div{border-color:var(--ar-line);background:var(--ar-paper)}
+.arabic-lesson .ar-practice button{font-family:Rubik,Cairo,Tahoma,sans-serif;text-align:right;font-size:16px;line-height:1.9}
+.arabic-lesson .ar-practice textarea{font-family:Rubik,Cairo,Tahoma,sans-serif;font-size:18px;line-height:2;border-color:var(--ar-line);background:var(--ar-paper);color:var(--ar-ink)}
+.arabic-lesson .ar-practice .text-mute{color:var(--ar-muted)}
+.arabic-lesson .ar-practice [class*="text-[10px]"]{font-size:11px;letter-spacing:0}
+.arabic-lesson .ar-source{margin-top:28px;border-top:1px solid var(--ar-line);padding-top:18px}
+.arabic-lesson .ar-source p{font-family:Cairo,Tahoma,sans-serif!important;font-size:13px;line-height:1.9;color:var(--ar-muted)}
+.arabic-lesson .ar-source>summary{font-family:Cairo,Tahoma,sans-serif;font-size:13px;line-height:1.9;cursor:pointer;color:var(--ar-muted)}
+.arabic-lesson .ar-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px;padding:18px}
+.arabic-lesson .ar-cards article{padding:16px;border:1px solid var(--ar-line);border-radius:12px;background:var(--ar-soft)}
+.arabic-lesson .ar-formula{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:20px}.arabic-lesson .ar-formula span{padding:8px 12px;border-radius:10px;background:var(--ar-soft)}
+.arabic-lesson .ar-relations{padding:18px;display:grid;gap:14px}.arabic-lesson .ar-relation{display:grid;grid-template-columns:1fr 90px 1fr;align-items:center;gap:12px;text-align:center}.arabic-lesson .ar-relation strong{padding:12px;background:var(--ar-soft);border:1px solid var(--ar-line);border-radius:12px}.arabic-lesson .ar-relation p{grid-column:1/-1}.arabic-lesson .ar-edge b{display:block;font-size:26px}
+.arabic-lesson-shell{min-height:100vh;background:#fff;color:#3d3124}
+@media(max-width:600px){
+ .arabic-lesson{font-size:17px;line-height:2;padding-bottom:24px}
+ .arabic-lesson p{font-size:17px;line-height:2}
+ .arabic-lesson .ar-hero{padding:36px 14px 62px}.arabic-lesson .ar-hero-inner{padding-inline:10px}
+ .lesson-custom-scope .arabic-lesson .ar-hero h1{font-size:40px!important;line-height:1.5!important}
+ .arabic-lesson .ar-badge{font-size:12px}.arabic-lesson .ar-hero .ar-subtitle{font-size:14px}
+ .arabic-lesson .ar-sheet{width:calc(100% - 20px);margin-top:-26px;padding:24px 14px 20px}
+ .lesson-custom-scope .arabic-lesson .ar-section h2{font-size:24px!important}
+ .arabic-lesson .ar-box{padding:14px}.arabic-lesson .ar-box h3{font-size:22px}
+ .arabic-lesson .ar-vtitle{font-size:16px;padding:12px 14px}
+ .arabic-lesson .ar-rule-text{padding:8px 14px 16px}
+ .arabic-lesson .ar-rule-text select{font-size:15px;margin-inline:2px;max-width:100%}
+ .arabic-lesson .ar-study-actions{margin:12px 14px}
+ .arabic-lesson .ar-study-help{margin-inline:14px}
+ .arabic-lesson .ar-drill,.arabic-lesson .ar-builder,.arabic-lesson .ar-experiment-body,.arabic-lesson .ar-answer{padding:14px}
+ .arabic-lesson .ar-choice{font-size:16px;padding:11px 12px}
+ .arabic-lesson p.ar-sentence{font-size:23px!important;line-height:2.25!important}
+ .arabic-lesson .ar-observation{font-size:17px;padding:12px 14px}
+ .arabic-lesson .ar-token-list{padding:14px;gap:8px}.arabic-lesson .ar-token{font-size:24px;padding:6px 14px}
+ .arabic-lesson .ar-token-result{padding:14px}.arabic-lesson .ar-token-result dl{grid-template-columns:1fr;gap:3px}
+ .arabic-lesson table{font-size:16px;min-width:440px}.arabic-lesson thead{font-size:14px}.arabic-lesson th,.arabic-lesson td{padding:10px}
+ .arabic-lesson .ar-practice .grid-cols-2{grid-template-columns:1fr}.arabic-lesson .ar-practice .aspect-\[3\/2\]{aspect-ratio:2/1}
+ .arabic-lesson .ar-disclosure>summary{font-size:14px;padding:12px 14px}
+ .arabic-lesson .ar-relation{grid-template-columns:1fr}.arabic-lesson .ar-edge b{transform:rotate(-90deg)}
+}
+@media(prefers-reduced-motion:reduce){.arabic-lesson *,.arabic-lesson *::before,.arabic-lesson *::after{transition:none!important;animation:none!important}}
+@media print{.arabic-lesson{background:#fff;color:#111;--ar-paper:#fff;--ar-ink:#111;--ar-blue:#123f3d;--ar-line:#bbb}.arabic-lesson .ar-hero{background:none;color:#111;padding:0 0 16px}.arabic-lesson .ar-hero h1{color:#123f3d!important}.arabic-lesson .ar-hero-actions,.arabic-lesson .ar-night,.arabic-lesson .ar-study-actions{display:none!important}.arabic-lesson .ar-sheet{max-width:none;width:100%;margin:0;padding:0;border:0;box-shadow:none}.arabic-lesson details::details-content{display:block!important;content-visibility:visible!important}.arabic-lesson .ar-scroll{overflow:visible}.arabic-lesson table{min-width:0;font-size:12px}.arabic-lesson .ar-section{break-after:avoid}}

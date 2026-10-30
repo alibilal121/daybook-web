@@ -1,11 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Zap, Trophy, Clock, RotateCcw, Home } from 'lucide-react';
+import { Zap, Clock, RotateCcw, Home } from 'lucide-react';
 import api from '../../api/client';
+import {usePracticeCourse} from '../../lib/usePracticeCourse';
 
 import { useLocale } from '../../contexts/LocaleContext';
+import { useSetPageTitle } from '../../contexts/PageTitleContext';
 export default function MatchMadness() {
   const { t } = useLocale();
+  const {courseId,courseLoading}=usePracticeCourse();
+  const wrongTimer=useRef(null);
   const nav = useNavigate();
   const [pairs, setPairs] = useState([]);
   const [shuffledRight, setShuffledRight] = useState([]);
@@ -18,26 +22,40 @@ export default function MatchMadness() {
   const [done, setDone] = useState(false);
   const [loading, setLoading] = useState(true);
   const startTime = useRef(Date.now());
+  const matchStats = useMemo(() => !loading && !done && pairs.length > 0 ? (
+    <div data-match-stats className="flex items-center gap-3 text-sm font-semibold sm:gap-5" role="group" aria-label={t('practice.matchMadness')}>
+      <span data-match-score className="flex items-center gap-1.5 text-amber-600" aria-label={`${t('game.score')}: ${score}`}><Zap size={15} strokeWidth={2.2} className="fill-amber-500 text-amber-500" aria-hidden="true" /><bdi dir="ltr">{score}</bdi></span>
+      <span data-match-time className="flex items-center gap-1.5 text-slate tabular-nums" role="timer" aria-label={t('game.time')}><Clock size={14} strokeWidth={2} aria-hidden="true" /><bdi dir="ltr">{elapsed}</bdi></span>
+    </div>
+  ) : null, [loading, done, pairs.length, score, elapsed, t]);
+  useSetPageTitle({ rightAction: matchStats });
+
 
   useEffect(() => {
-    api.get('/learning/match-madness/pairs')
-      .then(r => {
+    let live=true;clearTimeout(wrongTimer.current);
+    setLoading(true);setPairs([]);setShuffledRight([]);setMatched(new Set());
+    setSelectedLeft(null);setSelectedRight(null);setWrongFlash(null);setScore(0);setElapsed(0);setDone(false);
+    if(courseLoading)return()=>{live=false};
+    if(!courseId){setLoading(false);return()=>{live=false};}
+    api.get('/learning/match-madness/pairs',{headers:{'x-learning-course':courseId},params:{course_id:courseId}})
+      .then(r => {if(!live)return;
         const list = r.data || [];
-        setPairs(list);
-        setShuffledRight([...list].sort(() => Math.random() - 0.5));
+        setPairs(list);setShuffledRight([...list].sort(() => Math.random() - 0.5));
+        startTime.current=Date.now();
       })
       .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
+      .finally(() => {if(live)setLoading(false);});
+    return()=>{live=false;clearTimeout(wrongTimer.current);};
+  }, [courseId,courseLoading]);
 
   // Timer
   useEffect(() => {
-    if (loading || done) return;
+    if (loading || done || !pairs.length) return;
     const t = setInterval(() => {
       setElapsed(Math.floor((Date.now() - startTime.current) / 1000));
     }, 100);
     return () => clearInterval(t);
-  }, [loading, done]);
+  }, [loading, done, pairs.length]);
 
   const check = (leftId, rightId) => {
     if (leftId === rightId) {
@@ -57,7 +75,7 @@ export default function MatchMadness() {
       }
     } else {
       setWrongFlash(leftId);
-      setTimeout(() => {
+      wrongTimer.current=setTimeout(() => {
         setWrongFlash(null);
         setSelectedLeft(null);
         setSelectedRight(null);
@@ -92,9 +110,8 @@ export default function MatchMadness() {
   if (loading) {
     return (
       <div className="h-full flex flex-col">
-        <header className="h-16 border-b border-zinc-200 bg-white shrink-0" />
         <div className="flex-1 flex items-center justify-center">
-          <div className="w-6 h-6 border-2 border-zinc-200 border-t-emerald-600 rounded-full animate-spin" />
+          <div className="w-6 h-6 border-2 border-line border-t-emerald-600 rounded-full animate-spin" />
         </div>
       </div>
     );
@@ -103,16 +120,12 @@ export default function MatchMadness() {
   if (pairs.length === 0) {
     return (
       <div className="h-full flex flex-col">
-        <header className="h-16 border-b border-zinc-200 bg-white shrink-0 px-4 flex items-center">
-          <button onClick={() => nav('/practice')} className="w-9 h-9 rounded-lg text-zinc-500 hover:bg-zinc-100 transition flex items-center justify-center">
-            <ArrowLeft size={18} strokeWidth={2} />
-          </button>
-        </header>
+
         <main className="flex-1 flex items-center justify-center">
           <div className="text-center">
             <Zap size={48} className="text-zinc-200 mx-auto mb-4" />
-            <div className="text-base font-semibold text-zinc-900 mb-1">{t('practice.noPairs')}</div>
-            <div className="text-sm text-zinc-500 mb-5">{t('practice.notEnoughVocab')}</div>
+            <div className="text-base font-semibold text-ink mb-1">{t('practice.noPairs')}</div>
+            <div className="text-sm text-slate mb-5">{t('practice.notEnoughVocab')}</div>
             <button onClick={() => nav('/practice')} className="px-4 h-10 rounded-lg bg-emerald-600 text-white text-sm font-medium">{t('practice.backToPractice')}</button>
           </div>
         </main>
@@ -123,12 +136,12 @@ export default function MatchMadness() {
   // ── Victory screen ──
   if (done) {
     return (
-      <div className="h-full flex flex-col bg-zinc-50">
+      <div className="h-full flex flex-col bg-paper">
         <main className="flex-1 flex items-center justify-center p-6">
           <div className="max-w-md w-full text-center">
             <div className="text-[80px] leading-none mb-4">⚡</div>
-            <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 mb-2">{t('auto.match_complete')}</h1>
-            <p className="text-sm text-zinc-500 mb-8">{t('practice.niceReflexes')}</p>
+            <h1 className="text-3xl font-semibold tracking-tight text-ink mb-2">{t('auto.match_complete')}</h1>
+            <p className="text-sm text-slate mb-8">{t('practice.niceReflexes')}</p>
 
             <div className="grid grid-cols-2 gap-3 mb-8">
               <ResultStat icon={<Zap size={18} className="text-amber-500" />} label={t('game.score')} value={score} />
@@ -138,7 +151,7 @@ export default function MatchMadness() {
             <div className="space-y-2">
               <button onClick={restart} className="w-full h-12 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 flex items-center justify-center gap-2">
                 <RotateCcw size={16} strokeWidth={2} />{t('auto.play_again')}</button>
-              <button onClick={() => nav('/practice')} className="w-full h-12 rounded-lg border border-zinc-200 bg-white text-sm font-medium text-zinc-700 hover:bg-zinc-50 flex items-center justify-center gap-2">
+              <button onClick={() => nav('/practice')} className="w-full h-12 rounded-lg border border-line bg-surface text-sm font-medium text-ink hover:bg-paper flex items-center justify-center gap-2">
                 <Home size={16} strokeWidth={2} />{t('auto.back_to_practice')}</button>
             </div>
           </div>
@@ -149,28 +162,9 @@ export default function MatchMadness() {
 
   // ── Game board ──
   return (
-    <div className="h-full flex flex-col bg-zinc-50">
-      {/* Top bar */}
-      <header className="h-16 border-b border-zinc-200 bg-white shrink-0">
-        <div className="h-full px-4 lg:px-6 flex items-center justify-between">
-          <button onClick={() => nav('/practice')} className="w-9 h-9 rounded-lg text-zinc-500 hover:bg-zinc-100 transition flex items-center justify-center">
-            <ArrowLeft size={18} strokeWidth={2} />
-          </button>
-          <div className="flex items-center gap-5 text-sm font-semibold">
-            <div className="flex items-center gap-1.5 text-amber-600">
-              <Zap size={15} strokeWidth={2.2} className="fill-amber-500 text-amber-500" />
-              {score}
-            </div>
-            <div className="flex items-center gap-1.5 text-zinc-600 tabular-nums">
-              <Clock size={14} strokeWidth={2} />
-              {elapsed}s
-            </div>
-          </div>
-        </div>
-      </header>
-
+    <div className="h-full flex flex-col bg-paper">
       {/* Progress bar */}
-      <div className="h-1 bg-zinc-100">
+      <div className="h-1 bg-raised">
         <div
           className="h-full bg-emerald-500 transition-all duration-300"
           style={{ width: `${(matched.size / pairs.length) * 100}%` }}
@@ -228,7 +222,7 @@ function MatchTile({ text, matched, selected, wrong, onClick }) {
           ? 'bg-rose-50 border-rose-300 text-rose-700 animate-[shake_0.3s_ease-out]'
           : selected
           ? 'bg-emerald-50 border-emerald-500 text-emerald-900'
-          : 'bg-white border-zinc-200 text-zinc-800 hover:border-zinc-400 active:scale-[0.98]'
+          : 'bg-surface border-line text-ink hover:border-mute active:scale-[0.98]'
       }`}
       style={{ borderBottomWidth: '4px' }}
     >
@@ -239,12 +233,12 @@ function MatchTile({ text, matched, selected, wrong, onClick }) {
 
 function ResultStat({ icon, label, value }) {
   return (
-    <div className="bg-white rounded-xl border border-zinc-200 p-5 text-center">
+    <div className="bg-surface rounded-xl border border-line p-5 text-center">
       <div className="flex justify-center mb-2">{icon}</div>
-      <div className="text-3xl font-semibold tracking-tight text-zinc-900 tabular-nums">
+      <div className="text-3xl font-semibold tracking-tight text-ink tabular-nums">
         {value}
       </div>
-      <div className="text-[10px] font-medium tracking-wide uppercase text-zinc-400 mt-1">
+      <div className="text-[10px] font-medium tracking-wide uppercase text-mute mt-1">
         {label}
       </div>
     </div>

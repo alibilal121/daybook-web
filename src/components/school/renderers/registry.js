@@ -5,8 +5,11 @@ import SortingRenderer from './SortingRenderer';
 import StepSolverRenderer from './StepSolverRenderer';
 import TimedMockRenderer from './TimedMockRenderer';
 
+import WrittenPaperRenderer from './WrittenPaperRenderer';
+
 // Template code → React component
 const REGISTRY = {
+  written_paper: WrittenPaperRenderer,
   mcq:         MultipleChoiceRenderer,
   fill_blank:  FillBlankRenderer,
   drag_match:  DragMatchRenderer,

@@ -7,6 +7,9 @@ export function validateVoiceCatalog(data){
  const locales=new Set();
  for(const language of data.languages){
   if(!/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(language.locale)||locales.has(language.locale)||!Array.isArray(language.variants)||language.variants.length>12)throw Error('Invalid voice language');
+  for(const base of language.source_base_urls||[]){
+   const u=new URL(base);if(u.origin!==MEDIA_ORIGIN||!u.pathname.startsWith('/media/audio/')||!u.pathname.endsWith('/')||u.search||u.hash||u.username||u.password||/[\s\\]/.test(base))throw Error('Invalid source recording location');
+  }
   locales.add(language.locale);const ids=new Set();
   for(const voice of language.variants){
    const url=new URL(voice.base_url);
@@ -24,11 +27,12 @@ export async function loadCourseVoices(){
 }
 export function voicesForRecording(url,data=catalog){
  if(typeof url!=='string'||!data)return null;
- for(const language of data.languages)for(const source of language.variants){
-  if(!url.startsWith(source.base_url))continue;
-  const filename=url.slice(source.base_url.length);if(!/^[a-f0-9]{64}\.mp3$/.test(filename))continue;
-  const key=filename.slice(0,-4);if(!source.recording_keys.includes(key))continue;
-  return {locale:language.locale,key,defaultVariant:language.default_variant,voices:language.variants.filter(v=>v.complete&&v.recording_keys.includes(key))};
+ for(const language of data.languages)for(const base of [...language.variants.map(v=>v.base_url),...(language.source_base_urls||[])]){
+  if(!url.startsWith(base))continue;
+  const filename=url.slice(base.length);if(!/^[a-f0-9]{64}\.mp3$/.test(filename))continue;
+  const key=filename.slice(0,-4);
+  const voices=language.variants.filter(v=>v.complete&&v.recording_keys.includes(key));if(!voices.length)continue;
+  return {locale:language.locale,key,defaultVariant:language.default_variant,voices};
  }return null;
 }
 function browserStorage(){try{return localStorage;}catch{return null;}}
@@ -53,3 +57,8 @@ export function hydrateCourseVoices(settings,data=catalog,storage=browserStorage
  }
 }
 
+
+export function voicesForLocale(locale,data=catalog,lessonId=null){
+ const language=data?.languages.find(l=>l.locale===locale);
+ return language?{locale:language.locale,defaultVariant:language.default_variant,voices:language.variants.filter(v=>v.complete&&(!(language.primary_only_lesson_prefixes||[]).some(prefix=>lessonId===prefix||lessonId?.startsWith(prefix+'-'))||v.id===language.default_variant))}:null;
+}

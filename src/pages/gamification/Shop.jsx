@@ -1,3 +1,4 @@
+import { EryduArt } from '../../components/ui/EryduArt';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -61,7 +62,7 @@ export default function Shop() {
   };
 
   return (
-    <div className="h-full flex flex-col bg-zinc-50">
+    <div className="h-full flex flex-col bg-paper">
       <main className="flex-1 overflow-y-auto">
         <div className="w-full px-4 sm:px-6 lg:px-10 py-6 pb-24 max-w-[1600px] mx-auto">
 
@@ -69,7 +70,7 @@ export default function Shop() {
           <div className="bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-2xl p-6 text-white mb-6">
             <div className="flex items-center gap-3 mb-3">
               <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center">
-                <ShoppingBag size={22} />
+                <EryduArt name="gift" size={36} />
               </div>
               <div className="text-[11px] font-semibold tracking-[0.15em] uppercase opacity-80">
                 {t('auto.gem_store') || 'Gem store'}
@@ -84,7 +85,7 @@ export default function Shop() {
 
             {/* Gem balance pill */}
             <div className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white/15 px-3 py-1.5">
-              <Gem size={13} />
+              <EryduArt name="gem" size={22} />
               <span className="text-sm font-semibold tabular-nums">{gems}</span>
               <span className="text-[10px] uppercase tracking-wider opacity-80">
                 {t('auto.gems') || 'Gems'}
@@ -96,7 +97,7 @@ export default function Shop() {
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-3">
               {[1,2,3,4].map(i => (
-                <div key={i} className="h-44 bg-white rounded-2xl border border-zinc-200 animate-pulse" />
+                <div key={i} className="h-44 bg-surface rounded-2xl border border-line animate-pulse" />
               ))}
             </div>
           ) : (
@@ -138,27 +139,27 @@ function ShopCard({ item, gems, buying, onBuy, t }) {
   const affordable = gems >= item.price;
 
   return (
-    <div className="bg-white rounded-2xl border border-zinc-200 p-5 flex flex-col transition-all hover:border-zinc-300 hover:shadow-sm">
+    <div className="bg-surface rounded-2xl border border-line p-5 flex flex-col transition-all hover:border-line hover:shadow-sm">
       {/* Icon */}
       <div className={`w-14 h-14 rounded-xl ${item.bg} ${item.color} flex items-center justify-center mb-4`}>
-        <Icon size={24} strokeWidth={2} />
+        <EryduArt name={({ freeze:"freeze", hearts:"heart", double:"sparkle", outfit:"gift" })[item.id] || "gift"} size={44} />
       </div>
 
       {/* Name + description */}
       <div className="flex-1 min-w-0">
-        <div className="text-[15px] font-bold tracking-tight text-zinc-900 mb-1">
+        <div className="text-[15px] font-bold tracking-tight text-ink mb-1">
           {t(item.name)}
         </div>
         {item.desc && (
-          <div className="text-xs text-zinc-500 leading-relaxed line-clamp-2 mb-4">
+          <div className="text-xs text-slate leading-relaxed line-clamp-2 mb-4">
             {t(item.desc)}
           </div>
         )}
       </div>
 
       {/* Price + buy */}
-      <div className="flex items-center justify-between pt-3 border-t border-zinc-100 mt-3">
-        <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-800 tabular-nums">
+      <div className="flex items-center justify-between pt-3 border-t border-line mt-3">
+        <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink tabular-nums">
           <Gem size={14} className="text-emerald-600" />
           {item.price}
         </div>
@@ -168,7 +169,7 @@ function ShopCard({ item, gems, buying, onBuy, t }) {
           className={`px-4 h-9 rounded-lg text-xs font-semibold transition-all ${
             affordable
               ? 'bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.98]'
-              : 'bg-zinc-100 text-zinc-400 cursor-not-allowed'
+              : 'bg-raised text-mute cursor-not-allowed'
           } disabled:opacity-60`}
         >
           {buying

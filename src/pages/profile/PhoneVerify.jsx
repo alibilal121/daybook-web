@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -14,7 +15,14 @@ export default function PhoneVerify() {
   const [code, setCode] = useState('');
   const [sending, setSending] = useState(false);
   const [verifying, setVerifying] = useState(false);
-  const [devCode, setDevCode] = useState(null);
+  const [available, setAvailable] = useState(null);
+  useEffect(() => {
+    let active = true;
+    api.get('/auth/sms/status').then(r => {
+      if (active) setAvailable(r.data?.available === true);
+    }).catch(() => { if (active) setAvailable(false); });
+    return () => { active = false; };
+  }, []);
 
   const sendOtp = async (e) => {
     e?.preventDefault?.();
@@ -22,11 +30,12 @@ export default function PhoneVerify() {
     setSending(true);
     try {
       const r = await api.post('/auth/sms/send-otp', { phone: phone.trim() });
-      if (r.data?.sent === false) {
-        toast.warn(lang === 'ar' ? `لم يتم إرسال الرسالة: ${r.data.reason || 'سبب غير معروف'}` : `SMS not sent: ${r.data.reason || 'unknown'}`);
-      } else {
-        toast.success(t('auth.codeSentSms'));
+      if (r.data?.sent !== true) {
+        toast.warn(lang === 'ar' ? 'خدمة الرسائل غير متاحة حاليًا.' : 'SMS is currently unavailable.');
+        return;
       }
+      if (r.data.phone) setPhone(r.data.phone);
+      toast.success(t('auth.codeSentSms'));
       setStep('verify');
     } catch (e) {
       toast.error(e.response?.data?.error || 'Failed to send code');
@@ -45,7 +54,7 @@ export default function PhoneVerify() {
         code: code.trim(),
         purpose: 'verify',
       });
-      if (r.data?.ok) {
+      if (r.data?.ok && r.data?.linked === true) {
         toast.success(t('auth.phoneVerified'));
         updateUser?.({ phone: r.data.phone, phone_verified: 1 });
         setStep('done');
@@ -78,97 +87,87 @@ export default function PhoneVerify() {
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6">
       <Link
-        to="/profile"
-        className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 transition-colors hover:text-zinc-800"
+        to="/settings"
+        className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-slate transition-colors hover:text-ink"
       >
-        <ArrowLeft className="h-3.5 w-3.5" />
-        Back to profile
-      </Link>
+        <ArrowLeft className="h-3.5 w-3.5" />{uiText("Back to settings")}</Link>
 
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{t('common.phone')}</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">{t('common.phone')}</h1>
+        <p className="mt-1 text-sm text-slate">
           {t('auth.verifyPhoneSubtitle')}
         </p>
       </div>
 
       {/* Status card */}
-      <div className="mb-4 rounded-xl border border-zinc-200 bg-white p-5">
+      <div className="mb-4 rounded-xl border border-line bg-surface p-5">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${verified ? 'bg-emerald-50' : 'bg-zinc-100'}`}>
-              <Phone className={`h-5 w-5 ${verified ? 'text-emerald-700' : 'text-zinc-500'}`} strokeWidth={2} />
+            <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${verified ? 'bg-emerald-50' : 'bg-raised'}`}>
+              <Phone className={`h-5 w-5 ${verified ? 'text-emerald-700' : 'text-slate'}`} strokeWidth={2} />
             </div>
             <div>
-              <div className="text-sm font-semibold text-zinc-900">
-                {verified ? user?.phone : 'No phone linked'}
+              <div className="text-sm font-semibold text-ink">
+                {verified ? user?.phone : uiText("No phone linked")}
               </div>
-              <div className="mt-0.5 text-xs text-zinc-500">
-                {verified ? 'Verified' : 'Add a number to receive SMS notifications'}
+              <div className="mt-0.5 text-xs text-slate">
+                {verified ? uiText("Verified") : uiText("Add a number to receive SMS notifications")}
               </div>
             </div>
           </div>
           <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${
             verified
               ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
-              : 'bg-zinc-100 text-zinc-700 ring-zinc-200'
+              : 'bg-raised text-ink ring-line'
           }`}>
-            {verified ? 'VERIFIED' : 'OFF'}
+            {verified ? uiText("VERIFIED") : uiText("OFF")}
           </span>
         </div>
       </div>
 
       {/* Verified — show unlink */}
       {verified && (
-        <div className="rounded-xl border border-zinc-200 bg-white p-5">
-          <h2 className="text-sm font-semibold text-zinc-900">{t('auth.removePhone')}</h2>
-          <p className="mt-1 text-xs text-zinc-500">
-            You'll no longer receive SMS notifications or be able to use SMS 2FA.
-          </p>
+        <div className="rounded-xl border border-line bg-surface p-5">
+          <h2 className="text-sm font-semibold text-ink">{t('auth.removePhone')}</h2>
+          <p className="mt-1 text-xs text-slate">{(lang === 'ar' ? 'سيُزال رقم الهاتف المرتبط. لن يتأثر البريد أو تطبيق المصادقة.' : 'Your linked number will be removed. Email and authenticator access are unaffected.')}</p>
           <button
             onClick={unlink}
             className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-rose-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-rose-700"
-          >
-            Remove phone number
-          </button>
+          >{uiText("Remove phone number")}</button>
         </div>
       )}
 
+      {available === false && <p role="status" className="mb-4 rounded-xl border border-line bg-surface p-5 text-sm text-ink">{lang === 'ar' ? 'التحقق بالهاتف اختياري وغير متاح حاليًا. يمكنك متابعة استخدام البريد وGoogle.' : 'Phone verification is optional and currently unavailable. You can continue using email and Google.'}</p>}
       {/* Not verified — flow */}
-      {!verified && step === 'enter' && (
-        <form onSubmit={sendOtp} className="rounded-xl border border-zinc-200 bg-white p-5">
-          <h2 className="text-sm font-semibold text-zinc-900">{t('auth.addPhoneNumber')}</h2>
-          <p className="mt-1 text-xs text-zinc-500">
-            We'll send a verification code. Standard rates apply.
-          </p>
-          <label className="mb-1.5 mt-4 block text-xs font-medium text-zinc-700">
-            Phone number
-          </label>
+      {available === true && !verified && step === 'enter' && (
+        <form onSubmit={sendOtp} className="rounded-xl border border-line bg-surface p-5">
+          <h2 className="text-sm font-semibold text-ink">{t('auth.addPhoneNumber')}</h2>
+          <p className="mt-1 text-xs text-slate">{uiText("We'll send a verification code. Standard rates apply.")}</p>
+          <label className="mb-1.5 mt-4 block text-xs font-medium text-ink">{uiText("Phone number")}</label>
           <input
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="+9647701234567"
             autoComplete="tel"
-            className="h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+            className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink placeholder:text-mute focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
           />
           <button
             type="submit"
             disabled={sending}
             className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
           >
-            {sending ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending…</> : 'Send code'}
+            {sending ? <><Loader2 className="h-4 w-4 animate-spin" />{uiText(" Sending…")}</> : uiText("Send code")}
           </button>
         </form>
       )}
 
-      {!verified && step === 'verify' && (
-        <form onSubmit={verify} className="rounded-xl border border-zinc-200 bg-white p-5">
-          <h2 className="text-sm font-semibold text-zinc-900">{t('auth.enterVerificationCode')}</h2>
-          <p className="mt-1 text-xs text-zinc-500">
-            We sent a code to <strong>{phone}</strong>
+      {available === true && !verified && step === 'verify' && (
+        <form onSubmit={verify} className="rounded-xl border border-line bg-surface p-5">
+          <h2 className="text-sm font-semibold text-ink">{t('auth.enterVerificationCode')}</h2>
+          <p className="mt-1 text-xs text-slate">{uiText("We sent a code to ")}<strong>{phone}</strong>
           </p>
-          <label className="mb-1.5 mt-4 block text-xs font-medium text-zinc-700">{t('auto.code')}</label>
+          <label className="mb-1.5 mt-4 block text-xs font-medium text-ink">{t('auto.code')}</label>
           <input
             type="text"
             inputMode="numeric"
@@ -177,16 +176,14 @@ export default function PhoneVerify() {
             placeholder="000000"
             maxLength={8}
             autoFocus
-            className="h-12 w-40 rounded-lg border border-zinc-200 bg-white px-4 text-center font-mono text-2xl tracking-widest text-zinc-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+            className="h-12 w-40 rounded-lg border border-line bg-surface px-4 text-center font-mono text-2xl tracking-widest text-ink focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
           />
           <div className="mt-4 flex gap-2">
             <button
               type="button"
               onClick={() => { setStep('enter'); setCode(''); }}
-              className="cursor-pointer rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
-            >
-              Change number
-            </button>
+              className="cursor-pointer rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-paper"
+            >{uiText("Change number")}</button>
             <button
               type="submit"
               disabled={verifying || code.length < 4}
@@ -198,10 +195,8 @@ export default function PhoneVerify() {
               type="button"
               onClick={sendOtp}
               disabled={sending}
-              className="cursor-pointer rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-50 disabled:opacity-50"
-            >
-              Resend
-            </button>
+              className="cursor-pointer rounded-lg border border-line bg-surface px-3.5 py-2 text-xs font-medium text-slate transition-colors hover:bg-paper disabled:opacity-50"
+            >{uiText("Resend")}</button>
           </div>
         </form>
       )}

@@ -4,7 +4,7 @@ import { Button } from '../ui/Button';
 
 export function Header({ title }) {
   return (
-    <div className="sticky top-0 z-30 mb-5 flex items-center justify-between border-b-2 border-line bg-white pb-3 pt-3">
+    <div className="sticky top-0 z-30 mb-5 flex items-center justify-between border-b-2 border-line bg-surface pb-3 pt-3">
       <Link to="/learn">
         <Button size="sm" variant="ghost">
           <ArrowLeft className="h-5 w-5 stroke-2 text-slate" />

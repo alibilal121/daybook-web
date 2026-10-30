@@ -1,3 +1,6 @@
+import BookQuestionChallenge from '../../components/lesson-renderer/games/BookQuestionChallenge';
+import {bookQuestionText} from '../../i18n/adventureBookQuestions';
+import { uiText } from "../../lib/uiText.js";
 // GateChallenge.jsx — one gate, two actions.
 //
 //   🎮  Play         — starts the arcade round for this gate
@@ -18,6 +21,8 @@ import AnswerCannon from '../../components/lesson-renderer/games/AnswerCannon';
 import { Audio } from './engine/index.js';
 
 const GAME_MAP = {
+  book_match: BookQuestionChallenge,
+  book_math: BookQuestionChallenge,
   catcher: AnswerCatcher,
   snake: SnakeKnowledge,
   cannon: AnswerCannon,
@@ -58,7 +63,7 @@ export default function GateChallenge() {
   const rawLessonScore = searchParams.get('lessonScore');
   const lessonScore = rawLessonScore === null ? null : Number(rawLessonScore);
   const nav = useNavigate();
-  const { lang } = useLocale();
+  const { lang, t } = useLocale();
   const UI = useUI();
   const isAr = lang === 'ar';
 
@@ -87,15 +92,25 @@ export default function GateChallenge() {
   }, []);
 
   useEffect(() => {
-    if (!lessonId) return;
+    let cancelled = false;
     setLoading(true);
-    adventureApi.getGate(lessonId)
-      .then((p) => { setPayload(p); setPhase('intro'); })
-      .catch((e) => setError(e.response?.data?.error || e.message))
-      .finally(() => setLoading(false));
-  }, [lessonId]);
+    setError(null);
+    setPayload(null);
+    setAwarded(null);
+    setSaveError(null);
+    setPhase('intro');
+    adventureApi.getGate(lessonId, returnBookId)
+      .then((p) => { if (!cancelled) setPayload(p); })
+      .catch((e) => { if (!cancelled) setError(e.response?.data?.error || e.message); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [lessonId, returnBookId]);
 
   const Game = payload ? GAME_MAP[payload.gameType] : null;
+
+  const hasQuestions = !!payload && payload.available !== false && (
+    payload.gameType === 'book_match' ? payload.bookPairs?.length > 0 : payload.gameType === 'book_math' ? payload.bookTasks?.length > 0 : payload.gameType === 'cannon' ? payload.questions?.length > 0 : payload.statements?.length > 0
+  );
 
   const onAnswer = ({ correct, score, correctCount, total }) => {
     const arcade = arcadeAccuracy({ correctCount, total, correct });
@@ -111,7 +126,7 @@ export default function GateChallenge() {
       .catch(e => setSaveError(e?.response?.data?.error || e?.message || 'save failed'));
   };
 
-  const start = () => { setPhase('playing'); setReplayKey((k) => k + 1); };
+  const start = () => { if (!hasQuestions) return; setPhase('playing'); setReplayKey((k) => k + 1); };
   const back = () => {
     const target = returnBookId || payload?.bookId;
     nav(target ? '/adventure?book=' + target : '/adventure');
@@ -143,10 +158,10 @@ export default function GateChallenge() {
         <Panel>
           <div style={{ textAlign: 'center', padding: 30 }}>
             <div style={{ color: '#C4534A', marginBottom: 20 }}>
-              {error || (isAr ? 'لم يتم العثور على البوابة' : 'Gate not found')}
+              {error || (isAr ? 'لم يتم العثور على البوابة' : uiText("Gate not found"))}
             </div>
             <button onClick={back} style={primaryBtn(UI)}>
-              {isAr ? 'رجوع إلى الخريطة' : 'Back to map'}
+              {isAr ? 'رجوع إلى الخريطة' : uiText("Back to map")}
             </button>
           </div>
         </Panel>
@@ -187,18 +202,18 @@ export default function GateChallenge() {
                 fontFamily: isAr ? UI.arabic : UI.sans,
                 direction: isAr ? 'rtl' : 'ltr',
               }}>
-                {isAr
+                {!hasQuestions ? t('adventure.noPublishedQuestions') : payload.gameType.startsWith('book_') ? bookQuestionText(lang).intro : isAr
                   ? 'اجمع 4 إجابات صحيحة لاجتياز البوابة، أو اقرأ الدرس أولاً.'
-                  : 'Collect 4 correct answers to pass the gate — or read the lesson first.'}
+                  : uiText("Collect 4 correct answers to pass the gate — or read the lesson first.")}
               </div>
 
               {/* Actions — stacked, full width */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'stretch' }}>
-                <button onClick={start} style={{ ...primaryBtn(UI), width: '100%', padding: '15px 22px', fontSize: 14.5 }}>
-                  {isAr ? '🎮 ابدأ التحدي' : '🎮 Play'}
+                <button disabled={!hasQuestions} onClick={start} style={{ ...primaryBtn(UI), opacity: hasQuestions ? 1 : 0.5, width: '100%', padding: '15px 22px', fontSize: 14.5 }}>
+                  {isAr ? '🎮 ابدأ التحدي' : uiText("🎮 Play")}
                 </button>
                 <button onClick={readLesson} style={{ ...secondaryBtn(UI), width: '100%', padding: '15px 22px', fontSize: 14.5 }}>
-                  {isAr ? '📖 اقرأ الدرس' : '📖 Read Lesson'}
+                  {isAr ? '📖 اقرأ الدرس' : uiText("📖 Read Lesson")}
                 </button>
               </div>
             </div>
@@ -206,12 +221,16 @@ export default function GateChallenge() {
         )}
 
         {/* ── Playing ─────────────────────────────────────── */}
-        {phase === 'playing' && Game && (
+        {phase === 'playing' && Game && hasQuestions && (
           <div style={{ padding: '0 0 8px', marginTop: -30 }}>
             <Game
               key={replayKey}
               props={{
                 mode: 'adventure',
+                bookPairs: payload.bookPairs,
+                bookTasks: payload.bookTasks,
+                lessonId,
+                selectedBook: returnBookId,
                 correctToWin: payload.correctToWin,
                 statements: payload.statements,
                 questions: payload.questions,
@@ -246,7 +265,7 @@ export default function GateChallenge() {
                 fontFamily: UI.serif, fontSize: 28, fontWeight: 600,
                 color: '#4E9C89', marginBottom: 10,
               }}>
-                {isAr ? 'أحسنت! فتحت البوابة' : 'Well done! Gate unlocked'}
+                {isAr ? 'أحسنت! فتحت البوابة' : uiText("Well done! Gate unlocked")}
               </div>
 
               <div style={{
@@ -266,8 +285,7 @@ export default function GateChallenge() {
                   fontFamily: UI.sans, fontSize: 14, fontWeight: 700,
                   color: UI.gold, marginBottom: 20,
                 }}>
-                  +{awarded.xp_awarded} XP
-                  {awarded.replay ? (isAr ? ' (إعادة)' : ' (replay)') : ''}
+                  +{awarded.xp_awarded}{uiText(" XP")}{awarded.replay ? (isAr ? ' (إعادة)' : uiText(" (replay)")) : ''}
                 </div>
               )}
 
@@ -278,13 +296,13 @@ export default function GateChallenge() {
                 }}>
                   {isAr
                     ? 'تعذّر حفظ تقدمك — حاول مرة أخرى قبل المغادرة.'
-                    : 'Your progress could not be saved — try again before leaving.'}
+                    : uiText("Your progress could not be saved — try again before leaving.")}
                 </div>
               )}
 
               <div style={{ marginTop: 8 }}>
                 <button onClick={back} style={primaryBtn(UI)}>
-                  {isAr ? 'العودة إلى الخريطة' : 'Continue'}
+                  {isAr ? 'العودة إلى الخريطة' : uiText("Continue")}
                 </button>
               </div>
             </div>
@@ -309,7 +327,7 @@ export default function GateChallenge() {
                 fontFamily: UI.serif, fontSize: 28, fontWeight: 600,
                 color: '#C4534A', marginBottom: 10,
               }}>
-                {isAr ? 'لم تكتمل البوابة' : 'Gate not completed'}
+                {isAr ? 'لم تكتمل البوابة' : uiText("Gate not completed")}
               </div>
 
               <div style={{
@@ -326,10 +344,10 @@ export default function GateChallenge() {
 
               <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
                 <button onClick={start} style={primaryBtn(UI)}>
-                  {isAr ? 'حاول مجددًا' : 'Try again'}
+                  {isAr ? 'حاول مجددًا' : uiText("Try again")}
                 </button>
                 <button onClick={readLesson} style={secondaryBtn(UI)}>
-                  {isAr ? '📖 اقرأ الدرس' : '📖 Read Lesson'}
+                  {isAr ? '📖 اقرأ الدرس' : uiText("📖 Read Lesson")}
                 </button>
               </div>
             </div>

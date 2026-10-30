@@ -16,7 +16,7 @@ const PATTERNS = [
   {
     re: /`([^`]+)`/g,
     render: (m, key) => (
-      <code key={key} className="rounded bg-zinc-100 px-1 py-0.5 font-mono text-[0.9em]">{m[1]}</code>
+      <code key={key} className="rounded bg-raised px-1 py-0.5 font-mono text-[0.9em]">{m[1]}</code>
     ),
   },
   {

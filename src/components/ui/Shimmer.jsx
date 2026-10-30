@@ -6,7 +6,7 @@ import { cn } from '../../lib/utils';
  */
 export function Shimmer({ className }) {
   return (
-    <div className={cn('bg-zinc-200 animate-pulse rounded', className)} />
+    <div className={cn('bg-line animate-pulse rounded', className)} />
   );
 }
 
@@ -27,7 +27,7 @@ export function ShimmerText({ lines = 2, className }) {
 /** Course card skeleton (image + title + desc + progress) */
 export function CourseCardSkeleton() {
   return (
-    <div className="bg-white rounded-2xl border border-zinc-200 p-5 flex items-center gap-4">
+    <div className="bg-surface rounded-2xl border border-line p-5 flex items-center gap-4">
       <Shimmer className="w-14 h-14 rounded-xl shrink-0" />
       <div className="flex-1 min-w-0 space-y-2">
         <Shimmer className="h-4 w-2/3 rounded" />
@@ -52,7 +52,7 @@ export function CourseListSkeleton({ count = 4 }) {
 /** Unit banner skeleton */
 export function UnitBannerSkeleton() {
   return (
-    <div className="bg-white rounded-2xl border-2 border-zinc-200 p-6">
+    <div className="bg-surface rounded-2xl border-2 border-line p-6">
       <div className="flex items-center justify-between mb-3">
         <Shimmer className="h-3 w-20 rounded" />
         <Shimmer className="h-3 w-12 rounded" />

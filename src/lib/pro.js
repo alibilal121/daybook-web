@@ -5,7 +5,7 @@ import api from '../api/client';
 export const PRO_TEXT = {
   en: {
     title: 'Erydu Pro', subtitle: 'Learn without daily limits.',
-    free: 'Free plan', pro: 'You are Pro', proUntil: 'Pro until {date}', cancelsAt: 'Ends on {date} (will not renew)',
+    free: 'Free plan', pro: 'Pro', proUntil: 'Pro until {date}', cancelsAt: 'Ends on {date} (will not renew)',
     pastDue: 'Your last payment failed. Update your card to keep Pro.', manage: 'Manage billing',
     subscribe: 'Go Pro', month: 'month', year: 'year', per: '/', loading: 'Loading…', none: 'Pro is not open yet. Please check back soon.',
     failed: 'Could not start checkout. Please try again.', usedToday: '{used} of {limit} free lesson(s) used today',
@@ -14,8 +14,8 @@ export const PRO_TEXT = {
     back: 'Back', goPro: 'Go Pro', paidThanks: 'Thank you! Your Pro access will appear in a moment.',
   },
   ar: {
-    title: 'إيريدو برو', subtitle: 'تعلّم بلا حدود يومية.',
-    free: 'الخطة المجانية', pro: 'أنت مشترك في برو', proUntil: 'برو حتى {date}', cancelsAt: 'ينتهي في {date} (لن يتجدد)',
+    title: 'اريدو برو', subtitle: 'تعلّم بلا حدود يومية.',
+    free: 'الخطة المجانية', pro: 'برو', proUntil: 'برو حتى {date}', cancelsAt: 'ينتهي في {date} (لن يتجدد)',
     pastDue: 'فشلت آخر عملية دفع. حدّث بطاقتك للاحتفاظ ببرو.', manage: 'إدارة الفوترة',
     subscribe: 'اشترك في برو', month: 'شهر', year: 'سنة', per: '/', loading: 'جارٍ التحميل…', none: 'برو غير متاح بعد. عد قريبًا.',
     failed: 'تعذّر بدء الدفع. حاول مرة أخرى.', usedToday: 'استخدمت {used} من {limit} درس مجاني اليوم',

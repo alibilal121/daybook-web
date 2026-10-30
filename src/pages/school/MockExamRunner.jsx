@@ -1,3 +1,4 @@
+import MockExamProNotice from './MockExamProNotice';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Clock, Flag, ChevronLeft, ChevronRight, X, TriangleAlert, Check } from 'lucide-react';
@@ -5,6 +6,7 @@ import { schoolApi } from '../../api/school';
 import { getRenderer } from '../../components/school/renderers/registry';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
+import { useWrittenText } from './writtenExamText';
 import { useSchoolText } from './schoolText';
 
 const SAVE_DELAY_MS = 800;
@@ -14,6 +16,7 @@ export default function MockExamRunner() {
   const { locale } = useLocale();
   const { q, isAr } = useSchoolText();
   const nav = useNavigate();
+  const w = useWrittenText();
 
   const [attempt, setAttempt] = useState(null);
   const [status, setStatus] = useState('loading'); // loading | ready | error | empty
@@ -25,6 +28,7 @@ export default function MockExamRunner() {
   const [dialog, setDialog] = useState(null); // 'leave' | 'submit' | null
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const [leaving, setLeaving] = useState(false);
   const [saveState, setSaveState] = useState('idle'); // idle | saved | failed
   const endsAt = useRef(0);
   const answersRef = useRef({});
@@ -62,7 +66,7 @@ export default function MockExamRunner() {
       } catch (e) {
         if (!live) return;
         setErrorMsg(e.response?.data?.error || e.message || '');
-        setStatus('error');
+        setStatus(e.response?.data?.code === 'PRO_REQUIRED' ? 'pro-required' : 'error');
       }
     })();
     return () => { live = false; clearTimeout(saveTimer.current); };
@@ -71,17 +75,38 @@ export default function MockExamRunner() {
   // ── Autosave ──
   const flush = useCallback(async () => {
     const a = attemptRef.current;
-    if (!a || submittedRef.current) return;
+    if (!a || submittedRef.current) return true;
     try {
       const body = Object.entries(answersRef.current).map(([item_id, v]) => ({ item_id, answer_json: v.answer_json }));
       await schoolApi.saveProgress(a.attempt_id, body);
       saveFails.current = 0;
       setSaveState('saved');
+      return true;
     } catch {
       setSaveState('failed');
       if (++saveFails.current <= 5) saveTimer.current = setTimeout(flush, 4000);
+      return false;
     }
   }, []);
+
+  useEffect(() => {
+    const back = () => {
+      if (submitting || leaving) return;
+      if (status === 'ready') setDialog('leave');
+      else nav('/school/mock-exams');
+    };
+    window.addEventListener('erydu:exam-back', back);
+    return () => window.removeEventListener('erydu:exam-back', back);
+  }, [submitting, leaving, status, nav]);
+
+  const leave = async () => {
+    if (leaving || submitting) return;
+    setLeaving(true);
+    clearTimeout(saveTimer.current);
+    const saved = await flush();
+    setLeaving(false);
+    if (saved) nav('/school/mock-exams');
+  };
 
   const record = (itemId, payload) => {
     answersRef.current = { ...answersRef.current, [itemId]: payload };
@@ -136,6 +161,8 @@ export default function MockExamRunner() {
   const toggleFlag = (id) => setFlagged(prev => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   /* ───────── states ───────── */
+  if (status === 'pro-required') return <Frame><MockExamProNotice /></Frame>;
+
   if (status === 'loading') {
     return <Frame><div className="mx-auto max-w-md pt-24 text-center text-sm text-zinc-500">{q('examLoading')}</div></Frame>;
   }
@@ -153,8 +180,11 @@ export default function MockExamRunner() {
 
   const item = items[index];
   const Renderer = getRenderer(item.template_code);
-  const answered = items.filter(it => answers[it.id]).length;
-  const unanswered = items.length - answered;
+  const writtenPaper = item.template_code === 'written_paper';
+  const answered = items.filter(it => it.template_code === 'written_paper' ? Object.values(answers[it.id]?.answer_json?.responses || {}).some(v => typeof v === 'string' && v.trim()) : !!answers[it.id]).length;
+  const requiredAnswers = writtenPaper ? item.payload.groups.reduce((n,g) => n + g.answer_count, 0) : items.length;
+  const shownAnswered = writtenPaper ? item.payload.groups.reduce((n,g) => n + Math.min(g.answer_count, g.questions.filter(question => answers[item.id]?.answer_json?.responses?.[question.id]?.trim()).length), 0) : answered;
+  const unanswered = requiredAnswers - shownAnswered;
   const flaggedCount = [...flagged].filter(id => items.some(it => it.id === id)).length;
   const mm = String(Math.floor(remaining / 60)).padStart(2, '0');
   const ss = String(remaining % 60).padStart(2, '0');
@@ -166,13 +196,13 @@ export default function MockExamRunner() {
   return (
     <Frame>
       {/* Top bar */}
-      <header className="sticky top-0 z-20 border-b border-zinc-200 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-zinc-200 bg-white backdrop-blur">
         <div className="mx-auto flex max-w-[1200px] items-center gap-3 px-4 py-3 sm:px-6 lg:px-10">
           <button onClick={() => setDialog('leave')} aria-label={q('leave')} className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100"><X size={18} /></button>
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-bold text-zinc-900" dir="auto">{attempt.assessment_title}</div>
             <div className="text-xs text-zinc-500 tabular-nums">
-              <span dir="ltr">{answered} / {items.length}</span> {q('answered')}
+              <span dir="ltr">{shownAnswered} / {requiredAnswers}</span> {q('answered')}
               {saveState !== 'idle' && <span className={`ms-2 ${saveState === 'failed' ? 'text-ink' : 'text-emerald-600'}`}>· {saveState === 'failed' ? q('saveFailed') : q('saved')}</span>}
             </div>
           </div>
@@ -181,15 +211,15 @@ export default function MockExamRunner() {
           </div>
           <button onClick={() => setDialog('submit')} disabled={submitting} className="hidden h-10 rounded-lg bg-emerald-600 px-4 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-40 sm:block">{q('submit')}</button>
         </div>
-        <div className="h-1 bg-zinc-100" dir="ltr"><div className="h-full bg-emerald-500 transition-all" style={{ width: `${(answered / items.length) * 100}%` }} /></div>
+        <div className="h-1 bg-zinc-100" dir="ltr"><div className="h-full bg-emerald-500 transition-all" style={{ width: `${(shownAnswered / requiredAnswers) * 100}%` }} /></div>
       </header>
 
-      <div className="mx-auto grid max-w-[1200px] gap-6 px-4 py-6 pb-28 sm:px-6 lg:grid-cols-[1fr_300px] lg:px-10 lg:pb-10">
+      <div className={`mx-auto grid max-w-[1200px] gap-6 px-4 py-6 pb-28 sm:px-6 ${writtenPaper ? '' : 'lg:grid-cols-[1fr_300px]'} lg:px-10 lg:pb-10`}>
         {/* Question */}
         <main>
           <section className="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-8">
             <div className="mb-5 flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wide text-zinc-400">{q('question')} <span dir="ltr">{index + 1}</span> {q('of')} <span dir="ltr">{items.length}</span></span>
+              <span className="text-xs font-bold uppercase tracking-wide text-zinc-400">{writtenPaper ? w('originalPaper') : <>{q('question')} <span dir="ltr">{index + 1}</span> {q('of')} <span dir="ltr">{items.length}</span></>}</span>
               <button onClick={() => toggleFlag(item.id)} aria-pressed={flagged.has(item.id)}
                 className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold ${flagged.has(item.id) ? 'bg-warning/10 text-ink' : 'text-zinc-500 hover:bg-zinc-100'}`}>
                 <Flag size={13} className={flagged.has(item.id) ? 'fill-current' : ''} /> {flagged.has(item.id) ? q('unflag') : q('flag')}
@@ -212,11 +242,11 @@ export default function MockExamRunner() {
               )}
             </div>
           </nav>
-          <p className="mt-4 hidden text-center text-xs text-zinc-400 lg:block">{q('tip')}</p>
+          {!writtenPaper && <p className="mt-4 hidden text-center text-xs text-zinc-400 lg:block">{q('tip')}</p>}
         </main>
 
         {/* Navigator */}
-        <aside className="h-fit rounded-2xl border border-zinc-200 bg-white p-5 lg:sticky lg:top-24">
+        {!writtenPaper && <aside className="h-fit rounded-2xl border border-zinc-200 bg-white p-5 lg:sticky lg:top-24">
           <h2 className="mb-3 text-xs font-bold uppercase tracking-wide text-zinc-500">{q('navigator')}</h2>
           <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-10 lg:grid-cols-5" dir="ltr">
             {items.map((it, i) => {
@@ -237,27 +267,28 @@ export default function MockExamRunner() {
             <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-warning" /> {q('legendFlagged')}</li>
           </ul>
           <button onClick={() => setDialog('submit')} disabled={submitting} className="mt-5 hidden h-11 w-full rounded-xl bg-emerald-600 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-40 lg:block">{q('submit')}</button>
-        </aside>
+        </aside>}
       </div>
 
-      {remaining <= 0 && <Modal><p className="text-sm text-zinc-700">{q('timeUp')}</p></Modal>}
+
 
       {dialog === 'leave' && (
         <Modal title={q('leaveTitle')}>
           <p className="text-sm text-zinc-600">{q('leaveDesc')}</p>
+          {saveState === 'failed' && <p role="alert" className="mt-3 text-sm text-rose-600">{q('saveFailed')}</p>}
           <div className="mt-5 flex justify-end gap-2">
-            <button onClick={() => setDialog(null)} className="h-10 rounded-lg border border-zinc-200 px-4 text-sm font-semibold">{q('stay')}</button>
-            <button onClick={() => { flush(); nav('/school/mock-exams'); }} className="h-10 rounded-lg bg-zinc-900 px-4 text-sm font-semibold text-white">{q('leave')}</button>
+            <button disabled={leaving} onClick={() => setDialog(null)} className="h-10 rounded-lg border border-zinc-200 px-4 text-sm font-semibold">{q('stay')}</button>
+            <button disabled={leaving} onClick={leave} className="h-10 rounded-lg bg-zinc-900 px-4 text-sm font-semibold text-white">{q('leave')}</button>
           </div>
         </Modal>
       )}
 
-      {dialog === 'submit' && remaining > 0 && (
+      {dialog === 'submit' && (
         <Modal title={q('submitTitle')}>
           <div className="space-y-1.5 text-sm text-zinc-700">
             {unanswered > 0 && <p className="flex items-center gap-2 text-ink"><TriangleAlert size={16} /> {q('unansweredWarn')} <b dir="ltr">{unanswered}</b></p>}
             {flaggedCount > 0 && <p className="flex items-center gap-2 text-ink"><Flag size={16} /> {q('flaggedWarn')} <b dir="ltr">{flaggedCount}</b></p>}
-            {unanswered === 0 && flaggedCount === 0 && <p className="flex items-center gap-2 text-emerald-700"><Check size={16} /> <span dir="ltr">{answered} / {items.length}</span> {q('answered')}</p>}
+            {unanswered === 0 && flaggedCount === 0 && <p className="flex items-center gap-2 text-emerald-700"><Check size={16} /> <span dir="ltr">{shownAnswered} / {requiredAnswers}</span> {q('answered')}</p>}
             <p className="text-zinc-500">{q('submitDesc')}</p>
             {submitError && <p role="alert" className="text-rose-600">{submitError}</p>}
           </div>

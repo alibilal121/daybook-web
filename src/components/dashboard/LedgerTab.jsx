@@ -17,9 +17,9 @@ export default function LedgerTab() {
 
   if (loading) {
     return (
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="calm-ledger-stats grid grid-cols-2 md:grid-cols-4 gap-3">
         {[1,2,3,4,5,6,7,8].map(i => (
-          <div key={i} className="h-28 bg-white rounded-xl border border-zinc-200 animate-pulse" />
+          <div key={i} className="h-28 bg-surface rounded-xl border border-line animate-pulse" />
         ))}
       </div>
     );
@@ -31,7 +31,7 @@ export default function LedgerTab() {
     <div className="space-y-6">
 
       {/* Top row — big stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="calm-ledger-stats grid grid-cols-2 md:grid-cols-4 gap-3">
         <BigStat
           icon={<Star size={20} className="text-amber-500" />}
           label={t('profile.totalXp')}
@@ -55,11 +55,11 @@ export default function LedgerTab() {
       </div>
 
       {/* Breakdown */}
-      <div className="bg-white rounded-xl border border-zinc-200">
-        <div className="px-5 py-4 border-b border-zinc-100">
-          <h3 className="text-sm font-semibold tracking-tight text-zinc-900">{t('auto.activity_breakdown')}</h3>
+      <div className="bg-surface rounded-xl border border-line">
+        <div className="px-5 py-4 border-b border-line">
+          <h3 className="text-sm font-semibold tracking-tight text-ink">{t('auto.activity_breakdown')}</h3>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-zinc-100">
+        <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-line">
           <div className="p-5 space-y-4">
             <Row
               icon={<GraduationCap size={16} className="text-emerald-600" />}
@@ -89,7 +89,7 @@ export default function LedgerTab() {
 
       {/* League */}
       {s.league?.name && (
-        <div className="bg-gradient-to-br from-amber-400 to-amber-500 rounded-xl p-6 text-white">
+        <div className="calm-ledger-league rounded-xl p-6 text-white">
           <div className="flex items-center gap-3">
             <Trophy size={28} />
             <div>
@@ -108,14 +108,14 @@ export default function LedgerTab() {
 
 function BigStat({ icon, label, value }) {
   return (
-    <div className="bg-white rounded-xl border border-zinc-200 p-4">
-      <div className="w-9 h-9 rounded-lg bg-zinc-50 flex items-center justify-center mb-3">
+    <div className="bg-surface rounded-xl border border-line p-4">
+      <div className="w-9 h-9 rounded-lg bg-paper flex items-center justify-center mb-3">
         {icon}
       </div>
-      <div className="text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums leading-none">
+      <div className="text-2xl font-semibold tracking-tight text-ink tabular-nums leading-none">
         {value}
       </div>
-      <div className="text-[11px] font-medium tracking-wide uppercase text-zinc-400 mt-2">
+      <div className="text-[11px] font-medium tracking-wide uppercase text-mute mt-2">
         {label}
       </div>
     </div>
@@ -127,9 +127,9 @@ function Row({ icon, label, value }) {
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-2.5">
         {icon}
-        <span className="text-sm text-zinc-600">{label}</span>
+        <span className="text-sm text-slate">{label}</span>
       </div>
-      <span className="text-base font-semibold tracking-tight text-zinc-900 tabular-nums">
+      <span className="text-base font-semibold tracking-tight text-ink tabular-nums">
         {value}
       </span>
     </div>

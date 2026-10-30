@@ -23,6 +23,7 @@ export const adventureApi = {
   finishSession:  (body) => api.post(`${base}/finish-session`, body).then(r => r.data),
   listQuests:     () => api.get(`${base}/quests`).then(r => r.data),
   claimQuest:     (id) => api.post(`${base}/quests/${id}/claim`).then(r => r.data),
-    getGate:        (lessonId) => api.get(`${base}/gate/${lessonId}`).then(r => r.data),
+    getGate:        (lessonId, bookId) => api.get(`${base}/gate/${encodeURIComponent(lessonId)}`, { params: bookId ? { book: bookId } : {} }).then(r => r.data),
+checkBookAnswer: (lessonId, bookId, body) => api.post(`${base}/gate/${encodeURIComponent(lessonId)}/check`, body, {params: bookId ? {book:bookId} : {}}).then(r => r.data),
 getInventory:   () => api.get(`${base}/inventory`).then(r => r.data),
 };

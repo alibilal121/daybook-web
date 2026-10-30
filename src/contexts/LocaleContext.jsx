@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useState, useCallback, useMemo } from 'react';
 import api from '../api/client';
 import { FALLBACK } from '../i18n/fallback';
+import bundledArabic from '../i18n/catalog/ar.json';
+import bundledEnglish from '../i18n/catalog/en.json';
 
 const Ctx = createContext(null);
 
@@ -11,9 +13,10 @@ const arabicUi = Object.values(optionalArabic)[0]?.arabicUi || {};
 
 // Arabic is the default (the app is made for Iraqi students); English is the second language.
 const DEFAULT_LANG = 'ar';
+const BUNDLED = { ar: bundledArabic, en: bundledEnglish };
 const UI_LANGS = ['ar', 'en'];
 const RTL = new Set(['ar', 'ku', 'fa', 'ur', 'he']);
-const CACHE_KEY = (l) => `i18n:${l}`;
+const CACHE_KEY = (l) => `i18n:v7:${l}`;
 
 const safeGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
@@ -37,6 +40,16 @@ const applyDocument = (l) => {
   el.dir = RTL.has(l) ? 'rtl' : 'ltr';
 };
 
+function clearSchoolLearningChoice() {
+  if (safeGet('learning_course_id') !== 'school') return;
+  const language = safeGet('learning_lang');
+  if (language && safeGet(`learning_course_for_${language}`) === 'school') {
+    safeDel(`learning_course_for_${language}`);
+  }
+  safeDel('learning_course_id');
+  safeDel('learning_lang');
+}
+
 export function LocaleProvider({ children }) {
   // ── UI language
   const [lang, setLangState] = useState(readLang);
@@ -46,8 +59,9 @@ export function LocaleProvider({ children }) {
   const [ready, setReady] = useState(() => !!readCache(readLang()));
 
   // ── Learning language / course — what the learner studies; independent of the UI language
-  const [learningLang, setLearningLangState] = useState(() => safeGet('learning_lang') || null);
+  const [learningLang, setLearningLangState] = useState(() => { clearSchoolLearningChoice(); return safeGet('learning_lang') || null; });
   const [learningCourseId, setLearningCourseIdState] = useState(() => safeGet('learning_course_id') || null);
+  const [enrollmentReady, setEnrollmentReady] = useState(() => !safeGet('token') || !!safeGet('learning_lang'));
   const [availableLanguages, setAvailableLanguages] = useState([]);
 
   // Direction/lang on <html> before paint, every time the language changes.
@@ -79,6 +93,38 @@ export function LocaleProvider({ children }) {
     return () => { cancelled = true; clearTimeout(gate); };
   }, [lang]);
 
+  // Signed-in accounts use server enrollments as the source of truth across
+  // browsers and Flutter. Local storage is only a fast startup fallback.
+  useEffect(() => {
+    let cancelled = false;
+    // Allow offline fallback after a short wait, rather than an endless splash.
+    const gate = setTimeout(() => { if (!cancelled) setEnrollmentReady(true); }, 2500);
+    if (!safeGet('token')) {
+      setEnrollmentReady(true);
+      clearTimeout(gate);
+      return () => { cancelled = true; };
+    }
+    api.get('/enrollment/enrolled').then(({ data }) => {
+      if (cancelled) return;
+      const active = data?.active;
+      if (active?.course_id && active.course_id !== 'school') {
+        safeSet('learning_course_id', active.course_id);
+        setLearningCourseIdState(active.course_id);
+        if (active.language) {
+          safeSet('learning_lang', active.language);
+          safeSet(`learning_course_for_${active.language}`, active.course_id);
+          setLearningLangState(active.language);
+        }
+      }
+    }).catch(() => {}).finally(() => {
+      if (!cancelled) {
+        clearTimeout(gate);
+        setEnrollmentReady(true);
+      }
+    });
+    return () => { cancelled = true; clearTimeout(gate); };
+  }, []);
+
   // ── Available learning languages (from the course list)
   useEffect(() => {
     // English names are the stable keys (the list is otherwise translated by the API); labels are localized in the UI.
@@ -91,8 +137,11 @@ export function LocaleProvider({ children }) {
   }, []);
 
   const setLearningCourseId = useCallback((id) => {
+    if (id === 'school') return;
     if (id) {
       safeSet('learning_course_id', id);
+      const currentLanguage = safeGet('learning_lang');
+      if (currentLanguage) safeSet(`learning_course_for_${currentLanguage}`, id);
       setLearningCourseIdState(id);
       // Remember the choice on the server too (other devices and the mobile app read it).
       if (safeGet('token')) api.post('/enrollment/enroll', { courseId: id }).catch(() => {});
@@ -106,22 +155,31 @@ export function LocaleProvider({ children }) {
     if (code) {
       safeSet('learning_lang', code);
       setLearningLangState(code);
-      // The course is set again when a course is picked.
-      safeDel('learning_course_id');
-      setLearningCourseIdState(null);
+      // Restore this language's prior course instead of deleting its selection.
+      const remembered = safeGet(`learning_course_for_${code}`);
+      if (remembered) safeSet('learning_course_id', remembered);
+      else safeDel('learning_course_id');
+      setLearningCourseIdState(remembered || null);
     } else {
       safeDel('learning_lang');
       setLearningLangState(null);
     }
   }, []);
 
-  // Server text, then the bundled copy for this language; never the other language, never a raw key
-  // when a bundled string exists.
-  const strings = useMemo(() => ({ ...(FALLBACK[lang] || {}), ...(serverStrings || {}) }), [lang, serverStrings]);
+  // Complete, versioned per-language offline catalogs ship with the app.
+  // The server remains authoritative whenever its fresh dictionary arrives;
+  // the smaller hand-authored fallback fills keys not yet in the API. Never
+  // borrow interface strings from the *other* language during an offline load.
+  const strings = useMemo(
+    () => ({ ...(BUNDLED[lang] || {}), ...(FALLBACK[lang] || {}), ...(serverStrings || {}) }),
+    [lang, serverStrings],
+  );
 
   // t('key') or t('key', { n: 5 }) for templated strings like "{n} days"
   const t = useCallback((key, vars) => {
     let out = (lang === 'ar' && arabicUi[key]) || strings[key] || key;
+    if (key === 'auth.welcomeDaybook') out=lang==='ar'?'مرحبًا بك في اريدو':'Welcome to Erydu';
+    if (typeof out === 'string') out = out.replace(/\bDaybook\b/g, lang === 'ar' ? 'اريدو' : 'Erydu').replace(/دايبوك|داي بوك|إيريدو|إريدو/g, 'اريدو');
     if (vars && typeof out === 'string') {
       for (const [k, v] of Object.entries(vars)) {
         out = out.replace(new RegExp('\\{' + k + '\\}', 'g'), String(v));
@@ -140,7 +198,7 @@ export function LocaleProvider({ children }) {
     needsOnboarding: !learningLang,
   }), [lang, setLang, t, learningLang, setLearningLang, availableLanguages, learningCourseId, setLearningCourseId]);
 
-  if (!ready) {
+  if (!ready || !enrollmentReady) {
     // First visit on this device: a quiet splash instead of a flash of untranslated text.
     return (
       <div role="status" aria-busy="true" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--splash-bg, #fff)' }}>

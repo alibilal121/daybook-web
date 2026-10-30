@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 // src/pages/adventure/AdventureWorld.jsx
 // Celestial Archive — canvas world with floating book cubes.
 
@@ -142,6 +143,9 @@ export default function AdventureWorld() {
     // Runs on mount too — ChooseStage needs the full subject list even
     // before a book is chosen.
     let cancelled = false;
+    setChosenGates(null);
+    setBookUnits(null);
+    stateRef.current.chosenGates = null;
     (async () => {
       try {
         const res = await fetch(`${API}/adventure/world-tree`, { headers: authHeaders() });
@@ -172,26 +176,18 @@ export default function AdventureWorld() {
         // subjectChoices above.
         let merged = chosenMaterial ? bySubject.get(chosenMaterial) : null;
         if (chosenMaterial && !merged) {
-          for (const s of bySubject.values()) {
-            if (s.books.some(b => b.id === chosenMaterial)) { merged = s; break; }
-          }
+          const book = books.find(b => b.id === chosenMaterial);
+          if (book) merged = {
+            id: book.id, title_en: book.title_en, title_ar: book.title_ar,
+            color: book.subject_color || book.accent_color,
+            books: [book], units: book.units || [], gates: book.gates || [],
+            currentGateId: book.currentGateId,
+          };
         }
-        // Fallback: prefer a subject with a real current gate, then the
-        // biggest subject. This prevents the map from defaulting to an
-        // empty book that has no gates.
+        // Build the book picker even on a student's FIRST visit, before a
+        // subject is chosen. Previously this block ran after an early return
+        // and ChooseStage never received the subjects from world-tree.
         const allSubjects = Array.from(bySubject.values());
-        if (!merged) {
-          if (!chosenMaterial) {
-            // No pick yet. Show the world without a road until the
-            // student chooses a book from ChooseStage.
-            setBookUnits({ units: [] });
-            setChosenGates(null);
-          }
-          return;
-        }
-
-        // Publish the list of subjects that actually have gates, so
-        // ChooseStage never offers an empty pick.
         try {
           // Every enrolled book shows. Books with no published lessons
           // appear closed (locked) so the student still sees the full
@@ -204,8 +200,20 @@ export default function AdventureWorld() {
             locked: s.gates.length === 0,
             gate_count: s.gates.length,
           }));
-          setSubjectChoices(picks);
+          if (!cancelled) setSubjectChoices(picks);
         } catch (e) { /* noop */ }
+        if (!merged) {
+          setBookUnits({ units: [] });
+          setChosenGates(null);
+          if (chosenMaterial && !cancelled) {
+            // A previously saved subject/book can disappear when the student
+            // changes grade. Let them choose a valid book instead of leaving
+            // the atlas with an empty canvas forever.
+            try { localStorage.removeItem('adventure_material'); } catch {}
+            setChosenMaterial(null);
+          }
+          return;
+        }
         // Re-index all gates 1..N across the merged list, AND re-derive
         // "unlocked" for the WHOLE merged sequence. Term 1 and Term 2 each
         // arrived with their own gate 1 marked unlocked; concatenated, only
@@ -239,8 +247,8 @@ export default function AdventureWorld() {
         // Feed the cube renderer one unified "unit" for the whole subject
         setBookUnits({
           units: [{
-            id: chosenMaterial,
-            code: chosenMaterial,
+            id: merged.id,
+            code: merged.id,
             title_en: merged.title_en,
             title_ar: merged.title_ar,
             lesson_count: merged.gates.length,
@@ -256,7 +264,7 @@ export default function AdventureWorld() {
 
         // Feed the orbit renderer the full gate list + current gate
         setChosenGates({
-          book: { id: chosenMaterial, subject_id: chosenMaterial },
+          book: { id: merged.id, subject_id: merged.id },
           gates: merged.gates,
           currentGateId: merged.currentGateId,
         });
@@ -392,7 +400,7 @@ export default function AdventureWorld() {
       stateRef.current.avatar = { ...(stateRef.current.avatar || {}), base_code: code };
       setNeedsAvatar(false);
       setLoading(false);
-    } catch (e) { setError('Could not save your choice.'); }
+    } catch (e) { setError(uiText("Could not save your choice.")); }
   }, []);
 
   useEffect(() => {
@@ -1222,7 +1230,7 @@ export default function AdventureWorld() {
               boxShadow: '0 12px 44px rgba(232,200,122,0.45), 0 0 0 6px rgba(232,200,122,0.08)',
               zIndex: 25, pointerEvents: 'none',
               animation: 'fadeOut 4.2s ease-in forwards',
-            }}>✨ New location unlocked</div>
+            }}>{uiText("✨ New location unlocked")}</div>
           )}
 
           <div style={{
@@ -1266,7 +1274,7 @@ export default function AdventureWorld() {
                   ...pill, color: soundOn ? PAL.ink : PAL.goldDim,
                   background: soundOn ? PAL.gold : 'transparent',
                   borderColor: soundOn ? PAL.gold : UI.edge,
-                }}>{soundOn ? 'On' : 'Off'}</button>
+                }}>{soundOn ? 'On' : uiText("Off")}</button>
               </div>
               <SoundPicker soundOn={soundOn} onToggle={toggleSound} onClose={() => setSoundOpen(false)} />
             </div>
@@ -1299,9 +1307,7 @@ export default function AdventureWorld() {
                 </div>
               ) : (
                 <>
-                  <span style={{ fontFamily: UI.sans, fontSize: 11, color: PAL.parchmentDim, letterSpacing: 0.3 }}>
-                    Press&nbsp;<kbd style={kbd}>{t('adventure.space')}</kbd>&nbsp;to enter
-                  </span>
+                  <span style={{ fontFamily: UI.sans, fontSize: 11, color: PAL.parchmentDim, letterSpacing: 0.3 }}>{uiText("Press ")}<kbd style={kbd}>{t('adventure.space')}</kbd>{uiText(" to enter")}</span>
                   <Rune />
                   <button ref={detailsBtnRef} onClick={handleDetails} style={{ ...pill, opacity: 0, transition: 'opacity 0.24s' }}>{t('adventure.details')}</button>
                 </>
@@ -1394,7 +1400,7 @@ export default function AdventureWorld() {
               fontFamily: UI.serif, fontSize: 28, color: UI.goldLit,
               margin: '0 0 8px', letterSpacing: 0.6,
             }}>
-              {isAr ? 'لا قلوب متبقية' : 'Out of hearts'}
+              {isAr ? 'لا قلوب متبقية' : uiText("Out of hearts")}
             </h2>
             <p style={{
               fontFamily: UI.arabic, direction: 'rtl', fontSize: 17,
@@ -1418,7 +1424,7 @@ export default function AdventureWorld() {
                   color: UI.gold, fontFamily: UI.sans, fontSize: 13,
                   fontWeight: 700, letterSpacing: 0.6, cursor: 'pointer',
                 }}>
-                {isAr ? 'تحديث' : 'Refresh'}
+                {isAr ? 'تحديث' : uiText("Refresh")}
               </button>
               <button
                 type="button"

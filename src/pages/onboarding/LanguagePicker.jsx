@@ -31,6 +31,14 @@ export default function LanguagePicker({ isOnboarding = true }) {
     setLoading(true);
     try {
       setLearningLang(selected);
+      // A previously studied language resumes its saved course, across devices.
+      const enrolled = await api.get('/enrollment/enrolled').then((r) => r.data?.enrolled || []).catch(() => []);
+      const saved = enrolled.find((entry) => entry.language === selected);
+      if (saved?.course_id) {
+        setLearningCourseId(saved.course_id);
+        nav(`/learn/${encodeURIComponent(saved.course_id)}`, { replace: true });
+        return;
+      }
       // English names are the stable keys, so ask for the untranslated list.
       try {
         const res = await api.get('/learning/courses', { params: { lang: 'en' } });

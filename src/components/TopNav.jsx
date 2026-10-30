@@ -10,12 +10,11 @@ const LANG_FLAGS = {
   Chinese: '🇨🇳', Mandarin: '🇨🇳',
   Spanish: '🇪🇸', French: '🇫🇷', German: '🇩🇪',
   Italian: '🇮🇹', Japanese: '🇯🇵', Korean: '🇰🇷',
-  Arabic: '🇸🇦', Turkish: '🇹🇷', English: '🇬🇧',
+  Arabic: '🇮🇶', Turkish: '🇹🇷', English: '🇬🇧',
   Russian: '🇷🇺', Portuguese: '🇵🇹', Hindi: '🇮🇳',
 };
 
 export default function TopNav() {
-  const { t } = useLocale();
   const { user } = useAuth();
   const { unreadCount, connected } = useChat();
   const { learningLang, t, lang } = useLocale();

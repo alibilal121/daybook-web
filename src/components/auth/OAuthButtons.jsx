@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import api from '../../api/client';
@@ -79,8 +80,8 @@ export default function OAuthButtons({ onSuccess }) {
   return (
     <div className="mt-6 space-y-3">
       <div className="relative flex items-center justify-center">
-        <div className="absolute inset-x-0 top-1/2 h-px bg-zinc-200" />
-        <span className="relative bg-white px-3 text-xs text-zinc-500">or continue with</span>
+        <div className="absolute inset-x-0 top-1/2 h-px bg-line" />
+        <span className="relative bg-surface px-3 text-xs text-slate">{uiText("or continue with")}</span>
       </div>
 
       {providers.google?.enabled && (
@@ -97,7 +98,7 @@ export default function OAuthButtons({ onSuccess }) {
           <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
             <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
           </svg>
-          {busyApple ? 'Signing in…' : 'Sign in with Apple'}
+          {busyApple ? uiText("Signing in…") : uiText("Sign in with Apple")}
         </button>
       )}
     </div>

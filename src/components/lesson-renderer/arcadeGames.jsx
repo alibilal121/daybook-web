@@ -11,12 +11,14 @@ import {
 export const SpeedQuizBlock = makeGame(function SpeedQuiz({ props, onAnswer, locked, replay, seed }) {
   const { t } = useLocale();
   const type = 'custom.speedQuiz'; const theme = themeOf(type);
+  const [started, setStarted] = useState(false);
   const questions = arr(props.questions).filter(q => q && nonEmpty(q.q) && arr(q.options).length >= 2);
   const secs = clamp(int(props.seconds, 12), 3, 120);
   const maxLives = clamp(int(props.lives, 3), 1, 9);
   const [qi, setQi] = useState(0);
   const [lives, setLives] = useState(maxLives);
   const [score, setScore] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
   const [streak, setStreak] = useState(0);
   const [picked, setPicked] = useState(null);
   const [time, setTime] = useState(secs);
@@ -30,24 +32,25 @@ export const SpeedQuizBlock = makeGame(function SpeedQuiz({ props, onAnswer, loc
 
   // countdown timer
   useEffect(() => {
-    if (!cur || picked != null || result || locked) return undefined;
+    if (!started || !cur || picked != null || result || locked) return undefined;
     if (time <= 0) {
       // timeout
       setPicked(-1); setStreak(0); setLives(l => Math.max(0, l - 1)); sfx('bad');
-      timers.set(() => advance(), 900);
+      timers.set(() => advance(correctCount, Math.max(0, lives - 1)), 900);
       return undefined;
     }
     const id = setTimeout(() => setTime(t => t - 1), 1000);
     return () => clearTimeout(id);
-  }, [time, cur, picked, result, locked]);
+  }, [started, time, cur, picked, result, locked]);
 
   if (questions.length < 1) return <Empty type={type} text="Add at least one question." />;
+  if (!started) return <GameShell type={type} title={props.title}><PrimaryBtn theme={theme} onClick={() => setStarted(true)}>{t('lesson.startActivity')}</PrimaryBtn></GameShell>;
 
-  const advance = () => {
+  const advance = (nextCorrect = correctCount, nextLives = lives) => {
     setPicked(null);
     setTime(secs);
-    if (lives <= 0) { finish(score, questions.length); return; }
-    if (qi + 1 >= questions.length) { finish(score, questions.length); return; }
+    if (nextLives <= 0) { finish(nextCorrect, questions.length); return; }
+    if (qi + 1 >= questions.length) { finish(nextCorrect, questions.length); return; }
     setQi(qi + 1);
   };
 
@@ -57,11 +60,11 @@ export const SpeedQuizBlock = makeGame(function SpeedQuiz({ props, onAnswer, loc
     const ok = orderedOptions[i].origIdx === 0;
     if (ok) {
       const bonus = Math.max(1, Math.round((time / secs) * 10)) + streak;
-      setScore(s => s + bonus); setStreak(st => st + 1); sfx('good');
+      setCorrectCount(n => n + 1); setScore(s => s + bonus); setStreak(st => st + 1); sfx('good');
     } else {
       setStreak(0); setLives(l => Math.max(0, l - 1)); sfx('bad');
     }
-    timers.set(() => advance(), 900);
+    timers.set(() => advance(correctCount + (ok ? 1 : 0), ok ? lives : Math.max(0, lives - 1)), 900);
   };
 
   const timePct = (time / secs) * 100;
@@ -108,6 +111,7 @@ export const SpeedQuizBlock = makeGame(function SpeedQuiz({ props, onAnswer, loc
 export const BalloonPopBlock = makeGame(function BalloonPop({ props, onAnswer, locked, replay, seed }) {
   const { t } = useLocale();
   const type = 'custom.balloonPop'; const theme = themeOf(type);
+  const [started, setStarted] = useState(false);
   const correct = arr(props.correct).filter(nonEmpty);
   const wrong = arr(props.wrong).filter(nonEmpty);
   const gameSecs = clamp(int(props.seconds, 30), 10, 180);
@@ -123,7 +127,7 @@ export const BalloonPopBlock = makeGame(function BalloonPop({ props, onAnswer, l
 
   // spawn balloons
   useEffect(() => {
-    if (result || locked) return undefined;
+    if (!started || result || locked) return undefined;
     const id = setInterval(() => {
       setBubbles(prev => {
         const isCorrectNext = Math.random() < correct.length / Math.max(1, correct.length + wrong.length);
@@ -139,22 +143,23 @@ export const BalloonPopBlock = makeGame(function BalloonPop({ props, onAnswer, l
       });
     }, 650);
     return () => clearInterval(id);
-  }, [result, locked]);
+  }, [started, result, locked]);
 
   // countdown
   useEffect(() => {
-    if (result || locked) return undefined;
-    if (time <= 0) { finish(correct.length, Math.max(1, correct.length + misses * 0.5)); return undefined; }
+    if (!started || result || locked) return undefined;
+    if (time <= 0) { finish(score, Math.max(1, correct.length + misses * 0.5)); return undefined; }
     const id = setTimeout(() => setTime(t => t - 1), 1000);
     return () => clearTimeout(id);
-  }, [time, result, locked]);
+  }, [started, time, result, locked]);
 
   if (!correct.length || !wrong.length) return <Empty type={type} text="Add correct and wrong items." />;
+  if (!started) return <GameShell type={type} title={props.title}><p dir="auto">{props.prompt}</p><PrimaryBtn theme={theme} onClick={() => setStarted(true)}>{t('lesson.startActivity')}</PrimaryBtn></GameShell>;
 
   const pop = (b) => {
     if (result || locked) return;
     if (b.correct) {
-      sfx('pop'); setScore(s => s + 1); setPopped(p => new Set(p).add(b.text));
+      sfx('pop'); if (!popped.has(b.text)) setScore(s => s + 1); setPopped(p => new Set(p).add(b.text));
     } else {
       sfx('bad'); setMisses(m => m + 1);
     }

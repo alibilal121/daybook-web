@@ -1,5 +1,5 @@
 import { initializeApp, getApps } from 'firebase/app';
-import { getMessaging, getToken, onMessage } from 'firebase/messaging';
+import { getMessaging, getToken, onMessage, isSupported } from 'firebase/messaging';
 
 export const firebaseConfig = {
   apiKey: 'AIzaSyA-AVys17vC2pbyctiuxp-EQKU032T4lhI',
@@ -20,6 +20,7 @@ export function initFirebase() {
 
 export async function registerAndGetToken() {
   try {
+    if (!(await isSupported())) return null;
     initFirebase();
     const messaging = getMessaging();
 
@@ -48,8 +49,9 @@ export async function registerAndGetToken() {
   }
 }
 
-export function listenForegroundMessages(cb) {
+export async function listenForegroundMessages(cb) {
   try {
+    if (!(await isSupported())) return () => {};
     initFirebase();
     const messaging = getMessaging();
     return onMessage(messaging, cb);

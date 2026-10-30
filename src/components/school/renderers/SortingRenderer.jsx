@@ -1,3 +1,4 @@
+import { uiText } from "../../../lib/uiText.js";
 import { useState } from 'react';
 
 export default function SortingRenderer({ payload, lang, onAnswer, locked }) {
@@ -32,18 +33,18 @@ export default function SortingRenderer({ payload, lang, onAnswer, locked }) {
   return (
     <div className="space-y-4" dir={rtl ? 'rtl' : 'ltr'}>
       <div className="text-sm text-slate">
-        {locked ? 'Result:' : 'Tap an item, then tap a category. Or drag between areas.'}
+        {locked ? uiText("Result:") : uiText("Tap an item, then tap a category. Or drag between areas.")}
       </div>
 
       {/* Unassigned pool */}
       {unassigned.length > 0 && !locked && (
-        <div className="flex flex-wrap gap-2 p-3 border-2 border-dashed border-line rounded-xl bg-zinc-50 min-h-[60px]">
+        <div className="flex flex-wrap gap-2 p-3 border-2 border-dashed border-line rounded-xl bg-paper min-h-[60px]">
           {unassigned.map(i => (
             <button
               key={i}
               onClick={() => pickItem(i)}
               className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${
-                selected === i ? 'bg-blue-500 text-white' : 'bg-white border border-line hover:border-blue-300'
+                selected === i ? 'bg-sky-500 text-white' : 'bg-surface border border-line hover:border-sky-300'
               }`}
             >
               {items[i].text}
@@ -62,7 +63,7 @@ export default function SortingRenderer({ payload, lang, onAnswer, locked }) {
               key={ci}
               onClick={() => putIn(ci)}
               className={`rounded-2xl border-2 p-3 min-h-[110px] transition cursor-pointer ${
-                selected !== null && !locked ? 'border-blue-400 bg-blue-50' : 'border-line bg-white'
+                selected !== null && !locked ? 'border-sky-400 bg-sky-50' : 'border-line bg-surface'
               }`}
             >
               <div className="text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">{cat}</div>
@@ -77,7 +78,7 @@ export default function SortingRenderer({ payload, lang, onAnswer, locked }) {
                       className={`px-2 py-1 rounded text-xs font-medium ${
                         correct ? 'bg-emerald-100 text-emerald-800'
                         : wrong ? 'bg-rose-100 text-rose-800'
-                        : 'bg-zinc-100 text-slate-700'
+                        : 'bg-raised text-slate-700'
                       }`}
                     >
                       {items[i].text}
@@ -97,13 +98,11 @@ export default function SortingRenderer({ payload, lang, onAnswer, locked }) {
           onClick={check}
           disabled={Object.keys(assign).length !== items.length}
           className="w-full h-12 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 disabled:opacity-40"
-        >
-          Check
-        </button>
+        >{uiText("Check")}</button>
       )}
 
       {locked && payload.explanation && (
-        <div className="p-4 rounded-xl bg-zinc-50 border border-line text-sm text-slate-700">
+        <div className="p-4 rounded-xl bg-paper border border-line text-sm text-slate-700">
           💡 {payload.explanation}
         </div>
       )}

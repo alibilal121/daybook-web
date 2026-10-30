@@ -26,3 +26,12 @@ test('choices survive blocked storage; late account response cannot undo a fresh
  hydrateCourseVoices({'course_voice_es-ES':'first'},data,blocked);
  assert.equal(resolveCourseRecording(source,data,blocked),pack('second').base_url+key+'.mp3');
 });
+
+test('new unit namespaces resolve only published keys in the chosen verified voice pack',()=>{
+ const next=structuredClone(data);next.languages[0].source_base_urls=['https://realtime.erydu.com/media/audio/new-unit/'];
+ const url=next.languages[0].source_base_urls[0]+key+'.mp3';validateVoiceCatalog(next);
+ assert.equal(voicesForRecording(url,next).voices.length,2);
+ assert.equal(resolveCourseRecording(url,next,{getItem:()=> 'second'}),pack('second').base_url+key+'.mp3');
+ assert.equal(voicesForRecording(next.languages[0].source_base_urls[0]+other+'.mp3',next),null);
+ next.languages[0].source_base_urls=['https://evil.example/audio/'];assert.throws(()=>validateVoiceCatalog(next));
+});

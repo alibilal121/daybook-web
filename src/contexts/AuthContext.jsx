@@ -1,3 +1,4 @@
+import {cookieMode,sessionReady,endBrowserSession} from '../browserSession';
 import { createContext, useContext, useEffect, useState } from 'react';
 import api from '../api/client';
 
@@ -8,6 +9,12 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState(localStorage.getItem('token'));
   const [loading, setLoading] = useState(true);
 
+  useEffect(()=>{
+    if(!cookieMode)return;
+    let active=true;
+    sessionReady.then(data=>{if(active){setToken(data?.token||null);if(data?.user)setUser(data.user);setLoading(false);}});
+    return()=>{active=false};
+  },[]);
   useEffect(() => {
     const cached = localStorage.getItem('user');
     if (token && cached) {
@@ -102,6 +109,7 @@ export function AuthProvider({ children }) {
   };
 
   const logout = () => {
+    if(cookieMode)void endBrowserSession();
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setToken(null); setUser(null);

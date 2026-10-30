@@ -7,6 +7,9 @@ import PublicRoute from './components/PublicRoute';
 import AppShell from './components/AppShell';
 
 const Login = lazy(() => import('./pages/auth/Login'));
+const ForgotPassword = lazy(() => import('./pages/auth/PasswordPages').then((m) => ({ default: m.ForgotPassword })));
+const ResetPassword = lazy(() => import('./pages/auth/PasswordPages').then((m) => ({ default: m.ResetPassword })));
+const ChangePassword = lazy(() => import('./pages/auth/PasswordPages').then((m) => ({ default: m.ChangePassword })));
 const ContentPage = lazy(() => import('./pages/legal/ContentPage'));
 const Register = lazy(() => import('./pages/auth/Register'));
 const LanguagePicker = lazy(() => import('./pages/onboarding/LanguagePicker'));
@@ -31,10 +34,9 @@ const BookReader = lazy(() => import('./pages/library/BookReader'));
 const MyBookReader = lazy(() => import('./pages/library/MyBookReader'));
 function BookRedirect() { const { bookId } = useParams(); return <Navigate to={`/library/${bookId}`} replace />; }
 
-const PracticeHub = lazy(() => import('./pages/practice/PracticeHub'));
+const SideQuestPlay = lazy(() => import('./pages/practice/SideQuestPlay'));
 const MatchMadness = lazy(() => import('./pages/practice/MatchMadness'));
 const SideQuests = lazy(() => import('./pages/practice/SideQuests'));
-const SideQuestPlay = lazy(() => import('./pages/practice/SideQuestPlay'));
 const Radio = lazy(() => import('./pages/practice/Radio'));
 const RadioPlayer = lazy(() => import('./pages/practice/RadioPlayer'));
 
@@ -46,6 +48,7 @@ const Profile = lazy(() => import('./pages/profile/Profile'));
 const UserProfile = lazy(() => import('./pages/profile/UserProfile'));
 const Security2FA = lazy(() => import('./pages/profile/Security2FA'));
 const PhoneVerify = lazy(() => import('./pages/profile/PhoneVerify'));
+const SupportPage = lazy(() => import('./pages/support/Support'));
 const Settings = lazy(() => import('./pages/profile/Settings'));
 const BlockedUsers = lazy(() => import('./pages/settings/BlockedUsers'));
 const SpeakingList = lazy(() => import('./pages/practice/SpeakingList'));
@@ -57,6 +60,7 @@ const QuestsPage = lazy(() => import('./pages/gamification/Quests'));
 const ShopPage = lazy(() => import('./pages/gamification/Shop'));
 const Vocabulary = lazy(() => import('./pages/learning/Vocabulary'));
 const ReviewHub = lazy(() => import('./pages/review/ReviewHub'));
+const VocabReview = lazy(() => import('./pages/learning/VocabReview'));
 const HearIt = lazy(() => import('./pages/learning/HearIt'));
 const Stories = lazy(() => import('./pages/learning/Stories'));
 const Achievements = lazy(() => import('./pages/learning/Achievements'));
@@ -98,7 +102,11 @@ function RequireLanguage({ children }) {
   const setup = useSetupStatus();
   const loc = useLocation();
   // The server says whether this is a brand-new account; people who already set up (or have learning history) are never asked again.
-  if (needsOnboarding || (setup && !setup.setupComplete)) return <Navigate to="/welcome" replace state={{ from: loc.pathname }} />;
+  // A missing browser-local learning language is not proof this account is new.
+  // Enrollment is restored from the API; the account's server-side onboarding
+  // status decides whether first-run setup is actually required.
+  if (setup?.setupComplete === false) return <Navigate to="/welcome" replace state={{ from: loc.pathname }} />;
+  if (!setup && needsOnboarding) return null; // Wait for account status, don't flash setup.
   if (schoolHidden(setup) && loc.pathname.startsWith('/school')) return <Navigate to="/learn" replace />;
   return children;
 }
@@ -116,6 +124,9 @@ export default function App() {
       {/* Public */}
       <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
       <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/settings/password" element={<PrivateRoute><ChangePassword /></PrivateRoute>} />
 
       {/* Onboarding */}
       <Route path="/welcome" element={<PrivateRoute><Setup /></PrivateRoute>} />
@@ -131,12 +142,11 @@ export default function App() {
           </PrivateRoute>
         }
       >
-        {/* Home tabs (Today / Body / Ledger / Work / Widgets) */}
+        {/* Home tabs (Today / Body / Work); retired Ledger redirects to Profile. */}
         <Route path="/" element={<Home />} />
         <Route path="/body" element={<Home />} />
-        <Route path="/ledger" element={<Home />} />
+        <Route path="/ledger" element={<Navigate to="/profile" replace />} />
         <Route path="/work" element={<Home />} />
-        <Route path="/widgets" element={<Home />} />
 
         {/* Learning */}
         <Route path="/learn" element={<Courses />} />
@@ -145,7 +155,7 @@ export default function App() {
         <Route path="/lesson/:lessonId" element={<Lesson />} />
 
         {/* Practice */}
-        <Route path="/practice" element={<PracticeHub />} />
+        <Route path="/practice" element={<Navigate to="/review" replace />} />
         <Route path="/practice/mistakes" element={<ToReview tab="mistakes" />} />
         <Route path="/practice/match" element={<MatchMadness />} />
         <Route path="/practice/quests" element={<SideQuests />} />
@@ -178,7 +188,7 @@ export default function App() {
         <Route path="/learn/vocabulary" element={<Vocabulary />} />
         <Route path="/review" element={<ReviewHub />} />
         <Route path="/learn/hear-it" element={<HearIt />} />
-        <Route path="/learn/review" element={<ToReview />} />
+        <Route path="/learn/review" element={<VocabReview />} />
         <Route path="/learn/stories" element={<Stories />} />
         <Route path="/learn/stories/:storyId" element={<StoryReader />} />
         <Route path="/learn/achievements" element={<Achievements />} />
@@ -194,6 +204,7 @@ export default function App() {
         <Route path="/u/:userId" element={<UserProfile />} />
         <Route path="/profile/security" element={<Security2FA />} />
         <Route path="/profile/phone" element={<PhoneVerify />} />
+        <Route path="/support" element={<SupportPage />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/settings/blocked" element={<BlockedUsers />} />
               {/* School curriculum */}

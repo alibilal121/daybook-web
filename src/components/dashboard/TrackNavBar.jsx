@@ -1,6 +1,6 @@
 export default function TrackNavBar({ destinations, selectedIndex, onSelect }) {
   return (
-    <nav className="bg-white border-t border-zinc-200 pb-[env(safe-area-inset-bottom)]">
+    <nav className="calm-mobile-nav bg-surface border-t border-line pb-[env(safe-area-inset-bottom)]">
       <div className="h-[62px] flex">
         {destinations.map((d, i) => {
           const selected = i === selectedIndex;
@@ -15,14 +15,14 @@ export default function TrackNavBar({ destinations, selectedIndex, onSelect }) {
             >
               <span
                 className={`flex items-center justify-center transition-colors ${
-                  selected ? 'text-zinc-900' : 'text-zinc-400'
+                  selected ? 'text-ink' : 'text-mute'
                 }`}
               >
                 <Icon size={22} strokeWidth={selected ? 2.2 : 1.75} />
               </span>
               <span
                 className={`text-[10.5px] font-medium tracking-tight transition-colors ${
-                  selected ? 'text-zinc-900' : 'text-zinc-400'
+                  selected ? 'text-ink' : 'text-mute'
                 }`}
               >
                 {d.label}

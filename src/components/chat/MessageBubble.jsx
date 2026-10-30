@@ -1,3 +1,4 @@
+import { EryduEmoji } from '../ui/EryduArt';
 import { useState } from 'react';
 import {
   Trash2, Check, CheckCheck, Play, Pause, FileText, Download, X,
@@ -171,7 +172,7 @@ export function MessageBubble({ msg, isGroup, otherParticipantCount = 1, sameSen
   const shape = sameSender
     ? 'rounded-2xl'
     : msg.isMe ? 'rounded-2xl rounded-tr-md' : 'rounded-2xl rounded-tl-md';
-  const skin = msg.isMe ? 'chat-bubble-sent text-zinc-900 dark:text-[#e9fdf4]' : 'chat-bubble-received text-ink';
+  const skin = msg.isMe ? 'chat-bubble-sent text-ink dark:text-[#e9fdf4]' : 'chat-bubble-received text-ink';
   const metaTone = msg.isMe ? 'text-emerald-900/55 dark:text-emerald-100/55' : 'text-mute';
 
   const checkbox = (
@@ -238,7 +239,7 @@ export function MessageBubble({ msg, isGroup, otherParticipantCount = 1, sameSen
                       myReaction === e ? 'bg-pine/15 ring-1 ring-pine/40' : 'hover:bg-raised'
                     }`}
                   >
-                    {e}
+                    <EryduEmoji emoji={e} size={27} />
                   </button>
                 ))}
                 <button
@@ -413,7 +414,7 @@ export function MessageBubble({ msg, isGroup, otherParticipantCount = 1, sameSen
                     : 'border-line bg-surface text-slate'
                 }`}
               >
-                <span className="text-[13px] leading-none">{emoji}</span>
+                <EryduEmoji emoji={emoji} size={17} />
                 {count > 1 && <span>{count}</span>}
               </button>
             ))}

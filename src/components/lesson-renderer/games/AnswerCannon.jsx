@@ -85,12 +85,6 @@ function Inner({ props, onAnswer, locked, replay }) {
   useEffect(() => {
     const s = sRef.current;
     s.questions = normalizeQuestions(props?.questions);
-    if (!s.questions.length) {
-      s.questions = [
-        { q: '\u0645\u0627 \u0631\u0645\u0632 \u0627\u0644\u062d\u0631\u0627\u0631\u0629\u061f', correct: 'q', wrong: ['T', 'H', 'C'] },
-        { q: '\u0645\u0627 \u0648\u062d\u062f\u0629 \u0627\u0644\u062d\u0631\u0627\u0631\u0629 \u0627\u0644\u0646\u0648\u0639\u064a\u0629\u061f', correct: 'J/g\u00B0C', wrong: ['J/\u00B0C', 'g/\u00B0C'] },
-      ];
-    }
     s.correctToWin = Math.max(2, Math.min(8, Number(props?.correctToWin) || 4));
   }, [props?.questions, props?.correctToWin]);
 
@@ -517,7 +511,7 @@ function Inner({ props, onAnswer, locked, replay }) {
     <div className="w-full">
       <div
         ref={wrapRef}
-        className="relative w-full mx-auto bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-2xl overflow-hidden"
+        className="relative w-full mx-auto bg-surface dark:bg-zinc-900 border border-line dark:border-zinc-700 rounded-2xl overflow-hidden"
         style={{
           aspectRatio: isAdventure ? '3 / 4' : '4 / 3',
           maxWidth: isAdventure ? 520 : 900,
@@ -542,24 +536,24 @@ function Inner({ props, onAnswer, locked, replay }) {
               </div>
               <div className="flex gap-2 items-center">
                 <button onClick={() => setPhase('paused')}
-                  className="w-8 h-8 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 flex items-center justify-center text-sm"
+                  className="w-8 h-8 rounded-full border border-line dark:border-zinc-700 bg-surface dark:bg-zinc-800 flex items-center justify-center text-sm"
                   aria-label={T.paused}>{'\u23F8'}</button>
                 <button onClick={() => setMuted((m) => !m)}
-                  className="w-8 h-8 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 flex items-center justify-center text-sm"
+                  className="w-8 h-8 rounded-full border border-line dark:border-zinc-700 bg-surface dark:bg-zinc-800 flex items-center justify-center text-sm"
                   aria-label={T.title}>{muted ? '\u{1F507}' : '\u{1F50A}'}</button>
               {typeof props?.onClose === 'function' && (
                 <button type="button" onClick={props.onClose} aria-label={tr('common.close')} title={tr('common.close')}
-                  className="w-8 h-8 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 flex items-center justify-center text-sm">{'\u2715'}</button>
+                  className="w-8 h-8 rounded-full border border-line dark:border-zinc-700 bg-surface dark:bg-zinc-800 flex items-center justify-center text-sm">{'\u2715'}</button>
               )}
               {typeof props?.onToggleFullscreen === 'function' && (
                 <button type="button" onClick={props.onToggleFullscreen} aria-label={tr('game.fullscreen')} title={tr('game.fullscreen')}
-                  className="w-8 h-8 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 flex items-center justify-center text-sm">{'\u26F6'}</button>
+                  className="w-8 h-8 rounded-full border border-line dark:border-zinc-700 bg-surface dark:bg-zinc-800 flex items-center justify-center text-sm">{'\u26F6'}</button>
               )}
               </div>
             </div>
             <div className="bg-white/95 dark:bg-zinc-800/95 rounded-2xl px-4 py-2 shadow text-center">
               <div className="font-bold text-sm" dir="auto">{hudQ}</div>
-              <div className="text-[10.5px] text-zinc-500 mt-0.5">{T.guide}</div>
+              <div className="text-[10.5px] text-slate mt-0.5">{T.guide}</div>
             </div>
           </div>
         )}
@@ -568,18 +562,18 @@ function Inner({ props, onAnswer, locked, replay }) {
           <div className="absolute inset-0 bg-[#F6F4FA]/95 dark:bg-zinc-900/95 flex items-center justify-center text-center p-6 z-20">
             <div className="max-w-md">
               <h1 className="text-2xl font-extrabold mb-2">{'\u{1F4A3}'} {props?.title || T.title}</h1>
-              <p className="text-sm text-zinc-500 leading-relaxed mb-4">{T.instr}</p>
+              <p className="text-sm text-slate leading-relaxed mb-4">{T.instr}</p>
               <div className="flex gap-2 justify-center mb-4 flex-wrap">
                 {[{ l: T.easy, v: 0.8 }, { l: T.medium, v: 1 }, { l: T.hard, v: 1.3 }].map((d) => (
                   <button key={d.v} onClick={() => setDifficulty(d.v)}
                     className={`px-4 py-2 rounded-xl border-2 text-sm font-bold ${
                       difficulty === d.v
                         ? 'border-emerald-500 bg-emerald-100 text-emerald-900'
-                        : 'border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800'
+                        : 'border-line dark:border-zinc-700 bg-surface dark:bg-zinc-800'
                     }`}>{d.l}</button>
                 ))}
               </div>
-              <div className="text-xs text-zinc-500 mb-4">
+              <div className="text-xs text-slate mb-4">
                 {getBest() > 0 ? <>{T.best}: <b className="text-amber-500">{getBest()}</b></> : T.firstPlay}
               </div>
               <button onClick={startGame}
@@ -609,7 +603,7 @@ function Inner({ props, onAnswer, locked, replay }) {
               <h1 className="text-2xl font-extrabold mb-1">{T.ended}</h1>
               <div className="text-5xl font-extrabold text-emerald-700 mb-1">{final.score}</div>
               <div className="text-sm font-bold text-emerald-700 mb-2">{final.rating}</div>
-              <div className="text-xs text-zinc-500 mb-4">{T.best}: <b className="text-amber-500">{getBest()}</b></div>
+              <div className="text-xs text-slate mb-4">{T.best}: <b className="text-amber-500">{getBest()}</b></div>
               <button onClick={startGame}
                 className="px-8 py-3 rounded-2xl bg-emerald-300 text-emerald-950 font-extrabold">
                 {T.again}

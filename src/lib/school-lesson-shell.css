@@ -1,0 +1,34 @@
+.school-lesson-surface{--school-book-bg:#f5f7fa;--school-book-image:none;--school-book-ink:#182a33;--school-book-accent:#327a68;position:relative;isolation:isolate;width:100%;min-height:100dvh;padding-top:calc(70px + env(safe-area-inset-top,0px));padding-bottom:calc(100px + env(safe-area-inset-bottom,0px));color:var(--school-book-ink)}
+.dark .school-lesson-surface{--school-book-bg:#11201e;--school-book-ink:#edf5f2;--school-book-accent:#87c9b8}
+.school-lesson-surface::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-color:var(--school-book-bg);background-image:var(--school-book-image);background-size:var(--school-book-image-size,auto);background-position:var(--school-book-image-position,0 0);background-repeat:var(--school-book-image-repeat,repeat);background-attachment:fixed}
+.school-lesson-surface[data-book-theme="islamic"]{--school-book-bg:#fbf7eb;--school-book-accent:#c9a34c}
+.dark .school-lesson-surface[data-book-theme="islamic"]{--school-book-bg:#18322d;--school-book-ink:#f0e6c9}
+.school-lesson-topbar,.school-lesson-bottombar{position:fixed!important;inset-inline:0;z-index:50;border-color:color-mix(in srgb,var(--school-book-ink) 14%,transparent)!important;background:color-mix(in srgb,var(--school-book-bg) 38%,transparent)!important;color:var(--school-book-ink);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transform:none!important}
+.school-lesson-topbar{top:0;padding-top:env(safe-area-inset-top,0px)}
+.school-lesson-bottombar{bottom:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+.school-lesson-topbar>div,.school-lesson-bottombar>div{max-width:1280px;margin-inline:auto}
+.school-lesson-topbar .text-ink,.school-lesson-topbar .text-mute,.school-lesson-bottombar .text-ink{color:var(--school-book-ink)}
+.school-lesson-topbar [role="progressbar"]{background:color-mix(in srgb,var(--school-book-ink) 14%,transparent)}
+.school-lesson-topbar [role="progressbar"]>div{background:var(--school-book-accent)}
+.school-lesson-content{width:100%;max-width:none!important;margin:0!important;padding:0!important}
+.school-lesson-content>article{max-width:1100px;margin:16px auto}
+.school-lesson-content iframe[data-school-book-frame]{border-radius:0!important;width:100%}
+.school-task-panel{max-width:920px;margin:24px auto;padding:16px;border:1px solid color-mix(in srgb,var(--school-book-ink) 18%,transparent);border-radius:18px;background:color-mix(in srgb,var(--school-book-bg) 76%,transparent);color:var(--school-book-ink);backdrop-filter:blur(12px);overflow-wrap:anywhere}
+.school-task-panel summary{cursor:pointer;font-weight:700;min-height:44px;display:list-item;padding-block:8px}
+.school-task-panel ol{list-style:decimal;padding-inline-start:24px}.school-task-panel li{padding:14px 0;border-bottom:1px solid color-mix(in srgb,var(--school-book-ink) 12%,transparent)}
+.school-task-panel h3{font-weight:600;margin-bottom:10px}.school-task-panel button{min-height:44px;border:1px solid color-mix(in srgb,var(--school-book-ink) 25%,transparent);border-radius:12px;padding:8px 14px;white-space:normal}
+.school-task-panel button[aria-pressed="true"]{background:color-mix(in srgb,var(--school-book-accent) 15%,transparent);border-color:var(--school-book-accent)}
+.school-task-options{display:flex;flex-wrap:wrap;gap:8px}.school-save-state{font-size:13px}.school-correct{color:#208248}.school-wrong{color:#bc3434}.dark .school-correct{color:#85e5a3}.dark .school-wrong{color:#ffaaaa}
+.school-lesson-surface button:focus-visible,.school-task-panel summary:focus-visible{outline:3px solid var(--school-book-accent);outline-offset:3px}
+@media(max-width:640px){.school-task-panel{margin:16px 10px}.school-lesson-topbar>div{min-height:64px}.school-lesson-bottombar>div{padding-inline:12px}.school-lesson-surface{padding-top:calc(70px + env(safe-area-inset-top,0px))}}
+@media print{.school-lesson-topbar,.school-lesson-bottombar,.school-task-panel{display:none!important}.school-lesson-surface{padding:0}.school-lesson-surface::before{position:absolute}}
+
+/* Arabic books use the same fixed translucent bars and spacing as other books. */
+.school-lesson-surface.arabic-lesson-shell{background:transparent;color:var(--school-book-ink)}
+
+.school-lesson-topbar [role="dialog"] :is(.text-ink,.text-mute,.text-slate){color:var(--school-book-ink)}
+
+/* Embedded documents scale inside their own viewport, leaving the bars
+   and the iframe itself at their normal full width. */
+.school-lesson-content:has(iframe[data-school-book-frame]){zoom:1!important}
+

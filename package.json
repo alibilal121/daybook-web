@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "deploy": "vite build && rsync -a --delete dist/assets/ /home/eryducom/public_html/assets/ && rsync -a dist/ /home/eryducom/public_html/"
+    "deploy": "vite build && rsync -a dist/ /home/eryducom/public_html/"
   },
   "dependencies": {
     "@react-three/drei": "^9.122.0",
@@ -15,11 +15,10 @@
     "@react-three/postprocessing": "^2.19.1",
     "axios": "^1.7.2",
     "clsx": "^2.1.1",
-    "dompurify": "^3.4.16",
-    "fflate": "^0.8.3",
+    "dompurify": "^3.4.15",
     "firebase": "^12.19.0",
     "lucide-react": "^1.44.0",
-    "pdfjs-dist": "^4.10.38",
+    "pdfjs-dist": "4.10.38",
     "phaser": "^4.2.1",
     "postprocessing": "^6.39.5",
     "react": "^18.3.1",

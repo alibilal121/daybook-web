@@ -1,3 +1,5 @@
+import { passwordError } from '../../lib/auth/passwordPolicy';
+import { uiText } from "../../lib/uiText.js";
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -8,12 +10,12 @@ import OAuthButtons from '../../components/auth/OAuthButtons';
 
 import { useLocale } from '../../contexts/LocaleContext';
 const C = {
-  paper:   '#F2F5F1',
-  surface: '#FFFFFF',
-  ink:     '#10201C',
-  slate:   '#6B7C76',
-  line:    '#DCE4DE',
-  pine:    '#2B6E63',
+  paper:   'rgb(var(--c-paper))',
+  surface: 'rgb(var(--c-surface))',
+  ink:     'rgb(var(--c-ink))',
+  slate:   'rgb(var(--c-slate))',
+  line:    'rgb(var(--c-line))',
+  pine:    '#4d7258',
   danger:  '#B3261E',
 };
 
@@ -119,7 +121,7 @@ function PrimaryButton({ children, loading, loadingLabel, onClick, type = 'butto
         height: 56,
         borderRadius: 16,
         background: C.pine,
-        color: '#FFFFFF',
+        color: 'rgb(var(--c-surface))',
         fontSize: 16,
         fontWeight: 600,
         letterSpacing: 0.2,
@@ -146,7 +148,7 @@ function PrimaryButton({ children, loading, loadingLabel, onClick, type = 'butto
               height: 18,
               borderRadius: '50%',
               border: '2px solid rgba(255,255,255,0.35)',
-              borderTopColor: '#FFFFFF',
+              borderTopColor: 'rgb(var(--c-surface))',
               animation: 'spin 0.8s linear infinite',
             }}
           />
@@ -186,7 +188,7 @@ function ErrorNote({ message }) {
 }
 
 export default function Register() {
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const nav = useNavigate();
   const { register, completeLogin } = useAuth();
   const isWide = useIsWide(900);
@@ -205,7 +207,8 @@ export default function Register() {
 
     if (un.length < 3) { setError(t('auth.usernameTooShort')); return; }
     if (!em) { setError(t('auth.enterEmailPrompt')); return; }
-    if (password.length < 6) { setError(t('auth.passwordTooShort')); return; }
+    const policyError=passwordError(password);
+    if(policyError){setError(policyError);return;}
 
     setError(null);
     setLoading(true);
@@ -263,7 +266,7 @@ export default function Register() {
               display: 'flex',
               alignItems: 'center',
             }}
-            aria-label={showPw ? 'Hide password' : 'Show password'}
+            aria-label={showPw ? uiText("Hide password") : uiText("Show password")}
           >
             {showPw ? (
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -288,6 +291,13 @@ export default function Register() {
           loadingLabel="Creating your daybook"
         >{t('auto.begin_my_daybook')}</PrimaryButton>
       </div>
+
+      <p style={{ margin: '4px 0 0', fontSize: 12, lineHeight: 1.6, textAlign: 'center', opacity: 0.75 }}>
+        {lang === 'ar' ? 'بإنشاء حساب فإنك توافق على ' : 'By creating an account you agree to our '}
+        <Link to="/legal/terms" target="_blank" style={{ textDecoration: 'underline' }}>{lang === 'ar' ? 'شروط الاستخدام' : 'Terms of Use'}</Link>
+        {lang === 'ar' ? ' و' : ' and '}
+        <Link to="/legal/privacy" target="_blank" style={{ textDecoration: 'underline' }}>{lang === 'ar' ? 'سياسة الخصوصية' : 'Privacy Policy'}</Link>.
+      </p>
 
       <div
         style={{
@@ -366,7 +376,7 @@ export default function Register() {
   }
 
   return (
-    <div
+    <div className="calm-auth"
       style={{
         minHeight: '100vh',
         background: C.paper,

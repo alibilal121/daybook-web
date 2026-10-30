@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { MessageSquare, Plus, Search, Users, MoreVertical, Trash2, LogOut, Bell, BellOff, Star, Archive, Pin, MailOpen, Check, CheckCheck, ChevronDown, Ban, Eraser } from 'lucide-react';
+import { MessageSquare, Plus, Users, MoreVertical, Trash2, LogOut, Bell, BellOff, Star, Archive, Pin, MailOpen, Check, CheckCheck, ChevronDown, Ban, Eraser } from 'lucide-react';
 import { toast } from 'react-toastify';
 import api from '../../api/client';
 import { useLocale } from '../../contexts/LocaleContext';
@@ -14,12 +14,9 @@ export default function ChatList() {
   const nav = useNavigate();
   const { conversations, refreshConversations, isUserOnline } = useChat();
   const [tab, setTab] = useState('all'); // 'all' | 'unread' | 'favorites' | 'archived'
-  const [search, setSearch] = useState('');
   const [ready, setReady] = useState(false);
 
-  useSetPageTitle({
-    title: t('page.chat') || 'Messages',
-    rightAction: (
+  const pageActions = useMemo(() => (
       <Link
         to="/chat/starred"
         aria-label={t('chat.starredMessages') || 'Starred'}
@@ -27,8 +24,9 @@ export default function ChatList() {
       >
         <Star size={20} strokeWidth={2} />
       </Link>
-    ),
-  });
+
+  ), [t]);
+  useSetPageTitle({ title: t('page.chat') || 'Messages', rightAction: pageActions });
 
   useEffect(() => {
     refreshConversations().finally(() => setReady(true));
@@ -43,17 +41,7 @@ export default function ChatList() {
     return list.filter(c => !c.isArchived);
   }, [conversations, tab]);
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return tabFiltered;
-    return tabFiltered.filter((c) => {
-      const name = c.title || c.participants?.find((p) => !p.isMe)?.username || '';
-      return (
-        name.toLowerCase().includes(q) ||
-        (c.lastMessagePreview || '').toLowerCase().includes(q)
-      );
-    });
-  }, [tabFiltered, search]);
+  const filtered = tabFiltered;
 
   const tabCounts = useMemo(() => {
     const list = Array.isArray(conversations) ? conversations : [];
@@ -66,43 +54,13 @@ export default function ChatList() {
     };
   }, [conversations]);
 
-  // ── Message-body search (debounced, hits /chat/search) ──
-  const [msgResults, setMsgResults] = useState([]);
-  const [msgSearching, setMsgSearching] = useState(false);
-  useEffect(() => {
-    const q = search.trim();
-    if (q.length < 2) { setMsgResults([]); setMsgSearching(false); return; }
-    setMsgSearching(true);
-    const id = setTimeout(() => {
-      api.get('/chat/search', { params: { q, limit: 30 } })
-        .then((r) => setMsgResults(Array.isArray(r.data) ? r.data : []))
-        .catch(() => setMsgResults([]))
-        .finally(() => setMsgSearching(false));
-    }, 300);
-    return () => clearTimeout(id);
-  }, [search]);
 
   return (
     <div className="min-h-screen bg-surface">
 
-      {/* ── Search + tabs: one quiet control strip that stays in reach ── */}
+      {/* ── Conversation tabs ── */}
       <div className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/85">
         <div className="mx-auto w-full max-w-3xl">
-          {conversations.length > 0 && (
-            <div className="px-3 pt-3 sm:px-4">
-              <div className="relative">
-                <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-mute" />
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder={t('chat.searchChats') || 'Search chats…'}
-                  className="h-10 w-full rounded-full border border-transparent bg-raised ps-10 pe-4 text-sm text-ink placeholder:text-mute transition-colors duration-150 focus:border-pine/40 focus:bg-surface focus-visible:ring-4 focus-visible:ring-pine/10 focus-visible:ring-offset-0"
-                />
-              </div>
-            </div>
-          )}
-
           <div className="flex items-center gap-1.5 overflow-x-auto px-3 py-2.5 [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden">
             {[
               { key: 'all',       label: t('chat.tabs.all') || 'All',           count: tabCounts.all },
@@ -218,7 +176,7 @@ export default function ChatList() {
         {ready && conversations.length > 0 && filtered.length === 0 && (
           <div className="px-6 py-12 text-center">
             <p className="text-sm text-slate">
-              {(t('chat.noMatchesFor') || 'No matches for "{q}"').replace('{q}', search)}
+              {t('chat.noMatches') || 'No matches'}
             </p>
           </div>
         )}
@@ -237,66 +195,9 @@ export default function ChatList() {
           </ul>
         )}
 
-        {/* ── Message body matches (from /chat/search) ── */}
-        {search.trim().length >= 2 && (
-          <section className="mt-2 border-t border-line">
-            <h3 className="px-4 pb-1 pt-4 text-sm font-semibold text-slate">
-              {t('chat.messages') || 'Messages'}
-            </h3>
-            {msgSearching && (
-              <div className="flex items-center justify-center gap-2 px-4 py-6 text-xs text-slate">
-                <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-line border-t-[#00a884]" />
-                {t('chat.searching') || 'Searching…'}
-              </div>
-            )}
-            {!msgSearching && msgResults.length === 0 && (
-              <div className="px-4 py-6 text-center text-xs text-slate">
-                {t('chat.noMessagesFound') || 'No messages found'}
-              </div>
-            )}
-            <ul>
-              {msgResults.map((m) => (
-                <li key={m.id}>
-                  <button
-                    onClick={() => nav(`/chat/${m.conversationId}?messageId=${m.id}`)}
-                    className="flex w-full items-start gap-3.5 px-4 text-start transition-colors duration-150 hover:bg-emerald-50/40 dark:hover:bg-[#00a884]/5"
-                  >
-                    <span className="py-3">
-                      <ChatAvatar name={m.conversationTitle || m.senderUsername || '?'} type={m.conversationType === 'group' ? 'group' : 'direct'} size="lg" />
-                    </span>
-                    <div className="min-w-0 flex-1 border-b border-line/70 py-3">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="truncate text-[15px] font-semibold text-ink">
-                          {m.conversationTitle || m.senderUsername || ''}
-                        </span>
-                        <span className="shrink-0 text-[11px] tabular-nums text-mute">
-                          {new Date(m.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}
-                        </span>
-                      </div>
-                      <div className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-slate">
-                        <span className="font-semibold text-ink/80">
-                          {m.senderUsername}
-                        </span>
-                        {': '}
-                        {m.body}
-                      </div>
-                    </div>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+
       </div>
 
-      {/* ── FAB: New chat (phones only — the tab strip carries ➕ on larger screens) ── */}
-      <Link
-        to="/chat/new"
-        aria-label={t('chat.newChat') || 'New chat'}
-        className="fixed bottom-20 end-5 z-30 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-lg shadow-emerald-700/30 transition duration-150 hover:-translate-y-0.5 hover:shadow-xl active:scale-95 md:hidden dark:shadow-black/40"
-      >
-        <Plus className="h-6 w-6" strokeWidth={2.4} />
-      </Link>
     </div>
   );
 }

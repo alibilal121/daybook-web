@@ -12,6 +12,12 @@ export default {
   theme: {
     extend: {
       colors: {
+        emerald: { 50:'rgb(var(--c-pine) / 0.08)', 100:'rgb(var(--c-pine) / 0.13)', 200:'#d2dfc5', 300:'#b7cda8', 400:'#92af80', 500:'#6d8c62', 600:'#4d7258', 700:'#3b5c46', 800:'#294331', 900:'#203629' },
+        sky: { DEFAULT:token('--c-sky'), 50:'rgb(var(--c-sky) / 0.08)', 100:'rgb(var(--c-sky) / 0.13)', 200:'#d0e1e2', 300:'#a8c4c9', 400:'#85a9b2', 500:'#6c929d', 600:'#557b86', 700:'#42626a', 800:'#304d55', 900:'#233a40' },
+        amber: { DEFAULT:token('--c-amber'), 50:'rgb(var(--c-amber) / 0.08)', 100:'rgb(var(--c-amber) / 0.13)', 200:'#e6d8b8', 300:'#d4bb8f', 400:'#bd9c67', 500:'#ac8850', 600:'#967139', 700:'#7e5f32', 800:'#644c2b', 900:'#4b3a22' },
+        violet: { DEFAULT:token('--c-violet'), 50:'rgb(var(--c-violet) / 0.08)', 100:'rgb(var(--c-violet) / 0.13)', 200:'#ded6e4', 300:'#c8bcd3', 400:'#af9cbd', 500:'#9787a7', 600:'#837493', 700:'#6f627c', 800:'#574d63', 900:'#41394a' },
+        indigo: { 50:'rgb(var(--c-violet) / 0.08)', 100:'rgb(var(--c-violet) / 0.13)', 200:'#ded6e4', 300:'#c8bcd3', 400:'#af9cbd', 500:'#9787a7', 600:'#837493', 700:'#6f627c', 800:'#574d63', 900:'#41394a' },
+        purple: { 50:'rgb(var(--c-violet) / 0.08)', 100:'rgb(var(--c-violet) / 0.13)', 200:'#ded6e4', 300:'#c8bcd3', 400:'#af9cbd', 500:'#9787a7', 600:'#837493', 700:'#6f627c', 800:'#574d63', 900:'#41394a' },
         // ── Surfaces ──
         paper:   token('--c-paper'),    // app background
         surface: token('--c-surface'),  // sidebar, bar, cards
@@ -29,9 +35,9 @@ export default {
         pine: token('--c-pine'),
 
         // ── Track colours ──
-        sky:    token('--c-sky'),     // Body
-        amber:  token('--c-amber'),   // Ledger
-        violet: token('--c-violet'),  // Work
+             // Body
+           // Ledger
+          // Work
         // Semantic, shared with the app (lib/theme/tokens.dart)
         success: token('--c-success'),
         warning: token('--c-warning'),
@@ -47,8 +53,8 @@ export default {
       },
 
       fontFamily: {
-        sans: ['Nunito', 'Rubik', 'system-ui', '-apple-system', 'sans-serif'],
-        arabic: ['Rubik', 'Nunito', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'Avenir Next', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Rubik', 'sans-serif'],
+        arabic: ['Rubik', 'Tahoma', 'Arial', 'sans-serif'],
       },
 
       fontSize: {
@@ -62,9 +68,10 @@ export default {
         '2xl': ['24px', { lineHeight: '30px', letterSpacing: '-0.02em' }],
       },
 
+      borderRadius: { xl:'16px', '2xl':'22px', '3xl':'26px' },
       boxShadow: {
         // Two shadows, not one grey blur on everything.
-        soft: '0 1px 2px rgb(16 32 28 / 0.04), 0 8px 24px -12px rgb(16 32 28 / 0.12)',
+        soft: '0 3px 12px rgb(33 58 42 / 0.03)',
         pop:  '0 2px 6px rgb(16 32 28 / 0.06), 0 18px 40px -16px rgb(16 32 28 / 0.28)',
       },
 

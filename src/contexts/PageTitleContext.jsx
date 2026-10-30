@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
 const EMPTY = { title: null, backTo: null, icon: null, subtitle: null, rightAction: null, titleTrailing: null };
 
@@ -12,9 +12,9 @@ const PageTitleContext = createContext({
 export function PageTitleProvider({ children }) {
   const [state, setState] = useState(EMPTY);
 
-  const setPage = (next) => setState({ ...EMPTY, ...(next || {}) });
-  const clear = () => setState(EMPTY);
-  const setTitle = (t) => setState({ ...EMPTY, title: t });
+  const setPage = useCallback((next) => setState({ ...EMPTY, ...(next || {}) }), []);
+  const clear = useCallback(() => setState(EMPTY), []);
+  const setTitle = useCallback((t) => setState({ ...EMPTY, title: t }), []);
 
   return (
     <PageTitleContext.Provider value={{ ...state, setTitle, setPage, clear }}>

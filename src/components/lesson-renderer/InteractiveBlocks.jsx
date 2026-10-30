@@ -1,3 +1,5 @@
+import {progressText} from '../../i18n/schoolProgress';
+import { uiText } from "../../lib/uiText.js";
 // InteractiveBlocks.jsx — shared renderers for True/False, Matching,
 // Flashcards, and Quiz. Used by admin preview AND student viewer.
 
@@ -19,7 +21,7 @@ export function TrueFalseBlock({ props, onAnswer, locked, initialAnswer }) {
   const explanation = props?.explanation || '';
 
   const choose = (val) => {
-    if (locked || picked !== null) return;
+    if (locked || (picked !== null && picked === answer)) return;
     setPicked(val);
     setRevealed(true);
     const correct = val === answer;
@@ -29,45 +31,39 @@ export function TrueFalseBlock({ props, onAnswer, locked, initialAnswer }) {
   const isRight = picked !== null && picked === answer;
 
   return (
-    <div className="my-5 rounded-xl border border-zinc-200 bg-white p-5">
-      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-        True or False
-      </div>
-      <p className="mb-4 text-base font-medium text-zinc-900">{question || '—'}</p>
+    <div className="my-5 rounded-xl border border-line bg-surface p-5">
+      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-mute">{uiText("True or False")}</div>
+      <p className="mb-4 text-base font-medium text-ink">{question || '—'}</p>
       <div className="flex gap-2">
         <button
           type="button"
-          disabled={locked || picked !== null}
+          disabled={locked || (picked !== null && picked === answer)}
           onClick={() => choose(true)}
           className={
             'flex-1 rounded-lg border px-4 py-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed ' +
             (picked === true
               ? (isRight ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-rose-300 bg-rose-50 text-rose-800')
-              : 'border-zinc-200 text-zinc-700 hover:border-emerald-300 hover:bg-emerald-50/40 disabled:opacity-60')
+              : 'border-line text-ink hover:border-emerald-300 hover:bg-emerald-50/40 disabled:opacity-60')
           }
-        >
-          ✓ True
-        </button>
+        >{uiText("✓ True")}</button>
         <button
           type="button"
-          disabled={locked || picked !== null}
+          disabled={locked || (picked !== null && picked === answer)}
           onClick={() => choose(false)}
           className={
             'flex-1 rounded-lg border px-4 py-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed ' +
             (picked === false
               ? (isRight ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-rose-300 bg-rose-50 text-rose-800')
-              : 'border-zinc-200 text-zinc-700 hover:border-rose-300 hover:bg-rose-50/40 disabled:opacity-60')
+              : 'border-line text-ink hover:border-rose-300 hover:bg-rose-50/40 disabled:opacity-60')
           }
-        >
-          ✗ False
-        </button>
+        >{uiText("✗ False")}</button>
       </div>
       {revealed && (
         <div className={
           'mt-4 rounded-lg border p-3 text-sm ' +
           (isRight ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-rose-200 bg-rose-50 text-rose-900')
         }>
-          <div className="font-semibold">{isRight ? '✅ Correct' : '❌ Not quite'}</div>
+          <div className="font-semibold">{isRight ? uiText("✅ Correct") : uiText("❌ Not quite")}</div>
           {!isRight && (
             <div className="mt-1 text-xs">{t('lesson.correctAnswerIs')} <strong>{answer ? t('common.true') : t('common.false')}</strong>.</div>
           )}
@@ -113,6 +109,7 @@ export function MatchingBlock({ props, onAnswer, locked, initialAnswer }) {
     if (selectedLeft === null) return;
 
     const correct = selectedLeft === i;
+    if(props?.__schoolBlockId)window.dispatchEvent(new CustomEvent('school:block-answer',{detail:{block_id:props.__schoolBlockId,answer:{matched:correct?{...matched,[selectedLeft]:i}:matched,leftIndex:selectedLeft,rightIndex:i}}}));
     if (correct) {
       const next = { ...matched, [selectedLeft]: i };
       setMatched(next);
@@ -133,11 +130,9 @@ export function MatchingBlock({ props, onAnswer, locked, initialAnswer }) {
   if (pairs.length === 0) return null;
 
   return (
-    <div className="my-5 rounded-xl border border-zinc-200 bg-white p-5">
-      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-        Matching
-      </div>
-      {title && <p className="mb-3 text-sm font-medium text-zinc-800">{title}</p>}
+    <div className="my-5 rounded-xl border border-line bg-surface p-5">
+      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-mute">{uiText("Matching")}</div>
+      {title && <p className="mb-3 text-sm font-medium text-ink">{title}</p>}
       <div className="grid grid-cols-2 gap-3">
         {/* Left column */}
         <div className="space-y-2">
@@ -159,7 +154,7 @@ export function MatchingBlock({ props, onAnswer, locked, initialAnswer }) {
                       ? 'border-rose-400 bg-rose-50 text-rose-800'
                       : isSelected
                         ? 'border-emerald-500 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-500/20'
-                        : 'border-zinc-200 text-zinc-700 hover:border-emerald-300 hover:bg-zinc-50')
+                        : 'border-line text-ink hover:border-emerald-300 hover:bg-paper')
                 }
               >
                 {p.left || '—'}
@@ -186,8 +181,8 @@ export function MatchingBlock({ props, onAnswer, locked, initialAnswer }) {
                     : isWrong
                       ? 'border-rose-400 bg-rose-50 text-rose-800'
                       : selectedLeft === null
-                        ? 'border-zinc-200 text-zinc-400'
-                        : 'border-zinc-200 text-zinc-700 hover:border-emerald-300 hover:bg-zinc-50')
+                        ? 'border-line text-mute'
+                        : 'border-line text-ink hover:border-emerald-300 hover:bg-paper')
                 }
               >
                 {p.right || '—'}
@@ -197,9 +192,7 @@ export function MatchingBlock({ props, onAnswer, locked, initialAnswer }) {
         </div>
       </div>
       {allDone && (
-        <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-900">
-          ✅ All matched — well done!
-        </div>
+        <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-900">{uiText("✅ All matched — well done!")}</div>
       )}
     </div>
   );
@@ -217,10 +210,8 @@ export function FlashcardsBlock({ props }) {
 
   return (
     <div className="my-5">
-      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-        Flashcards
-      </div>
-      {title && <p className="mb-3 text-sm font-medium text-zinc-800">{title}</p>}
+      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-mute">{uiText("Flashcards")}</div>
+      {title && <p className="mb-3 text-sm font-medium text-ink">{title}</p>}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         {cards.map((c, i) => {
           const isFlipped = !!flipped[i];
@@ -251,7 +242,7 @@ export function FlashcardsBlock({ props }) {
                     position: 'absolute',
                     inset: 0,
                   }}
-                  className="rounded-xl border border-zinc-200 bg-white flex items-center justify-center p-4 text-center text-sm font-medium text-zinc-900"
+                  className="rounded-xl border border-line bg-surface flex items-center justify-center p-4 text-center text-sm font-medium text-ink"
                 >
                   {c.front || '—'}
                 </div>
@@ -273,7 +264,7 @@ export function FlashcardsBlock({ props }) {
           );
         })}
       </div>
-      <p className="mt-2 text-xs text-zinc-400">Tap a card to reveal the other side.</p>
+      <p className="mt-2 text-xs text-mute">{uiText("Tap a card to reveal the other side.")}</p>
     </div>
   );
 }
@@ -294,7 +285,7 @@ export function QuizBlock({ props, onAnswer, locked, initialAnswer }) {
   const explanation = props?.explanation || '';
 
   const choose = (i) => {
-    if (locked || picked !== null) return;
+    if (locked || picked === answerIndex) return;
     setPicked(i);
     const correct = i === answerIndex;
     onAnswer?.({ is_correct: correct, score: correct ? 1 : 0, answer_json: { picked: i } });
@@ -303,11 +294,9 @@ export function QuizBlock({ props, onAnswer, locked, initialAnswer }) {
   if (options.length === 0) return null;
 
   return (
-    <div className="my-5 rounded-xl border border-zinc-200 bg-white p-5">
-      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-        Quiz
-      </div>
-      <p className="mb-4 text-base font-medium text-zinc-900">{question || '—'}</p>
+    <div className="my-5 rounded-xl border border-line bg-surface p-5">
+      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-mute">{uiText("Quiz")}</div>
+      <p className="mb-4 text-base font-medium text-ink">{question || '—'}</p>
       <div className="space-y-2">
         {options.map((opt, i) => {
           const isPicked = picked === i;
@@ -318,7 +307,7 @@ export function QuizBlock({ props, onAnswer, locked, initialAnswer }) {
             <button
               key={i}
               type="button"
-              disabled={locked || picked !== null}
+              disabled={locked || picked === answerIndex}
               onClick={() => choose(i)}
               className={
                 'w-full rounded-lg border px-4 py-3 text-left text-sm transition-colors disabled:cursor-not-allowed ' +
@@ -326,10 +315,10 @@ export function QuizBlock({ props, onAnswer, locked, initialAnswer }) {
                   ? 'border-emerald-300 bg-emerald-50 text-emerald-900 font-medium'
                   : showWrong
                     ? 'border-rose-300 bg-rose-50 text-rose-900 font-medium'
-                    : 'border-zinc-200 text-zinc-800 hover:border-emerald-300 hover:bg-zinc-50')
+                    : 'border-line text-ink hover:border-emerald-300 hover:bg-paper')
               }
             >
-              <span className="inline-block w-5 text-zinc-400">{String.fromCharCode(65 + i)}.</span>
+              <span className="inline-block w-5 text-mute">{String.fromCharCode(65 + i)}.</span>
               {opt || '—'}
             </button>
           );
@@ -343,7 +332,7 @@ export function QuizBlock({ props, onAnswer, locked, initialAnswer }) {
             : 'border-rose-200 bg-rose-50 text-rose-900')
         }>
           <div className="font-semibold">
-            {picked === answerIndex ? '✅ Correct' : '❌ Not quite'}
+            {picked === answerIndex ? uiText("✅ Correct") : uiText("❌ Not quite")}
           </div>
           {explanation && <div className="mt-1 text-xs opacity-90">{explanation}</div>}
         </div>
@@ -355,92 +344,16 @@ export function QuizBlock({ props, onAnswer, locked, initialAnswer }) {
 // ─────────────────────────────────────────────────────────────
 // Writing (free-text response, auto-pass)
 // ─────────────────────────────────────────────────────────────
-export function WritingBlock({ props, onAnswer, locked, initialAnswer, isAr }) {
-  const prompt = props?.prompt || '';
-  const hint = props?.hint || '';
-  const sample = props?.sample || '';
-  const minLength = Number(props?.minLength) || 1;
-  const maxLength = Number(props?.maxLength) || 200;
-  const rows = Number(props?.rows) || 3;
-
-  const savedText = initialAnswer?.answer_json?.text || '';
-  const [text, setText] = useState(savedText);
-  const [submitted, setSubmitted] = useState(!!savedText);
-
-  useEffect(() => {
-    if (initialAnswer?.answer_json?.text) {
-      setText(initialAnswer.answer_json.text);
-      setSubmitted(true);
-    } else {
-      setText('');
-      setSubmitted(false);
-    }
-  }, [initialAnswer]);
-
-  const canSubmit = text.trim().length >= minLength;
-  const isLocked = locked || submitted;
-
-  const submit = () => {
-    if (!canSubmit || submitted) return;
-    const trimmed = text.trim();
-    setSubmitted(true);
-    onAnswer?.({
-      is_correct: true,
-      score: 1,
-      answer_json: { text: trimmed },
-    });
-  };
-
-  return (
-    <div className="my-5 rounded-xl border border-zinc-200 bg-white p-5" dir={isAr ? 'rtl' : 'ltr'}>
-      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-        {isAr ? 'اكتب' : 'Write'}
-      </div>
-
-      <p className="mb-3 text-base font-medium text-zinc-900">{prompt || '—'}</p>
-
-      {hint && (
-        <p className="mb-2 text-xs text-zinc-500">
-          <span className="font-medium">{isAr ? 'تلميح' : 'Hint'}:</span> {hint}
-        </p>
-      )}
-
-      <textarea
-        value={text}
-        onChange={(e) => setText(e.target.value.slice(0, maxLength))}
-        disabled={isLocked}
-        rows={rows}
-        placeholder={isAr ? 'اكتب هنا…' : 'Type here…'}
-        className="w-full rounded-lg border border-zinc-200 px-3 py-2 text-base text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 disabled:bg-zinc-50 disabled:text-zinc-600"
-      />
-
-      <div className="mt-2 flex items-center justify-between text-xs text-zinc-500">
-        <span className="tabular-nums">{text.length} / {maxLength}</span>
-        {!isLocked && (
-          <button
-            type="button"
-            onClick={submit}
-            disabled={!canSubmit}
-            className="rounded-lg bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {isAr ? 'تحقّق' : 'Check'}
-          </button>
-        )}
-      </div>
-
-      {submitted && (
-        <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
-          <div className="font-semibold">
-            {isAr ? '✓ أحسنت!' : '✓ Great effort!'}
-          </div>
-          {sample && (
-            <div className="mt-2 text-xs">
-              <span className="font-medium">{isAr ? 'إجابة نموذجية' : 'Sample answer'}:</span>{' '}
-              <span className="font-mono text-sm">{sample}</span>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
+export function WritingBlock({ props, onAnswer, initialAnswer, isAr }) {
+ const saved=initialAnswer?.answer_json||{},maxLength=Number(props?.maxLength)||6000;
+ const [text,setText]=useState(saved.text||''),[status,setStatus]=useState(saved.text?'saved':''),[busy,setBusy]=useState(false);
+ useEffect(()=>{setText(saved.text||'');setStatus(saved.text?'saved':'')},[saved.text]);
+ async function save(){if(busy||!text.trim())return;setBusy(true);try{await onAnswer?.({is_correct:false,score:null,answer_json:{text:text.trim(),grading:'ungraded',status:'saved'}});setStatus('saved')}catch{setStatus('error')}finally{setBusy(false)}}
+ return <section className="my-5 border-b border-line py-4" dir={isAr?'rtl':'ltr'}>
+ <p className="mb-3 font-medium text-ink">{props?.prompt||props?.question||'—'}</p>
+ {props?.hint&&<p className="mb-2 text-sm text-slate">{props.hint}</p>}
+ <textarea className="w-full rounded-lg border border-line bg-surface p-3 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600" rows={Number(props?.rows)||3} maxLength={maxLength} aria-label={progressText('yourAnswer',isAr)} value={text} onChange={e=>{setText(e.target.value);setStatus('')}}/>
+ <div className="mt-2 flex items-center gap-3"><button className="rounded-lg bg-emerald-700 px-4 py-2 text-white disabled:opacity-50" disabled={busy||text.trim().length<(Number(props?.minLength)||1)} onClick={save}>{busy?(progressText('saving',isAr)):(progressText('save',isAr))}</button><span className="text-sm text-slate" role="status">{status==='saved'?(progressText('saved',isAr)):status==='error'?(progressText('saveFailed',isAr)):''}</span></div>
+ {saved.grading==='human'&&text===saved.text?<div className="mt-3 rounded-lg bg-raised p-3"><p className="font-semibold">{initialAnswer?.is_correct?(progressText('correct',isAr)):(progressText('needsWork',isAr))}</p><p className="mt-1 whitespace-pre-wrap">{saved.feedback}</p></div>:status==='saved'&&<p className="mt-2 text-xs text-slate">{progressText('pending',isAr)}</p>}
+ </section>;
 }

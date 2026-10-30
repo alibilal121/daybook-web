@@ -1,0 +1,32 @@
+/* Shared navigation rhythm. Page typography must not change these labels. */
+.original-sidebar .sidebar-label,
+html[lang='ar'] body .original-sidebar .sidebar-label {
+  font-family: inherit;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 20px !important;
+  letter-spacing: 0 !important;
+}
+.original-sidebar .sidebar-row {
+  min-height: 32px;
+  padding-block: 6px;
+}
+.calm-mobile-nav span:not(.tabular-nums) {
+  font-weight: 500 !important;
+}
+
+/* Reuse the mobile drawer vectors in expanded and compact desktop navigation. */
+.original-sidebar .desktop-menu-glyph { display:inline-flex; flex-shrink:0; width:20px; height:20px; color:rgb(var(--c-mute)); }
+.original-sidebar .desktop-menu-glyph.is-rail { width:24px; height:24px; }
+.original-sidebar .desktop-menu-glyph svg { width:100%; height:100%; }
+.original-sidebar .desktop-menu-glyph .flutter-glyph-body { fill:transparent; }
+.original-sidebar .desktop-menu-glyph .flutter-glyph-dots { fill:currentColor; stroke:none; }
+.original-sidebar .desktop-menu-glyph .flutter-glyph-area { fill:transparent; }
+.original-sidebar .desktop-menu-glyph[data-filled=true] { color:rgb(var(--c-pine)); }
+.original-sidebar .desktop-menu-glyph[data-filled=true] .flutter-glyph-body { fill:currentColor; }
+.original-sidebar .desktop-menu-glyph[data-filled=true] .flutter-glyph-detail { stroke:rgb(var(--c-surface)); }
+.original-sidebar .desktop-menu-glyph[data-filled=true] .flutter-glyph-dots { fill:rgb(var(--c-surface)); }
+.original-sidebar .desktop-menu-glyph[data-filled=true] .flutter-glyph-area { fill:rgb(var(--c-pine) / .18); }
+.original-sidebar .desktop-menu-glyph.is-playing { animation:desktop-menu-glyph-pop 650ms ease-out; }
+@keyframes desktop-menu-glyph-pop { 0%,100% { transform:scale(1); } 35% { transform:scale(1.12) rotate(-4deg); } }
+@media(prefers-reduced-motion:reduce) { .original-sidebar .desktop-menu-glyph { animation:none!important; } }

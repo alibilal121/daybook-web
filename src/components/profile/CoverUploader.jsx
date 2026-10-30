@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
-import { Camera, Loader2, Trash2 } from 'lucide-react';
+import { Camera, Crown, Loader2, Trash2 } from 'lucide-react';
 import api from '../../api/client';
 import { toast } from 'react-toastify';
 import { useLocale } from '../../contexts/LocaleContext';
+import { useNavigate } from 'react-router-dom';
+import { useProStatus } from '../../lib/pro';
 import { mediaUrl } from '../../lib/mediaUrl';
 
 /**
@@ -13,16 +15,20 @@ import { mediaUrl } from '../../lib/mediaUrl';
  */
 export default function CoverUploader({ current, onUploaded, variant = 'banner' }) {
   const { t } = useLocale();
+  const navigate = useNavigate();
+  const { data: membership, loading: checking } = useProStatus();
+  const canEdit = membership?.is_pro === true;
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState(current || '');
   const fileRef = useRef(null);
 
-  const pick = () => fileRef.current?.click();
+  const pick = () => canEdit ? fileRef.current?.click() : navigate('/pro');
 
   const onFile = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    if (!canEdit) { navigate('/pro'); return; }
     if (!file.type.startsWith('image/')) {
       toast.error(t('profile.pickImage'));
       return;
@@ -105,19 +111,20 @@ export default function CoverUploader({ current, onUploaded, variant = 'banner' 
         <button
           type="button"
           onClick={pick}
-          disabled={uploading}
-          className="flex items-center gap-1.5 bg-white/95 hover:bg-white text-zinc-900 text-xs font-bold px-2.5 py-1.5 rounded-lg shadow-md transition"
-          title={src ? t('profile.changeCover') : t('profile.uploadCover')}
+          disabled={uploading || checking}
+          className="flex items-center gap-1.5 bg-white/95 hover:bg-surface text-ink text-xs font-bold px-2.5 py-1.5 rounded-lg shadow-md transition"
+          aria-label={canEdit ? (src ? t('profile.changeCover') : t('profile.uploadCover')) : t('profile.coverPro')}
+          title={canEdit ? (src ? t('profile.changeCover') : t('profile.uploadCover')) : t('profile.coverPro')}
         >
-          {uploading ? <Loader2 size={13} className="animate-spin" /> : <Camera size={13} />}
-          <span className="hidden sm:inline">{src ? t('profile.changeCover') : t('profile.uploadCover')}</span>
+          {uploading ? <Loader2 size={13} className="animate-spin" /> : canEdit ? <Camera size={13} /> : <Crown size={13} />}
+          <span className="hidden sm:inline">{canEdit ? (src ? t('profile.changeCover') : t('profile.uploadCover')) : t('profile.coverPro')}</span>
         </button>
         {src && (
           <button
             type="button"
             onClick={remove}
             disabled={uploading}
-            className="flex items-center gap-1.5 bg-white/95 hover:bg-white text-rose-600 text-xs font-bold px-2.5 py-1.5 rounded-lg shadow-md transition"
+            className="flex items-center gap-1.5 bg-white/95 hover:bg-surface text-rose-600 text-xs font-bold px-2.5 py-1.5 rounded-lg shadow-md transition"
             title={t('profile.removeCover')}
           >
             <Trash2 size={13} />
@@ -128,6 +135,7 @@ export default function CoverUploader({ current, onUploaded, variant = 'banner' 
       {/* Hidden file input */}
       <input
         ref={fileRef}
+        disabled={!canEdit}
         type="file"
         accept="image/*"
         className="hidden"

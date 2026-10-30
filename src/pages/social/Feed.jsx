@@ -23,7 +23,7 @@ export default function Feed() {
   }, []);
 
   return (
-    <div className="h-full flex flex-col bg-zinc-50">
+    <div className="h-full flex flex-col bg-paper">
       <main className="flex-1 overflow-y-auto">
         <div className="w-full px-4 sm:px-6 lg:px-10 py-6 pb-24 max-w-[1600px] mx-auto">
 
@@ -41,17 +41,17 @@ export default function Feed() {
               {t('auto.friends_activity') || "What's happening"}
             </h2>
             <p className="text-sm opacity-90 mt-1 max-w-md">
-              {t('auto.feed_banner_desc') || 'See what your friends are up to on Daybook.'}
+              {t('auto.feed_banner_desc') || 'See what your friends are up to on Erydu.'}
             </p>
           </div>
 
           {/* ─── Section header ─── */}
           {!loading && items.length > 0 && (
             <div className="flex items-center justify-between mb-3 px-1">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate">
                 {t('auto.recent') || 'Recent'}
               </h3>
-              <span className="text-xs font-semibold text-zinc-400 tabular-nums">
+              <span className="text-xs font-semibold text-mute tabular-nums">
                 {items.length}
               </span>
             </div>
@@ -61,18 +61,18 @@ export default function Feed() {
           {loading ? (
             <div className="grid gap-2 sm:grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3">
               {[1, 2, 3, 4].map(i => (
-                <div key={i} className="h-20 bg-white rounded-2xl border border-zinc-200 animate-pulse" />
+                <div key={i} className="h-20 bg-surface rounded-2xl border border-line animate-pulse" />
               ))}
             </div>
           ) : items.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-zinc-200 px-6 py-16 text-center">
+            <div className="rounded-2xl bg-surface border border-line px-6 py-16 text-center">
               <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50">
                 <Activity size={28} className="text-emerald-600" />
               </div>
-              <div className="text-base font-bold text-zinc-900 mb-1">
+              <div className="text-base font-bold text-ink mb-1">
                 {t('auto.nothing_here_yet') || 'Nothing here yet'}
               </div>
-              <div className="text-sm text-zinc-500 max-w-xs mx-auto mb-5">
+              <div className="text-sm text-slate max-w-xs mx-auto mb-5">
                 {t('auto.complete_a_lesson_to_appear_in_the_feed') || 'Complete a lesson to appear in the feed'}
               </div>
               <Link
@@ -83,7 +83,7 @@ export default function Feed() {
               </Link>
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-zinc-200 divide-y divide-zinc-100">
+            <div className="bg-surface rounded-2xl border border-line divide-y divide-line">
               {items.map(a => (
                 <ActivityRow key={a.id} activity={a} t={t} />
               ))}
@@ -109,27 +109,27 @@ function ActivityRow({ activity, t }) {
   const colorClass = colors[colorIdx];
 
   return (
-    <div className="p-4 flex items-start gap-3 hover:bg-zinc-50 transition">
+    <div className="p-4 flex items-start gap-3 hover:bg-paper transition">
       <div className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold text-sm shrink-0 ${colorClass}`}>
         {initial}
       </div>
       <div className="flex-1 min-w-0">
-        <div className="text-sm text-zinc-700">
-          <span className="font-semibold text-zinc-900">{activity.username}</span>
+        <div className="text-sm text-ink">
+          <span className="font-semibold text-ink">{activity.username}</span>
           {' '}
           <span>{activity.title}</span>
         </div>
         {activity.subtitle && (
-          <div className="text-xs text-zinc-500 mt-0.5 truncate">
+          <div className="text-xs text-slate mt-0.5 truncate">
             {activity.subtitle}
           </div>
         )}
-        <div className="text-[11px] text-zinc-400 mt-1 font-medium">
+        <div className="text-[11px] text-mute mt-1 font-medium">
           {timeAgo(activity.createdAt, t)}
         </div>
       </div>
       {activity.icon && (
-        <div className="w-9 h-9 rounded-lg bg-zinc-50 flex items-center justify-center text-lg shrink-0">
+        <div className="w-9 h-9 rounded-lg bg-paper flex items-center justify-center text-lg shrink-0">
           {activity.icon}
         </div>
       )}

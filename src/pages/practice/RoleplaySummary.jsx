@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
 import { useNavigate, useParams, Link } from 'react-router-dom';
@@ -38,7 +39,7 @@ export default function RoleplaySummary() {
     return (
       <div className="h-full flex flex-col">
         <div className="flex-1 flex items-center justify-center">
-          <div className="w-6 h-6 border-2 border-zinc-200 border-t-purple-600 rounded-full animate-spin" />
+          <div className="w-6 h-6 border-2 border-line border-t-purple-600 rounded-full animate-spin" />
         </div>
       </div>
     );
@@ -77,12 +78,10 @@ export default function RoleplaySummary() {
                 <div className="text-[11px] font-semibold tracking-[0.15em] uppercase opacity-80">{t('auto.session_history')}</div>
               </div>
               <h2 className="text-xl font-semibold tracking-tight">
-                {history.length} {history.length === 1 ? 'session' : 'sessions'} played
-              </h2>
+                {history.length} {history.length === 1 ? uiText("session") : uiText("sessions")}{uiText(" played")}</h2>
               {bestScore > 0 && (
                 <div className="flex items-center gap-2 mt-2 text-sm opacity-90">
-                  <Trophy size={14} />
-                  Best score: {bestScore}
+                  <Trophy size={14} />{uiText("Best score: ")}{bestScore}
                 </div>
               )}
             </div>
@@ -90,12 +89,12 @@ export default function RoleplaySummary() {
 
           {/* Feedback / evaluation */}
           {session?.feedback && (
-            <div className="bg-white rounded-xl border border-zinc-200 p-6">
+            <div className="bg-surface rounded-xl border border-line p-6">
               <div className="flex items-center gap-2 mb-3">
                 <Star size={18} className="text-amber-500" />
-                <h3 className="text-base font-semibold tracking-tight text-zinc-900">{t('auto.feedback')}</h3>
+                <h3 className="text-base font-semibold tracking-tight text-ink">{t('auto.feedback')}</h3>
               </div>
-              <div className="text-sm text-zinc-700 leading-relaxed whitespace-pre-wrap">
+              <div className="text-sm text-ink leading-relaxed whitespace-pre-wrap">
                 {session.feedback}
               </div>
             </div>
@@ -128,39 +127,38 @@ export default function RoleplaySummary() {
               <RotateCcw size={16} strokeWidth={2.2} />{t('auto.practice_again')}</Link>
             <Link
               to="/practice/roleplay"
-              className="h-12 rounded-xl border border-zinc-200 bg-white text-zinc-700 text-sm font-medium hover:bg-zinc-50 transition flex items-center justify-center gap-2"
+              className="h-12 rounded-xl border border-line bg-surface text-ink text-sm font-medium hover:bg-paper transition flex items-center justify-center gap-2"
             >
               <Theater size={16} strokeWidth={2.2} />{t('auto.other_scenarios')}</Link>
           </div>
 
           {/* History */}
           {history.length > 0 && (
-            <div className="bg-white rounded-xl border border-zinc-200">
-              <div className="px-5 py-4 border-b border-zinc-100">
-                <h3 className="text-sm font-semibold tracking-tight text-zinc-900">{t('auto.past_sessions')}</h3>
+            <div className="bg-surface rounded-xl border border-line">
+              <div className="px-5 py-4 border-b border-line">
+                <h3 className="text-sm font-semibold tracking-tight text-ink">{t('auto.past_sessions')}</h3>
               </div>
-              <ul className="divide-y divide-zinc-100">
+              <ul className="divide-y divide-line">
                 {history.slice(0, 10).map(h => (
                   <li key={h.id}>
                     <Link
                       to={`/practice/roleplay/${scenarioId}/summary/${h.id}`}
-                      className="flex items-center gap-3 px-5 py-3.5 hover:bg-zinc-50 transition"
+                      className="flex items-center gap-3 px-5 py-3.5 hover:bg-paper transition"
                     >
                       <div className="w-9 h-9 rounded-lg bg-purple-50 flex items-center justify-center text-purple-600 shrink-0">
                         <MessageCircle size={16} />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="text-sm font-semibold text-zinc-900 truncate">
+                        <div className="text-sm font-semibold text-ink truncate">
                           {h.scenario_title || 'Session'}
                         </div>
-                        <div className="text-xs text-zinc-500 mt-0.5">
-                          {h.messages_count || 0} messages · {timeAgo(h.created_at)}
+                        <div className="text-xs text-slate mt-0.5">
+                          {h.messages_count || 0}{uiText(" messages · ")}{timeAgo(h.created_at)}
                         </div>
                       </div>
                       {h.xp_earned > 0 && (
                         <span className="text-xs font-semibold text-amber-600 shrink-0">
-                          +{h.xp_earned} XP
-                        </span>
+                          +{h.xp_earned}{uiText(" XP")}</span>
                       )}
                     </Link>
                   </li>

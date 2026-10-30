@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 // ChooseStage.jsx — the game's opening ritual.
 //
 // The rider waits at the centre; every school book the student is
@@ -325,7 +326,7 @@ export default function ChooseStage({ baseCode = 'boy', locations = [], onComple
         }}>
           {displayBook
             ? `${displayBook.title_en || ''}${pickedId ? ' · ' : ''}${pickedId ? (displayBook.title_ar || '') : ''}`
-            : 'A gem orbits the rider. Choose one.'}
+            : uiText("A gem orbits the rider. Choose one.")}
         </p>
       </div>
 

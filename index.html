@@ -4,16 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
     <meta name="theme-color" content="#22C55E" />
-    <title>Daybook</title>
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icons/Icon-192.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  </head>
+    <title>Erydu</title>
+    <link rel="icon" href="/favicon.ico?v=72af5a48d99b" sizes="any" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=72af5a48d99b" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=72af5a48d99b" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/Icon-192.png?v=72af5a48d99b" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=72af5a48d99b" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;500;600;700;800;900&family=Caveat:wght@600&display=swap" rel="stylesheet">
+</head>
   <body>
     <script>
       // Language + direction BEFORE the first paint, so Arabic users never see an LTR/English flash.
@@ -27,9 +27,13 @@
     </script>
     <script>
       try {
-        var s = localStorage.getItem('theme');
-        var d = s ? s === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        var legacy = localStorage.getItem('theme');
+        var saved = localStorage.getItem('daybook:theme');
+        var mode = ['light', 'dark', 'system'].includes(saved) ? saved : legacy;
+        if (mode !== 'light' && mode !== 'dark' && mode !== 'system') mode = 'system';
+        var d = mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.classList.toggle('dark', d);
+        document.documentElement.style.colorScheme = d ? 'dark' : 'light';
       } catch (e) {}
     </script>
 

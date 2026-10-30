@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 // SoundPicker.jsx — pick which study track plays under the game.
 //
 //   Row 1 — categories: Study · Lo-fi · Piano · Nature
@@ -91,8 +92,7 @@ export default function SoundPicker({ label = 'Sound', soundOn, onToggle, onClos
           <span style={{
             fontSize: 10.5, letterSpacing: 1.4, textTransform: 'uppercase',
             color: 'rgba(184,134,47,0.85)',
-          }}>
-            Sound {soundOn ? 'on' : 'off'}
+          }}>{uiText("Sound ")}{soundOn ? 'on' : uiText("off")}
           </span>
           <button
             type="button"
@@ -111,7 +111,7 @@ export default function SoundPicker({ label = 'Sound', soundOn, onToggle, onClos
               fontFamily: '"Inter", system-ui, sans-serif',
             }}
           >
-            {soundOn ? 'On' : 'Off'}
+            {soundOn ? 'On' : uiText("Off")}
           </button>
         </div>
       )}
@@ -278,8 +278,7 @@ export default function SoundPicker({ label = 'Sound', soundOn, onToggle, onClos
             letterSpacing: 0.6,
           }}
         >
-          {tracksHere.length} tracks · scroll to browse
-        </div>
+          {tracksHere.length}{uiText(" tracks · scroll to browse")}</div>
       )}
 
       <div
@@ -292,9 +291,7 @@ export default function SoundPicker({ label = 'Sound', soundOn, onToggle, onClos
           letterSpacing: 0.3,
           lineHeight: 1.5,
         }}
-      >
-        Music by Kevin MacLeod (incompetech.com) · CC BY 4.0
-      </div>
+      >{uiText("Music by Kevin MacLeod (incompetech.com) · CC BY 4.0")}</div>
     </div>
   );
 }

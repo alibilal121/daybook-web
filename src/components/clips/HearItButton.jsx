@@ -58,7 +58,7 @@ export default function HearItButton({ word, lang, label, className = '', varian
               <h2 className="flex items-center gap-2 text-lg font-extrabold text-ink">
                 <Ear size={20} className="text-sky-600" /> {word}
               </h2>
-              <button type="button" onClick={() => setOpen(false)} className="rounded-full p-2 text-slate hover:bg-white" aria-label={tr('common.close', 'Close')}>
+              <button type="button" onClick={() => setOpen(false)} className="rounded-full p-2 text-slate hover:bg-surface" aria-label={tr('common.close', 'Close')}>
                 <X size={20} />
               </button>
             </div>

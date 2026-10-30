@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 // wordGames.jsx — typing, word bank, marking, scramble and guessing games.
 import React, { useMemo, useRef, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
@@ -8,7 +9,7 @@ import {
 } from './gameKit';
 
 const blankInput = (state, theme) => ({
-  idle: `border-dashed border-zinc-300 bg-zinc-50 ${theme.focus} focus:border-solid focus:bg-white`,
+  idle: `border-dashed border-line bg-paper ${theme.focus} focus:border-solid focus:bg-surface`,
   ok: 'border-emerald-500 bg-emerald-50 text-emerald-800',
   bad: 'border-rose-500 bg-rose-50 text-rose-800',
   miss: 'border-amber-400 bg-amber-50 text-amber-900',
@@ -31,7 +32,7 @@ export const FillBlanksBlock = makeGame(function FillBlanks({ props, onAnswer, l
     <GameShell type={type} title={props.title} result={result} onRetry={replay}
       onReveal={result && result.ratio < 1 && !reveal ? () => setReveal(true) : null}
       stats={<Stat label={t('game.filled')}>{filled}/{blanks.length}</Stat>}
-      footer={!locked && (<><PrimaryBtn theme={theme} disabled={!filled} onClick={check}>{t('game.checkAnswers')}</PrimaryBtn><span className="text-sm text-zinc-500">{t('game.typeMissing')}</span></>)}>
+      footer={!locked && (<><PrimaryBtn theme={theme} disabled={!filled} onClick={check}>{t('game.checkAnswers')}</PrimaryBtn><span className="text-sm text-slate">{t('game.typeMissing')}</span></>)}>
       <p dir="auto" className="whitespace-pre-wrap text-lg leading-[2.6]">
         {parts.map((x, k) => {
           if (!x.blank) return <span key={k}>{x.text}</span>;
@@ -74,7 +75,7 @@ export const DragWordsBlock = makeGame(function DragWords({ props, onAnswer, loc
     <GameShell type={type} title={props.title} result={result} onRetry={replay}
       onReveal={result && result.ratio < 1 && !reveal ? () => setReveal(true) : null}
       stats={<Stat label={t('game.placed')}>{used.size}/{blanks.length}</Stat>}
-      footer={!locked && (<><PrimaryBtn theme={theme} disabled={!full} onClick={() => finish(blanks.filter(isOk).length, blanks.length)}>{t('game.checkAnswers')}</PrimaryBtn><span className="text-sm text-zinc-500">{t('game.dragWordGap')}</span></>)}>
+      footer={!locked && (<><PrimaryBtn theme={theme} disabled={!full} onClick={() => finish(blanks.filter(isOk).length, blanks.length)}>{t('game.checkAnswers')}</PrimaryBtn><span className="text-sm text-slate">{t('game.dragWordGap')}</span></>)}>
       {dd.ghost}
       <p dir="auto" className="whitespace-pre-wrap text-lg leading-[2.8]">
         {parts.map((x, k) => {
@@ -108,10 +109,10 @@ export const MarkWordsBlock = makeGame(function MarkWords({ props, onAnswer, loc
   if (!targets) return <Empty type={type} text="Wrap the correct words in *stars*." />;
   const toggle = (k) => { if (result || locked) return; sfx('tap'); setSel((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; }); };
   const check = () => { let good = 0; let bad = 0; toks.forEach((t, k) => { if (sel.has(k)) { if (t.target) good += 1; else bad += 1; } }); finish(Math.max(0, good - bad), targets, { note: bad ? `${bad} extra word${bad > 1 ? 's' : ''} tapped` : '' }); };
-  const cls = (t, k) => { const on = sel.has(k); if (!result) return on ? `${theme.mark} ring-2 font-semibold` : 'hover:bg-zinc-100'; if (on && t.target) return 'bg-emerald-100 text-emerald-900 ring-2 ring-emerald-500 font-semibold'; if (on) return 'bg-rose-100 text-rose-900 ring-2 ring-rose-400 line-through'; if (t.target) return 'bg-amber-100 text-amber-900 underline decoration-amber-500 decoration-2 underline-offset-4'; return 'opacity-60'; };
+  const cls = (t, k) => { const on = sel.has(k); if (!result) return on ? `${theme.mark} ring-2 font-semibold` : 'hover:bg-raised'; if (on && t.target) return 'bg-emerald-100 text-emerald-900 ring-2 ring-emerald-500 font-semibold'; if (on) return 'bg-rose-100 text-rose-900 ring-2 ring-rose-400 line-through'; if (t.target) return 'bg-amber-100 text-amber-900 underline decoration-amber-500 decoration-2 underline-offset-4'; return 'opacity-60'; };
   return (
     <GameShell type={type} title={props.title} result={result} onRetry={replay} stats={<Stat label={t('game.selected')}>{sel.size}</Stat>}
-      footer={!locked && (<><PrimaryBtn theme={theme} disabled={!sel.size} onClick={check}>{t('game.checkAnswers')}</PrimaryBtn><span className="text-sm text-zinc-500">{t('game.tapToUnselect')}</span></>)}>
+      footer={!locked && (<><PrimaryBtn theme={theme} disabled={!sel.size} onClick={check}>{t('game.checkAnswers')}</PrimaryBtn><span className="text-sm text-slate">{t('game.tapToUnselect')}</span></>)}>
       {props.instruction ? <p dir="auto" className={`mb-3 inline-block rounded-lg px-3 py-1 text-sm font-semibold ${theme.soft} ${theme.text}`}>{props.instruction}</p> : null}
       <p dir="auto" className="whitespace-pre-wrap text-lg leading-[2.3]">
         {toks.map((t, k) => {
@@ -179,10 +180,10 @@ function ScrambleRounds({ type, unit, title, rounds, onAnswer, locked, replay, s
   return (
     <GameShell type={type} title={title} result={result} onRetry={replay}
       stats={<><Stat label={t('game.round')}>{ri + 1}/{rounds.length}</Stat><Stat label={t('game.score')}>★ {score}</Stat></>}
-      footer={!locked && (<><GhostBtn onClick={() => !busy && setPicked([])} disabled={busy || !picked.length}>{t('common.clear')}</GhostBtn><GhostBtn onClick={skip} disabled={busy}>{t('common.skip')}</GhostBtn><span className="text-sm text-zinc-500">{t('game.tapInOrder', { kind: letterMode ? t('game.letters') : t('game.words') })}</span></>)}>
-      {nonEmpty(cur.hint) ? <p dir="auto" className="mb-4 text-base text-zinc-600">💡 {cur.hint}</p> : null}
-      <div key={`${ri}-${shake}`} dir={rtl ? 'rtl' : 'ltr'} className={`mb-5 flex min-h-[3.5rem] flex-wrap items-center gap-2 rounded-xl border-2 border-dashed border-zinc-200 p-2 ${status === 'bad' ? 'gb-shake' : ''}`}>
-        {letterMode ? target.map((_, i) => { const pid = picked[i]; return pid != null ? <Tile key={i} theme={theme} state={slotState} onClick={() => unpick(i)} disabled={busy} className="gb-pop h-12 w-11 text-2xl">{pieces.find((p) => p.id === pid).v}</Tile> : <span key={i} className="h-12 w-11 rounded-xl border-2 border-zinc-200 bg-zinc-50" />; }) : picked.length ? picked.map((pid, i) => <Tile key={`${pid}-${i}`} theme={theme} state={slotState} onClick={() => unpick(i)} disabled={busy} className="gb-pop px-3 py-2 text-lg">{pieces.find((p) => p.id === pid).v}</Tile>) : <span className="px-2 text-sm text-zinc-400">{t('game.yourSentenceHere')}</span>}
+      footer={!locked && (<><GhostBtn onClick={() => !busy && setPicked([])} disabled={busy || !picked.length}>{t('common.clear')}</GhostBtn><GhostBtn onClick={skip} disabled={busy}>{t('common.skip')}</GhostBtn><span className="text-sm text-slate">{t('game.tapInOrder', { kind: letterMode ? t('game.letters') : t('game.words') })}</span></>)}>
+      {nonEmpty(cur.hint) ? <p dir="auto" className="mb-4 text-base text-slate">💡 {cur.hint}</p> : null}
+      <div key={`${ri}-${shake}`} dir={rtl ? 'rtl' : 'ltr'} className={`mb-5 flex min-h-[3.5rem] flex-wrap items-center gap-2 rounded-xl border-2 border-dashed border-line p-2 ${status === 'bad' ? 'gb-shake' : ''}`}>
+        {letterMode ? target.map((_, i) => { const pid = picked[i]; return pid != null ? <Tile key={i} theme={theme} state={slotState} onClick={() => unpick(i)} disabled={busy} className="gb-pop h-12 w-11 text-2xl">{pieces.find((p) => p.id === pid).v}</Tile> : <span key={i} className="h-12 w-11 rounded-xl border-2 border-line bg-paper" />; }) : picked.length ? picked.map((pid, i) => <Tile key={`${pid}-${i}`} theme={theme} state={slotState} onClick={() => unpick(i)} disabled={busy} className="gb-pop px-3 py-2 text-lg">{pieces.find((p) => p.id === pid).v}</Tile>) : <span className="px-2 text-sm text-mute">{t('game.yourSentenceHere')}</span>}
       </div>
       <div dir={rtl ? 'rtl' : 'ltr'} className="flex flex-wrap justify-center gap-2">
         {pieces.map((p) => { const used = picked.includes(p.id); return <Tile key={p.id} theme={theme} state={used ? 'used' : 'idle'} disabled={busy || used} onClick={() => tapPiece(p.id)} className={letterMode ? 'h-12 w-11 text-2xl' : 'px-3 py-2 text-lg'}>{p.v}</Tile>; })}
@@ -235,11 +236,11 @@ export const WordGuessBlock = makeGame(function WordGuess({ props, onAnswer, loc
     <GameShell type={type} title={props.title} result={result} onRetry={replay}
       stats={<><Stat label={t('game.word')}>{ri + 1}/{words.length}</Stat><span className="flex items-center">{Array.from({ length: lives }, (_, i) => <Heart key={i} on={i < lives - wrong} />)}</span></>}>
       <div ref={wrapRef} tabIndex={0} onKeyDown={onKey} className="outline-none">
-        {nonEmpty(words[ri].hint) ? <p dir="auto" className="mb-4 text-center text-base text-zinc-600">💡 {words[ri].hint}</p> : null}
+        {nonEmpty(words[ri].hint) ? <p dir="auto" className="mb-4 text-center text-base text-slate">💡 {words[ri].hint}</p> : null}
         <div dir={rtl ? 'rtl' : 'ltr'} className="mb-5 flex flex-wrap justify-center gap-1.5" aria-live="polite">
-          {chars.map((c, i) => { if (/\s/.test(c)) return <span key={i} className="w-4" />; const shown = !isLetter(c) || guessed.has(normLetter(c)) || lost; const missed = lost && !guessed.has(normLetter(c)); return <span key={i} className={`grid h-12 w-10 place-items-center rounded-lg border-b-4 text-2xl font-bold ${missed ? 'border-rose-400 bg-rose-50 text-rose-700' : shown ? `border-emerald-500 bg-emerald-50 text-emerald-800 ${solved ? 'gb-pop' : ''}` : 'border-zinc-300 bg-zinc-100 text-transparent'}`}>{shown ? (rtl ? c : c.toLocaleUpperCase()) : '?'}</span>; })}
+          {chars.map((c, i) => { if (/\s/.test(c)) return <span key={i} className="w-4" />; const shown = !isLetter(c) || guessed.has(normLetter(c)) || lost; const missed = lost && !guessed.has(normLetter(c)); return <span key={i} className={`grid h-12 w-10 place-items-center rounded-lg border-b-4 text-2xl font-bold ${missed ? 'border-rose-400 bg-rose-50 text-rose-700' : shown ? `border-emerald-500 bg-emerald-50 text-emerald-800 ${solved ? 'gb-pop' : ''}` : 'border-line bg-raised text-transparent'}`}>{shown ? (rtl ? c : c.toLocaleUpperCase()) : '?'}</span>; })}
         </div>
-        {over ? <div className="gb-pop flex flex-wrap items-center justify-center gap-3 rounded-xl bg-zinc-50 p-4"><span className={`text-lg font-bold ${solved ? 'text-emerald-700' : 'text-rose-700'}`}>{solved ? 'You got it!' : 'Out of hearts'}</span>{!result && !locked && <PrimaryBtn theme={theme} onClick={next}>{ri + 1 >= words.length ? 'See results' : 'Next word'}</PrimaryBtn>}</div> : <div dir={rtl ? 'rtl' : 'ltr'} className="flex flex-wrap justify-center gap-1.5">{keys.map(({ k, label }) => { const done = guessed.has(k); return <Tile key={k} theme={theme} disabled={done || locked} onClick={() => guess(k)} state={!done ? 'idle' : needed.has(k) ? 'ok' : 'used'} className="h-11 w-10 text-lg">{label}</Tile>; })}</div>}
+        {over ? <div className="gb-pop flex flex-wrap items-center justify-center gap-3 rounded-xl bg-paper p-4"><span className={`text-lg font-bold ${solved ? 'text-emerald-700' : 'text-rose-700'}`}>{solved ? uiText("You got it!") : uiText("Out of hearts")}</span>{!result && !locked && <PrimaryBtn theme={theme} onClick={next}>{ri + 1 >= words.length ? uiText("See results") : uiText("Next word")}</PrimaryBtn>}</div> : <div dir={rtl ? 'rtl' : 'ltr'} className="flex flex-wrap justify-center gap-1.5">{keys.map(({ k, label }) => { const done = guessed.has(k); return <Tile key={k} theme={theme} disabled={done || locked} onClick={() => guess(k)} state={!done ? 'idle' : needed.has(k) ? 'ok' : 'used'} className="h-11 w-10 text-lg">{label}</Tile>; })}</div>}
       </div>
     </GameShell>
   );

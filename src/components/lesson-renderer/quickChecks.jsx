@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { recordingUrl } from '../../lib/optionAudio';
 import { useRecordedAudio } from '../lesson/useRecordedAudio';
 import { tOr } from '../../lib/tOr';
@@ -36,9 +37,9 @@ export const ImageChoiceBlock = makeGame(function ImageChoice({ props, onAnswer,
     if (result) {
       if (isCorrect(i)) return 'border-emerald-500 ring-4 ring-emerald-200';
       if (picked === i) return 'border-rose-500 ring-4 ring-rose-200';
-      return 'opacity-40 border-zinc-200';
+      return 'opacity-40 border-line';
     }
-    return picked === i ? 'border-sky-500 ring-4 ring-sky-200' : 'border-zinc-200 hover:border-zinc-300';
+    return picked === i ? 'border-sky-500 ring-4 ring-sky-200' : 'border-line hover:border-line';
   };
   return (
     <GameShell type={type} title={props.question} result={result} onRetry={replay}
@@ -48,13 +49,13 @@ export const ImageChoiceBlock = makeGame(function ImageChoice({ props, onAnswer,
         {ordered.map((o, i) => (
           <button key={i} type="button" disabled={locked || !!result}
             onClick={() => choose(i)} aria-label={o.label || `Picture ${i + 1}`}
-            className={`group relative overflow-hidden rounded-xl border-2 bg-white p-2 outline-none transition ${cls(i)} focus-visible:ring-4 ${theme.ring}`}>
-            <div className="aspect-square overflow-hidden rounded-lg bg-zinc-50">
+            className={`group relative overflow-hidden rounded-xl border-2 bg-surface p-2 outline-none transition ${cls(i)} focus-visible:ring-4 ${theme.ring}`}>
+            <div className="aspect-square overflow-hidden rounded-lg bg-paper">
               {isImageUrl(o.img)
                 ? <img src={o.img} alt={o.label || ''} className="h-full w-full object-contain" draggable={false} />
                 : <div className="grid h-full w-full place-items-center p-3 text-center text-sm" dir="auto">{o.img || o.label}</div>}
             </div>
-            {o.label && <div className="mt-2 truncate text-xs font-semibold text-zinc-700" dir="auto">{o.label}</div>}
+            {o.label && <div className="mt-2 truncate text-xs font-semibold text-ink" dir="auto">{o.label}</div>}
             {result && isCorrect(i) && <span className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-emerald-600 text-sm text-white">✓</span>}
             {result && picked === i && !isCorrect(i) && <span className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-rose-600 text-sm text-white">✗</span>}
           </button>
@@ -89,9 +90,9 @@ export const EstimateBlock = makeGame(function Estimate({ props, onAnswer, locke
         <PrimaryBtn theme={theme} onClick={submit}>{t('lesson.lockInGuess')}</PrimaryBtn>
       )}>
       <div className="py-6 text-center">
-        <div className="mb-6 text-6xl font-bold tabular-nums text-zinc-900">
+        <div className="mb-6 text-6xl font-bold tabular-nums text-ink">
           {Number.isInteger(val) ? val : val.toFixed(1)}
-          {props.unit && <span className="ml-2 text-2xl text-zinc-500">{props.unit}</span>}
+          {props.unit && <span className="ml-2 text-2xl text-slate">{props.unit}</span>}
         </div>
         <div className="relative px-4">
           <input type="range" min={min} max={max} step={step} value={val}
@@ -104,15 +105,15 @@ export const EstimateBlock = makeGame(function Estimate({ props, onAnswer, locke
             <div className="absolute -top-1 h-6 w-0.5 bg-emerald-600" style={{ left: `calc(${guessPct}% - 1px + 1rem)` }} />
           )}
         </div>
-        <div className="mt-2 flex justify-between px-4 text-xs tabular-nums text-zinc-500">
+        <div className="mt-2 flex justify-between px-4 text-xs tabular-nums text-slate">
           <span>{min}{props.unit && ' ' + props.unit}</span>
           <span>{max}{props.unit && ' ' + props.unit}</span>
         </div>
         {result && (
           <div className={`mt-6 rounded-xl p-4 text-base ${ok ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-900'}`}>
-            <div className="font-bold">{ok ? 'Correct!' : 'Not quite'}</div>
-            <div className="mt-1 text-sm">Answer: <strong>{answer}{props.unit && ' ' + props.unit}</strong></div>
-            {tol > 0 && <div className="mt-0.5 text-xs opacity-80">±{tol} was allowed</div>}
+            <div className="font-bold">{ok ? uiText("Correct!") : uiText("Not quite")}</div>
+            <div className="mt-1 text-sm">{uiText("Answer: ")}<strong>{answer}{props.unit && ' ' + props.unit}</strong></div>
+            {tol > 0 && <div className="mt-0.5 text-xs opacity-80">±{tol}{uiText(" was allowed")}</div>}
           </div>
         )}
       </div>
@@ -157,9 +158,9 @@ export const ListenChooseBlock = makeGame(function ListenChoose({ props, onAnswe
     if (result) {
       if (ordered[i].origIdx === correctIdx) return 'border-emerald-500 bg-emerald-50 ring-4 ring-emerald-200';
       if (picked === i) return 'border-rose-500 bg-rose-50 ring-4 ring-rose-200';
-      return 'opacity-40 border-zinc-200';
+      return 'opacity-40 border-line';
     }
-    return picked === i ? 'border-sky-500 bg-sky-50 ring-4 ring-sky-200' : 'border-zinc-200 bg-white hover:border-zinc-300';
+    return picked === i ? 'border-sky-500 bg-sky-50 ring-4 ring-sky-200' : 'border-line bg-surface hover:border-line';
   };
 
   return (
@@ -176,10 +177,10 @@ export const ListenChooseBlock = makeGame(function ListenChoose({ props, onAnswe
           </svg>
         </button>
       </div>
-      <p role="status" className="mb-4 text-center text-sm text-zinc-500">{recordings.failed
-        ? tOr(t, 'lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل.' : 'Recording could not play.')
-        : playing ? tOr(t, 'auto.playing', lang === 'ar' ? 'جارٍ التشغيل…' : 'Playing…')
-        : tOr(t, 'lesson.tapToHear', lang === 'ar' ? 'اضغط للاستماع' : 'Tap to hear')}</p>
+      <p role="status" className="mb-4 text-center text-sm text-slate">{recordings.failed
+        ? tOr(t, 'lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل.' : uiText("Recording could not play."))
+        : playing ? tOr(t, 'auto.playing', lang === 'ar' ? 'جارٍ التشغيل…' : uiText("Playing…"))
+        : tOr(t, 'lesson.tapToHear', lang === 'ar' ? 'اضغط للاستماع' : uiText("Tap to hear"))}</p>
       <ul className="space-y-2">
         {ordered.map((o, i) => (
           <li key={i}>
