@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import api from '../../api/client';
+import { useNavigate } from 'react-router-dom';
 import { useLocale } from '../../contexts/LocaleContext';
 
-export function useCoverUpload(initial, onUploaded) {
+export function useCoverUpload(initial, onUploaded, { canEdit = false } = {}) {
   const { t } = useLocale();
+  const navigate = useNavigate();
   const [preview, setPreview] = useState(initial || '');
   const [uploading, setUploading] = useState(false);
 
@@ -13,6 +15,7 @@ export function useCoverUpload(initial, onUploaded) {
 
   const upload = async (file) => {
     if (!file) return;
+    if (!canEdit) { navigate('/pro'); return; }
     if (!file.type.startsWith('image/')) { toast.error(t('profile.pickImage')); return; }
     if (file.size > 5 * 1024 * 1024) { toast.error(t('profile.imageTooBig')); return; }
     setUploading(true);

@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -6,18 +7,19 @@ import api from '../../api/client';
 import DaybookMasthead from '../../components/DaybookMasthead';
 import DaybookTracks from '../../components/DaybookTracks';
 import OAuthButtons from '../../components/auth/OAuthButtons';
+import QrLogin from '../../components/auth/QrLogin';
 import { getRecaptchaToken } from '../../lib/auth/recaptcha';
 import TwoFAChallengeModal from './TwoFAChallengeModal';
 
 import { useLocale } from '../../contexts/LocaleContext';
 // ── Palette from Flutter _Palette.light ──
 const C = {
-  paper:   '#F2F5F1',
-  surface: '#FFFFFF',
-  ink:     '#10201C',
-  slate:   '#6B7C76',
-  line:    '#DCE4DE',
-  pine:    '#2B6E63',
+  paper:   'rgb(var(--c-paper))',
+  surface: 'rgb(var(--c-surface))',
+  ink:     'rgb(var(--c-ink))',
+  slate:   'rgb(var(--c-slate))',
+  line:    'rgb(var(--c-line))',
+  pine:    '#4d7258',
   danger:  '#B3261E',
 };
 
@@ -128,7 +130,7 @@ function PrimaryButton({ children, loading, loadingLabel, onClick, type = 'butto
         height: 56,
         borderRadius: 16,
         background: C.pine,
-        color: '#FFFFFF',
+        color: 'rgb(var(--c-surface))',
         fontSize: 16,
         fontWeight: 600,
         letterSpacing: 0.2,
@@ -155,7 +157,7 @@ function PrimaryButton({ children, loading, loadingLabel, onClick, type = 'butto
               height: 18,
               borderRadius: '50%',
               border: '2px solid rgba(255,255,255,0.35)',
-              borderTopColor: '#FFFFFF',
+              borderTopColor: 'rgb(var(--c-surface))',
               animation: 'spin 0.8s linear infinite',
             }}
           />
@@ -209,9 +211,10 @@ function ErrorNote({ message }) {
 //  Main component
 // ═══════════════════════════════════════════════════════
 export default function Login() {
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const nav = useNavigate();
-  const { login, loginWithGoogle, loginWithApple, completeLogin } = useAuth();
+  const { isAuthenticated, loading:authLoading, login, loginWithGoogle, loginWithApple, completeLogin } = useAuth();
+  useEffect(()=>{if(!authLoading&&isAuthenticated)nav('/',{replace:true});},[authLoading,isAuthenticated,nav]);
   const isWide = useIsWide(900);
 
   const [email, setEmail] = useState('');
@@ -225,7 +228,7 @@ export default function Login() {
   const submit = async (e) => {
     if (e) e.preventDefault();
     const em = email.trim();
-    const pw = password.trim();
+    const pw = password;
 
     if (!em) { setError(t('auth.enterEmail')); return; }
     if (!pw) { setError(t('auth.enterPassword')); return; }
@@ -249,7 +252,7 @@ export default function Login() {
       toast.success(t('auth.welcomeBack'));
       nav('/');
     } catch (err) {
-      setError("That email and password don't match. Check them and try again.");
+      setError(uiText("That email and password don't match. Check them and try again."));
     } finally {
       setLoading(false);
     }
@@ -295,7 +298,7 @@ export default function Login() {
               display: 'flex',
               alignItems: 'center',
             }}
-            aria-label={showPw ? 'Hide password' : 'Show password'}
+            aria-label={showPw ? uiText("Hide password") : uiText("Show password")}
           >
             {showPw ? (
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -325,6 +328,12 @@ export default function Login() {
         >{t('auto.open_my_day')}</PrimaryButton>
       </div>
 
+      <div style={{ textAlign: 'center', marginTop: 6 }}>
+        <Link to="/forgot-password" style={{ fontSize: 13, textDecoration: 'underline', color: C.slate }}>
+          {lang === 'ar' ? 'نسيت كلمة المرور؟' : 'Forgot your password?'}
+        </Link>
+      </div>
+
       <div
         style={{
           display: 'flex',
@@ -347,6 +356,38 @@ export default function Login() {
         >{t('auto.create_an_account')}</Link>
       </div>
     </form>
+  );
+
+  const SignInOptions = (<>
+<QrLogin onApproved={async data => { await completeLogin(data); nav('/'); }} />
+              <OAuthButtons
+                onSuccess={async (data) => {
+                  if (data?.requires2FA) {
+                    // Google/Apple account with 2FA on: same code prompt as password login.
+                    setTwoFA({ open: true, tempToken: data.tempToken, username: data.username });
+                    return;
+                  }
+                  if (data?.token) {
+                    await completeLogin(data);
+                    toast.success(t('auth.welcomeBack'));
+                    nav('/');
+                  }
+                }}
+              />
+  </>);
+  const Challenge = (
+      <TwoFAChallengeModal
+        open={twoFA.open}
+        tempToken={twoFA.tempToken}
+        username={twoFA.username}
+        onVerified={async (data) => {
+          await completeLogin(data);
+          setTwoFA({ open: false, tempToken: null, username: null });
+          toast.success(t('auth.welcomeBack'));
+          nav('/');
+        }}
+        onCancel={() => setTwoFA({ open: false, tempToken: null, username: null })}
+      />
   );
 
   // ──────────────────────────────────────────────────
@@ -410,9 +451,11 @@ export default function Login() {
                 }}
               >{t('auto.sign_in_to_pick_up_today')}</p>
               {Form}
+              {SignInOptions}
             </Reveal>
           </div>
         </div>
+        {Challenge}
       </div>
     );
   }
@@ -421,7 +464,7 @@ export default function Login() {
   //  COMPACT LAYOUT (< 900px): single column
   // ──────────────────────────────────────────────────
   return (
-    <div
+    <div className="calm-auth"
       style={{
         minHeight: '100vh',
         background: C.paper,
@@ -451,36 +494,12 @@ export default function Login() {
         <div style={{ height: 26 }} />
         <Reveal delay={0.4}>
               {Form}
-              <OAuthButtons
-                onSuccess={async (data) => {
-                  if (data?.requires2FA) {
-                    // Google/Apple account with 2FA on: same code prompt as password login.
-                    setTwoFA({ open: true, tempToken: data.tempToken, username: data.username });
-                    return;
-                  }
-                  if (data?.token) {
-                    await completeLogin(data);
-                    toast.success(t('auth.welcomeBack'));
-                    nav('/');
-                  }
-                }}
-              />
+              {SignInOptions}
             </Reveal>
       </div>
 
       {/* 2FA challenge modal */}
-      <TwoFAChallengeModal
-        open={twoFA.open}
-        tempToken={twoFA.tempToken}
-        username={twoFA.username}
-        onVerified={async (data) => {
-          await completeLogin(data);
-          setTwoFA({ open: false, tempToken: null, username: null });
-          toast.success(t('auth.welcomeBack'));
-          nav('/');
-        }}
-        onCancel={() => setTwoFA({ open: false, tempToken: null, username: null })}
-      />
+      {Challenge}
     </div>
   );
 }

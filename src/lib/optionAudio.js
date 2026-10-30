@@ -37,7 +37,7 @@ export function optionRecordings(exercise, metadata) {
 }
 
 let activeRecording = null;
-export function createOptionPlayer(makeAudio = (url) => new Audio(url)) {
+export function createOptionPlayer(makeAudio = (url) => new Audio(url), { preserveVoice = false } = {}) {
   if (typeof window !== 'undefined') loadCourseVoices().catch(() => {});
   let current = null;
   const stop = () => {
@@ -55,7 +55,7 @@ export function createOptionPlayer(makeAudio = (url) => new Audio(url)) {
       let audio;
       try {
         if (activeRecording) { activeRecording.pause(); activeRecording = null; }
-        audio = makeAudio(resolveCourseRecording(url));
+        audio = makeAudio(preserveVoice ? url : resolveCourseRecording(url));
         current = audio;
         activeRecording = audio;
         audio.playbackRate = Number.isFinite(rate) && rate >= .25 && rate <= 4 ? rate : 1;

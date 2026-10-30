@@ -1,10 +1,9 @@
 import { useEffect } from 'react';
-import { FeedbackSticker } from './FeedbackSticker';
 import { cn } from '../../lib/utils';
 
 import { useLocale } from '../../contexts/LocaleContext';
 import { tOr } from '../../lib/tOr';
-export function LessonFooter({ onCheck, status, disabled }) {
+export function LessonFooter({ onCheck, status, disabled, correctAnswer }) {
   const { t } = useLocale();
   // Enter key shortcut
   useEffect(() => {
@@ -40,7 +39,7 @@ export function LessonFooter({ onCheck, status, disabled }) {
         'fixed bottom-0 left-0 right-0 border-t-2 transition-colors duration-200',
         isCorrect && 'bg-emerald-50 border-emerald-200',
         isWrong && 'bg-rose-50 border-rose-200',
-        !isCorrect && !isWrong && 'bg-white border-line'
+        !isCorrect && !isWrong && 'bg-surface border-line'
       )}
     >
       <div className="mx-auto w-full max-w-[1140px] lg:max-w-7xl px-4 lg:px-8 py-4 lg:py-6">
@@ -50,15 +49,13 @@ export function LessonFooter({ onCheck, status, disabled }) {
           <div className="flex-1 min-h-[32px] flex items-center" role="status" aria-live="polite">
             {isCorrect && (
               <div className="flex items-center gap-2 text-emerald-700">
-                <FeedbackSticker state="correct" className="w-14 h-14 shrink-0" />
                 <span className="text-base lg:text-lg font-extrabold">{t('auto.nicely_done')}</span>
               </div>
             )}
 
             {isWrong && (
               <div className="flex items-center gap-2 text-rose-700">
-                <FeedbackSticker state="wrong" className="w-14 h-14 shrink-0" />
-                <span className="text-base lg:text-lg font-extrabold">{t('auto.not_quite_try_again')}</span>
+                <div className="min-w-0"><span className="block text-xs font-semibold mb-1">{t('lesson.correctAnswer')}</span><span dir="auto" className="block text-base lg:text-lg font-extrabold whitespace-pre-wrap [unicode-bidi:plaintext]">{correctAnswer}</span></div>
               </div>
             )}
           </div>

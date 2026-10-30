@@ -103,7 +103,7 @@ export default function RoleplayChat() {
     return (
       <div className="h-full flex flex-col">
         <div className="flex-1 flex items-center justify-center">
-          <div className="w-6 h-6 border-2 border-zinc-200 border-t-purple-600 rounded-full animate-spin" />
+          <div className="w-6 h-6 border-2 border-line border-t-purple-600 rounded-full animate-spin" />
         </div>
       </div>
     );
@@ -113,7 +113,7 @@ export default function RoleplayChat() {
     return (
       <div className="h-full flex items-center justify-center">
         <div className="text-center">
-          <p className="text-sm text-zinc-500 mb-4">{t('practice.scenarioNotFound')}</p>
+          <p className="text-sm text-slate mb-4">{t('practice.scenarioNotFound')}</p>
           <button onClick={() => nav('/practice/roleplay')} className="px-4 h-10 rounded-lg bg-emerald-600 text-white text-sm font-medium">{t('auto.back')}</button>
         </div>
       </div>
@@ -121,12 +121,12 @@ export default function RoleplayChat() {
   }
 
   return (
-    <div className="h-full flex flex-col bg-zinc-50">
+    <div className="h-full flex flex-col bg-paper">
       {/* Header */}
 
       {/* Scenario banner (compact) */}
       {scenario.description && (
-        <div className="border-b border-zinc-200 bg-purple-50 px-4 lg:px-6 py-3">
+        <div className="border-b border-line bg-purple-50 px-4 lg:px-6 py-3">
           <div className="max-w-3xl mx-auto flex items-start gap-2">
             <Lightbulb size={15} className="text-purple-600 shrink-0 mt-0.5" />
             <div className="text-xs text-purple-900 leading-relaxed">
@@ -147,7 +147,7 @@ export default function RoleplayChat() {
               <div className="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center shrink-0">
                 <Theater size={14} className="text-purple-600" />
               </div>
-              <div className="bg-white border border-zinc-200 rounded-2xl rounded-bl-sm px-4 py-3 inline-flex gap-1">
+              <div className="bg-surface border border-line rounded-2xl rounded-bl-sm px-4 py-3 inline-flex gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 animate-bounce" style={{ animationDelay: '0ms' }} />
                 <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 animate-bounce" style={{ animationDelay: '150ms' }} />
                 <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 animate-bounce" style={{ animationDelay: '300ms' }} />
@@ -159,7 +159,7 @@ export default function RoleplayChat() {
       </div>
 
       {/* Input */}
-      <form onSubmit={send} className="border-t border-zinc-200 bg-white px-4 lg:px-6 py-3 shrink-0">
+      <form onSubmit={send} className="border-t border-line bg-surface px-4 lg:px-6 py-3 shrink-0">
         <div className="max-w-3xl mx-auto flex items-end gap-2">
           <textarea
             value={input}
@@ -169,7 +169,7 @@ export default function RoleplayChat() {
             }}
             placeholder={t('auto.type_your_response')}
             rows={1}
-            className="flex-1 resize-none max-h-32 px-4 py-2.5 rounded-2xl border border-zinc-200 bg-white text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
+            className="flex-1 resize-none max-h-32 px-4 py-2.5 rounded-2xl border border-line bg-surface text-sm text-ink placeholder:text-mute focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
           />
           <button
             type="submit"
@@ -199,7 +199,7 @@ function Bubble({ message, isMe }) {
               ? 'bg-emerald-600 text-white rounded-2xl rounded-tr-sm'
               : message.error
               ? 'bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl rounded-tl-sm'
-              : 'bg-white border border-zinc-200 text-zinc-900 rounded-2xl rounded-tl-sm'
+              : 'bg-surface border border-line text-ink rounded-2xl rounded-tl-sm'
           }`}
         >
           {message.text}

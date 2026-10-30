@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 // gameKit.jsx — shared foundation for every Lesson Studio game.
 import React, { Component, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -98,7 +99,7 @@ function SoundToggle() {
   useEffect(() => { const on = () => setM(muted); window.addEventListener('gb-mute', on); return () => window.removeEventListener('gb-mute', on); }, []);
   const toggle = () => { muted = !muted; try { localStorage.setItem('gb-muted', muted ? '1' : '0'); } catch (e) {} window.dispatchEvent(new Event('gb-mute')); };
   return (
-    <button type="button" onClick={toggle} aria-label={m ? 'Turn sound on' : 'Turn sound off'} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-white/90 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+    <button type="button" onClick={toggle} aria-label={m ? uiText("Turn sound on") : uiText("Turn sound off")} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-white/90 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" />
         {m ? <path d="m17 9 5 5m0-5-5 5" /> : <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />}
@@ -143,14 +144,14 @@ export function useKitStyles() {
 
 export function Tile({ state = 'idle', theme = THEMES.words, className = '', style, children, ...rest }) {
   const map = {
-    idle: ['border-zinc-200 bg-white text-zinc-800 hover:border-zinc-300', '#d4d4d8'],
+    idle: ['border-line bg-surface text-ink hover:border-line', '#d4d4d8'],
     sel: [theme.sel, theme.hex],
     ok: ['border-emerald-500 bg-emerald-50 text-emerald-800', '#059669'],
     bad: ['border-rose-500 bg-rose-50 text-rose-800', '#e11d48'],
     miss: ['border-amber-400 bg-amber-50 text-amber-900', '#d97706'],
-    used: ['border-zinc-200 bg-zinc-100 text-zinc-400', '#e4e4e7'],
+    used: ['border-line bg-raised text-mute', '#e4e4e7'],
     solid: [`${theme.band} border-transparent text-white`, theme.dark],
-    soft: ['border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-white', '#d4d4d8'],
+    soft: ['border-line bg-paper text-ink hover:bg-surface', '#d4d4d8'],
   };
   const [cls, edge] = map[state] || map.idle;
   return (
@@ -162,7 +163,7 @@ export function Tile({ state = 'idle', theme = THEMES.words, className = '', sty
 export const PrimaryBtn = ({ theme, disabled, className = '', ...p }) => <Tile theme={theme} state="solid" disabled={disabled} className={`px-5 py-2 text-sm ${disabled ? 'opacity-40' : ''} ${className}`} {...p} />;
 export const GhostBtn = ({ className = '', ...p }) => <Tile state="soft" className={`px-4 py-2 text-sm ${className}`} {...p} />;
 export const Stat = ({ children, label }) => <span className="whitespace-nowrap rounded-full bg-white/20 px-2.5 py-1 text-sm font-bold tabular-nums" title={label} aria-label={label}>{children}</span>;
-export const Hint = ({ children }) => (children ? <p dir="auto" className="mb-3 text-sm text-zinc-500">{children}</p> : null);
+export const Hint = ({ children }) => (children ? <p dir="auto" className="mb-3 text-sm text-slate">{children}</p> : null);
 export function Media({ v, className = '' }) {
   if (isImageUrl(v)) return <img src={v} alt="" draggable={false} className={`max-h-full max-w-full rounded-lg object-contain ${className}`} />;
   return <span dir="auto" className={className}>{v}</span>;
@@ -185,11 +186,11 @@ function ResultBar({ result, theme, onRetry, onReveal }) {
   const stars = ratio >= 0.9 ? 3 : ratio >= 0.6 ? 2 : ratio > 0 ? 1 : 0;
   const msg = ['Keep practising', 'Good try', 'Great work', 'Perfect!'][stars];
   return (
-    <div className="gb-pop flex flex-wrap items-center gap-3 border-t border-zinc-100 bg-zinc-50 px-4 py-3" role="status">
+    <div className="gb-pop flex flex-wrap items-center gap-3 border-t border-line bg-paper px-4 py-3" role="status">
       <div className="flex" aria-label={`${stars} of 3 stars`}>{[0, 1, 2].map((i) => <Star key={i} on={i < stars} />)}</div>
       <div className="min-w-0 flex-1">
-        <div className="font-bold text-zinc-900">{msg}</div>
-        <div className="text-sm text-zinc-500" dir="auto"><span className="tabular-nums">{Math.round(score * 10) / 10} / {max}</span>{note ? <span className="block">{note}</span> : null}</div>
+        <div className="font-bold text-ink">{msg}</div>
+        <div className="text-sm text-slate" dir="auto"><span className="tabular-nums">{Math.round(score * 10) / 10} / {max}</span>{note ? <span className="block">{note}</span> : null}</div>
       </div>
       {onReveal && <GhostBtn onClick={onReveal}>{t('game.showAnswers')}</GhostBtn>}
       {onRetry && <PrimaryBtn theme={theme} onClick={onRetry}>{t('game.playAgain')}</PrimaryBtn>}
@@ -202,9 +203,9 @@ export function GameShell({ type, title, stats, children, footer, result, onRetr
   const meta = GAME_META[type] || {};
   const theme = themeOf(type);
   return (
-    <section className="gb-root relative overflow-hidden rounded-2xl border border-zinc-200 bg-white text-zinc-900">
+    <section className="gb-root relative overflow-hidden rounded-2xl border border-line bg-surface text-ink">
       <header className={`${theme.band} flex items-center gap-3 px-4 py-3 text-white`}>
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-xl" aria-hidden="true">{meta.icon}</span>
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-surface text-xl" aria-hidden="true">{meta.icon}</span>
         <div className="min-w-0 flex-1">
           <div className="text-xs font-medium text-white/80">{meta.label}</div>
           <h3 className="truncate text-lg font-bold leading-tight" dir="auto">{title || meta.label}</h3>
@@ -214,14 +215,14 @@ export function GameShell({ type, title, stats, children, footer, result, onRetr
       </header>
       <div className={bodyClass}>{children}</div>
       {result ? <ResultBar result={result} theme={theme} onRetry={onRetry} onReveal={onReveal} /> : null}
-      {!result && footer ? <footer className="flex flex-wrap items-center gap-2 border-t border-zinc-100 bg-zinc-50 px-4 py-3">{footer}</footer> : null}
+      {!result && footer ? <footer className="flex flex-wrap items-center gap-2 border-t border-line bg-paper px-4 py-3">{footer}</footer> : null}
       {result && result.ratio >= 0.999 ? <Confetti /> : null}
     </section>
   );
 }
 
 export function Empty({ type, text = 'Add content to this game in the editor.' }) {
-  return <GameShell type={type}><p className="rounded-xl border-2 border-dashed border-zinc-200 p-6 text-center text-sm text-zinc-500">{text}</p></GameShell>;
+  return <GameShell type={type}><p className="rounded-xl border-2 border-dashed border-line p-6 text-center text-sm text-slate">{text}</p></GameShell>;
 }
 
 export function useResult(onAnswer) {
@@ -280,7 +281,7 @@ export function useDragDrop({ onDrop, onTap, theme = THEMES.words }) {
     setDrag(ref.current);
   };
   const ghost = drag && drag.moved && typeof document !== 'undefined'
-    ? createPortal(<div className="gb-root pointer-events-none fixed z-[9999] rounded-xl border-2 bg-white px-3 py-1.5 font-semibold text-zinc-900 shadow-xl" style={{ left: drag.x, top: drag.y, transform: 'translate(-50%,-60%) rotate(-3deg)', borderColor: theme.hex }} dir="auto">{drag.label}</div>, document.body)
+    ? createPortal(<div className="gb-root pointer-events-none fixed z-[9999] rounded-xl border-2 bg-surface px-3 py-1.5 font-semibold text-ink shadow-xl" style={{ left: drag.x, top: drag.y, transform: 'translate(-50%,-60%) rotate(-3deg)', borderColor: theme.hex }} dir="auto">{drag.label}</div>, document.body)
     : null;
   return { start, ghost, draggingId: drag && drag.moved ? drag.id : null, over: drag && drag.moved ? drag.over : null };
 }
@@ -289,7 +290,7 @@ class GameErrorBoundary extends Component {
   constructor(p) { super(p); this.state = { err: null }; }
   static getDerivedStateFromError(err) { return { err }; }
   componentDidCatch(e) { console.error('[game block]', e); }
-  render() { if (this.state.err) return <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">This game couldn't load. Check its content in the editor.</div>; return this.props.children; }
+  render() { if (this.state.err) return <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{uiText("This game couldn't load. Check its content in the editor.")}</div>; return this.props.children; }
 }
 const propsKey = (p) => { try { return String(hashStr(JSON.stringify(p || {}))); } catch (e) { return '0'; } };
 

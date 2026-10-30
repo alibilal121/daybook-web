@@ -1,14 +1,21 @@
-import { useEffect, useMemo, useState } from 'react';
+import ThemeToggle from './ThemeToggle';
+import './navigation.css';
+import { MobileDrawerGlyph } from './MobileDrawerArtwork';
+import { uiText } from "../../lib/uiText.js";
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  Search, ChevronRight, ChevronsLeft, Menu, Bookmark, FileText, Sun, Moon,
+  Search, ChevronRight, ChevronsLeft, Menu, Leaf, FileText, Sun, Moon, LifeBuoy,
 } from 'lucide-react';
 
 /* ── project wiring — keep your own paths if these differ ────────── */
+import { useTheme } from '../../contexts/ThemeContext';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useSetupStatus, schoolHidden } from '../../lib/setupStatus';
 import { useChat } from '../../contexts/ChatContext';
 import { pagesApi } from '../../api/pages';
+import { openSupport, useSupportInfo } from '../support/SupportButton';
+import ProNavCard from '../pro/ProNavCard';
 /* ───────────────────────────────────────────────────────────────── */
 
 import {
@@ -65,22 +72,22 @@ function NavRow({ item, active, unread, nested = false }) {
         to={item.to}
         aria-current={active ? 'page' : undefined}
         className={[
-          'group relative flex items-center gap-2.5 rounded-xl py-[7px] transition-colors duration-150',
+          'sidebar-row group relative flex items-center gap-2.5 rounded-xl transition-colors duration-150',
           nested ? 'ps-3 pe-2.5' : 'px-2.5',
           active
-            ? 'bg-pine/[0.09] text-ink font-bold'
-            : 'text-slate font-semibold hover:bg-raised hover:text-ink',
+            ? 'bg-pine/[0.09] text-ink font-medium'
+            : 'text-slate font-medium hover:bg-raised hover:text-ink',
         ].join(' ')}
       >
         {active && <Ribbon inset={nested ? '-start-[2px]' : '-start-2'} />}
-        {Icon && (
+        {item.id === 'library' ? <span className="desktop-menu-glyph" data-filled={active}><MobileDrawerGlyph kind="library" Fallback={Icon} /></span> : Icon && (
           <Icon
-            size={nested ? 16 : 18}
+            size={16}
             strokeWidth={active ? 2.2 : 1.8}
             className={`shrink-0 ${active ? 'text-pine' : 'text-mute'}`}
           />
         )}
-        <span className="min-w-0 flex-1 truncate text-sm">{text}</span>
+        <span className="sidebar-label min-w-0 flex-1 text-start">{text}</span>
         {item.badge === 'chat' && <Badge count={unread} />}
       </Link>
     </li>
@@ -100,17 +107,15 @@ function Group({ section, open, onToggle, loc, unread }) {
         onClick={onToggle}
         aria-expanded={open}
         className={[
-          'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-[7px] text-start transition-colors duration-150',
+          'sidebar-row flex w-full items-center gap-2.5 rounded-xl px-2.5 text-start transition-colors duration-150',
           holdsActive && !open ? 'text-ink' : 'text-slate hover:text-ink',
           'hover:bg-raised',
         ].join(' ')}
       >
-        <Icon
-          size={18}
-          strokeWidth={1.8}
-          className={`shrink-0 ${holdsActive ? 'text-pine' : 'text-mute'}`}
-        />
-        <span className="min-w-0 flex-1 truncate text-sm font-bold">
+        <span key={String(open)} className={`desktop-menu-glyph${open ? ' is-playing' : ''}`} data-filled={open || holdsActive}>
+          <MobileDrawerGlyph kind={section.id} Fallback={Icon} />
+        </span>
+        <span className="sidebar-label min-w-0 flex-1 text-start">
           {label(section.labelKey, section.label)}
         </span>
         {/* Closed group holding the current page keeps a trace of it */}
@@ -155,7 +160,7 @@ function Group({ section, open, onToggle, loc, unread }) {
 }
 
 /* ── Rail mode: one tile per destination, groups included ────────── */
-function RailTile({ Icon, text, active, to, onClick, unread }) {
+function RailTile({ Icon, text, active, to, onClick, unread, glyphKind }) {
   const Wrapper = to ? Link : 'button';
   const props = to ? { to } : { type: 'button', onClick };
 
@@ -172,7 +177,7 @@ function RailTile({ Icon, text, active, to, onClick, unread }) {
         ].join(' ')}
       >
         {active && <Ribbon inset="-start-[14px]" />}
-        <Icon size={20} strokeWidth={active ? 2.2 : 1.8} />
+        {glyphKind ? <span className="desktop-menu-glyph is-rail" data-filled={active}><MobileDrawerGlyph kind={glyphKind} Fallback={Icon} /></span> : <Icon size={20} strokeWidth={active ? 2.2 : 1.8} />}
         {unread > 0 && (
           <span className="absolute -top-0.5 end-0.5 min-w-[16px] rounded-full bg-pine px-1 text-center text-[9px] font-bold leading-4 text-surface">
             {unread > 9 ? '9+' : unread}
@@ -183,64 +188,19 @@ function RailTile({ Icon, text, active, to, onClick, unread }) {
   );
 }
 
-function ThemeToggle({ expanded }) {
-  const label = useLabel();
-  const [dark, setDark] = useState(
-    () => typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
-  );
-
-  const apply = (next) => {
-    document.documentElement.classList.toggle('dark', next);
-    try { localStorage.setItem('theme', next ? 'dark' : 'light'); } catch { /* ignore */ }
-    setDark(next);
-  };
-
-  if (!expanded) {
-    return (
-      <button
-        type="button"
-        onClick={() => apply(!dark)}
-        title={dark ? label('settings.lightMode', 'Light mode') : label('settings.darkMode', 'Dark mode')}
-        aria-label={dark ? label('settings.lightMode', 'Light mode') : label('settings.darkMode', 'Dark mode')}
-        className="mx-auto flex h-11 w-11 items-center justify-center rounded-[14px] text-mute transition-colors hover:bg-raised hover:text-ink"
-      >
-        {dark ? <Sun size={18} strokeWidth={1.9} /> : <Moon size={18} strokeWidth={1.9} />}
-      </button>
-    );
-  }
-
-  return (
-    <div
-      role="group"
-      aria-label={label('settings.appearance', 'Appearance')}
-      className="flex items-center gap-1 rounded-xl bg-raised p-1"
-    >
-      {[
-        { on: false, Icon: Sun, text: label('settings.lightMode', 'Light') },
-        { on: true, Icon: Moon, text: label('settings.darkMode', 'Dark') },
-      ].map(({ on, Icon, text }) => (
-        <button
-          key={text}
-          type="button"
-          onClick={() => apply(on)}
-          aria-pressed={dark === on}
-          className={[
-            'flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition-colors',
-            dark === on ? 'bg-surface text-ink shadow-soft' : 'text-slate hover:text-ink',
-          ].join(' ')}
-        >
-          <Icon size={14} strokeWidth={2} />
-          {text}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /* ─────────────────────────────────────────────────────────────────
    Sidebar
    ───────────────────────────────────────────────────────────────── */
 export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
+  const [scrolling, setScrolling] = useState(false);
+  const scrollTimer = useRef(null);
+  useEffect(() => () => window.clearTimeout(scrollTimer.current), []);
+  const revealScroll = () => {
+    setScrolling(true);
+    window.clearTimeout(scrollTimer.current);
+    scrollTimer.current = window.setTimeout(() => setScrolling(false), 1000);
+  };
+
   const loc = useLocation();
   const label = useLabel();
   const { lang } = useLocale();
@@ -294,29 +254,28 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
   };
 
   const topLink = NAV_SECTIONS.find((s) => s.kind === 'link' && s.id === 'today');
+  const supportOn = !!useSupportInfo()?.enabled;
   const setup = useSetupStatus();
   const hideSchool = schoolHidden(setup);
   const groups = useMemo(() => NAV_SECTIONS.filter((s) => s.kind === 'group' && !(hideSchool && s.id === 'school')), [hideSchool]);
   const utilityLinks = useMemo(
-    () => NAV_SECTIONS.filter((s) => s.kind === 'link' && s.id !== 'today'),
+    () => NAV_SECTIONS.filter((s) => s.kind === 'link' && s.id !== 'today' && s.id !== 'pro'),
     []
   );
 
   return (
     <aside
       style={{ width: expanded ? W_EXPANDED : W_RAIL }}
-      className="flex shrink-0 flex-col border-e border-line bg-surface transition-[width] duration-200 ease-out"
+      className="original-sidebar flex shrink-0 flex-col border-e border-line bg-surface transition-[width] duration-200 ease-out"
     >
       {/* ── Brand ── */}
       <div className={`flex h-16 shrink-0 items-center gap-2 border-b border-line ${expanded ? 'px-3' : 'px-2'}`}>
         {expanded ? (
           <>
             <Link to="/" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-1 py-1 hover:bg-raised">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[11px] bg-pine">
-                <Bookmark size={15} strokeWidth={0} className="fill-surface" />
-              </span>
+              <img src="/erydu-logo-transparent.png" alt="" className="h-8 w-8 shrink-0 object-contain" />
               <span className="truncate text-[15px] font-extrabold tracking-tight text-ink">
-                {label('auto.daybook', 'Daybook')}
+                {'Erydu'}
               </span>
             </Link>
             <button
@@ -325,7 +284,7 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
               aria-label={label('auto.collapse_sidebar', 'Collapse sidebar')}
               className="shrink-0 rounded-lg p-1.5 text-mute transition-colors hover:bg-raised hover:text-ink"
             >
-              <ChevronsLeft size={18} strokeWidth={2} className="rtl:-scale-x-100" />
+              <ChevronsLeft size={16} strokeWidth={2} className="rtl:-scale-x-100" />
             </button>
           </>
         ) : (
@@ -349,19 +308,19 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
             className="flex w-full items-center gap-2 rounded-xl border border-line bg-raised px-2.5 py-2 text-slate transition-colors hover:border-pine/40 hover:text-ink"
           >
             <Search size={15} strokeWidth={2} className="shrink-0 text-mute" />
-            <span className="flex-1 truncate text-start text-sm font-semibold">
-              {label('appbar.search', 'Search')}
+            <span className="sidebar-label flex-1 text-start">
+              {label('nav.coherent.search', 'Search')}
             </span>
             <kbd className="shrink-0 rounded-md border border-line bg-surface px-1.5 py-0.5 text-2xs font-bold text-mute">
-              {IS_MAC ? '⌘K' : 'Ctrl K'}
+              {IS_MAC ? '⌘K' : uiText("Ctrl K")}
             </kbd>
           </button>
         ) : (
           <button
             type="button"
             onClick={onOpenSearch}
-            title={label('appbar.search', 'Search')}
-            aria-label={label('appbar.search', 'Search')}
+            title={label('nav.coherent.search', 'Search')}
+            aria-label={label('nav.coherent.search', 'Search')}
             className="mx-auto flex h-11 w-11 items-center justify-center rounded-[14px] text-mute transition-colors hover:bg-raised hover:text-ink"
           >
             <Search size={19} strokeWidth={2} />
@@ -372,12 +331,13 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
       {/* ── Navigation ── */}
       <nav
         aria-label={label('nav.primary', 'Main')}
-        className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-3"
+        onScroll={revealScroll}
+        data-scrolling={scrolling || undefined}
+        className="sidebar-scroll flex-1 overflow-y-auto overflow-x-hidden px-2 py-3"
       >
         {expanded ? (
           <ul className="flex flex-col gap-px">
             {topLink && <NavRow item={topLink} active={isActiveItem(topLink, loc)} />}
-
             <li aria-hidden="true" className="my-2 border-t border-line" />
 
             {groups.map((section) => (
@@ -402,6 +362,21 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
               />
             ))}
 
+            <li className="relative"><ProNavCard /></li>
+
+            {supportOn && (
+              <li className="relative">
+                <button
+                  type="button"
+                  onClick={openSupport}
+                  className="sidebar-row group relative flex w-full items-center gap-2.5 rounded-xl px-2.5 text-start font-medium text-slate transition-colors duration-150 hover:bg-raised hover:text-ink"
+                >
+                  <LifeBuoy size={16} strokeWidth={1.8} className="shrink-0 text-mute" />
+                  <span className="sidebar-label min-w-0 flex-1 text-start">{label('nav.support', 'Support')}</span>
+                </button>
+              </li>
+            )}
+
             {legalPages.length > 0 && (
               <li className="mt-3 border-t border-line pt-3">
                 <ul className="flex flex-col gap-px">
@@ -413,13 +388,13 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
                           to={'/legal/' + p.slug}
                           aria-current={active ? 'page' : undefined}
                           className={[
-                            'group relative flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-colors',
+                            'sidebar-row group relative flex items-center gap-2.5 rounded-xl px-2.5 transition-colors',
                             active ? 'text-ink' : 'text-mute hover:bg-raised hover:text-slate',
                           ].join(' ')}
                         >
                           {active && <Ribbon inset="-start-2" />}
-                          <FileText size={14} strokeWidth={1.9} className="shrink-0" />
-                          <span className="truncate">{pickTitle(p, lang) || p.slug}</span>
+                          <FileText size={16} strokeWidth={1.9} className="shrink-0" />
+                          <span className="sidebar-label">{pickTitle(p, lang) || p.slug}</span>
                         </Link>
                       </li>
                     );
@@ -444,6 +419,7 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
             {groups.map((section) => (
               <RailTile
                 key={section.id}
+                glyphKind={section.id}
                 Icon={section.Icon}
                 text={label(section.labelKey, section.label)}
                 active={section.items.some((it) => isActiveItem(it, loc))}
@@ -456,6 +432,7 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
             {utilityLinks.map((item) => (
               <RailTile
                 key={item.id}
+                glyphKind={item.id === 'library' ? 'library' : undefined}
                 Icon={item.Icon}
                 text={label(item.labelKey, item.label)}
                 active={isActiveItem(item, loc)}
@@ -463,6 +440,8 @@ export default function Sidebar({ expanded, onToggle, onOpenSearch }) {
                 unread={item.badge === 'chat' ? unreadCount : 0}
               />
             ))}
+            <li className="relative"><ProNavCard compact /></li>
+            {supportOn && <RailTile Icon={LifeBuoy} text={label('nav.support', 'Support')} onClick={openSupport} />}
           </ul>
         )}
       </nav>

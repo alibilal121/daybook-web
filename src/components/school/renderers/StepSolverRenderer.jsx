@@ -1,3 +1,4 @@
+import { uiText } from "../../../lib/uiText.js";
 import { useState } from 'react';
 
 export default function StepSolverRenderer({ payload, lang, onAnswer, locked }) {
@@ -43,8 +44,8 @@ export default function StepSolverRenderer({ payload, lang, onAnswer, locked }) 
             <div key={i} className={`rounded-2xl border-2 p-4 ${
               state === 'correct' ? 'border-emerald-300 bg-emerald-50'
               : state === 'wrong' ? 'border-rose-300 bg-rose-50'
-              : canEdit ? 'border-blue-200 bg-white'
-              : 'border-line bg-zinc-50 opacity-60'
+              : canEdit ? 'border-sky-200 bg-surface'
+              : 'border-line bg-paper opacity-60'
             }`}>
               <div className="flex items-center gap-2 mb-2">
                 <span className="w-7 h-7 rounded-full bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center">
@@ -67,22 +68,20 @@ export default function StepSolverRenderer({ payload, lang, onAnswer, locked }) 
                     setValues(next);
                   }}
                   disabled={!canEdit && !(state === 'wrong')}
-                  className="flex-1 h-11 px-3 rounded-xl border border-line font-mono text-sm focus:outline-none focus:border-blue-500"
-                  placeholder={canEdit ? 'Type your step…' : 'Complete previous step first'}
+                  className="flex-1 h-11 px-3 rounded-xl border border-line font-mono text-sm focus:outline-none focus:border-sky-500"
+                  placeholder={canEdit ? uiText("Type your step…") : uiText("Complete previous step first")}
                 />
                 {canEdit && state !== 'correct' && (
                   <button
                     onClick={() => checkStep(i)}
                     disabled={!values[i].trim()}
-                    className="h-11 px-4 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700 disabled:opacity-40"
-                  >
-                    Check
-                  </button>
+                    className="h-11 px-4 rounded-xl bg-sky-600 text-white font-bold hover:bg-sky-700 disabled:opacity-40"
+                  >{uiText("Check")}</button>
                 )}
               </div>
 
               {state === 'wrong' && step.hint && (
-                <div className="mt-2 text-xs text-rose-700">💡 Hint: {step.hint}</div>
+                <div className="mt-2 text-xs text-rose-700">{uiText("💡 Hint: ")}{step.hint}</div>
               )}
             </div>
           );
@@ -93,22 +92,18 @@ export default function StepSolverRenderer({ payload, lang, onAnswer, locked }) 
         <button
           onClick={finish}
           className="w-full h-12 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700"
-        >
-          Finish
-        </button>
+        >{uiText("Finish")}</button>
       )}
 
       {!locked && anyWrong && stepState[stepState.length - 1] !== 'correct' && (
         <button
           onClick={finish}
-          className="w-full h-10 rounded-xl border-2 border-line text-sm text-slate-600 hover:bg-zinc-50"
-        >
-          Give up and continue
-        </button>
+          className="w-full h-10 rounded-xl border-2 border-line text-sm text-slate-600 hover:bg-paper"
+        >{uiText("Give up and continue")}</button>
       )}
 
       {locked && payload.explanation && (
-        <div className="p-4 rounded-xl bg-zinc-50 border border-line text-sm text-slate-700">
+        <div className="p-4 rounded-xl bg-paper border border-line text-sm text-slate-700">
           💡 {payload.explanation}
         </div>
       )}

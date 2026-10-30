@@ -57,7 +57,7 @@ export function MatchingExercise({ options = [], onComplete, disabled, onPronoun
     if (matched.has(id)) return 'border-emerald-300 bg-emerald-50 text-emerald-600 opacity-60 shadow-none';
     if (wrong && wrong[side] === id) return 'border-rose-400 bg-rose-50 text-rose-700';
     if (picked && picked.side === side && picked.id === id) return 'border-sky-500 bg-sky-50 text-sky-700';
-    return 'border-line bg-white text-ink hover:bg-paper';
+    return 'border-line bg-surface text-ink hover:bg-paper';
   };
 
   return (

@@ -1,9 +1,10 @@
+import { uiText } from "../lib/uiText.js";
 import { useLocale } from '../contexts/LocaleContext';
 const TRACKS = [
-  { label: 'Learn',  color: '#7A5AF8' },
-  { label: 'Work',   color: '#2B6E63' },
-  { label: 'Health', color: '#3E9AD8' },
-  { label: 'Move',   color: '#E8A33D' },
+  { get label() { return uiText("Learn"); },  color: 'rgb(var(--c-violet))' },
+  { get label() { return uiText("Work"); },   color: '#4d7258' },
+  { get label() { return uiText("Health"); }, color: 'rgb(var(--c-sky))' },
+  { get label() { return uiText("Move"); },   color: 'rgb(var(--c-amber))' },
 ];
 
 export default function DaybookTracks({ rowGap = 15, animate = true }) {
@@ -36,7 +37,7 @@ export default function DaybookTracks({ rowGap = 15, animate = true }) {
               fontSize: 10.5,
               fontWeight: 600,
               letterSpacing: 1.6,
-              color: '#6B7C76',
+              color: 'rgb(var(--c-slate))',
             }}
           >
             {t.label.toUpperCase()}
@@ -45,7 +46,7 @@ export default function DaybookTracks({ rowGap = 15, animate = true }) {
           {/* Animated line */}
           <div
             className="flex-1 relative overflow-hidden"
-            style={{ height: 1, background: '#DCE4DE' }}
+            style={{ height: 1, background: 'rgb(var(--c-line))' }}
           >
             <div
               style={{

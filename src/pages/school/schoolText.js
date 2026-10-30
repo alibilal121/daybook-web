@@ -1,6 +1,8 @@
 import { makeUseText } from '../../lib/useText';
 
 const TEXT = {
+  rvSaving: ['Saving your review…', 'جارٍ حفظ المراجعة…'],
+  rvSaveError: ['Your answer was not saved. Retry before continuing.', 'لم تُحفظ إجابتك. أعد المحاولة قبل المتابعة.'],
   back: ['Back to school', 'العودة إلى المدرسة'],
   loading: ['Loading…', 'جارٍ التحميل…'],
   retry: ['Try again', 'حاول مجددًا'],

@@ -7,3 +7,23 @@ dist/
 *.bak
 *.log
 .DS_Store
+
+# Keep local runtime state and temporary working files out of source control.
+node_modules/
+dist/
+dist-*/
+.env
+.env.*
+!.env.example
+*.log
+*.bak
+*.bak-*
+*.pre-*
+__pycache__/
+*.py[cod]
+.DS_Store
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore

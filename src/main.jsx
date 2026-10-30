@@ -11,6 +11,7 @@ import { PushProvider } from './lib/push/PushProvider';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { PageTitleProvider } from './contexts/PageTitleContext';
 import './index.css';
+import './styles/calm.css';
 
 import ErrorBoundary from './components/ErrorBoundary';
 ReactDOM.createRoot(document.getElementById('root')).render(

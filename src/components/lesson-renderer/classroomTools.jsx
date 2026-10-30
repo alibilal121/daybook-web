@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import React, { useMemo, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import {
@@ -70,7 +71,7 @@ export const SpinWheelBlock = makeGame(function SpinWheel({ props, locked, repla
           </div>
         ) : (
           <PrimaryBtn theme={theme} onClick={spin} disabled={spinning || locked || !active.length}>
-            {spinning ? 'Spinning…' : active.length ? 'Spin' : 'Done'}
+            {spinning ? uiText("Spinning…") : active.length ? uiText("Spin") : uiText("Done")}
           </PrimaryBtn>
         )}
       </div>

@@ -1,7 +1,7 @@
 /* Fonts must be imported before the Tailwind directives.
    Nunito carries the Latin UI; Rubik covers Arabic so RTL stops
    falling back to whatever the OS happens to have. */
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Rubik:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -211,3 +211,9 @@ html.dark .chat-bubble-received {
   to   { opacity: 1; transform: scale(1) translateY(0); }
 }
 .chat-pop { animation: chatPop 140ms ease-out both; }
+
+/* The same nineteen 50ms frames rendered by the native Flutter owl. */
+.feedback-owl { position:absolute; inset:0; background-repeat:no-repeat; background-position:0% 0%; }
+.feedback-owl-react { animation: feedback-owl-reaction 900ms steps(18,end) forwards; }
+@keyframes feedback-owl-reaction { from { background-position:0% 0%; } to { background-position:100% 0%; } }
+@media (prefers-reduced-motion:reduce) { .feedback-owl-react { animation:none; background-position:100% 0%; } }

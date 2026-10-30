@@ -19,7 +19,7 @@ function Book({ x, y, color = '#e79075' }) {
 }
 
 /** Original vector unit covers, with no embedded language or answer cues. */
-export function TopicIllustration({ scene, className = '' }) {
+export function TopicIllustration({ scene, className = '', preserveAspectRatio = 'xMidYMid meet', wide = false }) {
   if (!scene) return null;
   let content;
   switch (scene) {
@@ -54,10 +54,10 @@ export function TopicIllustration({ scene, className = '' }) {
       content = <><Book x={85} y={88} color="#65b4a7" /><Book x={133} y={79} /><Book x={181} y={88} color="#8baec9" /><path d="M155 19l9 20 22 3-16 15 4 23-19-11-20 11 4-23-16-15 23-3z" fill="#f0cc7e" /><path d="M67 48l-9-9M249 48l10-9M45 80h-9M273 80h9" stroke="#e9a170" strokeWidth="5" strokeLinecap="round" /></>; break;
     default: return null;
   }
-  return <svg viewBox="0 0 320 180" className={className} aria-hidden="true" focusable="false">
-    <rect width="320" height="180" rx="18" fill="#dff1ed" />
-    <circle cx="278" cy="24" r="54" fill="#cde7df" /><circle cx="26" cy="165" r="58" fill="#d0e9e3" />
-    <ellipse cx="160" cy="155" rx="118" ry="12" fill="#bddcd3" />
-    {content}
+  return <svg preserveAspectRatio={preserveAspectRatio} viewBox={`0 0 ${wide ? 540 : 320} 180`} className={className} aria-hidden="true" focusable="false">
+    <rect width={wide ? 540 : 320} height="180" rx={wide ? 0 : 18} fill="#dff1ed" />
+    <circle cx={wide ? 498 : 278} cy="24" r="54" fill="#cde7df" /><circle cx="26" cy="165" r="58" fill="#d0e9e3" />
+    <ellipse cx={wide ? 270 : 160} cy="155" rx="118" ry="12" fill="#bddcd3" />
+    <g transform={wide ? "translate(110 0)" : undefined}>{content}</g>
   </svg>;
 }

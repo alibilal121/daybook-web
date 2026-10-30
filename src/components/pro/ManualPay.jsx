@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { MessageCircle } from 'lucide-react';
+import { CheckCircle2, Copy, MessageCircle, Wallet } from 'lucide-react';
 import api from '../../api/client';
 import { useLocale } from '../../contexts/LocaleContext';
 
@@ -7,24 +7,26 @@ const T = {
   en: {
     title: 'Pay with an Iraqi wallet, bank or WhatsApp', pick: 'Choose how to pay', none: 'No other payment methods are open yet.',
     amount: 'Amount to send', account: 'Send to', holder: 'Account name', ref: 'Transfer number or sender name',
-    refHint: 'Enter it after you have sent the money', send: 'I have paid, send for review', sent: 'Thank you! We will check your payment and activate it soon.',
-    wa: 'Open WhatsApp with my order', talk: 'Talk to us on WhatsApp', failed: 'Something went wrong. Please try again.', back: 'Choose another method',
-    refCode: 'Your payment code', copy: 'Copy',
+    refHint: 'Enter it after you have sent the money', send: 'I have paid, send for review',
+    sent: 'Thank you! We will check your payment and activate it soon.',
+    wa: 'Open WhatsApp with my order', talk: 'Talk to us on WhatsApp', failed: 'Something went wrong. Please try again.',
+    back: 'Choose another method', refCode: 'Your payment code', copy: 'Copy',
   },
   ar: {
     title: 'ادفع عبر محفظة عراقية أو بنك أو واتساب', pick: 'اختر طريقة الدفع', none: 'لا توجد طرق دفع أخرى متاحة حاليًا.',
     amount: 'المبلغ المطلوب إرساله', account: 'أرسل إلى', holder: 'اسم صاحب الحساب', ref: 'رقم الحوالة أو اسم المرسل',
-    refHint: 'اكتبه بعد إرسال المبلغ', send: 'دفعت، أرسل للمراجعة', sent: 'شكرًا لك! سنراجع الدفع ونفعّل طلبك قريبًا.',
-    wa: 'افتح واتساب مع تفاصيل طلبي', talk: 'تحدث معنا على واتساب', failed: 'حدث خطأ. حاول مرة أخرى.', back: 'اختر طريقة أخرى',
-    refCode: 'رمز الدفع الخاص بك', copy: 'نسخ',
+    refHint: 'اكتبه بعد إرسال المبلغ', send: 'دفعت، أرسل للمراجعة',
+    sent: 'شكرًا لك! سنراجع الدفع ونفعّل طلبك قريبًا.',
+    wa: 'افتح واتساب مع تفاصيل طلبي', talk: 'تحدث معنا على واتساب', failed: 'حدث خطأ. حاول مرة أخرى.',
+    back: 'اختر طريقة أخرى', refCode: 'رمز الدفع الخاص بك', copy: 'نسخ',
   },
 };
 
-/** `item` is { plan_code } | { course_id } | { book_id, coupon_code? } | { bundle_id, coupon_code? }. */
+/** item is {plan_code} | {course_id} | {book_id, coupon_code?} | {bundle_id, coupon_code?}. */
 export default function ManualPay({ item }) {
   const { lang } = useLocale();
-  const tx = T[lang === 'ar' ? 'ar' : 'en'];
   const ar = lang === 'ar';
+  const tx = T[ar ? 'ar' : 'en'];
   const [methods, setMethods] = useState(null);
   const [contact, setContact] = useState(null);
   const [open, setOpen] = useState(false);
@@ -35,105 +37,108 @@ export default function ManualPay({ item }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!open || methods) return;
-    api.get('/payment-methods').then((r) => setMethods(r.data)).catch(() => setMethods([]));
-    api.get('/payment-methods/contact').then((r) => setContact(r.data)).catch(() => {});
+    if (!open || methods !== null) return;
+    let active = true;
+    api.get('/payment-methods').then((r) => {
+      if (active) setMethods(Array.isArray(r.data) ? r.data : []);
+    }).catch(() => { if (active) setMethods([]); });
+    api.get('/payment-methods/contact').then((r) => {
+      if (active) setContact(r.data);
+    }).catch(() => {});
+    return () => { active = false; };
   }, [open, methods]);
 
-  const start = async (m) => {
+  const start = async (method) => {
+    if (busy) return;
     setBusy(true); setError('');
-    try { setPay((await api.post('/payment-methods/start', { ...item, method_code: m.code })).data); }
-    catch (e) { setError(e.response?.data?.error || tx.failed); }
-    finally { setBusy(false); }
+    try {
+      const { data } = await api.post('/payment-methods/start', { ...item, method_code: method.code });
+      setPay(data);
+    } catch (e) {
+      setError(e.response?.data?.error || tx.failed);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const submit = async () => {
+    if (busy || ref.trim().length < 3 || !pay) return;
     setBusy(true); setError('');
-    try { await api.post(`/payment-methods/${pay.payment_id}/reference`, { reference: ref }); setDone(true); }
-    catch (e) { setError(e.response?.data?.error || tx.failed); }
-    finally { setBusy(false); }
+    try {
+      await api.post(`/payment-methods/${encodeURIComponent(pay.payment_id)}/reference`, { reference: ref.trim() });
+      setDone(true);
+    } catch (e) {
+      setError(e.response?.data?.error || tx.failed);
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const pick = (m) => (ar && m.name_ar) || m.name_en;
-  const instr = (m) => (ar && m.instructions_ar) || m.instructions_en;
+  const pick = (method) => (ar && method.name_ar) || method.name_en || method.code || '';
+  const instr = (method) => (ar && method.instructions_ar) || method.instructions_en || '';
+  const contactNumber = String(contact?.number || '').replace(/[^\d]/g, '');
+  const whatsappURL = typeof pay?.whatsapp_url === 'string' && /^https:\/\//i.test(pay.whatsapp_url) ? pay.whatsapp_url : null;
 
-  if (!open) {
-    return (
-      <button onClick={() => setOpen(true)}
-        className="mt-3 w-full h-12 rounded-2xl border-2 border-emerald-300 bg-emerald-50 text-emerald-800 font-extrabold">
-        {tx.title}
-      </button>
-    );
-  }
+  if (!open) return (
+    <button type="button" className="pro-btn-ghost" onClick={() => setOpen(true)}>
+      <Wallet size={18} aria-hidden="true" />{tx.title}
+    </button>
+  );
 
   return (
-    <div className="mt-3 rounded-2xl border-2 border-emerald-200 bg-white p-4">
-      <div className="font-extrabold text-ink mb-3">{tx.title}</div>
-
-      {done ? (
-        <p className="text-emerald-800 font-bold" role="status">{tx.sent}</p>
-      ) : !pay ? (
-        <>
-          <div className="text-sm text-slate mb-2">{tx.pick}</div>
-          {methods === null ? <p className="text-slate">…</p> : methods.length === 0 ? <p className="text-slate">{tx.none}</p> : (
-            <div className="grid gap-2">
-              {methods.map((m) => (
-                <button key={m.code} disabled={busy} onClick={() => start(m)}
-                  className="h-12 rounded-xl border-2 border-line text-start px-4 font-extrabold text-ink hover:bg-paper disabled:opacity-50 flex items-center gap-2">
-                  {m.kind === 'whatsapp' && <MessageCircle size={18} className="text-emerald-600" />}
-                  {pick(m)}
-                </button>
-              ))}
-            </div>
-          )}
-        </>
-      ) : (
-        <div className="space-y-3">
-          <div className="rounded-xl bg-amber-50 border border-amber-200 p-3">
-            <div className="text-xs text-slate">{tx.amount}</div>
-            <div className="text-2xl font-extrabold text-amber-800"><bdi>{pay.amount.toLocaleString()} {pay.currency}</bdi></div>
-          </div>
-          {pay.method.account_number && (
-            <div>
-              <div className="text-xs text-slate">{tx.account} · {pick(pay.method)}</div>
-              <div className="flex items-center gap-2">
-                <bdi className="text-lg font-extrabold tracking-wide">{pay.method.account_number}</bdi>
-                <button onClick={() => navigator.clipboard?.writeText(pay.method.account_number)} className="text-xs font-bold underline">{tx.copy}</button>
-              </div>
-              {pay.method.account_name && <div className="text-sm text-slate">{tx.holder}: {pay.method.account_name}</div>}
-            </div>
-          )}
-          {instr(pay.method) && <p className="text-sm text-ink whitespace-pre-line">{instr(pay.method)}</p>}
-          <div className="text-xs text-slate">{tx.refCode}: <bdi className="font-mono font-bold">{pay.payment_id}</bdi></div>
-
-          {pay.whatsapp_url && (
-            <a href={pay.whatsapp_url} target="_blank" rel="noreferrer"
-              className="flex items-center justify-center gap-2 h-12 rounded-2xl bg-emerald-600 text-white font-extrabold">
-              <MessageCircle size={18} /> {tx.wa}
-            </a>
-          )}
-
-          {pay.method.kind !== 'whatsapp' && (
-            <>
-              <label className="block text-sm font-bold">{tx.ref}
-                <input value={ref} onChange={(e) => setRef(e.target.value)} placeholder={tx.refHint}
-                  className="mt-1 w-full px-3 py-3 border-2 border-line rounded-xl" />
-              </label>
-              <button onClick={submit} disabled={busy || ref.trim().length < 3}
-                className="w-full h-12 rounded-2xl bg-amber-500 text-white font-extrabold disabled:opacity-50">{tx.send}</button>
-            </>
-          )}
-          <button onClick={() => { setPay(null); setRef(''); }} className="text-sm font-bold underline">{tx.back}</button>
+    <div className="pro-panel space-y-3">
+      <h3 className="font-extrabold">{tx.title}</h3>
+      {done ? <div className="pro-notice flex items-start gap-2" role="status">
+        <CheckCircle2 size={20} className="shrink-0" aria-hidden="true" />{tx.sent}
+      </div> : !pay ? <>
+        <p className="text-sm text-slate">{tx.pick}</p>
+        {methods === null ? <div className="flex justify-center p-2" role="status"><span className="pro-spin" aria-label="Loading" /></div>
+          : methods.length === 0 ? <p className="text-sm text-slate">{tx.none}</p>
+          : <div className="space-y-2">
+            {methods.map((method) => (
+              <button type="button" key={method.code} disabled={busy} onClick={() => start(method)}
+                className="pro-method">
+                {method.kind === 'whatsapp' ? <MessageCircle size={18} aria-hidden="true" /> : <Wallet size={18} aria-hidden="true" />}
+                <span>{pick(method)}</span>
+              </button>
+            ))}
+          </div>}
+      </> : <div className="space-y-3">
+        <div className="pro-amount">
+          <div className="text-xs font-semibold text-slate">{tx.amount}</div>
+          <div className="mt-1 text-2xl font-black"><bdi>{Number(pay.amount).toLocaleString(ar ? 'ar-IQ' : 'en-US')} {pay.currency}</bdi></div>
         </div>
-      )}
-
-      {error && <p className="mt-2 text-rose-700 font-bold" role="alert">{error}</p>}
-      {contact && (
-        <a href={`https://wa.me/${contact.number}`} target="_blank" rel="noreferrer"
-          className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-emerald-700 underline">
-          <MessageCircle size={16} /> {tx.talk}
-        </a>
-      )}
+        {pay.method?.account_number && <div>
+          <p className="text-xs text-slate">{tx.account} · {pick(pay.method)}</p>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            <bdi className="min-w-0 break-all text-lg font-extrabold">{pay.method.account_number}</bdi>
+            <button type="button" onClick={() => navigator.clipboard?.writeText(String(pay.method.account_number))}
+              className="flex items-center gap-1 text-xs font-extrabold underline"><Copy size={14} aria-hidden="true" />{tx.copy}</button>
+          </div>
+          {pay.method.account_name && <p className="mt-1 text-sm text-slate">{tx.holder}: {pay.method.account_name}</p>}
+        </div>}
+        {instr(pay.method || {}) && <p className="whitespace-pre-line text-sm leading-relaxed">{instr(pay.method)}</p>}
+        <p className="break-all text-xs text-slate">{tx.refCode}: <bdi className="font-mono font-bold">{pay.payment_id}</bdi></p>
+        {whatsappURL && <a className="pro-wa" href={whatsappURL} target="_blank" rel="noopener noreferrer">
+          <MessageCircle size={19} aria-hidden="true" />{tx.wa}</a>}
+        {pay.method?.kind !== 'whatsapp' && <>
+          <label className="block space-y-2 text-sm font-extrabold" htmlFor={`pro-ref-${item.plan_code || 'payment'}`}>
+            <span>{tx.ref}</span>
+            <input id={`pro-ref-${item.plan_code || 'payment'}`} className="pro-input" value={ref}
+              onChange={(event) => setRef(event.target.value)} placeholder={tx.refHint} />
+          </label>
+          <button type="button" onClick={submit} disabled={busy || ref.trim().length < 3} className="pro-btn">
+            {busy ? <span className="pro-spin" aria-hidden="true" /> : <CheckCircle2 size={19} aria-hidden="true" />}
+            {tx.send}
+          </button>
+        </>}
+        <button type="button" className="text-sm font-bold underline" onClick={() => { setPay(null); setRef(''); }}>{tx.back}</button>
+      </div>}
+      {error && <p className="pro-error" role="alert">{error}</p>}
+      {contactNumber && <a href={`https://wa.me/${contactNumber}`} target="_blank" rel="noopener noreferrer"
+        className="flex items-center gap-2 text-sm font-bold text-pine underline">
+        <MessageCircle size={17} aria-hidden="true" />{tx.talk}
+      </a>}
     </div>
   );
 }

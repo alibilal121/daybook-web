@@ -68,38 +68,38 @@ export default function AddMembersSheet({ open, conversationId, existingIds = []
   return (
     <>
       <div className="fixed inset-0 z-[70] bg-zinc-900/50" onClick={() => !busy && onClose()} />
-      <div className="fixed inset-x-0 bottom-0 z-[75] mx-auto flex max-h-[80vh] max-w-lg flex-col rounded-t-2xl border border-zinc-200 bg-white shadow-xl dark:border-[#222d34] dark:bg-[#111b21]">
-        <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-4 dark:border-[#222d34]">
-          <h2 className="text-sm font-semibold text-zinc-900 dark:text-[#e9edef]">
+      <div className="fixed inset-x-0 bottom-0 z-[75] mx-auto flex max-h-[80vh] max-w-lg flex-col rounded-t-2xl border border-line bg-surface shadow-xl dark:border-[#222d34] dark:bg-[#111b21]">
+        <div className="flex items-center justify-between border-b border-line px-5 py-4 dark:border-[#222d34]">
+          <h2 className="text-sm font-semibold text-ink dark:text-[#e9edef]">
             {t('chat.menu.addParticipants') || 'Add participants'}
           </h2>
           <button
             onClick={onClose}
             disabled={busy}
             aria-label={t('common.close') || 'Close'}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-50 dark:hover:bg-[#202c33] dark:hover:text-[#e9edef]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-mute transition-colors hover:bg-raised hover:text-ink disabled:opacity-50 dark:hover:bg-[#202c33] dark:hover:text-[#e9edef]"
           >
             <X size={16} />
           </button>
         </div>
 
-        <div className="border-b border-zinc-200 px-5 py-3 dark:border-[#222d34]">
+        <div className="border-b border-line px-5 py-3 dark:border-[#222d34]">
           <div className="relative">
-            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mute" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('auto.search_friends') || 'Search friends…'}
-              className="h-9 w-full rounded-lg bg-zinc-100 ps-9 pe-3 text-sm text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#00a884] dark:bg-[#202c33] dark:text-[#e9edef] dark:placeholder:text-[#8696a0]"
+              className="h-9 w-full rounded-lg bg-raised ps-9 pe-3 text-sm text-ink placeholder:text-slate focus:outline-none focus:ring-1 focus:ring-[#00a884] dark:bg-[#202c33] dark:text-[#e9edef] dark:placeholder:text-[#8696a0]"
             />
           </div>
         </div>
 
         <div className="flex-1 overflow-y-auto py-1">
           {loading ? (
-            <div className="p-8 text-center text-sm text-zinc-400">…</div>
+            <div className="p-8 text-center text-sm text-mute">…</div>
           ) : candidates.length === 0 ? (
-            <div className="p-12 text-center text-sm text-zinc-400 dark:text-[#8696a0]">
+            <div className="p-12 text-center text-sm text-mute dark:text-[#8696a0]">
               {t('chat.noFriendsToAdd') || 'No friends left to add'}
             </div>
           ) : (
@@ -111,14 +111,14 @@ export default function AddMembersSheet({ open, conversationId, existingIds = []
                   type="button"
                   onClick={() => toggle(f.id)}
                   disabled={busy}
-                  className="flex w-full items-center gap-3 px-5 py-2.5 text-start transition-colors hover:bg-zinc-50 disabled:opacity-50 dark:hover:bg-[#202c33]"
+                  className="flex w-full items-center gap-3 px-5 py-2.5 text-start transition-colors hover:bg-paper disabled:opacity-50 dark:hover:bg-[#202c33]"
                 >
                   <ChatAvatar name={f.username || '?'} type="direct" size="md" />
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-zinc-900 dark:text-[#e9edef]">
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink dark:text-[#e9edef]">
                     {f.username}
                   </span>
                   <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
-                    on ? 'border-[#00a884] bg-[#00a884]' : 'border-zinc-300 dark:border-[#8696a0]'
+                    on ? 'border-[#00a884] bg-[#00a884]' : 'border-line dark:border-[#8696a0]'
                   }`}>
                     {on && <Check size={12} strokeWidth={3} className="text-white" />}
                   </span>
@@ -128,7 +128,7 @@ export default function AddMembersSheet({ open, conversationId, existingIds = []
           )}
         </div>
 
-        <div className="border-t border-zinc-200 px-5 py-3 dark:border-[#222d34]">
+        <div className="border-t border-line px-5 py-3 dark:border-[#222d34]">
           <button
             type="button"
             onClick={submit}

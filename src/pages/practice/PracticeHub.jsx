@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -78,7 +79,7 @@ export default function PracticeHub() {
         <div className="px-6 lg:px-8 py-6 pb-24 space-y-6">
 
           {/* Hero card */}
-          <div className="bg-emerald-600 rounded-2xl p-6 text-white">
+          <div className="calm-page-hero rounded-2xl p-6 text-white">
             <div className="flex items-center gap-3 mb-2">
               <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
                 <Dumbbell size={20} />
@@ -97,13 +98,12 @@ export default function PracticeHub() {
               onClick={() => nav('/review?tab=mistakes')}
               className="w-full flex items-center gap-4 bg-rose-50 border border-rose-200 rounded-xl p-5 hover:bg-rose-100 transition text-left group"
             >
-              <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-surface flex items-center justify-center shrink-0">
                 <XCircle size={20} className="text-rose-600" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-semibold text-rose-900">
-                  {mistakesCount} mistake{mistakesCount === 1 ? '' : 's'} to review
-                </div>
+                  {mistakesCount}{uiText(" mistake")}{mistakesCount === 1 ? '' : uiText("s")}{uiText(" to review")}</div>
                 <div className="text-xs text-rose-700 mt-0.5">{t('auto.clear_them_out_to_keep_your_xp_streak_going')}</div>
               </div>
               <ChevronRight size={20} className="text-rose-600 shrink-0" />
@@ -133,21 +133,21 @@ function ModeCard({ icon: Icon, iconColor, iconBg, title, subtitle, onClick }) {
   return (
     <button
       onClick={onClick}
-      className="group bg-white rounded-xl border border-zinc-200 p-5 hover:border-zinc-300 hover:shadow-sm transition-all text-left flex flex-col"
+      className="group bg-surface rounded-xl border border-line p-5 hover:border-line hover:shadow-sm transition-all text-left flex flex-col"
     >
       <div className={`w-11 h-11 rounded-xl ${iconBg} flex items-center justify-center mb-4`}>
         <Icon size={20} className={iconColor} strokeWidth={1.75} />
       </div>
-      <div className="text-base font-semibold tracking-tight text-zinc-900 mb-1">
+      <div className="text-base font-semibold tracking-tight text-ink mb-1">
         {title}
       </div>
-      <div className="text-sm text-zinc-500 flex-1">
+      <div className="text-sm text-slate flex-1">
         {subtitle}
       </div>
-      <div className="flex items-center justify-end mt-4 pt-3 border-t border-zinc-100">
+      <div className="flex items-center justify-end mt-4 pt-3 border-t border-line">
         <ChevronRight
           size={16}
-          className="text-zinc-300 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all"
+          className="text-mute group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all"
         />
       </div>
     </button>

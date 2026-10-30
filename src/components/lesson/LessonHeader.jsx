@@ -1,3 +1,4 @@
+import { EryduArt } from '../ui/EryduArt';
 import { X, Heart, Infinity as InfinityIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -24,7 +25,7 @@ export function LessonHeader({ hearts = 5, percentage = 0, hasActiveSubscription
         </button>
 
         {/* Progress bar */}
-        <div className="flex-1 h-4 lg:h-5 bg-zinc-200 rounded-full overflow-hidden relative">
+        <div className="flex-1 h-4 lg:h-5 bg-line rounded-full overflow-hidden relative">
           <div
             className="h-full bg-emerald-500 rounded-full transition-all duration-500 ease-out relative"
             style={{ width: `${pct}%` }}
@@ -36,7 +37,7 @@ export function LessonHeader({ hearts = 5, percentage = 0, hasActiveSubscription
 
         {/* Hearts */}
         <div className="shrink-0 flex items-center gap-1.5 text-rose-500">
-          <Heart className="w-5 h-5 lg:w-6 lg:h-6 fill-rose-500 stroke-rose-500" />
+          <EryduArt name="heart" size={26} alt="Hearts" />
           {hasActiveSubscription ? (
             <InfinityIcon className="w-5 h-5 lg:w-6 lg:h-6 stroke-[3]" />
           ) : (

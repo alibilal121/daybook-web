@@ -1,0 +1,109 @@
+/* Erydu Biology — third intermediate. Preview theme v1.
+   Semantic editable Biology blocks, no generic/global CSS selectors. */
+.biology-lesson-shell, .biology-visual {
+ --bio-primary:#147d73;--bio-primary-dark:#105a55;--bio-light:#e9f5f0;
+ --bio-red:#c94b52;--bio-blue:#316987;--bio-ivory:#f5ecd7;
+ --bio-ink:#233b38;--bio-muted:#61736f;--bio-line:#d7e5df;
+ --bio-surface:#fff;--bio-bg:#f7faf8;
+ font-family:"Noto Naskh Arabic","Tajawal","Cairo",Tahoma,sans-serif;
+ color:var(--bio-ink);line-height:1.95;direction:rtl;text-align:right;
+}
+.biology-lesson-shell {
+ max-width:1100px;min-width:0;margin-inline:auto;padding:clamp(8px,2vw,22px);
+ border-radius:20px;background:var(--bio-bg);
+}
+.biology-visual {
+ background:var(--bio-surface);border:1px solid var(--bio-line);
+ border-radius:18px;padding:clamp(16px,3vw,28px);margin-block:22px;
+ overflow-wrap:anywhere;min-width:0;font-size:clamp(16px,1.22vw,18px);
+ box-shadow:0 4px 15px rgba(16,90,85,.035);
+}
+.biology-visual .bio-title {margin:0 0 15px;line-height:1.6;font-size:1.32em;font-weight:750;color:var(--bio-primary-dark)}
+.biology-visual .bio-paragraph{white-space:pre-wrap;margin:0 0 9px;line-height:1.95}
+.biology-visual .bio-paragraph:last-child{margin-bottom:0}
+.biology-visual.bio-chapter {
+ position:relative;overflow:hidden;padding:32px;background:linear-gradient(130deg,#105a55,#198a7b);
+ border:0;color:white;border-radius:22px;box-shadow:0 9px 24px rgba(18,91,84,.16);
+}
+.biology-visual.bio-chapter .bio-title {font-size:clamp(25px,4vw,36px);margin:0 0 12px;color:white;line-height:1.5}
+.biology-visual.bio-chapter .bio-paragraph{color:#e1f5ee}
+.biology-visual.bio-chapter .bio-source{color:#e1f5ee}
+.biology-visual.bio-lesson {
+ background:#eef7f3;border:1px solid #b9dcd1;border-inline-start:5px solid var(--bio-primary);
+}
+.biology-visual.bio-lesson .bio-title {font-size:clamp(21px,3.1vw,29px)}
+.biology-visual.bio-topic .bio-title {display:flex;align-items:center;gap:12px;font-size:1.3em}
+.biology-visual.bio-topic .bio-title::before{
+ content:"";display:inline-block;width:6px;height:28px;flex:none;
+ background:var(--bio-primary);border-radius:10px;
+}
+.biology-visual.bio-definition {background:var(--bio-light);border-inline-start:5px solid var(--bio-primary)}
+.biology-visual.bio-definition .bio-title{font-size:1.16em}
+.biology-visual.bio-note {background:var(--bio-ivory);border-inline-start:5px solid #c29343}
+.biology-visual.bio-note .bio-title{color:#745826;font-size:1.12em}
+.biology-visual.bio-summary {background:#fff9f0;border:1px solid #ead7b4}
+.biology-visual.bio-summary .bio-title{color:#866029}
+.biology-visual.bio-tone-warning{border-inline-start:5px solid #c29343}
+.biology-visual.bio-tone-red{border-inline-start:5px solid var(--bio-red)}
+.biology-visual.bio-tone-red .bio-title{color:var(--bio-red)}
+.biology-visual.bio-diagram{background:#fcfefd}
+.biology-visual .bio-diagram-frame{position:relative;margin-inline:auto;width:fit-content;max-width:100%}
+.biology-visual .bio-diagram-img{
+ display:block;max-width:100%;height:auto;object-fit:contain;margin-inline:auto;border-radius:12px;
+}
+.biology-visual .bio-diagram-label{
+ position:absolute;background:rgba(255,255,255,.96);padding:1px 5px;
+ border-radius:5px;font-size:clamp(10px,1vw,13px);max-width:32%;border:1px solid #d7e5df;
+}
+.biology-visual .bio-diagram-key{
+ display:flex;justify-content:center;gap:7px;flex-wrap:wrap;padding:0;list-style:none;margin:14px 0 0;
+}
+.biology-visual .bio-diagram-key li{
+ background:var(--bio-light);color:var(--bio-primary-dark);border-radius:22px;
+ padding:2px 11px;font-size:.79em;line-height:1.6;
+}
+.biology-visual .bio-caption,.biology-visual .bio-source{
+ display:block;text-align:center;color:var(--bio-muted);font-size:.8em;margin:11px 0 0;
+}
+.biology-visual .bio-table-wrap{max-width:100%;min-width:0;margin:0}
+.biology-visual .bio-table-scroll{
+ overflow:auto;width:100%;max-width:100%;border:1px solid var(--bio-line);border-radius:13px;
+}
+.biology-visual table.bio-table{
+ border-collapse:collapse;direction:rtl;width:100%;min-width:max(350px,100%);
+ background:var(--bio-surface);font-size:.94em;line-height:1.77;
+}
+.biology-visual .bio-table th,.biology-visual .bio-table td{
+ border-bottom:1px solid var(--bio-line);padding:13px 14px;text-align:right;vertical-align:top;
+ white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.biology-visual .bio-table thead th{background:var(--bio-primary);color:#fff;font-weight:750}
+.biology-visual .bio-table tbody th{
+ font-weight:750;background:#e1f0ea;color:var(--bio-primary-dark);
+}
+.biology-visual .bio-table tbody tr:nth-child(even) td{background:#f3f8f6}
+.biology-visual .bio-table tbody tr:last-child td,.biology-visual .bio-table tbody tr:last-child th{border-bottom:0}
+.biology-visual .bio-question-text{color:var(--bio-primary-dark);font-weight:750;font-size:1.03em}
+.biology-visual.bio-question{padding:19px;background:#fff}
+.biology-visual .bio-question-disclosure{width:100%;cursor:pointer}
+.biology-visual .bio-question-disclosure summary{cursor:pointer;line-height:1.8;color:var(--bio-primary-dark);font-weight:750}
+.biology-visual .bio-answer-part{border-inline-start:4px solid #90bdb1;background:var(--bio-light);padding:12px 15px;margin-block:12px;border-radius:8px}
+.biology-visual .bio-answers:before{content:"الجواب";display:block;color:var(--bio-red);font-weight:750}
+.biology-visual .bio-experiment-parts>div{display:grid;grid-template-columns:minmax(85px,135px) minmax(0,1fr);gap:10px;border-bottom:1px solid var(--bio-line);padding:7px 0}
+.biology-visual .bio-experiment-parts dt{font-weight:750;color:var(--bio-primary-dark)}
+.biology-visual .bio-experiment-parts dd{margin:0;min-width:0}
+.biology-visual .bio-experiment-parts ol{padding-inline-start:23px;margin:0}
+.biology-visual .bio-error{padding:6px;color:#a21c24}
+@media(max-width:700px){
+ .biology-lesson-shell{padding:8px 5px;background:transparent}
+ .biology-visual{padding:18px 14px;margin-block:14px;border-radius:14px}
+ .biology-visual.bio-chapter{padding:24px 18px;border-radius:15px}
+ .biology-visual .bio-table th,.biology-visual .bio-table td{padding:9px;min-width:80px}
+}
+@media print{
+ .biology-lesson-shell{padding:0;background:#fff}
+ .biology-visual{box-shadow:none;break-inside:avoid}
+ .biology-visual .bio-question-disclosure:not([open]) .bio-answers{display:block}
+}
+/* For HTML exports that reuse the lesson palette independently. */
+.bio-book{direction:rtl;max-width:1100px;margin-inline:auto;background:#f7faf8;color:#233b38;font-family:"Noto Naskh Arabic","Tajawal",Tahoma,sans-serif}

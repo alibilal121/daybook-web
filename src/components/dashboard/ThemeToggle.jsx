@@ -1,51 +1,22 @@
 import { Sun, Moon, Monitor } from 'lucide-react';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLocale } from '../../contexts/LocaleContext';
 
 export default function ThemeToggle({ expanded = true }) {
   const { mode, setMode } = useTheme();
-
+  const { lang } = useLocale();
+  const ar = lang === 'ar';
   const items = [
-    { id: 'light',  Icon: Sun,     label: 'Light' },
-    { id: 'dark',   Icon: Moon,    label: 'Dark' },
-    { id: 'system', Icon: Monitor, label: 'System' },
+    { id: 'dark', Icon: Moon, label: ar ? 'داكن' : 'Dark' },
+    { id: 'light', Icon: Sun, label: ar ? 'فاتح' : 'Light' },
+    { id: 'system', Icon: Monitor, label: ar ? 'النظام' : 'System' },
   ];
-
-  if (!expanded) {
-    // Collapsed — single button that cycles
-    const current = items.find(i => i.id === mode) || items[2];
-    const Icon = current.Icon;
-    return (
-      <button
-        onClick={() => {
-          const idx = items.findIndex(i => i.id === mode);
-          setMode(items[(idx + 1) % items.length].id);
-        }}
-        title={`Theme: ${current.label}`}
-        className="w-full flex justify-center py-2.5 rounded-lg text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 transition-colors"
-      >
-        <Icon size={18} strokeWidth={1.75} />
-      </button>
-    );
-  }
-
-  return (
-    <div className="px-1.5 pb-2">
-      <div className="flex items-center gap-1 rounded-lg bg-zinc-100 p-0.5">
-        {items.map(({ id, Icon, label }) => (
-          <button
-            key={id}
-            onClick={() => setMode(id)}
-            title={label}
-            className={`flex-1 flex items-center justify-center py-1.5 rounded-md transition-colors ${
-              mode === id
-                ? 'bg-white text-zinc-900 shadow-sm'
-                : 'text-zinc-400 hover:text-zinc-600'
-            }`}
-          >
-            <Icon size={15} strokeWidth={1.75} />
-          </button>
-        ))}
-      </div>
-    </div>
-  );
+  return <div role="group" aria-label={ar ? 'المظهر' : 'Appearance'}
+    className={expanded ? 'flex gap-1 rounded-xl bg-raised p-1' : 'flex flex-col items-center gap-1'}>
+    {items.map(({id, Icon, label}) => <button key={id} type="button"
+      onClick={() => setMode(id)} aria-pressed={mode === id} aria-label={label} title={label}
+      className={`${expanded ? 'min-w-0 flex-1 min-h-11 px-1 text-xs font-semibold' : 'h-11 w-11'} flex items-center justify-center rounded-lg transition-colors ${mode === id ? 'bg-surface text-ink shadow-soft' : 'text-slate hover:bg-raised hover:text-ink'}`}>
+      {expanded ? label : <Icon size={17} strokeWidth={1.9} />}
+    </button>)}
+  </div>;
 }

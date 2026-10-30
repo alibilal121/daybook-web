@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { uiText } from '../../lib/uiText.js';
+import { useCallback, useState } from 'react';
 import { Bell } from 'lucide-react';
 import { useNotifications } from '../../hooks/useNotifications';
 import NotificationDrawer from './NotificationDrawer';
@@ -15,6 +16,8 @@ export default function NotificationBell() {
     refresh,
   } = useNotifications();
 
+  const handleClose = useCallback(() => setOpen(false), []);
+
   const handleOpen = () => {
     setOpen(true);
     refresh();
@@ -27,8 +30,8 @@ export default function NotificationBell() {
       <button
         onClick={handleOpen}
         className="relative w-10 h-10 rounded-full flex items-center justify-center
-                   text-slate hover:bg-zinc-100 transition"
-        aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
+                   text-slate hover:bg-raised transition"
+        aria-label={uiText(`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`)}
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
@@ -44,8 +47,9 @@ export default function NotificationBell() {
 
       <NotificationDrawer
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={handleClose}
         items={items}
+        unreadCount={unreadCount}
         loading={loading}
         onMarkRead={markRead}
         onMarkAllRead={markAllRead}

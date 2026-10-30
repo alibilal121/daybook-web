@@ -1,7 +1,10 @@
+import { courseLanguageKey, groupLanguageCourses } from '../../lib/courseGroups';
+import { LanguageSection } from '../../components/learning/LanguageCourseGroups';
+import { EryduBadgeIcon } from '../../components/ui/EryduArt';
 import { useEffect, useState, useMemo } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import {
-  GraduationCap, BookOpen, ChevronRight,
+  GraduationCap,
   Flag, Trophy, BarChart3, Store, Languages } from 'lucide-react';
 import api from '../../api/client';
 import { useLocale } from '../../contexts/LocaleContext';
@@ -47,14 +50,14 @@ function StatPill({ icon, label, value, accent, progress }) {
   return (
     <div className="rounded-xl border border-line bg-surface p-3">
       <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-slate">
-        <span aria-hidden="true">{icon}</span>
+        <EryduBadgeIcon emoji={icon} size={22} />
         <span>{label}</span>
       </div>
       <div className={`mt-1 text-xl font-extrabold tabular-nums ${accent}`}>
         {value}
       </div>
       {typeof progress === 'number' && (
-        <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-zinc-100">
+        <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-raised">
           <div
             className="h-full rounded-full bg-amber-500 transition-[width] duration-500"
             style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
@@ -66,7 +69,7 @@ function StatPill({ icon, label, value, accent, progress }) {
 }
 
 export default function Courses() {
-  const { t } = useLocale();
+  const { t, lang } = useLocale();
   const { learningLang, learningCourseId, setLearningLang } = useLocale();
   const location = useLocation();
   const [courses, setCourses] = useState([]);
@@ -78,17 +81,21 @@ export default function Courses() {
 
   // ── Fetch courses + gamification summary ──
   useEffect(() => {
+    let active = true;
+    setLoading(true);
     Promise.all([
-      api.get('/learning/courses'),
+      api.get('/learning/courses', { params: { lang } }),
       api.get('/learning/gamification/summary').catch(() => ({ data: null })),
     ])
       .then(([cRes, sRes]) => {
-        setCourses(cRes.data || []);
+        if (!active) return;
+        setCourses((Array.isArray(cRes.data) ? cRes.data : []).filter(c => c.id !== 'school' && c.is_published !== 0 && c.is_published !== false && c.is_published !== '0'));
         setSummary(sRes.data);
       })
       .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [lang]);
 
   // Change-language button — passed to AppBar via page title context
   const changeLangBtn = useMemo(() => {
@@ -131,8 +138,10 @@ export default function Courses() {
 
   // Filter by language — BUT only when NOT in browse mode
   const filtered = (learningLang && !browseMode)
-    ? courses.filter(c => c.language === learningLang)
+    ? courses.filter(c => courseLanguageKey(c.language) === courseLanguageKey(learningLang))
     : courses;
+
+  const groups = groupLanguageCourses(filtered, lang);
 
   // Auto-redirect if exactly 1 match (only if NOT browsing)
   if (!loading && learningLang && filtered.length === 1 && !browseMode) {
@@ -192,18 +201,22 @@ export default function Courses() {
           </div>
 
           {filtered.length === 0 ? (
-            <div className="bg-white rounded-xl border border-zinc-200 px-6 py-16 text-center max-w-lg mx-auto">
+            <div className="bg-surface rounded-xl border border-line px-6 py-16 text-center max-w-lg mx-auto">
               <GraduationCap size={48} className="text-zinc-200 mx-auto mb-4" />
-              <div className="text-base font-semibold text-zinc-900 mb-1">{t('auto.no_courses_available')}</div>
-              <div className="text-sm text-zinc-500">
+              <div className="text-base font-semibold text-ink mb-1">{t('auto.no_courses_available')}</div>
+              <div className="text-sm text-slate">
                 {learningLang ? t('learn.comingSoon', { lang: learningLang }) : t('learn.checkBackSoon')}
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {filtered.map(c => (
-                <CourseCard key={c.id} course={c} />
-              ))}
+            <div className="space-y-6">
+              <div>
+                <h1 className="text-xl font-bold tracking-tight text-ink">{lang === 'ar' ? 'اختر لغة، ثم اختر دورتك' : 'Choose a language, then your course'}</h1>
+                <p className="mt-1 text-sm text-slate">{lang === 'ar' ? 'ستجد دورات كل لغة ومستوياتها معًا أدناه.' : 'Find each language’s courses and levels together below.'}</p>
+              </div>
+              <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+                {groups.map(group => <LanguageSection key={group.key} group={group} lang={lang} t={t} />)}
+              </div>
             </div>
           )}
         </div>
@@ -212,41 +225,3 @@ export default function Courses() {
   );
 }
 
-function CourseCard({ course }) {
-  const { t } = useLocale();
-  return (
-    <Link
-      to={`/learn/${course.id}`}
-      className="group bg-white rounded-xl border border-zinc-200 p-5 hover:border-zinc-300 hover:shadow-sm transition-all flex flex-col"
-    >
-      <div className="flex items-start gap-3 mb-4">
-        <div className="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-2xl shrink-0">
-          {course.icon || '📘'}
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="text-base font-semibold tracking-tight text-zinc-900 truncate">
-            {course.name}
-          </div>
-          <div className="text-xs text-zinc-500 font-medium mt-0.5">
-            {course.language} · {course.level}
-          </div>
-        </div>
-      </div>
-      {course.description && (
-        <p className="text-sm text-zinc-500 line-clamp-2 mb-4 flex-1">
-          {course.description}
-        </p>
-      )}
-      <div className="flex items-center justify-between pt-3 border-t border-zinc-100">
-        <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-500">
-          <BookOpen size={13} strokeWidth={1.75} />
-          {t('learn.unitsCount', { n: course.units_count || 0 })}
-        </div>
-        <ChevronRight
-          size={16}
-          className="text-zinc-300 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all"
-        />
-      </div>
-    </Link>
-  );
-}

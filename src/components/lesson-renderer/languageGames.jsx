@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 // languageGames.jsx — 6 games for language learning (self-graded).
 // Reuses gameKit for shared UI. Each game receives a full `exercise` object
 // (from the `exercises` table) and calls onComplete(correct) when done.
@@ -16,13 +17,13 @@ function GameFrame({ kind, title, children, onSkip }) {
   const theme = themeOf(`custom.${kind}`);
   const meta = { check: '⌨️', words: '📚', logic: '🧩', arcade: '⚡', class: '🎓' };
   return (
-    <div className="gb-root mt-4 rounded-2xl border-2 border-zinc-200 bg-white overflow-hidden shadow-sm">
+    <div className="gb-root mt-4 rounded-2xl border-2 border-line bg-surface overflow-hidden shadow-sm">
       <header className={`${theme.band} flex items-center gap-3 px-4 py-2.5 text-white`}>
-        <span className="grid h-8 w-8 place-items-center rounded-lg bg-white text-lg">{meta[kind] || '🎮'}</span>
+        <span className="grid h-8 w-8 place-items-center rounded-lg bg-surface text-lg">{meta[kind] || '🎮'}</span>
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-sm font-bold leading-tight" dir="auto">{title}</h3>
         </div>
-        {onSkip && <button type="button" onClick={onSkip} className="text-xs text-white/70 hover:text-white">skip</button>}
+        {onSkip && <button type="button" onClick={onSkip} className="text-xs text-white/70 hover:text-white">{uiText("skip")}</button>}
       </header>
       <div className="p-4">{children}</div>
     </div>
@@ -37,7 +38,7 @@ export function UnscrambleGame({ exercise, onComplete }) {
   const [picked, setPicked] = useState([]);
   const [wrong, setWrong] = useState(0);
   const [flash, setFlash] = useState(null);
-  if (letters.length < 2) return <GameFrame kind="words" title={exercise.question || 'Unscramble'}><p className="text-sm text-zinc-500">This exercise is not configured.</p></GameFrame>;
+  if (letters.length < 2) return <GameFrame kind="words" title={exercise.question || 'Unscramble'}><p className="text-sm text-slate">{uiText("This exercise is not configured.")}</p></GameFrame>;
 
   const tapPiece = (id) => {
     if (flash === 'ok') return;
@@ -63,16 +64,16 @@ export function UnscrambleGame({ exercise, onComplete }) {
   const rtl = isRTL(answer);
   return (
     <GameFrame kind="words" title={exercise.question || 'رتّب الحروف'}>
-      <p className="mb-3 text-sm text-zinc-500 text-center" dir="auto">
+      <p className="mb-3 text-sm text-slate text-center" dir="auto">
         {exercise.hint || 'Tap the letters in the correct order.'}
       </p>
       <div key={flash || 'idle'} dir={rtl ? 'rtl' : 'ltr'}
-        className={`mb-4 flex min-h-[3.5rem] flex-wrap items-center justify-center gap-2 rounded-xl border-2 border-dashed p-2 ${flash === 'bad' ? 'border-rose-400 bg-rose-50 gb-shake' : flash === 'ok' ? 'border-emerald-500 bg-emerald-50' : 'border-zinc-200 bg-zinc-50'}`}>
+        className={`mb-4 flex min-h-[3.5rem] flex-wrap items-center justify-center gap-2 rounded-xl border-2 border-dashed p-2 ${flash === 'bad' ? 'border-rose-400 bg-rose-50 gb-shake' : flash === 'ok' ? 'border-emerald-500 bg-emerald-50' : 'border-line bg-paper'}`}>
         {letters.map((_, i) => {
           const pid = picked[i];
           return pid != null
             ? <Tile key={i} state={flash === 'bad' ? 'bad' : flash === 'ok' ? 'ok' : 'sel'} onClick={() => tapPiece(pid)} className="gb-pop h-12 w-11 text-2xl">{pieces.find(p => p.id === pid).v}</Tile>
-            : <span key={i} className="h-12 w-11 rounded-xl border-2 border-zinc-200 bg-white" />;
+            : <span key={i} className="h-12 w-11 rounded-xl border-2 border-line bg-surface" />;
         })}
       </div>
       <div dir={rtl ? 'rtl' : 'ltr'} className="flex flex-wrap justify-center gap-2">
@@ -81,7 +82,7 @@ export function UnscrambleGame({ exercise, onComplete }) {
           return <Tile key={p.id} state={used ? 'used' : 'idle'} disabled={used || flash === 'ok'} onClick={() => tapPiece(p.id)} className="h-12 w-11 text-2xl">{p.v}</Tile>;
         })}
       </div>
-      {wrong > 0 && <p className="mt-3 text-center text-xs text-rose-600">✗ {wrong} wrong attempt{wrong === 1 ? '' : 's'}</p>}
+      {wrong > 0 && <p className="mt-3 text-center text-xs text-rose-600">✗ {wrong}{uiText(" wrong attempt")}{wrong === 1 ? '' : uiText("s")}</p>}
     </GameFrame>
   );
 }
@@ -95,7 +96,7 @@ export function SentenceBuilderGame({ exercise, onComplete }) {
   const [picked, setPicked] = useState([]);
   const [wrong, setWrong] = useState(0);
   const [flash, setFlash] = useState(null);
-  if (words.length < 2) return <GameFrame kind="words" title={exercise.question || 'Build'}><p className="text-sm text-zinc-500">Not configured.</p></GameFrame>;
+  if (words.length < 2) return <GameFrame kind="words" title={exercise.question || 'Build'}><p className="text-sm text-slate">{uiText("Not configured.")}</p></GameFrame>;
 
   const tapPiece = (id) => {
     if (flash === 'ok') return;
@@ -114,11 +115,11 @@ export function SentenceBuilderGame({ exercise, onComplete }) {
   const rtl = isRTL(answer);
   return (
     <GameFrame kind="words" title={exercise.question || 'رتب الكلمات'}>
-      <p className="mb-3 text-sm text-zinc-500 text-center" dir="auto">{exercise.hint || 'Tap the words in the correct order.'}</p>
+      <p className="mb-3 text-sm text-slate text-center" dir="auto">{exercise.hint || 'Tap the words in the correct order.'}</p>
       <div key={flash || 'idle'} dir={rtl ? 'rtl' : 'ltr'}
-        className={`mb-4 flex min-h-[3.5rem] flex-wrap items-center gap-2 rounded-xl border-2 border-dashed p-2 ${flash === 'bad' ? 'border-rose-400 bg-rose-50 gb-shake' : flash === 'ok' ? 'border-emerald-500 bg-emerald-50' : 'border-zinc-200 bg-zinc-50'}`}>
+        className={`mb-4 flex min-h-[3.5rem] flex-wrap items-center gap-2 rounded-xl border-2 border-dashed p-2 ${flash === 'bad' ? 'border-rose-400 bg-rose-50 gb-shake' : flash === 'ok' ? 'border-emerald-500 bg-emerald-50' : 'border-line bg-paper'}`}>
         {picked.length === 0
-          ? <span className="px-2 text-sm text-zinc-400">{t('game.yourSentenceHere')}</span>
+          ? <span className="px-2 text-sm text-mute">{t('game.yourSentenceHere')}</span>
           : picked.map((pid, i) => <Tile key={i} state={flash === 'bad' ? 'bad' : flash === 'ok' ? 'ok' : 'sel'} onClick={() => tapPiece(pid)} className="gb-pop px-3 py-2 text-base">{pieces.find(p => p.id === pid).v}</Tile>)}
       </div>
       <div dir={rtl ? 'rtl' : 'ltr'} className="flex flex-wrap justify-center gap-2">
@@ -127,7 +128,7 @@ export function SentenceBuilderGame({ exercise, onComplete }) {
           return <Tile key={p.id} state={used ? 'used' : 'idle'} disabled={used || flash === 'ok'} onClick={() => tapPiece(p.id)} className="px-3 py-2 text-base">{p.v}</Tile>;
         })}
       </div>
-      {wrong > 0 && <p className="mt-3 text-center text-xs text-rose-600">✗ {wrong} wrong attempt{wrong === 1 ? '' : 's'}</p>}
+      {wrong > 0 && <p className="mt-3 text-center text-xs text-rose-600">✗ {wrong}{uiText(" wrong attempt")}{wrong === 1 ? '' : uiText("s")}</p>}
     </GameFrame>
   );
 }
@@ -154,7 +155,7 @@ export function WordGuessGame({ exercise, onComplete }) {
     return out;
   }, [answer, rtl]);
 
-  if (!answer) return <GameFrame kind="words" title={exercise.question || 'Guess'}><p className="text-sm text-zinc-500">Not configured.</p></GameFrame>;
+  if (!answer) return <GameFrame kind="words" title={exercise.question || 'Guess'}><p className="text-sm text-slate">{uiText("Not configured.")}</p></GameFrame>;
 
   const chars = Array.from(answer);
   const needed = new Set(chars.filter(isLetter).map(normLetter));
@@ -181,10 +182,10 @@ export function WordGuessGame({ exercise, onComplete }) {
   return (
     <GameFrame kind="words" title={exercise.question || 'خمّن الكلمة'}>
       <div className="mb-3 flex items-center justify-center gap-1.5">
-        <span className="text-xs text-zinc-500">Hearts:</span>
+        <span className="text-xs text-slate">{uiText("Hearts:")}</span>
         {Array.from({ length: lives }, (_, i) => <Heart key={i} on={i < lives - wrong} />)}
       </div>
-      {exercise.hint && <p className="mb-3 text-center text-sm text-zinc-600" dir="auto">💡 {exercise.hint}</p>}
+      {exercise.hint && <p className="mb-3 text-center text-sm text-slate" dir="auto">💡 {exercise.hint}</p>}
       <div ref={wrapRef} tabIndex={0} onKeyDown={onKey} className="outline-none">
         <div dir={rtl ? 'rtl' : 'ltr'} className="mb-4 flex flex-wrap justify-center gap-1.5">
           {chars.map((c, i) => {
@@ -194,13 +195,13 @@ export function WordGuessGame({ exercise, onComplete }) {
             return <span key={i} className={`grid h-11 w-9 place-items-center rounded-lg border-b-4 text-xl font-bold ${
               missed ? 'border-rose-400 bg-rose-50 text-rose-700'
                 : shown ? `border-emerald-500 bg-emerald-50 text-emerald-800 ${solved ? 'gb-pop' : ''}`
-                  : 'border-zinc-300 bg-zinc-100 text-transparent'}`}>
+                  : 'border-line bg-raised text-transparent'}`}>
               {shown ? (rtl ? c : c.toLocaleUpperCase()) : '?'}
             </span>;
           })}
         </div>
         {status === 'lost' ? (
-          <p className="text-center text-rose-700 font-bold">Out of hearts — the word was <span dir="auto">{answer}</span></p>
+          <p className="text-center text-rose-700 font-bold">{uiText("Out of hearts — the word was ")}<span dir="auto">{answer}</span></p>
         ) : (
           <div dir={rtl ? 'rtl' : 'ltr'} className="flex flex-wrap justify-center gap-1.5">
             {keys.map(({ k, label }) => {
@@ -224,7 +225,7 @@ export function WordSearchGame({ exercise, onComplete }) {
   const data = useMemo(() => buildWordSearch(words, size, 1, allowReverse), [words, size, allowReverse]);
   const [first, setFirst] = useState(null);
   const [found, setFound] = useState(new Set());
-  if (!words.length) return <GameFrame kind="words" title={exercise.question || 'Word Search'}><p className="text-sm text-zinc-500">Add words in options.</p></GameFrame>;
+  if (!words.length) return <GameFrame kind="words" title={exercise.question || 'Word Search'}><p className="text-sm text-slate">{uiText("Add words in options.")}</p></GameFrame>;
 
   const tap = (r, c) => {
     if (!first) { setFirst([r, c]); sfx('tap'); return; }
@@ -250,22 +251,22 @@ export function WordSearchGame({ exercise, onComplete }) {
         {words.map(w => {
           const p = data.placed.find(x => x.word === w);
           const isF = p && found.has(p.key);
-          return <span key={w} className={`rounded-full px-2 py-0.5 text-xs font-bold ${isF ? 'bg-emerald-100 text-emerald-800 line-through' : 'bg-zinc-100 text-zinc-700'}`}>{w}</span>;
+          return <span key={w} className={`rounded-full px-2 py-0.5 text-xs font-bold ${isF ? 'bg-emerald-100 text-emerald-800 line-through' : 'bg-raised text-ink'}`}>{w}</span>;
         })}
       </div>
-      <div className="mx-auto inline-block rounded-xl border-2 border-zinc-200 bg-white p-1" dir={data.rtl ? 'rtl' : 'ltr'}>
+      <div className="mx-auto inline-block rounded-xl border-2 border-line bg-surface p-1" dir={data.rtl ? 'rtl' : 'ltr'}>
         {data.grid.map((row, r) => (
           <div key={r} className="flex">
             {row.map((ch, c) => {
               const f = isFound(r, c);
               const isFirst = first && first[0] === r && first[1] === c;
               return <button key={c} type="button" onClick={() => tap(r, c)}
-                className={`grid h-7 w-7 place-items-center text-xs font-bold ${f ? 'bg-emerald-100 text-emerald-800' : isFirst ? 'bg-sky-200 text-sky-900' : 'hover:bg-zinc-100'}`}>{ch}</button>;
+                className={`grid h-7 w-7 place-items-center text-xs font-bold ${f ? 'bg-emerald-100 text-emerald-800' : isFirst ? 'bg-sky-200 text-sky-900' : 'hover:bg-raised'}`}>{ch}</button>;
             })}
           </div>
         ))}
       </div>
-      <p className="mt-3 text-center text-xs text-zinc-500">Tap first letter, then last letter of each word</p>
+      <p className="mt-3 text-center text-xs text-slate">{uiText("Tap first letter, then last letter of each word")}</p>
     </GameFrame>
   );
 }
@@ -278,8 +279,8 @@ export function CrosswordGame({ exercise, onComplete }) {
   const [grid, setGrid] = useState({});
   const [reveal, setReveal] = useState(false);
   const [wrong, setWrong] = useState(0);
-  if (entries.length < 2) return <GameFrame kind="words" title={exercise.question || 'Crossword'}><p className="text-sm text-zinc-500">Need 2+ entries in options.</p></GameFrame>;
-  if (!data.words.length) return <GameFrame kind="words" title={t('game.crossword')}><p className="text-sm text-zinc-500">{t('game.wordsCantCross')}</p></GameFrame>;
+  if (entries.length < 2) return <GameFrame kind="words" title={exercise.question || 'Crossword'}><p className="text-sm text-slate">{uiText("Need 2+ entries in options.")}</p></GameFrame>;
+  if (!data.words.length) return <GameFrame kind="words" title={t('game.crossword')}><p className="text-sm text-slate">{t('game.wordsCantCross')}</p></GameFrame>;
 
   const fill = (r, c) => {
     const want = data.cells[`${r},${c}`]?.letter;
@@ -300,7 +301,7 @@ export function CrosswordGame({ exercise, onComplete }) {
   return (
     <GameFrame kind="words" title={exercise.question || 'الكلمات المتقاطعة'}>
       <div className="flex flex-col gap-4 lg:flex-row">
-        <div className="inline-block rounded-xl border-2 border-zinc-200 bg-white p-1 mx-auto" dir="ltr">
+        <div className="inline-block rounded-xl border-2 border-line bg-surface p-1 mx-auto" dir="ltr">
           {Array.from({ length: data.rows }, (_, r) => (
             <div key={r} className="flex">
               {Array.from({ length: data.cols }, (_, c) => {
@@ -310,13 +311,13 @@ export function CrosswordGame({ exercise, onComplete }) {
                 const cls = st === 'ok' ? 'bg-emerald-100 border-emerald-500 text-emerald-900'
                   : st === 'bad' ? 'bg-rose-50 border-rose-300 text-rose-900'
                     : st === 'miss' ? 'bg-amber-50 border-amber-300 text-amber-900'
-                      : 'bg-white border-zinc-300 text-zinc-900';
+                      : 'bg-surface border-line text-ink';
                 return (
                   <div key={c} className="relative h-7 w-7 border">
                     <input type="text" maxLength={1} value={grid[`${r},${c}`] || ''}
                       onChange={e => setGrid(g => ({ ...g, [`${r},${c}`]: e.target.value.slice(-1).toUpperCase() }))}
                       className={`h-full w-full text-center text-xs font-bold uppercase outline-none ${cls}`} />
-                    {cell.num ? <span className="absolute -left-0.5 -top-0.5 text-[7px] font-bold text-zinc-500">{cell.num}</span> : null}
+                    {cell.num ? <span className="absolute -left-0.5 -top-0.5 text-[7px] font-bold text-slate">{cell.num}</span> : null}
                     {st === 'miss' && <span className="absolute inset-0 grid place-items-center text-[9px] text-amber-700">{cell.letter}</span>}
                   </div>
                 );
@@ -326,21 +327,21 @@ export function CrosswordGame({ exercise, onComplete }) {
         </div>
         <div className="flex-1 space-y-3 text-xs">
           <div>
-            <div className="mb-1 font-bold uppercase text-zinc-500">{t('game.across')}</div>
+            <div className="mb-1 font-bold uppercase text-slate">{t('game.across')}</div>
             {data.words.filter(w => w.d === 0).map(w => (
-              <div key={w.num} className="flex gap-2"><span className="w-5 font-bold text-zinc-500">{w.num}</span><span dir="auto">{w.clue || `${w.len} letters`}</span></div>
+              <div key={w.num} className="flex gap-2"><span className="w-5 font-bold text-slate">{w.num}</span><span dir="auto">{w.clue || `${w.len} letters`}</span></div>
             ))}
           </div>
           <div>
-            <div className="mb-1 font-bold uppercase text-zinc-500">{t('game.down')}</div>
+            <div className="mb-1 font-bold uppercase text-slate">{t('game.down')}</div>
             {data.words.filter(w => w.d === 1).map(w => (
-              <div key={w.num} className="flex gap-2"><span className="w-5 font-bold text-zinc-500">{w.num}</span><span dir="auto">{w.clue || `${w.len} letters`}</span></div>
+              <div key={w.num} className="flex gap-2"><span className="w-5 font-bold text-slate">{w.num}</span><span dir="auto">{w.clue || `${w.len} letters`}</span></div>
             ))}
           </div>
         </div>
       </div>
       {!reveal && <div className="mt-4 text-center"><PrimaryBtn theme={themeOf('custom.crossword')} onClick={check}>{t('game.checkAnswers')}</PrimaryBtn></div>}
-      {wrong > 0 && <p className="mt-2 text-center text-xs text-rose-600">✗ {wrong} wrong attempt{wrong === 1 ? '' : 's'}</p>}
+      {wrong > 0 && <p className="mt-2 text-center text-xs text-rose-600">✗ {wrong}{uiText(" wrong attempt")}{wrong === 1 ? '' : uiText("s")}</p>}
     </GameFrame>
   );
 }
@@ -357,7 +358,7 @@ export function SpinWheelGame({ exercise, onComplete }) {
   const timers = useTimers();
 
   const active = useMemo(() => segments.map((s, i) => ({ s, i })).filter(x => !removed.has(x.i)), [segments, removed]);
-  if (segments.length < 2) return <GameFrame kind="class" title={exercise.question || 'Wheel'}><p className="text-sm text-zinc-500">Need 2+ segments in options.</p></GameFrame>;
+  if (segments.length < 2) return <GameFrame kind="class" title={exercise.question || 'Wheel'}><p className="text-sm text-slate">{uiText("Need 2+ segments in options.")}</p></GameFrame>;
 
   const spin = () => {
     if (spinning || !active.length) return;
@@ -402,7 +403,7 @@ export function SpinWheelGame({ exercise, onComplete }) {
         </div>
         {picked && !spinning
           ? <div className="gb-pop rounded-xl bg-amber-50 px-6 py-3 text-center"><div className="text-xl font-bold text-amber-900" dir="auto">{picked.s}</div></div>
-          : <PrimaryBtn theme={themeOf('custom.spinWheel')} onClick={spin} disabled={spinning || !active.length}>{spinning ? 'Spinning…' : active.length ? 'Spin' : 'Done'}</PrimaryBtn>}
+          : <PrimaryBtn theme={themeOf('custom.spinWheel')} onClick={spin} disabled={spinning || !active.length}>{spinning ? uiText("Spinning…") : active.length ? uiText("Spin") : uiText("Done")}</PrimaryBtn>}
       </div>
     </GameFrame>
   );

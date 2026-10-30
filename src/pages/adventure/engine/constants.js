@@ -2,7 +2,9 @@
 // Pale blue at the top, warm cream through the middle, gold at the horizon.
 // No purple, no deep navy — this is sunrise, not night.
 
-export const API = '/api';
+// Same API origin as src/api/client.js. /api on erydu.com is the SPA fallback,
+// not the authenticated backend; it returns index.html instead of JSON.
+export const API = import.meta.env.VITE_API_URL || 'https://realtime.erydu.com/api';
 export const DRIFT_ACCEL = 320;
 export const DRIFT_DAMP  = 1.8;
 export const MAX_SPEED   = 260;

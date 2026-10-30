@@ -1,3 +1,4 @@
+import { uiText } from "../../lib/uiText.js";
 // AdventureShell.jsx — shared layout for every sub-page of the game:
 //   GateChallenge, Passport, Inventory, QuestLog.
 // Sits on the SAME sunrise backdrop as the world map.
@@ -130,7 +131,7 @@ export default function AdventureShell({
               }}
             >
               <span aria-hidden="true" style={{ fontSize: 15, lineHeight: 1 }}>{isRtl ? '→' : '←'}</span>
-              <span>{isAr ? 'رجوع' : 'Back'}</span>
+              <span>{isAr ? 'رجوع' : uiText("Back")}</span>
             </button>
 
             <div style={{ flex: 1, textAlign: 'center', minWidth: 0 }}>

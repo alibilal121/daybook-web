@@ -1,9 +1,11 @@
+import { EryduBadgeIcon } from '../../components/ui/EryduArt';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Clock, CheckCircle2, XCircle, Sparkles, Volume2, Trophy, Target, RotateCcw, ArrowLeft, ArrowRight, X,
 } from 'lucide-react';
 import api from '../../api/client';
+import {usePracticeCourse} from '../../lib/usePracticeCourse';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
 import { useQuestText } from './questText';
 
@@ -30,6 +32,7 @@ function normalise(ex) {
 
 export default function SideQuestPlay() {
   const { questId } = useParams();
+  const {courseId,courseLoading}=usePracticeCourse();
   const nav = useNavigate();
   const { q, isAr } = useQuestText();
   const [session, setSession] = useState(null);
@@ -58,7 +61,9 @@ export default function SideQuestPlay() {
     finished.current = false;
     correct.current = 0;
     setIndex(0); setFeedback(null); setResult(null); setStatus('loading');
-    api.post(`/side-quests/${questId}/start`, {})
+    setSession(null);
+    if(courseLoading||!courseId){setStatus(courseLoading?'loading':'empty');return()=>{live=false;clearTimeout(advanceTimer.current);audioRef.current?.pause();};}
+    api.post(`/side-quests/${questId}/start`, {}, {headers:{'x-learning-course':courseId}})
       .then((r) => {
         if (!live) return;
         const list = (r.data.exercises || []).map(normalise).filter(Boolean);
@@ -66,12 +71,12 @@ export default function SideQuestPlay() {
         const ms = (r.data.quest?.timeLimitSeconds || 90) * 1000;
         timeLeftRef.current = ms;
         setTimeLeft(ms);
-        setSession({ quest: r.data.quest, exercises: list });
+        setSession({ quest: r.data.quest, exercises: list, courseId });
         setStatus('ready');
       })
       .catch((e) => { if (live) setStatus(e?.response?.status === 404 ? 'empty' : 'error'); });
     return () => { live = false; clearTimeout(advanceTimer.current); };
-  }, [questId, attempt]);
+  }, [questId, attempt, courseId, courseLoading]);
 
   const finish = useCallback(async () => {
     if (finished.current || !session) return;
@@ -87,7 +92,7 @@ export default function SideQuestPlay() {
         correctCount: correct.current,
         totalCount: total,
         timeLeftMs: timeLeftRef.current,
-      });
+      }, {headers:{'x-learning-course':session.courseId}});
       setResult({ ...base, xpEarned: r.data?.xpEarned || 0 });
     } catch {
       setResult({ ...base, xpEarned: 0 });
@@ -218,7 +223,7 @@ export default function SideQuestPlay() {
         <aside className="rounded-2xl bg-white border border-zinc-200 p-5 lg:sticky lg:top-0">
           <div className="flex items-center gap-3">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-2xl">
-              {quest.icon || '🎯'}
+              <EryduBadgeIcon emoji={quest.icon || '🎯'} size={27} />
             </div>
             <div className="min-w-0 flex-1">
               <div className="truncate text-[15px] font-bold text-zinc-900">{title}</div>

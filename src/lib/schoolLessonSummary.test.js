@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {navigationLessonReward} from './schoolLessonSummary.js';
+const state=xp=>({total:4,completed:4,rewards:{xp_earned:xp,gems_earned:2}});
+test('returning to an old lesson with no new XP does not show a reward',()=>{assert.equal(navigationLessonReward(state(40),{xp_earned:40,gems_earned:2},{id:'next'},null).show,false)});
+test('new task XP is shown once on Next',()=>{const first=navigationLessonReward(state(47),{xp_earned:40,gems_earned:2},{id:'next'},null);assert.equal(first.show,true);assert.equal(first.result.xp_earned,7);assert.equal(first.result.next_lesson.id,'next');assert.equal(navigationLessonReward(state(47),first.cumulative,{id:'next'},null).show,false)});
+test('overlapping server totals and completion responses do not double count XP',()=>{const r=navigationLessonReward(state(60),{xp_earned:40,gems_earned:1},{id:'next'},{total_xp_earned:60,total_gems_earned:3});assert.equal(r.result.xp_earned,20);assert.equal(r.result.gems_earned,2)});
+test('only gems without new XP does not open the XP screen',()=>{assert.equal(navigationLessonReward(state(40),{xp_earned:40,gems_earned:0},{id:'next'},null).show,false)});
+test('unknown initial reward totals never display historical XP as new',()=>{assert.equal(navigationLessonReward(state(90),null,{id:'next'},null).show,false)});
+test('a stale lower server total cannot create negative earned XP',()=>{const r=navigationLessonReward(state(30),{xp_earned:40,gems_earned:4},{id:'next'},null);assert.equal(r.show,false);assert.equal(r.result.xp_earned,0)});

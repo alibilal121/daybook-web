@@ -1,32 +1,41 @@
+import { EryduBadgeIcon } from '../../components/ui/EryduArt';
+import { uiText } from "../../lib/uiText.js";
 import { useEffect, useState } from 'react';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
 import { useRewards } from '../../hooks/useRewards';
 import { useNavigate } from 'react-router-dom';
 import { Target, ChevronRight, Sparkles, Clock, Zap } from 'lucide-react';
 import api from '../../api/client';
-import { useQuestText } from './questText';
+import {usePracticeCourse} from '../../lib/usePracticeCourse';
+import { useLocale } from '../../contexts/LocaleContext';
 
 export default function SideQuests() {
   const rewards = useRewards();
-  const { q, isAr } = useQuestText();
+  const { t, lang: locale } = useLocale();
+  const {courseId,courseLoading}=usePracticeCourse();
+  const isAr = (locale || '').startsWith('ar');
   const nav = useNavigate();
   const [quests, setQuests] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useSetPageTitle({
-    title: q('sideQuests'),
-    subtitle: `${quests.length} ${q('available')}`,
+    title: t('auto.side_quests') || 'Side quests',
+    subtitle: `${quests.length} available`,
   });
 
   useEffect(() => {
-    api.get('/side-quests')
-      .then(r => setQuests(r.data || []))
+    let live=true;setLoading(true);setQuests([]);
+    if(courseLoading)return()=>{live=false};
+    if(!courseId){setLoading(false);return()=>{live=false};}
+    api.get('/side-quests',{headers:{'x-learning-course':courseId},params:{course_id:courseId}})
+      .then(r => {if(live)setQuests(r.data || []);})
       .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
+      .finally(() => {if(live)setLoading(false);});
+    return()=>{live=false};
+  }, [courseId,courseLoading]);
 
   return (
-    <div className="h-full flex flex-col bg-zinc-50">
+    <div className="h-full flex flex-col bg-paper">
       <main className="flex-1 overflow-y-auto">
         <div className="w-full px-4 sm:px-6 lg:px-10 py-6 pb-24 max-w-[1600px] mx-auto">
 
@@ -37,24 +46,24 @@ export default function SideQuests() {
                 <Target size={22} />
               </div>
               <div className="text-[11px] font-semibold tracking-[0.15em] uppercase opacity-80">
-                {q('sideQuests')}
+                {t('auto.side_quests') || 'Side quests'}
               </div>
             </div>
             <h2 className="text-xl font-semibold tracking-tight mt-2">
-              {q('quickChallenges')}
+              {t('auto.quick_challenges') || 'Quick challenges'}
             </h2>
             <p className="text-sm opacity-90 mt-1 max-w-md">
-              {q('bannerDesc')}
+              {t('auto.side_quests_banner_desc') || 'Fast exercises to sharpen your skills between lessons.'}
             </p>
           </div>
 
           {/* ─── Section header ─── */}
           {!loading && quests.length > 0 && (
             <div className="flex items-center justify-between mb-3 px-1">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500">
-                {q('allQuests')}
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate">
+                {t('auto.all_quests') || 'All quests'}
               </h3>
-              <span className="text-xs font-semibold text-zinc-400 tabular-nums">
+              <span className="text-xs font-semibold text-mute tabular-nums">
                 {quests.length}
               </span>
             </div>
@@ -64,25 +73,25 @@ export default function SideQuests() {
           {loading ? (
             <div className="grid gap-3 sm:grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3">
               {[1, 2, 3].map(i => (
-                <div key={i} className="h-28 bg-white rounded-2xl border border-zinc-200 animate-pulse" />
+                <div key={i} className="h-28 bg-surface rounded-2xl border border-line animate-pulse" />
               ))}
             </div>
           ) : quests.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-zinc-200 px-6 py-16 text-center">
+            <div className="rounded-2xl bg-surface border border-line px-6 py-16 text-center">
               <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50">
                 <Target size={28} className="text-emerald-600" />
               </div>
-              <div className="text-base font-bold text-zinc-900 mb-1">
-                {q('noQuests')}
+              <div className="text-base font-bold text-ink mb-1">
+                {t('auto.no_quests_yet') || 'No quests yet'}
               </div>
-              <div className="text-sm text-zinc-500 mb-5">
-                {q('checkBack')}
+              <div className="text-sm text-slate mb-5">
+                {t('auto.check_back_soon_for_new_challenges') || 'Check back soon for new challenges'}
               </div>
               <button
-                onClick={() => nav('/practice')}
+                onClick={() => nav('/review')}
                 className="inline-flex items-center gap-2 px-4 h-10 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition"
               >
-                {q('backToPractice')}
+                {t('auto.back_to_practice') || 'Back to practice'}
               </button>
             </div>
           ) : (
@@ -106,40 +115,40 @@ export default function SideQuests() {
 }
 
 function QuestCard({ quest, index, isAr, rewards, onClick }) {
-  const { q } = useQuestText();
+  const { t } = useLocale();
   const title = (isAr && quest.title_ar) ? quest.title_ar : quest.title;
   const description = (isAr && quest.description_ar) ? quest.description_ar : quest.description;
 
   return (
     <button
       onClick={onClick}
-      className="group relative w-full overflow-hidden rounded-2xl bg-white border border-zinc-200 p-4 lg:p-5 text-start transition-all hover:border-zinc-300 hover:shadow-sm"
+      className="group relative w-full overflow-hidden rounded-2xl bg-surface border border-line p-4 lg:p-5 text-start transition-all hover:border-line hover:shadow-sm"
     >
       <div className="flex items-center gap-4">
         {/* Icon tile */}
         <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-2xl transition-transform group-hover:scale-105">
-          {quest.icon || '🎯'}
+          <EryduBadgeIcon emoji={quest.icon || '🎯'} size={28} />
         </div>
 
         {/* Content */}
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 mb-0.5">
-            <span className="text-[10px] font-mono font-bold text-zinc-400 tabular-nums">
+            <span className="text-[10px] font-mono font-bold text-mute tabular-nums">
               #{String(index).padStart(2, '0')}
             </span>
             {quest.completed && (
               <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-700">
-                {q('done')}
+                {t('practice.done') || 'Done'}
               </span>
             )}
           </div>
 
-          <div className="truncate text-[15px] font-bold tracking-tight text-zinc-900 mb-1">
+          <div className="truncate text-[15px] font-bold tracking-tight text-ink mb-1">
             {title}
           </div>
 
           {description && (
-            <div className="truncate text-xs text-zinc-500 mb-2">
+            <div className="truncate text-xs text-slate mb-2">
               {description}
             </div>
           )}
@@ -149,24 +158,22 @@ function QuestCard({ quest, index, isAr, rewards, onClick }) {
             {quest.timeLimitSeconds && (
               <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                 <Clock size={10} strokeWidth={2.5} />
-                <span dir="ltr">{quest.timeLimitSeconds}{q('seconds')}</span>
-              </span>
+                {quest.timeLimitSeconds}{uiText("s")}</span>
             )}
             {quest.exerciseCount && (
               <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                 <Zap size={10} strokeWidth={2.5} />
-                {quest.exerciseCount} {q('questions')}
+                {quest.exerciseCount} Q
               </span>
             )}
             <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
               <Sparkles size={10} strokeWidth={2.5} />
-              <span dir="ltr">+{rewards.get('side_quest_base', quest.xpReward || 20)} XP</span>
-            </span>
+              +{rewards.get('side_quest_base', quest.xpReward || 20)}{uiText(" XP")}</span>
           </div>
         </div>
 
         {/* Chevron */}
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-zinc-50 text-zinc-400 transition-all group-hover:bg-emerald-50 group-hover:text-emerald-600">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-paper text-mute transition-all group-hover:bg-emerald-50 group-hover:text-emerald-600">
           <ChevronRight
             size={18}
             strokeWidth={2.75}

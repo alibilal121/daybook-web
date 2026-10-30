@@ -1,176 +1,171 @@
 import { useEffect, useState } from 'react';
-import { useSetPageTitle } from '../../contexts/PageTitleContext';
 import { useNavigate } from 'react-router-dom';
-import { XCircle, CheckCircle, RotateCcw, AlertCircle } from 'lucide-react';
+import { CheckCircle2, AlertCircle } from 'lucide-react';
 import api from '../../api/client';
 import { useLocale } from '../../contexts/LocaleContext';
+import { usePracticeCourse } from '../../lib/usePracticeCourse';
+import { useSetPageTitle } from '../../contexts/PageTitleContext';
 
-export default function Mistakes() {
+/**
+ * Recent wrong answers, shown side by side with the correct answer.
+ * `onLoaded(count)` lets a standalone page show the count in its title;
+ * inside the Review hub the panel sets no title of its own.
+ */
+export function MistakesPanel({ onLoaded }) {
   const { t } = useLocale();
   const nav = useNavigate();
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useSetPageTitle({
-    title: t('auto.mistakes') || 'Mistakes',
-    subtitle: `${items.length} to review`,
-    backTo: '/practice',
-  });
+  const { courseId, courseLoading } = usePracticeCourse();
+  const [loadedCourse, setLoadedCourse] = useState(null);
+  const [rawItems, setItems] = useState([]);
+  const [rawLoading, setLoading] = useState(true);
+  const items = loadedCourse === courseId && !courseLoading ? rawItems : [];
+  const loading = rawLoading || courseLoading || loadedCourse !== courseId;
+  const [error, setError] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const tr = (k, f) => { const v = t(k); return v && v !== k ? v : f; };
 
   useEffect(() => {
-    api.get('/learning/practice/mistakes')
-      .then(r => setItems(r.data || []))
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
+    let active = true;
+    setLoading(true);
+    setError(false);
+    setItems([]);setLoadedCourse(courseId);onLoaded?.(0);
+    if(courseLoading)return()=>{active=false};
+    if(!courseId){setLoading(false);return()=>{active=false};}
+    api.get('/learning/practice/mistakes', { params: { course_id: courseId }, headers: { 'x-learning-course': courseId } })
+      .then((r) => {
+        if (!active) return;
+        const list = Array.isArray(r.data) ? r.data.filter(item => String(item.course_id) === String(courseId)) : [];
+        setItems(list);
+        onLoaded?.(list.length);
+      })
+      .catch(() => {
+        if (active) setError(true);
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshKey, courseId, courseLoading]);
 
   return (
-    <div className="h-full flex flex-col bg-zinc-50">
-      <main className="flex-1 overflow-y-auto">
-        <div className="w-full px-4 sm:px-6 lg:px-10 py-6 pb-24 max-w-[1600px] mx-auto">
-
-          {/* ─── Hero ─── */}
-          <div className="bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-2xl p-6 text-white mb-6">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center">
-                <RotateCcw size={22} />
-              </div>
-              <div className="text-[11px] font-semibold tracking-[0.15em] uppercase opacity-80">
-                {t('auto.review_mistakes') || 'Review mistakes'}
-              </div>
-            </div>
-            <h2 className="text-xl font-semibold tracking-tight mt-2">
-              {t('auto.learn_from_errors') || 'Learn from your errors'}
+    <div className="mx-auto w-full max-w-[1400px] px-4 pb-24 pt-6 sm:px-6 lg:px-10">
+      {/* Summary: states what this list is for, in one line */}
+      {!loading && items.length > 0 && (
+        <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+          <div>
+            <h2 className="text-2xl font-extrabold tracking-tight text-ink">
+              {items.length} {items.length === 1 ? tr('review.mistakeOne', 'answer to revisit') : tr('review.mistakeMany', 'answers to revisit')}
             </h2>
-            <p className="text-sm opacity-90 mt-1 max-w-md">
-              {t('auto.mistakes_banner_desc') || 'Every wrong answer is a chance to improve. Review them here.'}
+            <p className="mt-1 max-w-prose font-bold text-slate">
+              {tr('auto.mistakes_banner_desc', 'Compare what you answered with the correct answer, then try the lesson again.')}
             </p>
-
-            {items.length > 0 && (
-              <div className="mt-4 flex items-center gap-3 flex-wrap">
-                <div className="flex items-center gap-2 rounded-xl bg-white/15 px-3 py-1.5">
-                  <AlertCircle size={13} />
-                  <span className="text-sm font-semibold">{items.length}</span>
-                  <span className="text-[10px] uppercase tracking-wider opacity-80">
-                    {t('auto.to_review') || 'To review'}
-                  </span>
-                </div>
-              </div>
-            )}
           </div>
+        </header>
+      )}
 
-          {/* ─── Section header ─── */}
-          {!loading && items.length > 0 && (
-            <div className="flex items-center justify-between mb-3 px-1">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500">
-                {t('auto.all_mistakes') || 'All mistakes'}
-              </h3>
-              <span className="text-xs font-semibold text-zinc-400 tabular-nums">
-                {items.length}
-              </span>
-            </div>
-          )}
-
-          {/* ─── List ─── */}
-          {loading ? (
-            <div className="grid gap-3 sm:grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3">
-              {[1, 2, 3].map(i => (
-                <div key={i} className="h-36 bg-white rounded-2xl border border-zinc-200 animate-pulse" />
-              ))}
-            </div>
-          ) : items.length === 0 ? (
-            <div className="rounded-2xl bg-white border border-zinc-200 px-6 py-16 text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50">
-                <CheckCircle size={28} className="text-emerald-600" />
-              </div>
-              <div className="text-base font-bold text-zinc-900 mb-1">
-                {t('auto.all_clear') || 'All clear!'}
-              </div>
-              <div className="text-sm text-zinc-500 mb-5">
-                {t('auto.no_mistakes_to_review_right_now') || 'No mistakes to review right now'}
-              </div>
-              <button
-                onClick={() => nav('/practice')}
-                className="inline-flex items-center gap-2 px-4 h-10 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition"
-              >
-                {t('auto.back_to_practice') || 'Back to practice'}
-              </button>
-            </div>
-          ) : (
-            <div className="grid gap-3 sm:grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3">
-              {items.map((m, i) => (
-                <MistakeCard key={m.id || i} mistake={m} index={i + 1} />
-              ))}
-            </div>
-          )}
+      {loading ? (
+        <div className="grid gap-4 sm:grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3" role="status" aria-label={tr('auto.loading', 'Loading')}>
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="h-44 animate-pulse rounded-2xl border border-line bg-surface" />
+          ))}
         </div>
-      </main>
+      ) : error ? (
+        <div role="alert" className="mx-auto max-w-md rounded-3xl border border-line bg-surface px-6 py-12 text-center">
+          <AlertCircle size={32} className="mx-auto mb-4 text-rose-500" aria-hidden="true" />
+          <p className="mb-5 font-bold text-ink">{tr('review.loadFailed', 'Could not load mistakes. Please try again.')}</p>
+          <button type="button" onClick={() => setRefreshKey((key) => key + 1)} className="rounded-xl bg-emerald-600 px-5 py-2.5 font-bold text-white">
+            {tr('auto.retry', 'Retry')}
+          </button>
+        </div>
+      ) : items.length === 0 ? (
+        <div className="mx-auto max-w-md rounded-3xl border border-line bg-surface px-6 py-16 text-center">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 dark:bg-emerald-900/50 text-pine">
+            <CheckCircle2 size={32} aria-hidden="true" />
+          </div>
+          <h2 className="mb-1 text-xl font-extrabold text-ink">
+            {tr('auto.all_clear', 'No mistakes to review')}
+          </h2>
+          <p className="mb-6 font-bold text-slate">
+            {tr('auto.no_mistakes_to_review_right_now', 'Wrong answers from your practice show up here.')}
+          </p>
+          <button
+            onClick={() => nav('/practice')}
+            className="h-11 rounded-xl bg-emerald-600 px-6 text-sm font-extrabold text-white shadow-[0_3px_0_0_#047857] transition hover:bg-emerald-700 active:translate-y-[2px] active:shadow-[0_1px_0_0_#047857] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+          >
+            {tr('auto.back_to_practice', 'Start practising')}
+          </button>
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3">
+          {items.map((m, i) => (
+            <MistakeCard key={m.id || i} mistake={m} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
-function MistakeCard({ mistake, index }) {
+function MistakeCard({ mistake }) {
   const { t } = useLocale();
+  const tr = (k, f) => { const v = t(k); return v && v !== k ? v : f; };
+  const repeated = mistake.wrong_count > 1;
 
   return (
-    <div className="group relative w-full overflow-hidden rounded-2xl bg-white border border-zinc-200 p-4 lg:p-5 text-start transition-all hover:border-zinc-300 hover:shadow-sm">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2">
-          <span className="text-[10px] font-mono font-bold text-zinc-400 tabular-nums">
-            #{String(index).padStart(2, '0')}
-          </span>
+    <article className="flex flex-col rounded-2xl border border-line bg-surface p-5">
+      {/* Meta: exercise type and how often it was missed */}
+      {(mistake.exercise_type || repeated) && (
+        <div className="mb-3 flex flex-wrap items-center gap-2 text-xs font-bold">
           {mistake.exercise_type && (
-            <span className="inline-flex items-center rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-700">
-              {mistake.exercise_type}
+            <span className="rounded-full bg-raised px-2.5 py-1 capitalize text-slate">
+              {String(mistake.exercise_type).toLowerCase().replace(/_/g, ' ')}
             </span>
           )}
-          {mistake.wrong_count > 1 && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
-              ×{mistake.wrong_count}
+          {repeated && (
+            <span className="rounded-full bg-rose-50 dark:bg-rose-950/40 px-2.5 py-1 text-ink">
+              {tr('review.missedTimes', 'Missed')} {mistake.wrong_count}×
             </span>
           )}
         </div>
-        <XCircle size={16} className="text-rose-500 shrink-0" />
-      </div>
+      )}
 
       {/* Question */}
-      <div className="text-[15px] font-bold tracking-tight text-zinc-900 mb-3 leading-snug">
+      <h3 className="mb-4 text-lg font-extrabold leading-snug tracking-tight text-ink" dir="auto">
         {mistake.question || t('practice.questionNotAvailable')}
-      </div>
+      </h3>
 
-      {/* Answers */}
-      <div className="space-y-2">
-        {/* User answer */}
-        <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-rose-50 border border-rose-100">
-          <div className="w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">
-            ✕
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="text-[9px] font-bold tracking-wider uppercase text-rose-700 mb-0.5">
-              {t('auto.your_answer') || 'Your answer'}
-            </div>
-            <div className="text-sm text-rose-900 truncate">
-              {mistake.user_answer || '—'}
-            </div>
-          </div>
+      {/* Answers: a coloured rule on the left carries the right/wrong meaning */}
+      <dl className="mt-auto space-y-3">
+        <div className="border-s-4 border-rose-300 ps-3">
+          <dt className="text-xs font-bold text-ink">{tr('auto.your_answer', 'You answered')}</dt>
+          <dd className="mt-0.5 break-words font-bold text-slate line-through decoration-rose-400/70" dir="auto">
+            {mistake.user_answer || '—'}
+          </dd>
         </div>
+        <div className="border-s-4 border-emerald-500 ps-3">
+          <dt className="text-xs font-bold text-pine">{tr('auto.correct_answer', 'Correct answer')}</dt>
+          <dd className="mt-0.5 break-words text-lg font-extrabold text-ink" dir="auto">
+            {mistake.correct_answer || '—'}
+          </dd>
+        </div>
+      </dl>
+    </article>
+  );
+}
 
-        {/* Correct answer */}
-        <div className="flex items-start gap-2.5 p-2.5 rounded-xl bg-emerald-50 border border-emerald-100">
-          <div className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">
-            ✓
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="text-[9px] font-bold tracking-wider uppercase text-emerald-700 mb-0.5">
-              {t('auto.correct_answer') || 'Correct answer'}
-            </div>
-            <div className="text-sm text-emerald-900 font-semibold truncate">
-              {mistake.correct_answer || '—'}
-            </div>
-          </div>
-        </div>
-      </div>
+/** Standalone page (/practice/mistakes). */
+export default function Mistakes() {
+  const { t } = useLocale();
+  const [count, setCount] = useState(0);
+
+  useSetPageTitle({
+    title: t('auto.mistakes') || 'Mistakes',
+    subtitle: `${count} to review`,
+    backTo: '/practice',
+  });
+
+  return (
+    <div className="h-full overflow-y-auto bg-paper">
+      <MistakesPanel onLoaded={setCount} />
     </div>
   );
 }

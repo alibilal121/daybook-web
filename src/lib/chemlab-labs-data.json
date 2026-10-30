@@ -1,0 +1,3337 @@
+{
+  "lesson-g12-chem-1-1-01": {
+    "id": "lesson-g12-chem-1-1-01",
+    "title": "علم الثرموداينمك",
+    "chapter": 1,
+    "pages": [
+      4,
+      5
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "تحوّل الطاقة: من الموضع إلى الحركة",
+        "pages": [
+          5,
+          6
+        ],
+        "model": "hill",
+        "description": "نموذج نوعي يوضح تحوّل الطاقة؛ ارتفاع الأعمدة نسبي وليس قياساً عددياً.",
+        "id": "lesson-g12-chem-1-1-01-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 5، 6"
+      },
+      {
+        "type": "sorter",
+        "title": "هل تدرس الظاهرة بالثرموداينمك؟",
+        "pages": [
+          5
+        ],
+        "categories": [
+          "الثرموداينمك",
+          "الحركيات"
+        ],
+        "items": [
+          {
+            "label": "قابلية حدوث التفاعل",
+            "category": 0,
+            "explanation": "يهتم الثرموداينمك بإمكان حدوث التغير."
+          },
+          {
+            "label": "الطاقة المصاحبة للتفاعل",
+            "category": 0,
+            "explanation": "يدرس الطاقة وتحولاتها."
+          },
+          {
+            "label": "سرعة حدوث التغير",
+            "category": 1,
+            "explanation": "تحديد السرعة من اختصاص علم الحركيات."
+          },
+          {
+            "label": "الزمن الذي يستغرقه التفاعل",
+            "category": 1,
+            "explanation": "لا يبيّن علم الثرموداينمك زمن التغير."
+          }
+        ],
+        "id": "lesson-g12-chem-1-1-01-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 5"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-1-02": {
+    "id": "lesson-g12-chem-1-1-02",
+    "title": "وحدات الطاقة ودرجة الحرارة",
+    "chapter": 1,
+    "pages": [
+      6
+    ],
+    "experiments": [
+      {
+        "type": "calculator",
+        "title": "حاسبة مثال الطاقة الحركية",
+        "pages": [
+          6
+        ],
+        "model": "ke",
+        "fields": [
+          {
+            "key": "m",
+            "label": "الكتلة",
+            "value": 4,
+            "unit": "kg",
+            "min": 0.1,
+            "max": 20,
+            "step": 0.1
+          },
+          {
+            "key": "v",
+            "label": "السرعة",
+            "value": 3,
+            "unit": "m/s",
+            "min": 0.1,
+            "max": 12,
+            "step": 0.1
+          }
+        ],
+        "formula": "KE = ½mv²",
+        "unit": "J",
+        "description": "قيم البداية من المثال: المسافة 6 m خلال 2 s، أي v = 3 m/s وm = 4 kg.",
+        "id": "lesson-g12-chem-1-1-02-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 6"
+      },
+      {
+        "type": "calculator",
+        "title": "محراران، درجة واحدة",
+        "pages": [
+          6
+        ],
+        "model": "temperature",
+        "fields": [
+          {
+            "key": "t",
+            "label": "درجة الحرارة السيليزية",
+            "value": 25,
+            "unit": "°C",
+            "min": -273,
+            "max": 200,
+            "step": 1
+          }
+        ],
+        "formula": "T(K) = t(°C) + 273",
+        "unit": "K",
+        "description": "التحويل يستعمل 273 كما في الكتاب؛ درجة البداية 25°C من الظروف القياسية في صفحة 19.",
+        "id": "lesson-g12-chem-1-1-02-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 6"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-1-03": {
+    "id": "lesson-g12-chem-1-1-03",
+    "title": "بعض المصطلحات الثرموداينميكية",
+    "chapter": 1,
+    "pages": [
+      7
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "حدود النظام: ماذا يعبرها؟",
+        "pages": [
+          7,
+          8
+        ],
+        "model": "systems",
+        "id": "lesson-g12-chem-1-1-03-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 7، 8"
+      },
+      {
+        "type": "sorter",
+        "title": "اختر النظام لكل وعاء",
+        "pages": [
+          7,
+          8
+        ],
+        "categories": [
+          "مفتوح",
+          "مغلق",
+          "معزول"
+        ],
+        "items": [
+          {
+            "label": "إناء معدني مفتوح يحوي ماءً مغلياً",
+            "category": 0,
+            "explanation": "تتبادل حدوده المادة والطاقة."
+          },
+          {
+            "label": "إناء معدني مغلق يحوي ماءً مغلياً",
+            "category": 1,
+            "explanation": "يتبادل الطاقة ويمنع تبادل المادة."
+          },
+          {
+            "label": "الثرموس",
+            "category": 2,
+            "explanation": "نموذج النظام المعزول في الكتاب يمنع تبادل المادة والطاقة."
+          }
+        ],
+        "id": "lesson-g12-chem-1-1-03-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 7، 8"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-1-04": {
+    "id": "lesson-g12-chem-1-1-04",
+    "title": "الحرارة",
+    "chapter": 1,
+    "pages": [
+      8,
+      9,
+      10
+    ],
+    "experiments": [
+      {
+        "type": "calculator",
+        "title": "سخّن الحديد وراقب الحرارة",
+        "pages": [
+          9
+        ],
+        "model": "heat",
+        "fields": [
+          {
+            "key": "c",
+            "label": "الحرارة النوعية",
+            "value": 0.45,
+            "unit": "J/g·°C",
+            "min": 0.01,
+            "max": 5,
+            "step": 0.01
+          },
+          {
+            "key": "m",
+            "label": "الكتلة",
+            "value": 870,
+            "unit": "g",
+            "min": 1,
+            "max": 1200,
+            "step": 1
+          },
+          {
+            "key": "ti",
+            "label": "درجة البداية",
+            "value": 5,
+            "unit": "°C",
+            "min": -20,
+            "max": 100,
+            "step": 1
+          },
+          {
+            "key": "tf",
+            "label": "درجة النهاية",
+            "value": 95,
+            "unit": "°C",
+            "min": -20,
+            "max": 200,
+            "step": 1
+          }
+        ],
+        "formula": "q = c × m × (Tf − Ti)",
+        "unit": "J",
+        "graphField": "tf",
+        "bookResult": "قيم المثال الأصلية تعطي 35235 J.",
+        "id": "lesson-g12-chem-1-1-04-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 9"
+      },
+      {
+        "type": "calculator",
+        "title": "السعة الحرارية والحرارة النوعية",
+        "pages": [
+          10
+        ],
+        "model": "capacity",
+        "fields": [
+          {
+            "key": "C",
+            "label": "السعة الحرارية",
+            "value": 86,
+            "unit": "J/°C",
+            "min": 1,
+            "max": 200,
+            "step": 1
+          },
+          {
+            "key": "m",
+            "label": "الكتلة",
+            "value": 360,
+            "unit": "g",
+            "min": 1,
+            "max": 1000,
+            "step": 1
+          }
+        ],
+        "formula": "c = C / m",
+        "unit": "J/g·°C",
+        "bookResult": "في مثال الفضة تُقرّب النتيجة إلى 0.24 J/g·°C.",
+        "id": "lesson-g12-chem-1-1-04-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 10"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-1-05": {
+    "id": "lesson-g12-chem-1-1-05",
+    "title": "دالة الحالة",
+    "chapter": 1,
+    "pages": [
+      11
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "طريقان بين الحالة نفسها",
+        "pages": [
+          11
+        ],
+        "model": "paths",
+        "id": "lesson-g12-chem-1-1-05-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 11"
+      },
+      {
+        "type": "sorter",
+        "title": "دالة حالة أم دالة مسار؟",
+        "pages": [
+          11
+        ],
+        "categories": [
+          "دالة حالة",
+          "دالة مسار"
+        ],
+        "items": [
+          {
+            "label": "الانثالبي H",
+            "category": 0,
+            "explanation": "يعتمد تغيره على الحالتين الابتدائية والنهائية."
+          },
+          {
+            "label": "الانتروبي S",
+            "category": 0,
+            "explanation": "من دوال الحالة المذكورة في الكتاب."
+          },
+          {
+            "label": "طاقة كبس الحرة G",
+            "category": 0,
+            "explanation": "من دوال الحالة المذكورة في الكتاب."
+          },
+          {
+            "label": "الحرارة q",
+            "category": 1,
+            "explanation": "تتغير قيمتها بتغير ظروف المسار."
+          },
+          {
+            "label": "الشغل w",
+            "category": 1,
+            "explanation": "يعتمد على الطريق الذي يجري به التغير."
+          }
+        ],
+        "id": "lesson-g12-chem-1-1-05-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 11"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-1-06": {
+    "id": "lesson-g12-chem-1-1-06",
+    "title": "الخواص العامة للمواد",
+    "chapter": 1,
+    "pages": [
+      12
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "قسّم المادة وراقب الخواص",
+        "pages": [
+          11
+        ],
+        "model": "split",
+        "id": "lesson-g12-chem-1-1-06-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 11"
+      },
+      {
+        "type": "sorter",
+        "title": "الشاملة والمركزة",
+        "pages": [
+          11
+        ],
+        "categories": [
+          "خاصية شاملة",
+          "خاصية مركزة"
+        ],
+        "items": [
+          {
+            "label": "الكتلة",
+            "category": 0,
+            "explanation": "تعتمد على كمية المادة."
+          },
+          {
+            "label": "الحجم",
+            "category": 0,
+            "explanation": "يعتمد على كمية المادة."
+          },
+          {
+            "label": "السعة الحرارية",
+            "category": 0,
+            "explanation": "تعتمد على مقدار المادة."
+          },
+          {
+            "label": "الكثافة",
+            "category": 1,
+            "explanation": "لا تعتمد على كمية المادة للنظام المتجانس."
+          },
+          {
+            "label": "درجة الحرارة",
+            "category": 1,
+            "explanation": "لا تعتمد على كمية المادة."
+          },
+          {
+            "label": "الحرارة النوعية",
+            "category": 1,
+            "explanation": "لا تعتمد على كتلة العينة."
+          }
+        ],
+        "id": "lesson-g12-chem-1-1-06-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 11"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-1-07": {
+    "id": "lesson-g12-chem-1-1-07",
+    "title": "حرارة التفاعل عند ضغط أو حجم ثابت",
+    "chapter": 1,
+    "pages": [
+      13,
+      14
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "مستويات الطاقة وإشارة الانثالبي",
+        "pages": [
+          13,
+          14
+        ],
+        "model": "enthalpy",
+        "id": "lesson-g12-chem-1-1-07-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 13، 14"
+      },
+      {
+        "type": "explorer",
+        "title": "اقرأ العلاقة عند ثبوت الضغط",
+        "pages": [
+          13,
+          14
+        ],
+        "items": [
+          {
+            "label": "ΔH = qp",
+            "explanation": "الحرارة المقاسة عند ضغط ثابت تساوي تغير انثالبي التفاعل."
+          },
+          {
+            "label": "ΔH < 0",
+            "explanation": "التفاعل باعث للحرارة، وانثالبي النواتج أقل من انثالبي المتفاعلات."
+          },
+          {
+            "label": "ΔH > 0",
+            "explanation": "التفاعل ماص للحرارة، وانثالبي النواتج أعلى من انثالبي المتفاعلات."
+          },
+          {
+            "label": "لماذا الانثالبي دالة حالة؟",
+            "explanation": "لأن تغيره يعتمد على الحالة الابتدائية والحالة النهائية للنظام."
+          }
+        ],
+        "id": "lesson-g12-chem-1-1-07-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 13، 14"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-1-08": {
+    "id": "lesson-g12-chem-1-1-08",
+    "title": "الكيمياء الحرارية",
+    "chapter": 1,
+    "pages": [
+      15
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "أين توضع الحرارة في المعادلة؟",
+        "pages": [
+          15
+        ],
+        "model": "thermal",
+        "id": "lesson-g12-chem-1-1-08-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 15"
+      },
+      {
+        "type": "sorter",
+        "title": "تغير كيميائي أم فيزيائي؟",
+        "pages": [
+          15
+        ],
+        "categories": [
+          "تغير كيميائي",
+          "تغير فيزيائي"
+        ],
+        "items": [
+          {
+            "label": "2H₂(g) + O₂(g) → 2H₂O(l) + طاقة",
+            "category": 0,
+            "explanation": "تتكون مادة الماء من الهيدروجين والأوكسجين."
+          },
+          {
+            "label": "2H₂O(g) → 2H₂O(l) + طاقة",
+            "category": 1,
+            "explanation": "المادة ماء قبل التغير وبعده؛ تغيرت الحالة فقط."
+          }
+        ],
+        "id": "lesson-g12-chem-1-1-08-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 15"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-1-09": {
+    "id": "lesson-g12-chem-1-1-09",
+    "title": "قياس انثالبي التفاعل",
+    "chapter": 1,
+    "pages": [
+      16,
+      17
+    ],
+    "experiments": [
+      {
+        "type": "wizard",
+        "title": "المسعر: اتبع خطوات الكتاب",
+        "pages": [
+          16,
+          17
+        ],
+        "steps": [
+          {
+            "title": "فرق درجة الحرارة",
+            "text": "ΔT = 25.5 − 21.0 = 4.5°C."
+          },
+          {
+            "title": "حرارة الماء",
+            "text": "q = 4.2 × 1200 × 4.5 = 22680 J."
+          },
+          {
+            "title": "مولات الوقود",
+            "text": "n = 3 / 180 mol. يقرّب الكتاب هذه القيمة إلى 0.017 mol."
+          },
+          {
+            "title": "الحرارة لكل مول",
+            "text": "اقسم حرارة الماء على مولات العينة، مع إشارة سالبة لحرارة الاحتراق."
+          },
+          {
+            "title": "التحويل إلى الكيلوجول",
+            "text": "اقسم J/mol على 1000. احتفظ بالتقريب الذي يطلبه السؤال."
+          }
+        ],
+        "id": "lesson-g12-chem-1-1-09-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 16، 17"
+      },
+      {
+        "type": "calculator",
+        "title": "موازنة حرارة احتراق حامض الخليك",
+        "pages": [
+          18
+        ],
+        "model": "calorimeter",
+        "fields": [
+          {
+            "key": "c",
+            "label": "الحرارة النوعية للماء",
+            "value": 4.2,
+            "unit": "J/g·°C",
+            "min": 0.1,
+            "max": 5,
+            "step": 0.1
+          },
+          {
+            "key": "water",
+            "label": "كتلة الماء",
+            "value": 750,
+            "unit": "g",
+            "min": 1,
+            "max": 1500,
+            "step": 1
+          },
+          {
+            "key": "delta",
+            "label": "ارتفاع الحرارة",
+            "value": 4,
+            "unit": "°C",
+            "min": 0.1,
+            "max": 20,
+            "step": 0.1
+          },
+          {
+            "key": "fuel",
+            "label": "كتلة العينة",
+            "value": 1.5,
+            "unit": "g",
+            "min": 0.1,
+            "max": 10,
+            "step": 0.1
+          },
+          {
+            "key": "M",
+            "label": "الكتلة المولية",
+            "value": 60,
+            "unit": "g/mol",
+            "min": 1,
+            "max": 200,
+            "step": 1
+          }
+        ],
+        "formula": "ΔH = −c × mwater × ΔT / (mfuel / M) / 1000",
+        "unit": "kJ/mol",
+        "bookResult": "قيم البداية تعطي −504 kJ/mol.",
+        "id": "lesson-g12-chem-1-1-09-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 18"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-1-10": {
+    "id": "lesson-g12-chem-1-1-10",
+    "title": "المعادلات الحرارية",
+    "chapter": 1,
+    "pages": [
+      18
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "المعادلة الحرارية: مقدار واتجاه",
+        "pages": [
+          18,
+          19
+        ],
+        "model": "equation",
+        "equation": "H₂O(s) → H₂O(l)",
+        "delta": 6,
+        "unit": "kJ",
+        "description": "المعادلة من صفحة 19؛ عكس الاتجاه يقلب الإشارة، وضرب المعادلة يضرب ΔH.",
+        "id": "lesson-g12-chem-1-1-10-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 18، 19"
+      },
+      {
+        "type": "explorer",
+        "title": "الحالة الفيزيائية تغيّر حرارة التفاعل",
+        "pages": [
+          19
+        ],
+        "items": [
+          {
+            "label": "تكوين الماء السائل",
+            "explanation": "H₂(g) + ½O₂(g) → H₂O(l) ، ΔH = −286 kJ/mol."
+          },
+          {
+            "label": "تكوين بخار الماء",
+            "explanation": "H₂(g) + ½O₂(g) → H₂O(g) ، ΔH = −242 kJ/mol."
+          },
+          {
+            "label": "قارن الحالتين",
+            "explanation": "فرق القيمتين 44 kJ/mol، لذلك يجب بيان الحالة الفيزيائية في المعادلة الحرارية."
+          }
+        ],
+        "id": "lesson-g12-chem-1-1-10-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 19"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-1-11": {
+    "id": "lesson-g12-chem-1-1-11",
+    "title": "انثالبي التفاعل القياسية",
+    "chapter": 1,
+    "pages": [
+      19
+    ],
+    "experiments": [
+      {
+        "type": "explorer",
+        "title": "ميز ظروف الكيمياء الحرارية وSTP",
+        "pages": [
+          19
+        ],
+        "items": [
+          {
+            "label": "الظروف القياسية الحرارية",
+            "explanation": "درجة الحرارة 25°C والضغط 1 atm."
+          },
+          {
+            "label": "ظروف الغازات STP",
+            "explanation": "درجة الحرارة 0°C والضغط 1 atm."
+          },
+          {
+            "label": "ما المشترك؟",
+            "explanation": "الضغط 1 atm في الحالتين."
+          },
+          {
+            "label": "ما المختلف؟",
+            "explanation": "درجة الحرارة هي المختلفة بين الحالتين في تعريف الكتاب."
+          }
+        ],
+        "id": "lesson-g12-chem-1-1-11-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 19"
+      },
+      {
+        "type": "calculator",
+        "title": "درجات الحرارة القياسية بالكلفن",
+        "pages": [
+          6,
+          19
+        ],
+        "model": "temperature",
+        "fields": [
+          {
+            "key": "t",
+            "label": "درجة الحرارة",
+            "value": 25,
+            "unit": "°C",
+            "min": 0,
+            "max": 25,
+            "step": 1
+          }
+        ],
+        "formula": "T = t + 273",
+        "unit": "K",
+        "id": "lesson-g12-chem-1-1-11-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 6، 19"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-1-12": {
+    "id": "lesson-g12-chem-1-1-12",
+    "title": "أنواع الانثالبيات",
+    "chapter": 1,
+    "pages": [
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+    ],
+    "experiments": [
+      {
+        "type": "sorter",
+        "title": "تكوين قياسي أم لا؟",
+        "pages": [
+          21,
+          22
+        ],
+        "categories": [
+          "يمثل تكويناً قياسياً",
+          "لا يمثل تكويناً قياسياً"
+        ],
+        "items": [
+          {
+            "label": "C(graphite) + O₂(g) → CO₂(g)",
+            "category": 0,
+            "explanation": "مول واحد من المركب من عناصره الأساسية بأثبت صورها."
+          },
+          {
+            "label": "C(diamond) + O₂(g) → CO₂(g)",
+            "category": 1,
+            "explanation": "الماس ليس الصورة الأثبت للكربون في تعريف المصدر."
+          },
+          {
+            "label": "2C(graphite) + 2O₂(g) → 2CO₂(g)",
+            "category": 1,
+            "explanation": "المتكون مولان، وليس مولاً واحداً."
+          },
+          {
+            "label": "CO(g) + ½O₂(g) → CO₂(g)",
+            "category": 1,
+            "explanation": "CO مركب وليس عنصراً أساسياً."
+          }
+        ],
+        "id": "lesson-g12-chem-1-1-12-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 21، 22"
+      },
+      {
+        "type": "simulator",
+        "title": "سلم تغير الحالة",
+        "pages": [
+          20,
+          24,
+          25,
+          26
+        ],
+        "model": "phase",
+        "id": "lesson-g12-chem-1-1-12-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 20، 24، 25، 26"
+      },
+      {
+        "type": "calculator",
+        "title": "من انثالبي التكوين إلى انثالبي التفاعل",
+        "pages": [
+          23
+        ],
+        "model": "multiply",
+        "fields": [
+          {
+            "key": "h",
+            "label": "انثالبي التكوين",
+            "value": -1670,
+            "unit": "kJ/mol",
+            "min": -2000,
+            "max": 2000,
+            "step": 10
+          },
+          {
+            "key": "n",
+            "label": "مولات المتكون",
+            "value": 2,
+            "unit": "mol",
+            "min": 0.5,
+            "max": 4,
+            "step": 0.5
+          }
+        ],
+        "formula": "ΔHr = n × ΔHf",
+        "unit": "kJ",
+        "bookResult": "قيم مثال Al₂O₃ تعطي −3340 kJ.",
+        "id": "lesson-g12-chem-1-1-12-lab-3",
+        "source": "الكتاب نفسه · صفحات PDF 23"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-1-13": {
+    "id": "lesson-g12-chem-1-1-13",
+    "title": "قانون هيس (انثالبيات التفاعل غير المباشرة)",
+    "chapter": 1,
+    "pages": [
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "منضدة هيس لتكوين CS₂",
+        "pages": [
+          31
+        ],
+        "model": "hess",
+        "equations": [
+          [
+            "C(graphite) + O₂(g) → CO₂(g)",
+            -394
+          ],
+          [
+            "S(rhombic) + O₂(g) → SO₂(g)",
+            -296
+          ],
+          [
+            "CS₂(l) + 3O₂(g) → CO₂(g) + 2SO₂(g)",
+            -1072
+          ]
+        ],
+        "description": "الهدف: C(graphite) + 2S(rhombic) → CS₂(l). اجعل معاملات الخطوات 1، 2، −1.",
+        "id": "lesson-g12-chem-1-1-13-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 31"
+      },
+      {
+        "type": "wizard",
+        "title": "خطوات اختيار معادلات هيس",
+        "pages": [
+          30,
+          31
+        ],
+        "steps": [
+          {
+            "title": "المعادلة الهدف",
+            "text": "حدّد المادة المطلوب تكوينها والمواد الداخلة في المعادلة النهائية."
+          },
+          {
+            "title": "قلب المعادلات",
+            "text": "إذا كانت مادة في الجهة المخالفة للهدف، اقلب المعادلة واقلب إشارة ΔH."
+          },
+          {
+            "title": "ضبط المعاملات",
+            "text": "اضرب كل معادلة وانثالبيها بالمعامل اللازم."
+          },
+          {
+            "title": "الجمع والاختصار",
+            "text": "اجمع المعادلات واختصر المواد المشتركة، ثم اجمع قيم ΔH."
+          }
+        ],
+        "id": "lesson-g12-chem-1-1-13-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 30، 31"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-1-14": {
+    "id": "lesson-g12-chem-1-1-14",
+    "title": "العمليات التلقائية",
+    "chapter": 1,
+    "pages": [
+      40
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "انتشار الغاز في حيز مفرغ",
+        "pages": [
+          40
+        ],
+        "model": "expansion",
+        "id": "lesson-g12-chem-1-1-14-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 40"
+      },
+      {
+        "type": "sorter",
+        "title": "هل العملية تلقائية في الشرط المذكور؟",
+        "pages": [
+          40,
+          41
+        ],
+        "categories": [
+          "تلقائية",
+          "غير تلقائية"
+        ],
+        "items": [
+          {
+            "label": "سقوط الماء من أعلى الشلال",
+            "category": 0,
+            "explanation": "يحدث من تلقاء نفسه في الشروط المذكورة."
+          },
+          {
+            "label": "صعود الماء إلى أعلى الشلال",
+            "category": 1,
+            "explanation": "يحتاج تأثيراً خارجياً."
+          },
+          {
+            "label": "انجماد الماء النقي تحت 0°C",
+            "category": 0,
+            "explanation": "الشرط الحراري جزء من الحكم على التلقائية."
+          },
+          {
+            "label": "تسلق قمة إيفريست",
+            "category": 1,
+            "explanation": "يتطلب بذل شغل خارجي."
+          },
+          {
+            "label": "انتشار العطر بعد رفع غطاء القنينة",
+            "category": 0,
+            "explanation": "من أمثلة المصدر على العمليات التلقائية."
+          }
+        ],
+        "id": "lesson-g12-chem-1-1-14-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 40، 41"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-1-15": {
+    "id": "lesson-g12-chem-1-1-15",
+    "title": "الانتروبي",
+    "chapter": 1,
+    "pages": [
+      41,
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "جسيمات المادة والانتروبي",
+        "pages": [
+          42,
+          44
+        ],
+        "model": "particles",
+        "id": "lesson-g12-chem-1-1-15-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 42، 44"
+      },
+      {
+        "type": "sorter",
+        "title": "تنبأ بإشارة ΔS",
+        "pages": [
+          42,
+          43
+        ],
+        "categories": [
+          "ΔS > 0",
+          "ΔS < 0"
+        ],
+        "items": [
+          {
+            "label": "تبخر سائل البروم",
+            "category": 0,
+            "explanation": "الانتقال إلى الحالة الغازية يزيد العشوائية."
+          },
+          {
+            "label": "تسامي اليود الصلب",
+            "category": 0,
+            "explanation": "تغادر الجسيمات الشبكة الصلبة إلى الغاز."
+          },
+          {
+            "label": "تسخين H₂ من 20°C إلى 80°C",
+            "category": 0,
+            "explanation": "التسخين يزيد الحركة والعشوائية."
+          },
+          {
+            "label": "تكثف بخار الماء",
+            "category": 1,
+            "explanation": "الانتقال من الغاز إلى السائل يقلل العشوائية."
+          },
+          {
+            "label": "تجمد الكحول",
+            "category": 1,
+            "explanation": "تزداد درجة الانتظام عند التجمد."
+          }
+        ],
+        "id": "lesson-g12-chem-1-1-15-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 42، 43"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-1-16": {
+    "id": "lesson-g12-chem-1-1-16",
+    "title": "طاقة كبس الحرة",
+    "chapter": 1,
+    "pages": [
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61
+    ],
+    "experiments": [
+      {
+        "type": "calculator",
+        "title": "طاقة كبس ودرجة الحرارة",
+        "pages": [
+          51
+        ],
+        "model": "gibbs",
+        "fields": [
+          {
+            "key": "h",
+            "label": "تغير الانثالبي",
+            "value": -1368,
+            "unit": "kJ/mol",
+            "min": -2000,
+            "max": 2000,
+            "step": 1
+          },
+          {
+            "key": "s",
+            "label": "تغير الانتروبي",
+            "value": -138,
+            "unit": "J/K·mol",
+            "min": -500,
+            "max": 500,
+            "step": 1
+          },
+          {
+            "key": "T",
+            "label": "درجة الحرارة",
+            "value": 298,
+            "unit": "K",
+            "min": 1,
+            "max": 1000,
+            "step": 1
+          }
+        ],
+        "formula": "ΔG = ΔH − T × (ΔS / 1000)",
+        "unit": "kJ/mol",
+        "graphField": "T",
+        "bookResult": "قيم مثال الإيثانول تعطي −1326.876 kJ/mol، أي نحو −1327 كما في الكتاب.",
+        "id": "lesson-g12-chem-1-1-16-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 51"
+      },
+      {
+        "type": "explorer",
+        "title": "الحالات الأربع للتلقائية",
+        "pages": [
+          48,
+          54,
+          55
+        ],
+        "items": [
+          {
+            "label": "ΔH < 0 و ΔS > 0",
+            "explanation": "ΔG سالبة عند جميع درجات الحرارة الموجبة: تلقائي."
+          },
+          {
+            "label": "ΔH > 0 و ΔS < 0",
+            "explanation": "ΔG موجبة عند جميع درجات الحرارة الموجبة: غير تلقائي."
+          },
+          {
+            "label": "ΔH < 0 و ΔS < 0",
+            "explanation": "تكون التلقائية مرجحة عند درجات الحرارة المنخفضة؛ قارن T بقيمة ΔH/ΔS."
+          },
+          {
+            "label": "ΔH > 0 و ΔS > 0",
+            "explanation": "تكون التلقائية مرجحة عند درجات الحرارة المرتفعة؛ يلزم توحيد وحدات ΔH وΔS."
+          }
+        ],
+        "id": "lesson-g12-chem-1-1-16-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 48، 54، 55"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-1-17": {
+    "id": "lesson-g12-chem-1-1-17",
+    "title": "عمليات التغير الفيزيائي",
+    "chapter": 1,
+    "pages": [
+      62,
+      63
+    ],
+    "experiments": [
+      {
+        "type": "calculator",
+        "title": "انتروبي تبخر الماء عند الغليان",
+        "pages": [
+          62,
+          63
+        ],
+        "model": "phaseEntropy",
+        "fields": [
+          {
+            "key": "h",
+            "label": "انثالبي التبخر",
+            "value": 44,
+            "unit": "kJ/mol",
+            "min": 1,
+            "max": 100,
+            "step": 1
+          },
+          {
+            "key": "t",
+            "label": "درجة الغليان",
+            "value": 100,
+            "unit": "°C",
+            "min": 1,
+            "max": 200,
+            "step": 1
+          }
+        ],
+        "formula": "ΔS = 1000 × ΔHvap / (t + 273)",
+        "unit": "J/K·mol",
+        "bookResult": "عند قيم المصدر: 44000 / 373 ≈ 118 J/K·mol.",
+        "id": "lesson-g12-chem-1-1-17-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 62، 63"
+      },
+      {
+        "type": "simulator",
+        "title": "اتزان السائل والبخار",
+        "pages": [
+          62
+        ],
+        "model": "phase",
+        "description": "في درجة التحول: ΔG = 0، ولذلك ΔH = TΔS. النموذج نوعي ولا يفترض ضغط بخار عدديّاً.",
+        "id": "lesson-g12-chem-1-1-17-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 62"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-2-01": {
+    "id": "lesson-g12-chem-1-2-01",
+    "title": "مدخل إلى الاتزان الكيميائي",
+    "chapter": 2,
+    "pages": [
+      64,
+      65
+    ],
+    "experiments": [
+      {
+        "type": "wizard",
+        "title": "اختر طريق حل مسألة الاتزان",
+        "pages": [
+          65
+        ],
+        "steps": [
+          {
+            "title": "ما نوع المعطيات؟",
+            "text": "تراكيز أو ضغوط عند الاتزان: استخدم تعبير K. تراكيز ابتدائية للنواتج: احسب Q وحدّد الاتجاه أولاً."
+          },
+          {
+            "title": "هل ثابت الاتزان معلوم؟",
+            "text": "إذا كان K معلوماً، أبقِ مجهولاً واحداً في تراكيز الاتزان."
+          },
+          {
+            "title": "هل ثابت الاتزان مجهول؟",
+            "text": "إذا كان K مجهولاً، حدّد جميع تراكيز الاتزان قبل التعويض."
+          },
+          {
+            "title": "ما المطلوب النهائي؟",
+            "text": "راجع وحدة المطلوب: تركيز أم ضغط أم كمية مادة أم اتجاه اتزان."
+          }
+        ],
+        "id": "lesson-g12-chem-1-2-01-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 65"
+      },
+      {
+        "type": "simulator",
+        "title": "التفاعل مستمر عند الاتزان",
+        "pages": [
+          66,
+          67
+        ],
+        "model": "equilibrium",
+        "id": "lesson-g12-chem-1-2-01-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 66، 67"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-2-02": {
+    "id": "lesson-g12-chem-1-2-02",
+    "title": "الاتزان الكيميائي والتفاعلات غير الانعكاسية والانعكاسية",
+    "chapter": 2,
+    "pages": [
+      66
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "سرعتان متساويتان، وليستا صفراً",
+        "pages": [
+          66,
+          67
+        ],
+        "model": "equilibrium",
+        "id": "lesson-g12-chem-1-2-02-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 66، 67"
+      },
+      {
+        "type": "sorter",
+        "title": "انعكاسي أم غير انعكاسي؟",
+        "pages": [
+          66
+        ],
+        "categories": [
+          "انعكاسي",
+          "غير انعكاسي"
+        ],
+        "items": [
+          {
+            "label": "H₂(g) + I₂(g) ⇌ 2HI(g)",
+            "category": 0,
+            "explanation": "يمكن للنواتج أن تعود لتكوين المتفاعلات في الظروف نفسها."
+          },
+          {
+            "label": "HCl(aq) + NaOH(aq) → NaCl(aq) + H₂O(l)",
+            "category": 1,
+            "explanation": "مثال المصدر على التفاعل غير الانعكاسي."
+          }
+        ],
+        "id": "lesson-g12-chem-1-2-02-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 66"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-2-03": {
+    "id": "lesson-g12-chem-1-2-03",
+    "title": "التفاعلات الانعكاسية والمتجانسة وغير المتجانسة",
+    "chapter": 2,
+    "pages": [
+      67
+    ],
+    "experiments": [
+      {
+        "type": "explorer",
+        "title": "تعرّف أطوار التفاعل",
+        "pages": [
+          67
+        ],
+        "items": [
+          {
+            "label": "H₂(g) + I₂(g) ⇌ 2HI(g)",
+            "explanation": "اتزان متجانس: جميع المواد في طور غازي واحد."
+          },
+          {
+            "label": "2H₂(g) + O₂(g) ⇌ 2H₂O(l)",
+            "explanation": "اتزان غير متجانس: تشترك غازات وسائل."
+          }
+        ],
+        "id": "lesson-g12-chem-1-2-03-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 67"
+      },
+      {
+        "type": "simulator",
+        "title": "التركيز ثابت والتفاعل مستمر",
+        "pages": [
+          67
+        ],
+        "model": "equilibrium",
+        "description": "الرسم نوعي: يوضح ثبات التراكيز عندما تتساوى السرعتان؛ ليس منحنى سرعة مقاساً.",
+        "id": "lesson-g12-chem-1-2-03-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 67"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-2-04": {
+    "id": "lesson-g12-chem-1-2-04",
+    "title": "حالة الاتزان وقانون فعل الكتلة وثابت الاتزان",
+    "chapter": 2,
+    "pages": [
+      68,
+      69,
+      70,
+      71,
+      72
+    ],
+    "experiments": [
+      {
+        "type": "sorter",
+        "title": "ما الذي يدخل في تعبير K؟",
+        "pages": [
+          69,
+          70,
+          71
+        ],
+        "categories": [
+          "يدخل في التعبير",
+          "يُحذف من التعبير"
+        ],
+        "items": [
+          {
+            "label": "المادة الغازية",
+            "category": 0,
+            "explanation": "تدخل بتركيزها في Kc وبضغطها الجزئي في Kp."
+          },
+          {
+            "label": "الأيون المائي",
+            "category": 0,
+            "explanation": "يدخل بتركيزه في تعبير ثابت الاتزان."
+          },
+          {
+            "label": "المادة الصلبة النقية",
+            "category": 1,
+            "explanation": "فعاليتها ثابتة فلا تكتب في تعبير K."
+          },
+          {
+            "label": "المادة السائلة النقية",
+            "category": 1,
+            "explanation": "فعاليتها ثابتة فلا تكتب في تعبير K."
+          }
+        ],
+        "id": "lesson-g12-chem-1-2-04-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 69، 70، 71"
+      },
+      {
+        "type": "calculator",
+        "title": "احسب Kc لتجمع NO₂",
+        "pages": [
+          73
+        ],
+        "model": "kcDimer",
+        "fields": [
+          {
+            "key": "no",
+            "label": "تركيز NO₂",
+            "value": 0.017,
+            "unit": "mol/L",
+            "min": 0.001,
+            "max": 0.1,
+            "step": 0.001
+          },
+          {
+            "key": "dimer",
+            "label": "تركيز N₂O₄",
+            "value": 0.002,
+            "unit": "mol/L",
+            "min": 0.0001,
+            "max": 0.02,
+            "step": 0.0001
+          }
+        ],
+        "formula": "Kc = [N₂O₄] / [NO₂]²",
+        "unit": "",
+        "bookResult": "قيم تمرين المصدر تعطي Kc ≈ 6.92.",
+        "id": "lesson-g12-chem-1-2-04-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 73"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-2-05": {
+    "id": "lesson-g12-chem-1-2-05",
+    "title": "كيفية عمل الفرضية",
+    "chapter": 2,
+    "pages": [
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "جدول الفرضية: N₂O₄ ⇌ 2NO₂",
+        "pages": [
+          75
+        ],
+        "model": "ice",
+        "initial": 0.125,
+        "max": 0.125,
+        "start": 0.1,
+        "id": "lesson-g12-chem-1-2-05-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 75"
+      },
+      {
+        "type": "wizard",
+        "title": "معادلة، فرضية، قانون",
+        "pages": [
+          73,
+          74,
+          75
+        ],
+        "steps": [
+          {
+            "title": "المعادلة الموزونة",
+            "text": "N₂O₄(g) ⇌ 2NO₂(g)."
+          },
+          {
+            "title": "التراكيز الابتدائية",
+            "text": "0.625 mol في 5 L تعطي 0.125 M من N₂O₄، وNO₂ ابتدائياً صفر."
+          },
+          {
+            "title": "التغير",
+            "text": "−x للمتفاعل، و+2x للناتج."
+          },
+          {
+            "title": "الاتزان",
+            "text": "إذا كان [N₂O₄] = 0.025 M، فإن x = 0.100 M و[NO₂] = 0.200 M."
+          },
+          {
+            "title": "ثابت الاتزان",
+            "text": "Kc = (0.200)² / 0.025 = 1.6."
+          }
+        ],
+        "id": "lesson-g12-chem-1-2-05-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 73، 74، 75"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-2-06": {
+    "id": "lesson-g12-chem-1-2-06",
+    "title": "العلاقة بين ثابت الاتزان Kp و Kc",
+    "chapter": 2,
+    "pages": [
+      81,
+      82,
+      83,
+      84,
+      85,
+      86
+    ],
+    "experiments": [
+      {
+        "type": "calculator",
+        "title": "حوّل Kc إلى Kp",
+        "pages": [
+          81,
+          82
+        ],
+        "model": "kp",
+        "fields": [
+          {
+            "key": "K",
+            "label": "ثابت Kc",
+            "value": 4.1,
+            "unit": "",
+            "min": 0.1,
+            "max": 10,
+            "step": 0.1
+          },
+          {
+            "key": "T",
+            "label": "درجة الحرارة",
+            "value": 500,
+            "unit": "K",
+            "min": 100,
+            "max": 1000,
+            "step": 1
+          },
+          {
+            "key": "dn",
+            "label": "فرق مولات الغاز",
+            "value": -1,
+            "unit": "",
+            "min": -3,
+            "max": 3,
+            "step": 1
+          }
+        ],
+        "formula": "Kp = Kc × (0.082 × T)^Δn",
+        "unit": "",
+        "bookResult": "مثال المصدر عند 227°C = 500 K وΔn = −1 يعطي Kp = 0.1.",
+        "id": "lesson-g12-chem-1-2-06-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 81، 82"
+      },
+      {
+        "type": "sorter",
+        "title": "احسب إشارة Δn للغازات",
+        "pages": [
+          82
+        ],
+        "categories": [
+          "Δn = −1",
+          "Δn = +1",
+          "Δn = 0"
+        ],
+        "items": [
+          {
+            "label": "2A(g) + B(g) ⇌ 2C(g)",
+            "category": 0,
+            "explanation": "عدد مولات الغاز: 2 − 3 = −1."
+          },
+          {
+            "label": "2A(g) + 2B(g) ⇌ 3C(g) + 2D(g)",
+            "category": 1,
+            "explanation": "عدد مولات الغاز: 5 − 4 = +1."
+          },
+          {
+            "label": "H₂(g) + I₂(g) ⇌ 2HI(g)",
+            "category": 2,
+            "explanation": "عدد مولات الغاز: 2 − 2 = صفر."
+          }
+        ],
+        "id": "lesson-g12-chem-1-2-06-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 82"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-2-07": {
+    "id": "lesson-g12-chem-1-2-07",
+    "title": "أهمية ثابت الاتزان",
+    "chapter": 2,
+    "pages": [
+      87,
+      88,
+      89,
+      90,
+      91,
+      92
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "مقياس ثابت الاتزان",
+        "pages": [
+          87
+        ],
+        "model": "kBalance",
+        "id": "lesson-g12-chem-1-2-07-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 87"
+      },
+      {
+        "type": "explorer",
+        "title": "كيف يتغير K عند تغيير المعادلة؟",
+        "pages": [
+          88,
+          89
+        ],
+        "items": [
+          {
+            "label": "عكس المعادلة",
+            "explanation": "ثابت الاتزان الجديد يساوي مقلوب الثابت الأصلي: Knew = 1/K."
+          },
+          {
+            "label": "ضرب المعادلة في n",
+            "explanation": "ثابت الاتزان الجديد يساوي Kⁿ."
+          },
+          {
+            "label": "جمع معادلتين",
+            "explanation": "ثابت الاتزان للمحصلة يساوي حاصل ضرب ثابتي المعادلتين."
+          }
+        ],
+        "id": "lesson-g12-chem-1-2-07-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 88، 89"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-2-08": {
+    "id": "lesson-g12-chem-1-2-08",
+    "title": "حاصل التفاعل",
+    "chapter": 2,
+    "pages": [
+      93,
+      94,
+      95
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "قارن Q بثابت الاتزان",
+        "pages": [
+          93,
+          94,
+          95
+        ],
+        "model": "quotient",
+        "id": "lesson-g12-chem-1-2-08-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 93، 94، 95"
+      },
+      {
+        "type": "wizard",
+        "title": "حدّد اتجاه التغير قبل الفرضية",
+        "pages": [
+          93,
+          94
+        ],
+        "steps": [
+          {
+            "title": "احسب Q",
+            "text": "عوّض التراكيز المعطاة في تعبير حاصل التفاعل مع أسس المعادلة الموزونة."
+          },
+          {
+            "title": "قارن Q وK",
+            "text": "Q < K: نحو النواتج. Q > K: نحو المتفاعلات. Q = K: اتزان."
+          },
+          {
+            "title": "اكتب التغيرات",
+            "text": "ضع النقصان في الجهة التي تُستهلك والزيادة في الجهة التي تتكون."
+          },
+          {
+            "title": "أكمل جدول الاتزان",
+            "text": "كوّن التراكيز النهائية ثم عوّض في تعبير K. الرسم يستعمل القاعدة المصححة في المصدر المنشور."
+          }
+        ],
+        "id": "lesson-g12-chem-1-2-08-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 93، 94"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-2-09": {
+    "id": "lesson-g12-chem-1-2-09",
+    "title": "العلاقة بين ثابت الاتزان وطاقة كبس الحرة",
+    "chapter": 2,
+    "pages": [
+      96,
+      97,
+      98
+    ],
+    "experiments": [
+      {
+        "type": "calculator",
+        "title": "اربط K بالطاقة الحرة القياسية",
+        "pages": [
+          96
+        ],
+        "model": "gibbsK",
+        "fields": [
+          {
+            "key": "K",
+            "label": "ثابت الاتزان",
+            "value": 1,
+            "unit": "",
+            "min": 0.01,
+            "max": 100,
+            "step": 0.01
+          },
+          {
+            "key": "T",
+            "label": "درجة الحرارة",
+            "value": 298,
+            "unit": "K",
+            "min": 100,
+            "max": 1000,
+            "step": 1
+          }
+        ],
+        "formula": "ΔG° = −8.314 × T × ln K",
+        "unit": "J/mol",
+        "graphField": "K",
+        "description": "R = 8.314 J/K·mol من صفحة 96. قيمة K = 1 تختبر حالة ΔG° = 0.",
+        "id": "lesson-g12-chem-1-2-09-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 96"
+      },
+      {
+        "type": "explorer",
+        "title": "متى تتساوى ΔG وΔG°؟",
+        "pages": [
+          96
+        ],
+        "items": [
+          {
+            "label": "Q = 1",
+            "explanation": "ln 1 = 0، لذلك ΔG = ΔG°."
+          },
+          {
+            "label": "عند الاتزان",
+            "explanation": "ΔG = 0 ويصبح Q = K."
+          },
+          {
+            "label": "لماذا توحّد الوحدات؟",
+            "explanation": "في ΔG° = −RT ln K تكون الطاقة بالجول لكل مول عند استعمال R = 8.314."
+          }
+        ],
+        "id": "lesson-g12-chem-1-2-09-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 96"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-2-10": {
+    "id": "lesson-g12-chem-1-2-10",
+    "title": "قاعدة لو شاتلية",
+    "chapter": 2,
+    "pages": [
+      99,
+      100,
+      101
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "لو شاتلية: استجب للمؤثر",
+        "pages": [
+          99,
+          100,
+          101
+        ],
+        "model": "lechatelier",
+        "id": "lesson-g12-chem-1-2-10-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 99، 100، 101"
+      },
+      {
+        "type": "sorter",
+        "title": "اتجاه الانزياح في تصنيع الأمونيا",
+        "pages": [
+          99
+        ],
+        "categories": [
+          "نحو النواتج",
+          "نحو المتفاعلات"
+        ],
+        "items": [
+          {
+            "label": "إضافة H₂ أو N₂",
+            "category": 0,
+            "explanation": "يتجه التفاعل لاستهلاك الزيادة."
+          },
+          {
+            "label": "سحب NH₃",
+            "category": 0,
+            "explanation": "يتجه التفاعل لتعويض النقص."
+          },
+          {
+            "label": "إضافة NH₃",
+            "category": 1,
+            "explanation": "يتجه التفاعل لاستهلاك الزيادة في الناتج."
+          },
+          {
+            "label": "سحب H₂ أو N₂",
+            "category": 1,
+            "explanation": "يتجه التفاعل لتعويض المتفاعل المسحوب."
+          }
+        ],
+        "id": "lesson-g12-chem-1-2-10-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 99"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-2-11": {
+    "id": "lesson-g12-chem-1-2-11",
+    "title": "العامل المساعد (الحفاز) وحالة الاتزان",
+    "chapter": 2,
+    "pages": [
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "الحفاز يقصّر الزمن ولا يغيّر موضع الاتزان",
+        "pages": [
+          102
+        ],
+        "model": "catalyst",
+        "id": "lesson-g12-chem-1-2-11-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 102"
+      },
+      {
+        "type": "sorter",
+        "title": "هل يتغير ثابت الاتزان؟",
+        "pages": [
+          102,
+          103
+        ],
+        "categories": [
+          "يمكن أن يغيّر K",
+          "لا يغيّر K عند ثبوت T"
+        ],
+        "items": [
+          {
+            "label": "تغيير درجة الحرارة",
+            "category": 0,
+            "explanation": "درجة الحرارة هي العامل المؤثر في ثابت الاتزان المذكور هنا."
+          },
+          {
+            "label": "إضافة حفاز",
+            "category": 1,
+            "explanation": "يزيد السرعتين الأمامية والخلفية ولا يغيّر K."
+          },
+          {
+            "label": "تغيير الحجم",
+            "category": 1,
+            "explanation": "يؤثر على موضع الاتزان لا قيمة K عند ثبوت T."
+          },
+          {
+            "label": "تغيير التركيز",
+            "category": 1,
+            "explanation": "يغيّر موضع الاتزان حتى تستعاد النسبة الموافقة لـ K."
+          }
+        ],
+        "id": "lesson-g12-chem-1-2-11-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 102، 103"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-2-12": {
+    "id": "lesson-g12-chem-1-2-12",
+    "title": "الفراغات المهمة وما يشابهها",
+    "chapter": 2,
+    "pages": [
+      110,
+      111,
+      112
+    ],
+    "experiments": [
+      {
+        "type": "sorter",
+        "title": "استرجاع تعاليل الاتزان",
+        "pages": [
+          110,
+          111,
+          112
+        ],
+        "categories": [
+          "صح",
+          "خطأ"
+        ],
+        "items": [
+          {
+            "label": "التفاعل المتزن متوقف في الاتجاهين",
+            "category": 1,
+            "explanation": "هو اتزان ديناميكي؛ تتساوى السرعتان ولا تتوقفان."
+          },
+          {
+            "label": "رفع حرارة تفاعل ماص يزيد ثابت اتزانه",
+            "category": 0,
+            "explanation": "يرجح الاتجاه الماص نحو النواتج."
+          },
+          {
+            "label": "زيادة الضغط ترجح جهة المولات الغازية الأقل",
+            "category": 0,
+            "explanation": "هذه قاعدة التأثير الضغطي في الكتاب."
+          },
+          {
+            "label": "الحفاز يغيّر قيمة K عند ثبوت الحرارة",
+            "category": 1,
+            "explanation": "يغيّر زمن الوصول إلى الاتزان فقط."
+          }
+        ],
+        "id": "lesson-g12-chem-1-2-12-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 110، 111، 112"
+      },
+      {
+        "type": "simulator",
+        "title": "اختبار بصري سريع: Q وK",
+        "pages": [
+          110
+        ],
+        "model": "quotient",
+        "id": "lesson-g12-chem-1-2-12-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 110"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-3-01": {
+    "id": "lesson-g12-chem-1-3-01",
+    "title": "الاتزان الآيوني والمواد الالكتروليتية",
+    "chapter": 3,
+    "pages": [
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "مختبر التوصيل: جزيئات وأيونات",
+        "pages": [
+          115,
+          116,
+          117
+        ],
+        "model": "conductivity",
+        "id": "lesson-g12-chem-1-3-01-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 115، 116، 117"
+      },
+      {
+        "type": "sorter",
+        "title": "احفظ أمثلة جدول الإلكتروليتات",
+        "pages": [
+          116,
+          117
+        ],
+        "categories": [
+          "إلكتروليت قوي",
+          "إلكتروليت ضعيف"
+        ],
+        "items": [
+          {
+            "label": "HCl",
+            "category": 0,
+            "explanation": "حامض قوي."
+          },
+          {
+            "label": "NaOH",
+            "category": 0,
+            "explanation": "قاعدة قوية."
+          },
+          {
+            "label": "NaNO₃",
+            "category": 0,
+            "explanation": "ملح ذائب."
+          },
+          {
+            "label": "CH₃COOH",
+            "category": 1,
+            "explanation": "حامض ضعيف."
+          },
+          {
+            "label": "NH₃",
+            "category": 1,
+            "explanation": "قاعدة ضعيفة."
+          },
+          {
+            "label": "AgCl",
+            "category": 1,
+            "explanation": "ملح شحيح الذوبان في جدول المصدر."
+          }
+        ],
+        "id": "lesson-g12-chem-1-3-01-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 116، 117"
+      },
+      {
+        "type": "calculator",
+        "title": "أيونات هيدروكسيد الباريوم",
+        "pages": [
+          118
+        ],
+        "model": "strongIon",
+        "fields": [
+          {
+            "key": "C",
+            "label": "تركيز Ba(OH)₂",
+            "value": 0.03,
+            "unit": "mol/L",
+            "min": 0.001,
+            "max": 0.1,
+            "step": 0.001
+          }
+        ],
+        "formula": "[Ba²⁺] = C ; [OH⁻] = 2C",
+        "unit": "mol/L",
+        "bookResult": "عند 0.03 M: [Ba²⁺] = 0.03 M و[OH⁻] = 0.06 M.",
+        "id": "lesson-g12-chem-1-3-01-lab-3",
+        "source": "الكتاب نفسه · صفحات PDF 118"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-3-02": {
+    "id": "lesson-g12-chem-1-3-02",
+    "title": "بعض المفاهيم الأساسية للحوامض والقواعد",
+    "chapter": 3,
+    "pages": [
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "انتقال البروتون: الحامض والقاعدة القرينة",
+        "pages": [
+          120,
+          121
+        ],
+        "model": "proton",
+        "id": "lesson-g12-chem-1-3-02-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 120، 121"
+      },
+      {
+        "type": "calculator",
+        "title": "HF: التأين دون إهمال x",
+        "pages": [
+          125
+        ],
+        "model": "weakAcid",
+        "fields": [
+          {
+            "key": "C",
+            "label": "التركيز الابتدائي",
+            "value": 0.1,
+            "unit": "mol/L",
+            "min": 0.001,
+            "max": 0.2,
+            "step": 0.001
+          },
+          {
+            "key": "K",
+            "label": "ثابت Ka",
+            "value": 0.00068,
+            "unit": "",
+            "min": 1e-05,
+            "max": 0.001,
+            "step": 1e-05
+          }
+        ],
+        "formula": "Ka = x²/(C−x) ; x = 2KaC / (Ka + √(Ka² + 4KaC))",
+        "unit": "mol/L",
+        "description": "قيمة Ka = 6.8×10⁻⁴ من مثال HF؛ الحل يراعي x بدلاً من إهماله.",
+        "id": "lesson-g12-chem-1-3-02-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 125"
+      },
+      {
+        "type": "wizard",
+        "title": "خطوات الإلكتروليت الضعيف",
+        "pages": [
+          123
+        ],
+        "steps": [
+          {
+            "title": "النوع",
+            "text": "حدّد هل المادة حامض ضعيف أم قاعدة ضعيفة."
+          },
+          {
+            "title": "المعادلة والفرضية",
+            "text": "اكتب المعادلة، ثم البداية والتغير والاتزان."
+          },
+          {
+            "title": "صلاحية التقريب",
+            "text": "احسب نسبة x إلى التركيز الابتدائي. شرط 5% في الكتاب وسيلة للتحقق من إهمال x."
+          },
+          {
+            "title": "المطلوب",
+            "text": "للحامض x يمثل [H⁺]، وللقاعدة يمثل [OH⁻]. احسب درجة التأين x/C."
+          }
+        ],
+        "id": "lesson-g12-chem-1-3-02-lab-3",
+        "source": "الكتاب نفسه · صفحات PDF 123"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-3-03": {
+    "id": "lesson-g12-chem-1-3-03",
+    "title": "التأين الذاتي للماء",
+    "chapter": 3,
+    "pages": [
+      129,
+      130,
+      131
+    ],
+    "experiments": [
+      {
+        "type": "calculator",
+        "title": "توازن أيونات الماء عند 25°C",
+        "pages": [
+          130,
+          131
+        ],
+        "model": "water",
+        "fields": [
+          {
+            "key": "pH",
+            "label": "الأس الهيدروجيني",
+            "value": 7,
+            "unit": "",
+            "min": 0,
+            "max": 14,
+            "step": 0.1
+          }
+        ],
+        "formula": "[H⁺] = 10^(−pH) ; [OH⁻] = 10⁻¹⁴/[H⁺]",
+        "unit": "mol/L",
+        "description": "Kw = 1×10⁻¹⁴ عند 25°C كما في الكتاب؛ لا تعمّم القيمة على كل درجات الحرارة.",
+        "id": "lesson-g12-chem-1-3-03-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 130، 131"
+      },
+      {
+        "type": "explorer",
+        "title": "حدد نوع المحلول من مقارنة الأيونات",
+        "pages": [
+          130,
+          131
+        ],
+        "items": [
+          {
+            "label": "محلول متعادل",
+            "explanation": "[H⁺] = [OH⁻] = 10⁻⁷ M عند 25°C."
+          },
+          {
+            "label": "محلول حامضي",
+            "explanation": "[H⁺] > [OH⁻]."
+          },
+          {
+            "label": "محلول قاعدي",
+            "explanation": "[OH⁻] > [H⁺]."
+          }
+        ],
+        "id": "lesson-g12-chem-1-3-03-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 130، 131"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-3-04": {
+    "id": "lesson-g12-chem-1-3-04",
+    "title": "الأس الهيدروجيني pH",
+    "chapter": 3,
+    "pages": [
+      132,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138
+    ],
+    "experiments": [
+      {
+        "type": "calculator",
+        "title": "لوحة pH وpOH",
+        "pages": [
+          132,
+          133
+        ],
+        "model": "ph",
+        "fields": [
+          {
+            "key": "h",
+            "label": "تركيز H⁺",
+            "value": 0.015,
+            "unit": "mol/L",
+            "min": 1e-05,
+            "max": 0.1,
+            "step": 1e-05
+          }
+        ],
+        "formula": "pH = −log₁₀[H⁺] ; pOH = 14 − pH",
+        "unit": "",
+        "bookResult": "قيم تمرين صفحة 137 تعطي pH ≈ 1.82.",
+        "id": "lesson-g12-chem-1-3-04-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 132، 133"
+      },
+      {
+        "type": "explorer",
+        "title": "مفاتيح اللوغاريتم",
+        "pages": [
+          133
+        ],
+        "items": [
+          {
+            "label": "لوغاريتم حاصل الضرب",
+            "explanation": "log(XY) = log X + log Y."
+          },
+          {
+            "label": "لوغاريتم حاصل القسمة",
+            "explanation": "log(X/Y) = log X − log Y."
+          },
+          {
+            "label": "قوة للأساس 10",
+            "explanation": "log(10ˣ) = x."
+          },
+          {
+            "label": "عكس الأس الهيدروجيني",
+            "explanation": "إذا pX = −log X فإن X = 10^(−pX)."
+          }
+        ],
+        "id": "lesson-g12-chem-1-3-04-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 133"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-3-05": {
+    "id": "lesson-g12-chem-1-3-05",
+    "title": "التحلل المائي",
+    "chapter": 3,
+    "pages": [
+      139,
+      140,
+      141,
+      142,
+      143,
+      144,
+      145,
+      146,
+      147
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "أيون الملح يتفاعل مع الماء",
+        "pages": [
+          140,
+          141,
+          143
+        ],
+        "model": "hydrolysis",
+        "id": "lesson-g12-chem-1-3-05-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 140، 141، 143"
+      },
+      {
+        "type": "sorter",
+        "title": "حدد طبيعة محلول الملح",
+        "pages": [
+          141
+        ],
+        "categories": [
+          "متعادل",
+          "قاعدي",
+          "حامضي"
+        ],
+        "items": [
+          {
+            "label": "NaCl",
+            "category": 0,
+            "explanation": "مشتق من حامض قوي وقاعدة قوية."
+          },
+          {
+            "label": "NaCN",
+            "category": 1,
+            "explanation": "يتفاعل CN⁻ مع الماء ويزداد OH⁻."
+          },
+          {
+            "label": "NH₄Cl",
+            "category": 2,
+            "explanation": "يتفاعل NH₄⁺ مع الماء ويزداد H⁺."
+          }
+        ],
+        "id": "lesson-g12-chem-1-3-05-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 141"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-3-06": {
+    "id": "lesson-g12-chem-1-3-06",
+    "title": "تأثير الأيون المشترك",
+    "chapter": 3,
+    "pages": [
+      148,
+      149,
+      150,
+      151,
+      152,
+      153
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "أضف الأيون المشترك",
+        "pages": [
+          148,
+          149,
+          150
+        ],
+        "model": "commonIon",
+        "id": "lesson-g12-chem-1-3-06-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 148، 149، 150"
+      },
+      {
+        "type": "sorter",
+        "title": "أي أيون مشترك؟",
+        "pages": [
+          149,
+          150
+        ],
+        "categories": [
+          "CH₃COO⁻",
+          "NH₄⁺",
+          "CN⁻",
+          "NO₂⁻"
+        ],
+        "items": [
+          {
+            "label": "CH₃COOH + CH₃COONa",
+            "category": 0,
+            "explanation": "خلات الصوديوم تزود المحلول بأيون الخلات."
+          },
+          {
+            "label": "NH₄OH + NH₄Cl",
+            "category": 1,
+            "explanation": "ملح كلوريد الأمونيوم يزود المحلول بأيون الأمونيوم."
+          },
+          {
+            "label": "HCN + KCN",
+            "category": 2,
+            "explanation": "سيانيد البوتاسيوم يزود المحلول بأيون السيانيد."
+          },
+          {
+            "label": "HNO₂ + NaNO₂",
+            "category": 3,
+            "explanation": "نتريت الصوديوم يزود المحلول بأيون النتريت."
+          }
+        ],
+        "id": "lesson-g12-chem-1-3-06-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 149، 150"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-3-07": {
+    "id": "lesson-g12-chem-1-3-07",
+    "title": "المحاليل المنظمة (محاليل بفر)",
+    "chapter": 3,
+    "pages": [
+      154,
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "البفر يستجيب للإضافة",
+        "pages": [
+          154,
+          155,
+          156
+        ],
+        "model": "buffer",
+        "id": "lesson-g12-chem-1-3-07-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 154، 155، 156"
+      },
+      {
+        "type": "wizard",
+        "title": "حل بفر مع وجود إضافة",
+        "pages": [
+          157
+        ],
+        "steps": [
+          {
+            "title": "تركيز المادة المضافة",
+            "text": "احسبه من الكتلة والحجم أو من قانون التخفيف وفق المعطيات."
+          },
+          {
+            "title": "حدد الأيون الفعال",
+            "text": "الحامض القوي يعطي H⁺؛ القاعدة القوية تعطي OH⁻."
+          },
+          {
+            "title": "وازن الطرفين",
+            "text": "البفر الحامضي: H⁺ يزيد الحامض وينقص الملح، وOH⁻ يفعل العكس."
+          },
+          {
+            "title": "التعويض",
+            "text": "استعمل pH = pKa + log(salt/acid) بعد تحديث الكميات، مع مراعاة بقاء طرفي البفر."
+          }
+        ],
+        "id": "lesson-g12-chem-1-3-07-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 157"
+      },
+      {
+        "type": "sorter",
+        "title": "كوّن بفر مناسباً",
+        "pages": [
+          157
+        ],
+        "categories": [
+          "بفر حامضي",
+          "بفر قاعدي"
+        ],
+        "items": [
+          {
+            "label": "CH₃COOH / CH₃COONa",
+            "category": 0,
+            "explanation": "حامض ضعيف وملحه القاعدي."
+          },
+          {
+            "label": "HCN / NaCN",
+            "category": 0,
+            "explanation": "حامض ضعيف وملحه القاعدي."
+          },
+          {
+            "label": "NH₃ / NH₄Cl",
+            "category": 1,
+            "explanation": "قاعدة ضعيفة وملحها الحامضي."
+          },
+          {
+            "label": "NH₃ / NH₄NO₃",
+            "category": 1,
+            "explanation": "قاعدة ضعيفة وملحها الحامضي."
+          }
+        ],
+        "id": "lesson-g12-chem-1-3-07-lab-3",
+        "source": "الكتاب نفسه · صفحات PDF 157"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-3-08": {
+    "id": "lesson-g12-chem-1-3-08",
+    "title": "الذوبانية وثابت حاصل الإذابة",
+    "chapter": 3,
+    "pages": [
+      167,
+      168,
+      169,
+      170,
+      171,
+      172,
+      173,
+      174,
+      175,
+      176,
+      177,
+      178,
+      179,
+      180,
+      181,
+      182,
+      183
+    ],
+    "experiments": [
+      {
+        "type": "calculator",
+        "title": "حوّل Ksp إلى ذوبانية",
+        "pages": [
+          168,
+          169
+        ],
+        "model": "solubility",
+        "fields": [
+          {
+            "key": "K",
+            "label": "ثابت Ksp",
+            "value": 1.6e-08,
+            "unit": "",
+            "min": 1e-12,
+            "max": 1e-06,
+            "step": 1e-09
+          }
+        ],
+        "formula": "PbSO₄ ⇌ Pb²⁺ + SO₄²⁻ ; Ksp = S²",
+        "unit": "mol/L",
+        "bookResult": "مثال كبريتات الرصاص يعطي S ≈ 1.26×10⁻⁴ M.",
+        "id": "lesson-g12-chem-1-3-08-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 168، 169"
+      },
+      {
+        "type": "explorer",
+        "title": "اختر صيغة الذوبانية من المعادلة",
+        "pages": [
+          168
+        ],
+        "items": [
+          {
+            "label": "BaSO₄ ⇌ Ba²⁺ + SO₄²⁻",
+            "explanation": "Ksp = S². تركيز كل أيون يساوي S."
+          },
+          {
+            "label": "CaF₂ ⇌ Ca²⁺ + 2F⁻",
+            "explanation": "Ksp = S(2S)² = 4S³."
+          },
+          {
+            "label": "Ca₃(PO₄)₂ ⇌ 3Ca²⁺ + 2PO₄³⁻",
+            "explanation": "Ksp = (3S)³(2S)² = 108S⁵."
+          }
+        ],
+        "id": "lesson-g12-chem-1-3-08-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 168"
+      },
+      {
+        "type": "simulator",
+        "title": "هل يبدأ الترسيب؟",
+        "pages": [
+          173,
+          174,
+          175
+        ],
+        "model": "precipitation",
+        "id": "lesson-g12-chem-1-3-08-lab-3",
+        "source": "الكتاب نفسه · صفحات PDF 173، 174، 175"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-3-09": {
+    "id": "lesson-g12-chem-1-3-09",
+    "title": "مسائل التخفيف",
+    "chapter": 3,
+    "pages": [
+      184,
+      185,
+      186,
+      187,
+      188
+    ],
+    "experiments": [
+      {
+        "type": "calculator",
+        "title": "خفّف حامض HCl كما في المثال",
+        "pages": [
+          184,
+          185
+        ],
+        "model": "dilution",
+        "fields": [
+          {
+            "key": "C",
+            "label": "التركيز قبل التخفيف",
+            "value": 13.6,
+            "unit": "mol/L",
+            "min": 0.1,
+            "max": 15,
+            "step": 0.1
+          },
+          {
+            "key": "v1",
+            "label": "الحجم المأخوذ",
+            "value": 1,
+            "unit": "mL",
+            "min": 0.1,
+            "max": 10,
+            "step": 0.1
+          },
+          {
+            "key": "v2",
+            "label": "الحجم النهائي",
+            "value": 1000,
+            "unit": "mL",
+            "min": 10,
+            "max": 2000,
+            "step": 10
+          }
+        ],
+        "formula": "M₂ = M₁V₁/V₂ ; pH = −log M₂",
+        "unit": "mol/L",
+        "bookResult": "قيم المثال تعطي M₂ = 0.0136 M وpH ≈ 1.867.",
+        "id": "lesson-g12-chem-1-3-09-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 184، 185"
+      },
+      {
+        "type": "wizard",
+        "title": "رتب خطوات مسألة التخفيف",
+        "pages": [
+          184
+        ],
+        "steps": [
+          {
+            "title": "وحدات الحجم",
+            "text": "استعمل الوحدة نفسها للحجمين في M₁V₁ = M₂V₂."
+          },
+          {
+            "title": "التركيز بعد التخفيف",
+            "text": "احسب M₂ بالحجم النهائي المعطى."
+          },
+          {
+            "title": "معادلة التفكك",
+            "text": "استخرج [H⁺] للحامض القوي أو [OH⁻] للقاعدة القوية مع معامل الأيون."
+          },
+          {
+            "title": "الأس الهيدروجيني",
+            "text": "احسب pH أو pOH، ثم pH = 14 − pOH للقاعدة عند 25°C."
+          }
+        ],
+        "id": "lesson-g12-chem-1-3-09-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 184"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-4-01": {
+    "id": "lesson-g12-chem-1-4-01",
+    "title": "الكيمياء الكهربائية وأعداد التأكسد",
+    "chapter": 4,
+    "pages": [
+      189,
+      190,
+      191,
+      192,
+      193,
+      194
+    ],
+    "experiments": [
+      {
+        "type": "calculator",
+        "title": "عدد تأكسد الكبريت في SO₄²⁻",
+        "pages": [
+          192
+        ],
+        "model": "oxidation",
+        "fields": [
+          {
+            "key": "charge",
+            "label": "الشحنة الكلية",
+            "value": -2,
+            "unit": "",
+            "min": -4,
+            "max": 4,
+            "step": 1
+          },
+          {
+            "key": "n",
+            "label": "عدد ذرات الأوكسجين",
+            "value": 4,
+            "unit": "",
+            "min": 1,
+            "max": 6,
+            "step": 1
+          },
+          {
+            "key": "o",
+            "label": "عدد تأكسد الأوكسجين",
+            "value": -2,
+            "unit": "",
+            "min": -2,
+            "max": -1,
+            "step": 1
+          }
+        ],
+        "formula": "S + n × O = charge ; S = charge − n × O",
+        "unit": "",
+        "bookResult": "في SO₄²⁻: S + 4(−2) = −2 ⇒ S = +6.",
+        "id": "lesson-g12-chem-1-4-01-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 192"
+      },
+      {
+        "type": "sorter",
+        "title": "التعرف على الاستثناء",
+        "pages": [
+          191,
+          192
+        ],
+        "categories": [
+          "O = −2",
+          "O = −1",
+          "H = +1",
+          "H = −1"
+        ],
+        "items": [
+          {
+            "label": "أوكسجين SO₄²⁻",
+            "category": 0,
+            "explanation": "الحالة الاعتيادية للأوكسجين."
+          },
+          {
+            "label": "أوكسجين H₂O₂",
+            "category": 1,
+            "explanation": "البيروكسيدات استثناء المذكور في المصدر."
+          },
+          {
+            "label": "هيدروجين H₂O",
+            "category": 2,
+            "explanation": "الحالة الاعتيادية للهيدروجين."
+          },
+          {
+            "label": "هيدروجين NaH",
+            "category": 3,
+            "explanation": "هيدريد فلزي؛ الهيدروجين فيه −1."
+          }
+        ],
+        "id": "lesson-g12-chem-1-4-01-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 191، 192"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-4-02": {
+    "id": "lesson-g12-chem-1-4-02",
+    "title": "تفاعلات التأكسد والاختزال",
+    "chapter": 4,
+    "pages": [
+      195,
+      196,
+      197
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "خط أعداد التأكسد",
+        "pages": [
+          195
+        ],
+        "model": "redox",
+        "id": "lesson-g12-chem-1-4-02-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 195"
+      },
+      {
+        "type": "sorter",
+        "title": "أكسدة أم اختزال؟",
+        "pages": [
+          195
+        ],
+        "categories": [
+          "أكسدة",
+          "اختزال"
+        ],
+        "items": [
+          {
+            "label": "Fe²⁺ → Fe³⁺ + e⁻",
+            "category": 0,
+            "explanation": "زاد عدد التأكسد وفُقد إلكترون."
+          },
+          {
+            "label": "Na → Na⁺ + e⁻",
+            "category": 0,
+            "explanation": "زاد عدد التأكسد من صفر إلى +1."
+          },
+          {
+            "label": "Fe³⁺ + e⁻ → Fe²⁺",
+            "category": 1,
+            "explanation": "نقص عدد التأكسد واكتُسب إلكترون."
+          },
+          {
+            "label": "Na⁺ + e⁻ → Na",
+            "category": 1,
+            "explanation": "نقص عدد التأكسد من +1 إلى صفر."
+          }
+        ],
+        "id": "lesson-g12-chem-1-4-02-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 195"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-4-03": {
+    "id": "lesson-g12-chem-1-4-03",
+    "title": "العوامل المؤكسدة والعوامل المختزلة",
+    "chapter": 4,
+    "pages": [
+      198,
+      199,
+      200,
+      201
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "نقل الإلكترونات في Zn/Cu²⁺",
+        "pages": [
+          198
+        ],
+        "model": "transfer",
+        "id": "lesson-g12-chem-1-4-03-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 198"
+      },
+      {
+        "type": "sorter",
+        "title": "حدد صفة المادة في Zn + Cu²⁺ → Zn²⁺ + Cu",
+        "pages": [
+          198
+        ],
+        "categories": [
+          "عامل مختزل",
+          "عامل مؤكسد"
+        ],
+        "items": [
+          {
+            "label": "Zn",
+            "category": 0,
+            "explanation": "يفقد الإلكترونات ويتأكسد إلى Zn²⁺."
+          },
+          {
+            "label": "Cu²⁺",
+            "category": 1,
+            "explanation": "يكتسب الإلكترونات ويُختزل إلى Cu."
+          }
+        ],
+        "id": "lesson-g12-chem-1-4-03-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 198"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-4-04": {
+    "id": "lesson-g12-chem-1-4-04",
+    "title": "الخلايا الكهروكيميائية",
+    "chapter": 4,
+    "pages": [
+      202
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "تتبّع الإلكترون من الأنود إلى الكاثود",
+        "pages": [
+          202
+        ],
+        "model": "cell",
+        "id": "lesson-g12-chem-1-4-04-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 202"
+      },
+      {
+        "type": "explorer",
+        "title": "ما وظيفة كل جزء؟",
+        "pages": [
+          202
+        ],
+        "items": [
+          {
+            "label": "الأنود",
+            "explanation": "القطب الذي تحدث عنده الأكسدة ويكون مصدراً للإلكترونات."
+          },
+          {
+            "label": "الكاثود",
+            "explanation": "القطب الذي تحدث عنده عملية الاختزال."
+          },
+          {
+            "label": "السلك الخارجي",
+            "explanation": "ينقل الإلكترونات من الأنود إلى الكاثود."
+          },
+          {
+            "label": "نصف الخلية",
+            "explanation": "قطب مغمور في محلول أيوناته."
+          }
+        ],
+        "id": "lesson-g12-chem-1-4-04-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 202"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-4-05": {
+    "id": "lesson-g12-chem-1-4-05",
+    "title": "الخلايا الكلفانية",
+    "chapter": 4,
+    "pages": [
+      203,
+      204
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "خلية دانيال: كتلة الأقطاب والجسر",
+        "pages": [
+          203,
+          204
+        ],
+        "model": "daniell",
+        "id": "lesson-g12-chem-1-4-05-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 203، 204"
+      },
+      {
+        "type": "explorer",
+        "title": "اضغط مسار الشحنة",
+        "pages": [
+          203,
+          204
+        ],
+        "items": [
+          {
+            "label": "السلك الخارجي",
+            "explanation": "الإلكترونات تتحرك من الخارصين، الأنود، إلى النحاس، الكاثود."
+          },
+          {
+            "label": "الجسر الملحي",
+            "explanation": "ينقل الأيونات ويكمل الدائرة، ولا ينقل الإلكترونات بين المحلولين."
+          },
+          {
+            "label": "القطب Zn",
+            "explanation": "يتآكل الأنود مع الأكسدة ونقص كتلته."
+          },
+          {
+            "label": "القطب Cu",
+            "explanation": "تكتسب أيونات النحاس إلكترونات ويزداد سمك الكاثود."
+          }
+        ],
+        "id": "lesson-g12-chem-1-4-05-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 203، 204"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-4-06": {
+    "id": "lesson-g12-chem-1-4-06",
+    "title": "جهود اختزال الأقطاب",
+    "chapter": 4,
+    "pages": [
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218,
+      219,
+      220,
+      221
+    ],
+    "experiments": [
+      {
+        "type": "calculator",
+        "title": "جهد خلية دانيال من جهود الاختزال",
+        "pages": [
+          213
+        ],
+        "model": "potential",
+        "fields": [
+          {
+            "key": "cathode",
+            "label": "جهد اختزال الكاثود",
+            "value": 0.34,
+            "unit": "V",
+            "min": -2,
+            "max": 2,
+            "step": 0.01
+          },
+          {
+            "key": "anode",
+            "label": "جهد اختزال الأنود",
+            "value": -0.76,
+            "unit": "V",
+            "min": -2,
+            "max": 2,
+            "step": 0.01
+          }
+        ],
+        "formula": "E°cell = E°red(cathode) − E°red(anode)",
+        "unit": "V",
+        "bookResult": "عند قيم دانيال: 0.34 − (−0.76) = 1.10 V.",
+        "id": "lesson-g12-chem-1-4-06-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 213"
+      },
+      {
+        "type": "explorer",
+        "title": "مقارنة أنواع الأقطاب وترميزها",
+        "pages": [
+          207,
+          209,
+          210,
+          211
+        ],
+        "items": [
+          {
+            "label": "قطب الهيدروجين القياسي",
+            "explanation": "جهد الاختزال القياسي يساوي 0.00 V، ويستعمل مرجعاً للمقارنة."
+          },
+          {
+            "label": "قطب فلزي",
+            "explanation": "Zn | Zn²⁺ يمثل قطباً فلزياً عند كتابته باتجاه الأكسدة."
+          },
+          {
+            "label": "قطب غازي",
+            "explanation": "Pt | H₂ | H⁺ يستعمل البلاتين خاملاً لتوصيل الإلكترونات."
+          },
+          {
+            "label": "معامل المعادلة والجهد",
+            "explanation": "ضرب معادلة نصف الخلية لا يضرب جهد القطب؛ الجهد خاصية مركزة."
+          }
+        ],
+        "id": "lesson-g12-chem-1-4-06-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 207، 209، 210، 211"
+      },
+      {
+        "type": "simulator",
+        "title": "إلكترونات خلية النحاس والفضة",
+        "pages": [
+          205
+        ],
+        "model": "cell",
+        "anode": "Cu",
+        "cathode": "Ag",
+        "id": "lesson-g12-chem-1-4-06-lab-3",
+        "source": "الكتاب نفسه · صفحات PDF 205"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-4-07": {
+    "id": "lesson-g12-chem-1-4-07",
+    "title": "جهود الأقطاب — مسائل وتطبيقات",
+    "chapter": 4,
+    "pages": [
+      222,
+      223,
+      224,
+      225,
+      226,
+      227,
+      228,
+      229,
+      230,
+      231,
+      232,
+      233,
+      234,
+      235,
+      236,
+      237,
+      238
+    ],
+    "experiments": [
+      {
+        "type": "calculator",
+        "title": "جهد الخلية وطاقة كبس",
+        "pages": [
+          222
+        ],
+        "model": "cellGibbs",
+        "fields": [
+          {
+            "key": "E",
+            "label": "جهد الخلية القياسي",
+            "value": 0.93,
+            "unit": "V",
+            "min": -0.5,
+            "max": 2,
+            "step": 0.01
+          },
+          {
+            "key": "n",
+            "label": "مولات الإلكترونات",
+            "value": 2,
+            "unit": "",
+            "min": 1,
+            "max": 6,
+            "step": 1
+          }
+        ],
+        "formula": "ΔG° = −n × 96500 × E°cell",
+        "unit": "J/mol",
+        "bookResult": "مثال Pb/Ag: −2 × 96500 × 0.93 = −179490 J/mol.",
+        "id": "lesson-g12-chem-1-4-07-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 222"
+      },
+      {
+        "type": "calculator",
+        "title": "نيرنست: مثال Cu/Ag",
+        "pages": [
+          225,
+          226,
+          227
+        ],
+        "model": "nernst",
+        "fields": [
+          {
+            "key": "E",
+            "label": "الجهد القياسي",
+            "value": 0.46,
+            "unit": "V",
+            "min": -0.5,
+            "max": 1.5,
+            "step": 0.01
+          },
+          {
+            "key": "n",
+            "label": "عدد الإلكترونات",
+            "value": 2,
+            "unit": "",
+            "min": 1,
+            "max": 6,
+            "step": 1
+          },
+          {
+            "key": "cu",
+            "label": "تركيز Cu²⁺",
+            "value": 0.01,
+            "unit": "mol/L",
+            "min": 0.0001,
+            "max": 0.1,
+            "step": 0.0001
+          },
+          {
+            "key": "ag",
+            "label": "تركيز Ag⁺",
+            "value": 0.01,
+            "unit": "mol/L",
+            "min": 0.0001,
+            "max": 0.1,
+            "step": 0.0001
+          }
+        ],
+        "formula": "E = E° − (0.026/n) ln([Cu²⁺]/[Ag⁺]²)",
+        "unit": "V",
+        "description": "المعامل 0.026 V هو تقريب الكتاب عند 25°C. النموذج لهذا التفاعل فقط.",
+        "bookResult": "باستخدام ln100 ≈ 4.6 كما في الكتاب: E ≈ 0.40 V.",
+        "id": "lesson-g12-chem-1-4-07-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 225، 226، 227"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-4-08": {
+    "id": "lesson-g12-chem-1-4-08",
+    "title": "الخلايا الالكتروليتية",
+    "chapter": 4,
+    "pages": [
+      239,
+      240,
+      241
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "خلية تحليل منصهر NaCl",
+        "pages": [
+          240,
+          241
+        ],
+        "model": "electrolysis",
+        "id": "lesson-g12-chem-1-4-08-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 240، 241"
+      },
+      {
+        "type": "sorter",
+        "title": "كلفانية أم إلكتروليتية؟",
+        "pages": [
+          239,
+          240
+        ],
+        "categories": [
+          "كلفانية",
+          "إلكتروليتية"
+        ],
+        "items": [
+          {
+            "label": "تحول الكيميائية إلى كهربائية",
+            "category": 0,
+            "explanation": "مولدة للتيار بتفاعل تلقائي."
+          },
+          {
+            "label": "تحول الكهربائية إلى كيميائية",
+            "category": 1,
+            "explanation": "مستهلكة للتيار بتفاعل غير تلقائي."
+          },
+          {
+            "label": "خلية دانيال",
+            "category": 0,
+            "explanation": "مثال الخلية الكلفانية في المصدر."
+          },
+          {
+            "label": "خلية الطلاء الكهربائي",
+            "category": 1,
+            "explanation": "تحتاج مصدراً خارجياً للطاقة."
+          }
+        ],
+        "id": "lesson-g12-chem-1-4-08-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 239، 240"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-4-09": {
+    "id": "lesson-g12-chem-1-4-09",
+    "title": "قوانين فاراداي",
+    "chapter": 4,
+    "pages": [
+      242,
+      243,
+      244,
+      245,
+      246,
+      247,
+      248,
+      249,
+      250,
+      251
+    ],
+    "experiments": [
+      {
+        "type": "calculator",
+        "title": "كم يترسب من المغنيسيوم؟",
+        "pages": [
+          243,
+          245
+        ],
+        "model": "faraday",
+        "fields": [
+          {
+            "key": "I",
+            "label": "شدة التيار",
+            "value": 25,
+            "unit": "A",
+            "min": 1,
+            "max": 50,
+            "step": 1
+          },
+          {
+            "key": "t",
+            "label": "الزمن",
+            "value": 3600,
+            "unit": "s",
+            "min": 60,
+            "max": 7200,
+            "step": 60
+          },
+          {
+            "key": "M",
+            "label": "الكتلة المولية",
+            "value": 24,
+            "unit": "g/mol",
+            "min": 1,
+            "max": 200,
+            "step": 1
+          },
+          {
+            "key": "z",
+            "label": "إلكترونات نصف التفاعل",
+            "value": 2,
+            "unit": "",
+            "min": 1,
+            "max": 3,
+            "step": 1
+          }
+        ],
+        "formula": "m = I × t × M / (96500 × z)",
+        "unit": "g",
+        "description": "قيم البداية من مثال المغنيسيوم. الحساب هنا يحتفظ بالدقة حتى النهاية؛ النص الأصلي يقرّب مولات الإلكترونات إلى 0.9 ويورد 10.8 g.",
+        "bookResult": "عند اتباع تقريب الكتاب الوسيط: 0.9/2 × 24 = 10.8 g؛ دون ذلك التقريب ≈ 11.19 g.",
+        "id": "lesson-g12-chem-1-4-09-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 243، 245"
+      },
+      {
+        "type": "wizard",
+        "title": "اختر سلسلة قوانين فاراداي",
+        "pages": [
+          243,
+          244
+        ],
+        "steps": [
+          {
+            "title": "من التيار والزمن",
+            "text": "مولات الإلكترونات = I × t / 96500، والزمن بالثانية."
+          },
+          {
+            "title": "من الإلكترونات إلى المادة",
+            "text": "مولات المادة = مولات الإلكترونات / عدد إلكترونات نصف التفاعل."
+          },
+          {
+            "title": "من المولات إلى المطلوب",
+            "text": "الكتلة = nM، أو حجم الغاز عند STP = n × 22.4 L/mol."
+          },
+          {
+            "title": "التحقق",
+            "text": "احتفظ بالوحدات، وميّز كمية الشحنة بالكولوم عن مولات الإلكترونات التي يسميها المصدر Q."
+          }
+        ],
+        "id": "lesson-g12-chem-1-4-09-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 243، 244"
+      }
+    ]
+  },
+  "lesson-g12-chem-1-4-10": {
+    "id": "lesson-g12-chem-1-4-10",
+    "title": "البطاريات (النضائد) وخلايا الوقود",
+    "chapter": 4,
+    "pages": [
+      252,
+      253
+    ],
+    "experiments": [
+      {
+        "type": "simulator",
+        "title": "ابنِ بطارية الخزن الرصاصية",
+        "pages": [
+          252
+        ],
+        "model": "battery",
+        "id": "lesson-g12-chem-1-4-10-lab-1",
+        "source": "الكتاب نفسه · صفحات PDF 252"
+      },
+      {
+        "type": "sorter",
+        "title": "أي بطارية يمكن إعادة شحنها؟",
+        "pages": [
+          252,
+          253
+        ],
+        "categories": [
+          "بطارية ثانوية",
+          "بطارية أولية"
+        ],
+        "items": [
+          {
+            "label": "بطارية الخزن الرصاصية",
+            "category": 0,
+            "explanation": "يمكن عكس تفاعلاتها بالشحن الخارجي."
+          },
+          {
+            "label": "بطارية الخارصين–كاربون الجافة",
+            "category": 1,
+            "explanation": "غير قابلة لإعادة الشحن وفق المصدر."
+          }
+        ],
+        "id": "lesson-g12-chem-1-4-10-lab-2",
+        "source": "الكتاب نفسه · صفحات PDF 252، 253"
+      },
+      {
+        "type": "explorer",
+        "title": "الشحن والتفريغ في بطارية الرصاص",
+        "pages": [
+          252,
+          253
+        ],
+        "items": [
+          {
+            "label": "التفريغ",
+            "explanation": "يتكون PbSO₄ على القطبين ويستهلك الحامض فتزداد كمية الماء وتنخفض كثافة الحامض."
+          },
+          {
+            "label": "إعادة الشحن",
+            "explanation": "يعكس المصدر الخارجي التفاعل، ويتفكك راسب PbSO₄ وتستعاد كثافة الحامض."
+          },
+          {
+            "label": "الربط على التوالي",
+            "explanation": "3 خلايا × 2 V = 6 V؛ 6 خلايا × 2 V = 12 V."
+          },
+          {
+            "label": "المحلول الإلكتروليتي",
+            "explanation": "حامض الكبريتيك؛ يورد الكتاب كثافة عند الشحن 1.2–1.3 g/mL."
+          }
+        ],
+        "id": "lesson-g12-chem-1-4-10-lab-3",
+        "source": "الكتاب نفسه · صفحات PDF 252، 253"
+      }
+    ]
+  }
+}

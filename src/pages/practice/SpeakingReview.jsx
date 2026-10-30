@@ -45,7 +45,7 @@ export default function SpeakingReview() {
         <div className="px-6 lg:px-8 py-6 pb-24 max-w-3xl mx-auto space-y-5">
 
           {/* Tabs */}
-          <div className="flex gap-1 bg-zinc-100 p-1 rounded-xl w-fit">
+          <div className="flex gap-1 bg-raised p-1 rounded-xl w-fit">
             {[
               { id: 'all', label: t('practice.all'), count: counts.all },
               { id: 'pending', label: t('practice.pending'), count: counts.pending },
@@ -56,13 +56,13 @@ export default function SpeakingReview() {
                 onClick={() => setFilter(tab.id)}
                 className={`flex items-center gap-1.5 px-3.5 h-9 rounded-lg text-xs font-medium transition ${
                   filter === tab.id
-                    ? 'bg-white text-zinc-900 shadow-sm'
-                    : 'text-zinc-500 hover:text-zinc-700'
+                    ? 'bg-surface text-ink shadow-sm'
+                    : 'text-slate hover:text-ink'
                 }`}
               >
                 {tab.label}
                 <span className={`text-[10px] px-1.5 rounded-full ${
-                  filter === tab.id ? 'bg-zinc-100 text-zinc-600' : 'bg-zinc-200/60 text-zinc-500'
+                  filter === tab.id ? 'bg-raised text-slate' : 'bg-line/60 text-slate'
                 }`}>
                   {tab.count}
                 </span>
@@ -74,16 +74,16 @@ export default function SpeakingReview() {
           {loading ? (
             <div className="space-y-3">
               {[1,2,3].map(i => (
-                <div key={i} className="h-32 bg-white rounded-xl border border-zinc-200 animate-pulse" />
+                <div key={i} className="h-32 bg-surface rounded-xl border border-line animate-pulse" />
               ))}
             </div>
           ) : filtered.length === 0 ? (
-            <div className="bg-white rounded-xl border border-zinc-200 px-6 py-16 text-center">
+            <div className="bg-surface rounded-xl border border-line px-6 py-16 text-center">
               <Mic size={48} className="text-zinc-200 mx-auto mb-4" />
-              <div className="text-base font-semibold text-zinc-900 mb-1">
+              <div className="text-base font-semibold text-ink mb-1">
                 {filter === 'all' ? t('practice.noRecordings') : `No ${filter} recordings`}
               </div>
-              <div className="text-sm text-zinc-500 mb-5">{t('auto.record_yourself_saying_a_phrase')}</div>
+              <div className="text-sm text-slate mb-5">{t('auto.record_yourself_saying_a_phrase')}</div>
               <Link
                 to="/practice/speaking"
                 className="inline-flex items-center gap-2 px-4 h-10 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700"
@@ -136,21 +136,21 @@ function SubmissionCard({ submission }) {
   };
 
   return (
-    <div className="bg-white rounded-xl border border-zinc-200 p-5 hover:border-zinc-300 transition">
+    <div className="bg-surface rounded-xl border border-line p-5 hover:border-line transition">
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <span className={`inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide uppercase px-2.5 py-1 rounded-full border ${st.bg} ${st.text}`}>
           {st.icon}
           {st.label}
         </span>
-        <span className="text-xs text-zinc-400 font-medium tabular-nums">
+        <span className="text-xs text-mute font-medium tabular-nums">
           {timeAgo(submission.created_at)}
         </span>
       </div>
 
       {/* Prompt */}
       {submission.prompt_text && (
-        <div className="text-base font-semibold tracking-tight text-zinc-900 mb-3">
+        <div className="text-base font-semibold tracking-tight text-ink mb-3">
           {submission.prompt_text}
         </div>
       )}
@@ -166,11 +166,11 @@ function SubmissionCard({ submission }) {
 
       {/* Grade + feedback */}
       {status === 'graded' && (
-        <div className="mt-3 pt-3 border-t border-zinc-100 space-y-3">
+        <div className="mt-3 pt-3 border-t border-line space-y-3">
           {submission.score != null && (
             <div className="flex items-center gap-2">
               <Star size={16} className="text-amber-500 fill-amber-500" />
-              <span className="text-sm font-semibold text-zinc-900">
+              <span className="text-sm font-semibold text-ink">
                 {submission.score} / 100
               </span>
             </div>
@@ -189,7 +189,7 @@ function SubmissionCard({ submission }) {
       )}
 
       {status === 'pending' && (
-        <div className="mt-3 pt-3 border-t border-zinc-100 text-xs text-zinc-500 flex items-center gap-2">
+        <div className="mt-3 pt-3 border-t border-line text-xs text-slate flex items-center gap-2">
           <Clock size={12} />{t('auto.waiting_for_a_teacher_to_review')}</div>
       )}
     </div>

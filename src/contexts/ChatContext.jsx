@@ -1,3 +1,4 @@
+import {cookieMode,socketAuth} from '../browserSession';
 import { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
 import { io } from 'socket.io-client';
 import api from '../api/client';
@@ -32,7 +33,8 @@ export function ChatProvider({ children }) {
 
     const s = io(SOCKET_URL, {
       path: '/api/chat/socket',
-      auth: { token },
+      auth: cb => {socketAuth(token).then(cb).catch(()=>cb({}));},
+      withCredentials:cookieMode,
       transports: ['polling', 'websocket'],
       reconnection: true,
       reconnectionDelay: 1000,

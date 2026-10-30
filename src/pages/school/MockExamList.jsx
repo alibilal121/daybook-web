@@ -1,9 +1,11 @@
+import MockExamProNotice from './MockExamProNotice';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ClipboardList, Clock, ListChecks, CheckCircle2, Trophy, History, ArrowLeft, ArrowRight, RotateCcw, GraduationCap } from 'lucide-react';
 import { schoolApi } from '../../api/school';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
+import { useWrittenText } from './writtenExamText';
 import { useSchoolText } from './schoolText';
 
 const KIND = { mock_exam: 'kindMock', term_exam: 'kindTerm', unit_test: 'kindUnit', quiz: 'kindQuiz' };
@@ -12,7 +14,9 @@ export default function MockExamList() {
   const { locale } = useLocale();
   const { q, isAr } = useSchoolText();
   const nav = useNavigate();
-  const [curriculum, setCurriculum] = useState(null);
+  const w = useWrittenText();
+  const [books, setBooks] = useState([]);
+  const [bookKey, setBookKey] = useState('');
   const [exams, setExams] = useState([]);
   const [status, setStatus] = useState('loading'); // loading | ready | error
   const Back = isAr ? ArrowRight : ArrowLeft;
@@ -22,13 +26,14 @@ export default function MockExamList() {
   const load = useCallback(async () => {
     setStatus('loading');
     try {
-      const cur = await schoolApi.myCurriculum();
-      setCurriculum(cur);
-      setExams(cur?.grade_id ? await schoolApi.listAssessments(cur.grade_id, locale) : []);
+      const [catalog, assessments] = await Promise.all([schoolApi.assessmentBooks(locale), schoolApi.listAssessments(undefined, locale)]);
+      setBooks(catalog);
+      setExams(assessments);
+      setBookKey(current => catalog.some(b => b.key === current) ? current : (catalog.find(b => assessments.some(e => e.book_key === b.key)) || catalog[0])?.key || '');
       setStatus('ready');
     } catch (e) {
       console.error(e);
-      setStatus('error');
+      setStatus(e.response?.data?.code === 'PRO_REQUIRED' ? 'pro-required' : 'error');
     }
   }, [locale]);
   useEffect(() => { load(); }, [load]);
@@ -43,6 +48,8 @@ export default function MockExamList() {
     );
   }
 
+  if (status === 'pro-required') return <Shell><MockExamProNotice /></Shell>;
+
   if (status === 'error') {
     return (
       <Shell>
@@ -53,7 +60,7 @@ export default function MockExamList() {
     );
   }
 
-  if (!curriculum?.grade_id) {
+  if (!books.length) {
     return (
       <Shell>
         <Notice icon={GraduationCap} title={q('enrollFirst')} sub={q('enrollDesc')}>
@@ -63,8 +70,10 @@ export default function MockExamList() {
     );
   }
 
-  const done = exams.filter(e => e.completed_count > 0).length;
-  const bests = exams.map(e => e.best_percent).filter(v => v != null);
+  const roundOrder = {preliminary:0,first:1,second:2,third:3};
+  const visible = exams.filter(e => e.book_key === bookKey).sort((a,b) => (Number(b.exam_year)||0)-(Number(a.exam_year)||0) || (roundOrder[b.round_code]||0)-(roundOrder[a.round_code]||0) || a.id.localeCompare(b.id));
+  const done = visible.filter(e => e.completed_count > 0).length;
+  const bests = visible.map(e => e.best_percent).filter(v => v != null);
   const best = bests.length ? Math.max(...bests) : null;
 
   return (
@@ -83,17 +92,20 @@ export default function MockExamList() {
           </Link>
         </div>
         <dl className="mt-6 grid grid-cols-3 gap-3 sm:max-w-xl">
-          <Stat label={q('available')} value={exams.length} />
+          <Stat label={q('available')} value={visible.length} />
           <Stat label={q('completed')} value={done} />
           <Stat label={q('best')} value={best == null ? '—' : `${best}%`} />
         </dl>
       </div>
 
-      {exams.length === 0 ? (
+      <div role="tablist" aria-label={w('bookExams')} className="mb-6 flex flex-wrap gap-2">
+        {books.map(b => <button key={b.key} role="tab" aria-selected={b.key === bookKey} onClick={() => setBookKey(b.key)} className={`rounded-xl border px-4 py-3 text-sm font-semibold ${b.key === bookKey ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-zinc-200 bg-white text-zinc-700'}`}>{b.title}</button>)}
+      </div>
+      {visible.length === 0 ? (
         <Notice icon={ClipboardList} title={q('noExams')} sub={q('noExamsDesc')} />
       ) : (
         <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
-          {exams.map(e => <ExamCard key={e.id} exam={e} q={q} Back={Back} onOpen={() => nav(`/school/mock-exams/${e.id}/runner`)} />)}
+          {visible.map(e => <ExamCard key={e.id} exam={e} q={q} Back={Back} onOpen={() => nav(`/school/mock-exams/${e.id}/runner`)} />)}
         </div>
       )}
     </Shell>

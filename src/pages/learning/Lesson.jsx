@@ -1,3 +1,5 @@
+import { EryduArt } from '../../components/ui/EryduArt';
+import { uiText } from "../../lib/uiText.js";
 import { CourseVoicePicker } from '../../components/lesson/CourseVoicePicker';
 import { useOptionAudio } from '../../components/lesson/useOptionAudio';
 import { FeedbackSticker } from '../../components/lesson/FeedbackSticker';
@@ -286,12 +288,26 @@ function LessonPlayer() {
     return () => clearTimeout(id);
   }, [outOfHearts, nextRefillAt]);
 
-  // ── Resume banner auto-dismiss after 5s ──
-  useEffect(() => {
-    if (!resumed) return undefined;
-    const id = setTimeout(() => setResumed(false), 5000);
-    return () => clearTimeout(id);
-  }, [resumed]);
+  // Keep the resume notice visible until dismissed, so restarting is always available.
+  const restartFromBeginning = async () => {
+    if (!window.confirm(lang === 'ar'
+      ? 'هل تريد بدء هذا الدرس من البداية؟ سيتم مسح المحاولة المحفوظة لهذا الدرس فقط.'
+      : 'Restart this lesson from the beginning? This replaces the saved attempt for this lesson only.')) return;
+    try {
+      await api.post(`/learning/progress/attempt/${lessonId}`, {
+        current_exercise: 0, correct_count: 0, xp_earned: 0, completed: false,
+      });
+      statsRef.current = { correctCount: 0, xpEarned: 0 };
+      setIdx(0);
+      setCorrectCount(0);
+      setXpEarned(0);
+      setStatus('none');
+      setResumed(false);
+      toast.success(lang === 'ar' ? 'بدأ الدرس من البداية' : 'Lesson restarted');
+    } catch {
+      toast.error(lang === 'ar' ? 'تعذر إعادة بدء الدرس' : 'Could not restart this lesson');
+    }
+  };
 
   const ex = exercises[idx];
   const exType = typeOf(ex);
@@ -556,7 +572,7 @@ function LessonPlayer() {
   // ── Loading ──────────────────────────────
   if (loading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="min-h-screen bg-surface flex items-center justify-center">
         <div className="w-8 h-8 border-4 border-line border-t-emerald-500 rounded-full animate-spin" />
       </div>
     );
@@ -574,41 +590,36 @@ function LessonPlayer() {
     return (
       <div className="min-h-screen bg-paper flex items-center justify-center px-6">
         <div className="max-w-md w-full text-center">
-          <div className="text-[100px] leading-none mb-6">💔</div>
+          <div className="mb-6 flex justify-center"><EryduArt name="heart_broken" size={140} alt="Out of hearts" /></div>
 
           <h1 className="text-3xl font-extrabold text-ink mb-2">
             {t('lesson.outOfHearts')}
           </h1>
-          <p className="text-slate font-bold mb-8">
-            You made {correctCount} correct answer{correctCount === 1 ? '' : 's'} before running out.
-          </p>
+          <p className="text-slate font-bold mb-8">{uiText("You made ")}{correctCount}{uiText(" correct answer")}{correctCount === 1 ? '' : uiText("s")}{uiText(" before running out.")}</p>
 
           {/* Hearts display (all empty) */}
-          <div className="flex justify-center gap-2 mb-10">
+          <div className="flex flex-wrap justify-center gap-2 mb-10">
             {Array.from({ length: game.hearts_max }).map((_, i) => (
               <div
                 key={i}
                 className="w-8 h-8 rounded-full bg-rose-100 border-2 border-rose-200
                            flex items-center justify-center text-rose-300"
               >
-                ♡
+                <EryduArt name="heart_empty" size={28} alt="" />
               </div>
             ))}
           </div>
 
           {/* Timer card (always shown when hearts regen) */}
           {waiting && (
-            <div className="mb-8 rounded-2xl border-2 border-line bg-white px-5 py-4">
-              <div className="text-xs font-extrabold uppercase tracking-widest text-slate">
-                Next heart in
-              </div>
+            <div className="mb-8 rounded-2xl border-2 border-line bg-surface px-5 py-4">
+              <div className="text-xs font-extrabold uppercase tracking-widest text-slate">{uiText("Next heart in")}</div>
               <div className="mt-1 text-4xl font-extrabold tabular-nums text-emerald-600">
                 {countdown}
               </div>
               {game.hearts_refill_minutes > 0 && (
                 <div className="mt-2 text-xs font-bold text-slate">
-                  +{game.hearts_refill_amount} heart{game.hearts_refill_amount === 1 ? '' : 's'} every {game.hearts_refill_minutes} min
-                </div>
+                  +{game.hearts_refill_amount}{uiText(" heart")}{game.hearts_refill_amount === 1 ? '' : uiText("s")}{uiText(" every ")}{game.hearts_refill_minutes}{uiText(" min")}</div>
               )}
             </div>
           )}
@@ -632,7 +643,7 @@ function LessonPlayer() {
 
             <button
               onClick={() => nav(-1)}
-              className="w-full h-14 rounded-2xl bg-white border-2 border-line text-slate
+              className="w-full h-14 rounded-2xl bg-surface border-2 border-line text-slate
                          text-base font-extrabold uppercase tracking-wide
                          shadow-[0_4px_0_0_rgba(0,0,0,0.08)]
                          hover:bg-paper active:translate-y-[4px] active:shadow-none transition"
@@ -662,14 +673,12 @@ function LessonPlayer() {
           <button
             onClick={() => setWatchingVideo(false)}
             className="w-9 h-9 lg:w-10 lg:h-10 rounded-full flex items-center justify-center
-                       text-slate hover:bg-white active:scale-95 transition text-xl font-bold"
+                       text-slate hover:bg-surface active:scale-95 transition text-xl font-bold"
             aria-label={t('lesson.closeVideo')}
           >
             ✕
           </button>
-          <span className="text-xs lg:text-sm font-extrabold uppercase tracking-widest text-slate">
-            🎥 Watch first
-          </span>
+          <span className="text-xs lg:text-sm font-extrabold uppercase tracking-widest text-slate">{uiText("🎥 Watch first")}</span>
         </header>
 
         <main className="mx-auto w-full max-w-[900px] px-4 lg:px-8 py-6 lg:py-10">
@@ -700,12 +709,10 @@ function LessonPlayer() {
               className="h-14 rounded-2xl bg-emerald-600 text-white text-base font-extrabold
                          uppercase tracking-wide shadow-[0_4px_0_0_#047857]
                          hover:bg-emerald-700 active:translate-y-[4px] active:shadow-none transition"
-            >
-              ▶ Start exercises
-            </button>
+            >{uiText("▶ Start exercises")}</button>
             <button
               onClick={() => setWatchingVideo(false)}
-              className="h-14 rounded-2xl bg-white border-2 border-line text-slate text-base font-extrabold
+              className="h-14 rounded-2xl bg-surface border-2 border-line text-slate text-base font-extrabold
                          uppercase tracking-wide shadow-[0_4px_0_0_rgba(0,0,0,0.08)]
                          hover:bg-paper active:translate-y-[4px] active:shadow-none transition"
             >{t('auto.skip_video')}</button>
@@ -761,7 +768,7 @@ function LessonPlayer() {
           <button
             onClick={() => nav(-1)}
             className={nextLesson
-              ? 'w-full h-12 rounded-2xl border-2 border-line bg-white text-ink text-sm font-extrabold uppercase tracking-wide hover:bg-zinc-50 transition'
+              ? 'w-full h-12 rounded-2xl border-2 border-line bg-surface text-ink text-sm font-extrabold uppercase tracking-wide hover:bg-paper transition'
               : `w-full h-14 rounded-2xl bg-emerald-600 text-white text-base font-extrabold
                  uppercase tracking-wide shadow-[0_4px_0_0_#047857]
                  hover:bg-emerald-700 active:translate-y-[4px] active:shadow-none transition`}
@@ -776,7 +783,7 @@ function LessonPlayer() {
   // ── No exercises ─────────────────────────
   if (!ex) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center px-6">
+      <div className="min-h-screen bg-surface flex items-center justify-center px-6">
         <div className="text-center">
           <div className="text-6xl mb-4">📭</div>
           <p className="text-lg font-extrabold text-ink mb-6">{t('auto.no_exercises_in_this_lesson')}</p>
@@ -795,7 +802,7 @@ function LessonPlayer() {
   const percentage = ((idx + (status === 'correct' ? 1 : 0)) / totalEx) * 100;
 
   return (
-    <div className="min-h-screen bg-white pb-[180px] sm:pb-[140px]">
+    <div className="min-h-screen bg-surface pb-[180px] sm:pb-[140px]">
       <LessonHeader
         hearts={hearts}
         percentage={percentage}
@@ -808,6 +815,14 @@ function LessonPlayer() {
             <p className="text-xs font-extrabold uppercase tracking-widest text-emerald-700">
               {t('lesson.resumedBadge')} {idx + 1}
             </p>
+            <div className="mt-3 flex flex-wrap justify-center gap-2">
+              <button type="button" onClick={() => setResumed(false)} className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white">
+                {lang === 'ar' ? 'متابعة الدرس' : 'Continue lesson'}
+              </button>
+              <button type="button" onClick={restartFromBeginning} className="rounded-lg border border-emerald-300 bg-white px-4 py-2 text-xs font-bold text-emerald-800">
+                {lang === 'ar' ? 'البدء من البداية' : 'Restart from beginning'}
+              </button>
+            </div>
           </div>
         )}
 
@@ -817,15 +832,15 @@ function LessonPlayer() {
 
         {audioUnavailable ? (
           <section role="status" className="mx-auto max-w-[520px] rounded-2xl border-2 border-amber-200 bg-amber-50 p-6 text-center">
-            <h2 className="font-bold text-amber-900">{label('lesson.audioPendingTitle', lang === 'ar' ? 'الصوت غير متاح بعد' : 'Audio is not available yet')}</h2>
-            <p className="mt-2 text-sm text-amber-900">{label('lesson.audioPendingBody', lang === 'ar' ? 'يمكنك تجاوز هذا السؤال ومتابعة التدريب. لن تخسر قلوبًا ولن تحصل على نقاط لهذا السؤال.' : 'Skip this question to continue practicing. You will not lose hearts or earn XP for this question.')}</p>
-            <button type="button" onClick={skipExercise} disabled={submitting} className="mt-5 rounded-xl bg-amber-800 px-5 py-3 font-bold text-white disabled:opacity-50">{label('lesson.skipPendingAudio', lang === 'ar' ? 'تجاوز سؤال الصوت' : 'Skip audio question')}</button>
+            <h2 className="font-bold text-amber-900">{label('lesson.audioPendingTitle', lang === 'ar' ? 'الصوت غير متاح بعد' : uiText("Audio is not available yet"))}</h2>
+            <p className="mt-2 text-sm text-amber-900">{label('lesson.audioPendingBody', lang === 'ar' ? 'يمكنك تجاوز هذا السؤال ومتابعة التدريب. لن تخسر قلوبًا ولن تحصل على نقاط لهذا السؤال.' : uiText("Skip this question to continue practicing. You will not lose hearts or earn XP for this question."))}</p>
+            <button type="button" onClick={skipExercise} disabled={submitting} className="mt-5 rounded-xl bg-amber-800 px-5 py-3 font-bold text-white disabled:opacity-50">{label('lesson.skipPendingAudio', lang === 'ar' ? 'تجاوز سؤال الصوت' : uiText("Skip audio question"))}</button>
           </section>
         ) : (<>
-        <QuestionBubble question={ex.question} />
+        <QuestionBubble question={ex.question} status={status} />
 
-        {!ex.audio_url && optionAudio.ready && (
-          <div className="mb-6 flex justify-center"><CourseVoicePicker audioUrl={exMeta.option_audio?.[0]?.audio_url} onChange={optionAudio.stop} /></div>
+        {!ex.audio_url && (
+          <div className="mb-6 flex justify-center"><CourseVoicePicker lessonId={ex.lesson_id} audioUrl={exMeta.option_audio?.[0]?.audio_url || ex.audio_url} locale={exMeta.lang} onChange={optionAudio.stop} /></div>
         )}
 
         {ex.audio_url && (
@@ -891,17 +906,7 @@ function LessonPlayer() {
           />
         )}
 
-        {optionAudio.ready && (
-          <div className="mb-4 text-sm">
-            <button type="button" onClick={optionAudio.toggle} disabled={!optionAudio.allowed}
-              aria-pressed={optionAudio.enabled} className="rounded-xl border border-line px-3 py-2 font-bold disabled:opacity-50">
-              {label(optionAudio.enabled ? 'lesson.optionAudioOn' : 'lesson.optionAudioOff', lang === 'ar'
-                ? (optionAudio.enabled ? 'نطق الخيارات: مفعّل' : 'نطق الخيارات: متوقف')
-                : (optionAudio.enabled ? 'Option pronunciation: on' : 'Option pronunciation: off'))}
-            </button>
-            {optionAudio.failed && <p role="status" className="mt-2 text-slate">{label('lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل. يمكنك متابعة التمرين.' : 'Recording could not play. You can continue the exercise.')}</p>}
-          </div>
-        )}
+        {optionAudio.failed && <p role="status" className="mb-4 text-sm text-slate">{label('lesson.optionAudioFailed', lang === 'ar' ? 'تعذّر تشغيل التسجيل. يمكنك متابعة التمرين.' : uiText("Recording could not play. You can continue the exercise."))}</p>}
 
         {/* Classic exercise formats */}
         {SELF_GRADED.includes(exType) ? null : exType === 'word-order' ? (
@@ -921,6 +926,7 @@ function LessonPlayer() {
             selectedOption={selected}
             disabled={status !== 'none' || submitting}
             type="SELECT"
+            illustrate={/^eng-a1-u\d{2}-l[1-8]$/.test(lessonId)}
           />
         )}
 
@@ -932,22 +938,14 @@ function LessonPlayer() {
           </div>
         )}
 
-        {status === 'wrong' && ex.correct_answer && exType !== 'matching' && (
-          <div className="mt-6 rounded-2xl border-2 border-rose-300 bg-rose-50 p-4">
-            <p className="text-xs font-extrabold uppercase tracking-widest text-rose-600 mb-1">
-              {t('lesson.correctAnswer')}
-            </p>
-            <p className="font-extrabold text-rose-800 text-base">
-              {ex.correct_answer}
-            </p>
-          </div>
-        )}
+
         </>)}
       </main>
 
       {!audioUnavailable && <LessonFooter
         onCheck={handleCheck}
         status={status}
+        correctAnswer={exType === 'matching' ? null : ex.correct_answer}
         disabled={
           outOfHearts ||
           submitting ||
@@ -967,7 +965,7 @@ function StatCard({ label, value, color }) {
     <div
       className={
         'rounded-2xl border-2 p-4 ' +
-        (isAmber ? 'bg-amber-50 border-amber-200' : 'bg-white border-line')
+        (isAmber ? 'bg-amber-50 border-amber-200' : 'bg-surface border-line')
       }
     >
       <div className={'text-2xl font-extrabold ' + (isAmber ? 'text-amber-600' : 'text-ink')}>

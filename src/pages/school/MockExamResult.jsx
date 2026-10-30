@@ -5,6 +5,7 @@ import { schoolApi } from '../../api/school';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useSetPageTitle } from '../../contexts/PageTitleContext';
 import { useSchoolText } from './schoolText';
+import WrittenExamResult from './WrittenExamResult';
 
 const tone = (p) => (p >= 80 ? 'emerald' : p >= 60 ? 'amber' : 'rose');
 const TONES = {
@@ -61,6 +62,13 @@ export default function MockExamResult() {
       </Frame>
     );
   }
+
+  if (result.report?.written) return <WrittenExamResult result={result} onRefresh={async () => {
+    try {
+      const a = await schoolApi.getAttempt(result.attempt_id, locale);
+      setResult({attempt_id:a.attempt_id,score:a.score,max_score:a.max_score,report:a.report});
+    } catch (e) { console.error(e); }
+  }} />;
 
   const pct = result.percent;
   const T = TONES[tone(pct)];

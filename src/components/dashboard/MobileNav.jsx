@@ -1,3 +1,4 @@
+import './navigation.css';
 import { Link, useLocation } from 'react-router-dom';
 
 /* ── project wiring — keep your own paths if these differ ────────── */
@@ -10,7 +11,7 @@ import { Book } from 'lucide-react';
 import { useSetupStatus, schoolHidden } from '../../lib/setupStatus';
 
 // People who are not in school get their books in the School tab's place.
-const LIBRARY_TAB = { id: 'library', to: '/library', labelKey: 'nav.library', label: 'Library', Icon: Book };
+const LIBRARY_TAB = { id: 'library', to: '/library', labelKey: 'nav.coherent.library', label: 'Library', Icon: Book };
 
 export default function MobileNav() {
   const setup = useSetupStatus();
@@ -26,7 +27,7 @@ export default function MobileNav() {
   return (
     <nav
       aria-label={label('nav.primary', 'Main')}
-      className="shrink-0 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
+      className="calm-mobile-nav shrink-0 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
     >
       <div className="flex h-[60px]">
         {MOBILE_TABS.map((tab) => (schoolHidden(setup) && tab.id === 'school' ? LIBRARY_TAB : tab)).map((tab) => {
@@ -70,7 +71,7 @@ export default function MobileNav() {
               <span
                 className={[
                   'text-2xs leading-none tracking-tight transition-colors duration-200',
-                  active ? 'font-extrabold text-pine' : 'font-bold text-mute',
+                  active ? 'font-medium text-pine' : 'font-medium text-mute',
                 ].join(' ')}
               >
                 {label(tab.labelKey, tab.label)}
