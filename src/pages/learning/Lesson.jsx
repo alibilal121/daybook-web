@@ -17,6 +17,7 @@ import { Challenge } from '../../components/lesson/Challenge';
 import { SlowAudioButton } from '../../components/lesson/SlowAudioButton';
 import { tOr } from '../../lib/tOr';
 import DailyLimit from '../../components/pro/DailyLimit';
+import LessonFeedbackUnlock from '../../components/pro/LessonFeedbackUnlock';
 import { sounds } from '../../lib/sounds';
 import { WordBank } from '../../components/lesson/WordBank';
 import { MatchingExercise } from '../../components/lesson/MatchingExercise';
@@ -755,6 +756,7 @@ function LessonPlayer() {
             />
           </div>
 
+          <LessonFeedbackUnlock lessonKind="language" lessonId={lessonId} onRetry={()=>nextLesson?nav('/lesson/'+nextLesson.id,{replace:true}):nav(-1)} compact />
           {nextLesson && (
             <button
               onClick={() => nav(`/lesson/${nextLesson.id}`, { replace: true })}

@@ -1,4 +1,3 @@
-import SupportContributions from '../../components/support/SupportContributions';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -92,7 +91,6 @@ export default function Support() {
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6">
-      <SupportContributions />
       <div className="flex flex-col items-center text-center">
         <img src={info.logo_url || '/erydu-logo-transparent.png?v=72af5a48d99b'} alt="" className="h-20 w-20 rounded-3xl border border-line object-contain shadow-sm" />
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-ink">{info.app_name || 'Erydu'} · {tx.title}</h1>

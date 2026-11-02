@@ -15,6 +15,7 @@ import { useLocale } from '../../contexts/LocaleContext';
 import { useCoverUpload } from '../../components/profile/useCoverUpload';
 import { useProStatus } from '../../lib/pro';
 import { mediaUrl } from '../../lib/mediaUrl';
+import ContributionProfileCard from '../../components/pro/ContributionProfileCard';
 
 // ── Flutter DayTone palette (exact iOS system tints) ────────────────────
 const TONE = {
@@ -135,6 +136,7 @@ export default function Profile() {
         />
 
         <div className="mt-6"><LifetimeStats stats={s} /></div>
+        <ContributionProfileCard />
 
         <div className="mt-6 space-y-6">
           {calendar.length > 0 && <StreakHistory days={calendar} />}
