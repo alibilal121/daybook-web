@@ -45,6 +45,7 @@ import {
 } from 'lucide-react';
 import { schoolApi } from '../../api/school';
 import DailyLimit from '../../components/pro/DailyLimit';
+import LessonFeedbackUnlock from '../../components/pro/LessonFeedbackUnlock';
 import { getRenderer } from '../../components/school/renderers/registry';
 import BlockRenderer from '../../components/lesson-renderer/BlockRenderer';
 import LessonLayoutRenderer from '../../components/lesson-renderer/LessonLayoutRenderer';
@@ -187,7 +188,7 @@ function TopBar({ onClose, title, pct, current, total, rtl, isAr, isEmbed, showA
           </div>
         </div>
 
-        {reportLessonId && <a href={'/support?tab=contributions&lesson='+encodeURIComponent(reportLessonId)}
+        {reportLessonId && <a href={'/support'}
           title={contributionText(reportLang).reportProblem} aria-label={contributionText(reportLang).reportProblem}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-mute hover:bg-raised hover:text-ink">
           <span aria-hidden="true">⚑</span>
@@ -271,7 +272,7 @@ function FinishBar({nextLesson,isAr,onBook,onNext,disabled,error}) {
 /* ------------------------------------------------------------------ */
 /* Reward screen                                                      */
 /* ------------------------------------------------------------------ */
-function RewardScreen({ result, onSubjects, onNext, onRetryWrong, onReview, rtl, isAr }) {
+function RewardScreen({ result, onSubjects, onNext, onRetryWrong, onReview, rtl, isAr, lessonId }) {
   const rewards = useRewards();
   const adv = result.adventure || {};
   const quests = adv.quests_claimed || [];
@@ -396,6 +397,7 @@ function RewardScreen({ result, onSubjects, onNext, onRetryWrong, onReview, rtl,
         </div>
 
         <div className="mt-4 flex flex-col gap-2">
+          <LessonFeedbackUnlock lessonKind="school" lessonId={lessonId} onRetry={onNext} compact />
           {nextLesson && (
             <button
               type="button"
@@ -889,6 +891,7 @@ export default function Lesson() {
     return (
       <RewardScreen
         result={navigationReward}
+        lessonId={lessonId}
         onSubjects={goBack}
         onNext={navigateNextLesson}
         onRetryWrong={() => {
@@ -1106,7 +1109,6 @@ export default function Lesson() {
             canFinish={canFinish}
             isAr={isAr}
             finishing={finishing}
-            error={finishError}
             onFinish={undefined}
             label={
               learning.state?.total ? (learning.state?.can_finish ? (progressText('completed',isAr)) : `${learning.state?.completed||0} / ${learning.state?.total} ${progressText('activities',isAr)}`) : (progressText('readNext',isAr))
@@ -1146,7 +1148,7 @@ export default function Lesson() {
           />
         </div>
         <LessonTasks learning={learning} />
-        <FinishBar onBook={goBack} onNext={nextLesson} disabled={nextBusy} error={finishError} nextLesson={lesson.next_lesson} result={finishResult} isAr={isAr} canFinish={learning.canFinish} finishing={finishing} error={finishError} onFinish={undefined} label={learning.state?.total?`${learning.state.completed} / ${learning.state.total}`:(progressText('ownPace',isAr))}/>
+        <FinishBar onBook={goBack} onNext={nextLesson} disabled={nextBusy} error={finishError} nextLesson={lesson.next_lesson} result={finishResult} isAr={isAr} canFinish={learning.canFinish} finishing={finishing} onFinish={undefined} label={learning.state?.total?`${learning.state.completed} / ${learning.state.total}`:(progressText('ownPace',isAr))}/>
       </div>
     );
   }

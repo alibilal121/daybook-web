@@ -3,6 +3,7 @@ import {useSearchParams} from 'react-router-dom';
 import api from '../../api/client';
 import {useLocale} from '../../contexts/LocaleContext';
 import {contributionText} from '../../i18n/contributions';
+import LessonFeedbackUnlock from '../pro/LessonFeedbackUnlock';
 const key=()=>crypto.randomUUID().replace(/-/g,'');
 const input='w-full rounded-xl border border-line bg-surface px-3 py-2 text-ink focus:outline-none focus:ring-2 focus:ring-pine/40';
 const button='rounded-xl bg-pine px-4 py-2 font-bold text-white disabled:opacity-50';
@@ -36,6 +37,7 @@ export default function SupportContributions(){
  return <section id="contributions" dir={ar?'rtl':'ltr'} className="mb-7 rounded-3xl border border-line bg-surface p-4 text-ink sm:p-6">
   <h2 className="text-xl font-extrabold">🎁 {t.title}</h2><p className="mt-2 text-sm leading-7">{t.intro}</p>
   <p className="mt-2 rounded-xl bg-raised p-3 text-xs leading-6">{t.rules}</p>
+  <LessonFeedbackUnlock compact />
   {error&&<div role="alert" className="mt-3 text-sm text-rose-700">{error} {!ctx&&<button onClick={load} className="underline">{t.retry}</button>}</div>}
   {success&&<p role="status" className="mt-3 rounded-xl bg-emerald-50 p-3 text-emerald-900">{success}</p>}
   <button type="button" onClick={()=>setExpanded(v=>!v)} aria-expanded={expanded} className="mt-3 font-bold underline">{expanded?t.cancel:t.newReport}</button>
@@ -44,16 +46,15 @@ export default function SupportContributions(){
    {form.kind==='content_error'&&<>
     <p className="rounded-xl bg-raised p-3"><strong>{t.grade}: </strong>{book?.grade_ar?(ar?book.grade_ar:book.grade_en):ctx.student?(ar?ctx.student.grade_ar:ctx.student.grade_en)+(ctx.student.branch_id?' · '+(ar?ctx.student.branch_ar:ctx.student.branch_en):''):t.noGrade}</p>
     {!ctx.books.length&&<p>{t.noBooks}</p>}
-    <label>{t.book}<select className={input} required value={form.book_key} onChange={e=>setForm(f=>({...f,book_key:e.target.value,lesson_id:'',book_reference:pick(ctx.books.find(b=>b.key===e.target.value))||''}))}><option value="">{t.chooseBook}</option>{ctx.books.map(b=><option value={b.key} key={b.key}>{pick(b)}</option>)}</select></label>
-    <label>{t.lesson}<select className={input} required value={form.lesson_id} onChange={e=>set('lesson_id',e.target.value)}><option value="">{t.chooseLesson}</option>{book?.lessons.map(l=><option value={l.id} key={l.id}>{pick(l)}</option>)}</select></label>
-    <label>{t.bookReference}<input className={input} required maxLength={300} value={form.book_reference} onChange={e=>set('book_reference',e.target.value)}/></label>
-    <label>{t.pageReference}<input className={input} required maxLength={180} value={form.page_reference} onChange={e=>set('page_reference',e.target.value)}/></label>
+    <label>{t.book}<select className={input} value={form.book_key} onChange={e=>setForm(f=>({...f,book_key:e.target.value,lesson_id:'',book_reference:pick(ctx.books.find(b=>b.key===e.target.value))||''}))}><option value="">{t.chooseBook}</option>{ctx.books.map(b=><option value={b.key} key={b.key}>{pick(b)}</option>)}</select></label>
+    <label>{t.lesson}<select className={input} value={form.lesson_id} onChange={e=>set('lesson_id',e.target.value)}><option value="">{t.chooseLesson}</option>{book?.lessons.map(l=><option value={l.id} key={l.id}>{pick(l)}</option>)}</select></label>
+
    </>}
    <label>{t.reportTitle}<input className={input} required maxLength={180} value={form.title} onChange={e=>set('title',e.target.value)}/></label>
    <label>{t.description}<textarea className={input} required minLength={20} maxLength={6000} rows={4} value={form.description} onChange={e=>set('description',e.target.value)}/><span className="text-xs text-slate">{t.descriptionHelp}</span></label>
    <label>{t.proposal}<textarea className={input} required maxLength={4000} rows={3} value={form.proposal} onChange={e=>set('proposal',e.target.value)}/></label>
-   <label>{t.evidence}<textarea className={input} required={form.kind==='content_error'} maxLength={4000} rows={3} value={form.evidence} onChange={e=>set('evidence',e.target.value)}/><span className="text-xs text-slate">{t.evidenceHelp}</span></label>
-   <button className={button} disabled={busy||form.kind==='content_error'&&!book} type="submit">{busy?t.sending:t.submit}</button>
+   <label>{t.evidence}<textarea className={input} maxLength={4000} rows={3} value={form.evidence} onChange={e=>set('evidence',e.target.value)}/><span className="text-xs text-slate">{t.evidenceHelp}</span></label>
+   <button className={button} disabled={busy} type="submit">{busy?t.sending:t.submit}</button>
   </form>}
   <h3 className="mt-7 font-bold">{t.myReports}</h3>
   {ctx&&!reports.length&&<p className="mt-2 text-sm text-slate">{t.empty}</p>}
