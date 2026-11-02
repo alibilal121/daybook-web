@@ -50,10 +50,9 @@ export default function LessonFeedbackUnlock({lessonKind,lessonId,lessonTitle,on
   if(lessonKind&&lessonId){
    const current=eligible.find(item=>item.lesson_kind===lessonKind&&String(item.lesson_id)===String(lessonId));
    return {
-    ...(current||{}),
     lesson_kind:lessonKind,
     lesson_id:String(lessonId),
-    title:lessonTitle||current?.title||String(lessonId)
+    title:lessonTitle||current?.title||current?.title_ar||current?.title_en||String(lessonId)
    };
   }
   return eligible[0]||null;
@@ -137,7 +136,7 @@ export default function LessonFeedbackUnlock({lessonKind,lessonId,lessonTitle,on
  }
 
  const content=<section dir={ar?'rtl':'ltr'} className={'w-full text-start '+(overlay
-  ?'max-h-[calc(100dvh-2rem)] max-w-2xl overflow-y-auto rounded-3xl border border-white/70 bg-white/95 p-5 shadow-2xl backdrop-blur-xl sm:p-7'
+  ?'max-h-[calc(100dvh-2rem)] max-w-2xl overflow-y-auto rounded-3xl border border-white/70 bg-white/80 p-5 shadow-2xl backdrop-blur-md sm:p-7'
   :'rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 '+(compact?'mt-3':'my-5'))}>
   <header className="flex items-start gap-3">
    <div className="min-w-0 flex-1">
@@ -247,7 +246,7 @@ export default function LessonFeedbackUnlock({lessonKind,lessonId,lessonTitle,on
  </section>;
 
  return overlay
-  ?<div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm"
+  ?<div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/30 p-4 backdrop-blur-[1px]"
     onKeyDown={e=>{if(e.key==='Escape'&&!busy)close();}}>
     <div role="dialog" aria-modal="true" aria-labelledby="lesson-feedback-title" className="w-full max-w-2xl">
      {content}
