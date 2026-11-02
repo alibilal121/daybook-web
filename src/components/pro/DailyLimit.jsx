@@ -1,8 +1,9 @@
 import { useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { proText, fill } from '../../lib/pro';
 import LessonFeedbackUnlock from './LessonFeedbackUnlock';
+import { contributionText } from '../../i18n/contributions';
 
 /** Shown instead of a lesson when the API answers DAILY_LESSON_LIMIT. */
 export default function DailyLimit({ info }) {
@@ -11,6 +12,10 @@ export default function DailyLimit({ info }) {
   const [showFeedback, setShowFeedback] = useState(false);
   const isAr = lang === 'ar';
   const rewardsEnabled = info?.feedback_available === true;
+  const feedbackText = contributionText(lang).lessonFeedback;
+  useEffect(() => {
+    if (rewardsEnabled) setShowFeedback(true);
+  }, [rewardsEnabled]);
   const tx = proText(lang);
   const time = info?.resets_at
     ? new Date(info.resets_at).toLocaleTimeString(lang === 'ar' ? 'ar' : undefined, { hour: '2-digit', minute: '2-digit' })
@@ -30,11 +35,11 @@ export default function DailyLimit({ info }) {
           aria-expanded={rewardsEnabled ? showFeedback : undefined}
           onClick={() => rewardsEnabled ? setShowFeedback(v => !v) : nav('/support')}
           className="w-full min-h-12 mb-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 px-4 py-3 text-sm sm:text-base font-extrabold text-emerald-900 hover:bg-emerald-100 transition"
-        >{rewardsEnabled ? (isAr ? '💡 ساهم بفكرة أو بلّغ عن خطأ' : '💡 Share an idea or report an error') : (isAr ? 'تواصل مع الدعم' : 'Contact support')}</button>
+        >{rewardsEnabled ? '💡 ' + feedbackText.reopen : (isAr ? 'تواصل مع الدعم' : 'Contact support')}</button>
         {!rewardsEnabled && <p className="mb-4 text-xs leading-6 text-slate">
           {isAr ? 'يمكنك التواصل مع فريق الدعم للمساعدة.' : 'Contact our support team if you need help.'}
         </p>}
-        {rewardsEnabled && showFeedback && <LessonFeedbackUnlock onRetry={() => window.location.reload()}/>}
+        {rewardsEnabled && showFeedback && <LessonFeedbackUnlock overlay onClose={() => setShowFeedback(false)} onRetry={() => window.location.reload()}/>}
         <button
           onClick={() => nav(-1)}
           className="w-full h-12 rounded-2xl border-2 border-line font-extrabold text-ink"

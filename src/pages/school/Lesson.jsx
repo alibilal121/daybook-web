@@ -397,7 +397,7 @@ function RewardScreen({ result, onSubjects, onNext, onRetryWrong, onReview, rtl,
         </div>
 
         <div className="mt-4 flex flex-col gap-2">
-          <LessonFeedbackUnlock lessonKind="school" lessonId={lessonId} onRetry={onNext} compact />
+          <LessonFeedbackUnlock lessonKind="school" lessonId={lessonId} onRetry={onNext} overlay compact />
           {nextLesson && (
             <button
               type="button"

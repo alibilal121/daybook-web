@@ -1,0 +1,11 @@
+.lesson-feedback-progress-bar{
+ width:38%;
+ animation:lesson-feedback-progress 1.45s ease-in-out infinite;
+}
+@keyframes lesson-feedback-progress{
+ 0%{transform:translateX(-115%)}
+ 100%{transform:translateX(290%)}
+}
+@media(prefers-reduced-motion:reduce){
+ .lesson-feedback-progress-bar{width:100%;animation:none;opacity:.55}
+}

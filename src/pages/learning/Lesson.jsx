@@ -756,7 +756,7 @@ function LessonPlayer() {
             />
           </div>
 
-          <LessonFeedbackUnlock lessonKind="language" lessonId={lessonId} onRetry={()=>nextLesson?nav('/lesson/'+nextLesson.id,{replace:true}):nav(-1)} compact />
+          <LessonFeedbackUnlock lessonKind="language" lessonId={lessonId} onRetry={()=>nextLesson?nav('/lesson/'+nextLesson.id,{replace:true}):nav(-1)} overlay compact />
           {nextLesson && (
             <button
               onClick={() => nav(`/lesson/${nextLesson.id}`, { replace: true })}
