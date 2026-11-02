@@ -252,12 +252,12 @@ function SecondaryButton({ children, className, ...rest }) {
 }
 
 /** Bottom bar that appears once the lesson can be completed. */
-function FinishBar({nextLesson,isAr,onBook,onNext,disabled,error}) {
+function FinishBar({nextLesson,isAr,onBook,onNext,disabled,error,feedbackOverlay}) {
  const nav=useNavigate();
- if(!nextLesson)return <div className="school-lesson-bottombar border-t"><div className="mx-auto max-w-2xl px-4 py-2"><button type="button" onClick={onBook} className={cx('min-h-11 w-full rounded-lg text-sm font-semibold text-ink',focusRing)}>{progressText('backToBook',isAr)}</button></div></div>;
+ if(!nextLesson)return <><div className="school-lesson-bottombar border-t"><div className="mx-auto max-w-2xl px-4 py-2"><button type="button" onClick={onBook} className={cx('min-h-11 w-full rounded-lg text-sm font-semibold text-ink',focusRing)}>{progressText('backToBook',isAr)}</button></div></div>{feedbackOverlay}</>;
  const title=compactLessonTitle((isAr?nextLesson.title_ar:nextLesson.title_en)||nextLesson.title||nextLesson.title_ar||nextLesson.title_en||'');
  const label=progressText('next',isAr);
- return <div className="school-lesson-bottombar school-lesson-nextbar border-t">
+ return <><div className="school-lesson-bottombar school-lesson-nextbar border-t">
   <div className="px-4 py-1.5 sm:px-6">
    {error&&<p role="alert" className="mx-auto max-w-2xl text-sm text-rose-700">{error}</p>}
    <button type="button" disabled={disabled} aria-busy={!!disabled} onClick={()=>onNext?onNext():nav('/school/lessons/'+nextLesson.id)} aria-label={title?label+': '+title:label} title={title||label}
@@ -266,13 +266,13 @@ function FinishBar({nextLesson,isAr,onBook,onNext,disabled,error}) {
     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface/60 text-ink transition-transform group-hover:-translate-x-0.5 motion-reduce:transform-none"><ChevronRight aria-hidden="true" className="h-4 w-4 rtl:-scale-x-100"/></span>
    </button>
   </div>
- </div>;
+ </div>{feedbackOverlay}</>;
 }
 
 /* ------------------------------------------------------------------ */
 /* Reward screen                                                      */
 /* ------------------------------------------------------------------ */
-function RewardScreen({ result, onSubjects, onNext, onRetryWrong, onReview, rtl, isAr, lessonId }) {
+function RewardScreen({ result, onSubjects, onNext, onRetryWrong, onReview, rtl, isAr, nextBusy }) {
   const rewards = useRewards();
   const adv = result.adventure || {};
   const quests = adv.quests_claimed || [];
@@ -397,11 +397,11 @@ function RewardScreen({ result, onSubjects, onNext, onRetryWrong, onReview, rtl,
         </div>
 
         <div className="mt-4 flex flex-col gap-2">
-          <LessonFeedbackUnlock lessonKind="school" lessonId={lessonId} onRetry={onNext} overlay compact />
           {nextLesson && (
             <button
               type="button"
               onClick={onNext}
+              disabled={nextBusy}
               className="inline-flex h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 text-base font-semibold text-white transition-colors hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
             >
               <ChevronRight aria-hidden="true" className="h-5 w-5 rtl:-scale-x-100" />
@@ -659,11 +659,13 @@ export default function Lesson() {
 
   const [lesson, setLesson] = useState(null);
   const [dailyLimit, setDailyLimit] = useState(null);
+  const [dailyLimitOverlay, setDailyLimitOverlay] = useState(false);
   const [index, setIndex] = useState(0);
   const [readingProgress, setReadingProgress] = useState(0);
   const [feedback, setFeedback] = useState(null); // {is_correct, score, answer_json}
   const [finishResult, setFinishResult] = useState(null);
   const [showReward,setShowReward]=useState(false);
+  const [showLessonFeedback,setShowLessonFeedback]=useState(false);
   const [navigationReward,setNavigationReward]=useState(null);
   const [nextBusy,setNextBusy]=useState(false);
   const nextTransition=useRef(false);
@@ -690,11 +692,13 @@ export default function Lesson() {
     setLoading(true);
     setLesson(null);
     setDailyLimit(null);
+    setDailyLimitOverlay(false);
     setIndex(0);
     setReadingProgress(0);
     setFeedback(null);
     setFinishResult(null);
     setShowReward(false);
+    setShowLessonFeedback(false);
     setNavigationReward(null);
     setNextBusy(false);
     nextTransition.current=false;
@@ -790,11 +794,37 @@ export default function Lesson() {
     return request;
   };
 
-  const navigateNextLesson = () => {
+  const openLessonFeedback = () => {
+    setDailyLimit(null);
+    setDailyLimitOverlay(false);
+    setShowReward(false);
+    setNavigationReward(null);
+    setShowLessonFeedback(true);
+  };
+
+  const navigateNextLesson = async () => {
     const nextId=lesson?.next_lesson?.id;if(!nextId)return;
     const q=new URLSearchParams(searchParams);q.delete('mode');
-    setShowReward(false);setNavigationReward(null);
-    nav('/school/lessons/'+encodeURIComponent(nextId)+(q.size?'?'+q.toString():''),{replace:true});
+    setNextBusy(true);setFinishError(null);
+    try {
+      // Check access before leaving the completed lesson. When the free limit
+      // is reached, keep this lesson visible and open its feedback overlay.
+      await schoolApi.getLesson(nextId,locale);
+      setShowReward(false);setNavigationReward(null);
+      nav('/school/lessons/'+encodeURIComponent(nextId)+(q.size?'?'+q.toString():''),{replace:true});
+    } catch (e) {
+      const limit=e?.response?.data;
+      if(limit?.code==='DAILY_LESSON_LIMIT'){
+        setShowReward(false);
+        setNavigationReward(null);
+        setDailyLimit(limit);
+        setDailyLimitOverlay(true);
+        return;
+      }
+      setFinishError(isAr?'تعذّر فتح الدرس التالي. تحقّق من اتصالك وحاول مجددًا.':'Could not open the next lesson. Check your connection and try again.');
+    } finally {
+      if(activeLessonId.current===lessonId)setNextBusy(false);
+    }
   };
 
   const nextLesson = async () => {
@@ -812,7 +842,7 @@ export default function Lesson() {
       if(activeLessonId.current!==id)return;
       const summary=navigationLessonReward(current,sessionRewards.current.baseline,lesson.next_lesson,completed);
       if(summary.show){sessionRewards.current.baseline={...summary.cumulative};setNavigationReward(summary.result);setShowReward(true);}
-      else navigateNextLesson();
+      else await navigateNextLesson();
     }catch(e){
       if(activeLessonId.current===id)setFinishError(isAr?'تعذّر حفظ التقدم. تحقّق من اتصالك وحاول مجددًا.':'Could not save progress. Check your connection and try again.');
     }finally{if(activeLessonId.current===id){nextTransition.current=false;setNextBusy(false)}}
@@ -827,6 +857,23 @@ export default function Lesson() {
     autoFinishAttempt.current=lessonId;
     finish().catch(()=>{});
   },[learning.canFinish,learning.state,finishResult,finishing,finishError,lessonId,loading,lesson?.id]);
+
+  // This is deliberately attached to the completed lesson, never to the
+  // locked next lesson. It keeps the feedback URL and the visible lesson in
+  // sync when a Free learner reaches the daily limit.
+  const lessonFeedbackOverlay=(
+    <>
+      {dailyLimitOverlay&&dailyLimit&&<DailyLimit info={dailyLimit} overlay onClose={()=>{setDailyLimitOverlay(false);setDailyLimit(null);}} onRequestMore={openLessonFeedback}/>}
+      {showLessonFeedback&&<LessonFeedbackUnlock
+        lessonKind="school"
+        lessonId={lessonId}
+        lessonTitle={(isAr?lesson?.title_ar:lesson?.title_en)||lesson?.title||lesson?.title_ar||lesson?.title_en||lessonId}
+        overlay
+        onClose={()=>setShowLessonFeedback(false)}
+        onRetry={navigateNextLesson}
+      />}
+    </>
+  );
 
   /* ---------------- loading ---------------- */
   if (loading || (lesson && lesson.id!==lessonId)) {
@@ -849,7 +896,7 @@ export default function Lesson() {
     );
   }
 
-  if (dailyLimit) return <DailyLimit info={dailyLimit} />;
+  if (dailyLimit && !dailyLimitOverlay) return <DailyLimit info={dailyLimit} />;
 
   /* ---------------- not found ---------------- */
   if (!lesson) {
@@ -891,7 +938,6 @@ export default function Lesson() {
     return (
       <RewardScreen
         result={navigationReward}
-        lessonId={lessonId}
         onSubjects={goBack}
         onNext={navigateNextLesson}
         onRetryWrong={() => {
@@ -911,6 +957,7 @@ export default function Lesson() {
         }}
         rtl={rtl}
         isAr={isAr}
+        nextBusy={nextBusy}
       />
     );
   }
@@ -1106,6 +1153,7 @@ export default function Lesson() {
         <LessonTasks learning={learning} focusTask={searchParams.get('task')} />
         {(
           <FinishBar onBook={goBack} onNext={nextLesson} disabled={nextBusy} error={finishError} nextLesson={lesson.next_lesson} result={finishResult}
+            feedbackOverlay={lessonFeedbackOverlay}
             canFinish={canFinish}
             isAr={isAr}
             finishing={finishing}
@@ -1148,7 +1196,7 @@ export default function Lesson() {
           />
         </div>
         <LessonTasks learning={learning} />
-        <FinishBar onBook={goBack} onNext={nextLesson} disabled={nextBusy} error={finishError} nextLesson={lesson.next_lesson} result={finishResult} isAr={isAr} canFinish={learning.canFinish} finishing={finishing} onFinish={undefined} label={learning.state?.total?`${learning.state.completed} / ${learning.state.total}`:(progressText('ownPace',isAr))}/>
+        <FinishBar onBook={goBack} onNext={nextLesson} disabled={nextBusy} error={finishError} nextLesson={lesson.next_lesson} result={finishResult} feedbackOverlay={lessonFeedbackOverlay} isAr={isAr} canFinish={learning.canFinish} finishing={finishing} onFinish={undefined} label={learning.state?.total?`${learning.state.completed} / ${learning.state.total}`:(progressText('ownPace',isAr))}/>
       </div>
     );
   }
@@ -1255,7 +1303,7 @@ export default function Lesson() {
       </div>
 
       {!isLast&&<div className="school-lesson-content"><SecondaryButton onClick={next}>{progressText('nextQuestion',isAr)}</SecondaryButton></div>}
-      <FinishBar onBook={goBack} onNext={nextLesson} disabled={nextBusy} error={finishError} nextLesson={lesson.next_lesson} isAr={isAr}/>
+      <FinishBar onBook={goBack} onNext={nextLesson} disabled={nextBusy} error={finishError} nextLesson={lesson.next_lesson} feedbackOverlay={lessonFeedbackOverlay} isAr={isAr}/>
 
     </div>
   );
