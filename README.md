@@ -48,6 +48,10 @@ The following stills are from the English animated introduction, **not screensho
 |---|---|---|---|
 | ![Languages](docs/public-release/screenshots/ad-languages.png) | ![Labs](docs/public-release/screenshots/ad-labs.png) | ![Games](docs/public-release/screenshots/ad-games.png) | ![Erydu](docs/public-release/screenshots/ad-outro.png) |
 
+## Release verification
+
+[Verified builds, tests and remaining publication gates](docs/public-release/RELEASE-VERIFICATION-2026-12-13.md). The production deployment is unchanged.
+
 ## Local development
 
 Install Node.js, run `npm ci`, inspect Vite and API client settings, point to a local API and use the development/build scripts in `package.json`.
