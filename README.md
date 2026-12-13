@@ -32,6 +32,22 @@ Language courses, Iraqi curriculum, interactive labs, practice, exams, library, 
 
 Download either HTML file and open it in a browser for the original animated, silent presentation (approximately 43 seconds). These are illustrative promotional scenes, not actual production screenshots. The English version notes that games are under development. [Visit the official website](https://erydu.com).
 
+## Live interface screenshots
+
+These screenshots were captured from the deployed website on 13 December 2026 in a fresh, unauthenticated browser. No learner data or credentials are included. The live demo currently requires sign-in to access learning modules.
+
+| Desktop sign-in | Mobile sign-in | Registration |
+|---|---|---|
+| ![Desktop sign-in](docs/public-release/screenshots/login-desktop.png) | ![Mobile sign-in](docs/public-release/screenshots/login-mobile.png) | ![Registration](docs/public-release/screenshots/register.png) |
+
+## Illustrated feature previews
+
+The following stills are from the English animated introduction, **not screenshots of the authenticated application**.
+
+| Nine languages | Interactive labs | Educational games (in development) | Introduction |
+|---|---|---|---|
+| ![Languages](docs/public-release/screenshots/ad-languages.png) | ![Labs](docs/public-release/screenshots/ad-labs.png) | ![Games](docs/public-release/screenshots/ad-games.png) | ![Erydu](docs/public-release/screenshots/ad-outro.png) |
+
 ## Local development
 
 Install Node.js, run `npm ci`, inspect Vite and API client settings, point to a local API and use the development/build scripts in `package.json`.
