@@ -74,14 +74,14 @@ Server to Client: chat:message, chat:notification, chat:typing, chat:read, chat:
 
 Run the test suite:
 
-    cd /home/eryducom/realtime.erydu.com/api
+    cd /path/to/local/workspace/realtime.erydu.com/api
     node scripts/test-chat.js
 
 Expected: 39 passed · 0 failed
 
 Credentials:
-- admin@yourdomain.com / admin123
-- test@example.com / testuser123
+- Use a synthetic local test account with a newly generated password.
+- Use a synthetic local test account with a newly generated password.
 
 ## Changelog
 
@@ -188,7 +188,7 @@ The creator becomes owner. Only owners can change roles or delete the group.
 
 ### React admin UI
 
-Location: /home/eryducom/daybook-admin/src/pages/chat/ChatConversations.jsx
+Location: /path/to/local/workspace/daybook-admin/src/pages/chat/ChatConversations.jsx
 
 Components:
 
