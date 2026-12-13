@@ -52,6 +52,10 @@ The following stills are from the English animated introduction, **not screensho
 
 [Verified builds, tests and remaining publication gates](docs/public-release/RELEASE-VERIFICATION-2026-12-13.md). The production deployment is unchanged.
 
+## Clean-history showcase
+
+[Standalone showcase branch](https://github.com/alibilal121/daybook-web/tree/release/clean-showcase) · [Clean-release status and remaining gates](docs/public-release/CLEAN-RELEASE-STATUS.md). The original repositories remain private.
+
 ## Local development
 
 Install Node.js, run `npm ci`, inspect Vite and API client settings, point to a local API and use the development/build scripts in `package.json`.
