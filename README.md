@@ -25,6 +25,13 @@ Language courses, Iraqi curriculum, interactive labs, practice, exams, library, 
 
 ![Conceptual architecture](docs/public-release/architecture.svg)
 
+## Animated project introduction
+
+- [English introduction](docs/public-release/erydu-introduction-en.html)
+- [Arabic introduction — العرض العربي](docs/public-release/erydu-introduction-ar.html)
+
+Download either HTML file and open it in a browser for the original animated, silent presentation (approximately 43 seconds). These are illustrative promotional scenes, not actual production screenshots. The English version notes that games are under development. [Visit the official website](https://erydu.com).
+
 ## Local development
 
 Install Node.js, run `npm ci`, inspect Vite and API client settings, point to a local API and use the development/build scripts in `package.json`.
