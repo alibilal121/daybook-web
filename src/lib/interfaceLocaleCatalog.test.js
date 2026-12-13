@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { arabicStudyText } from './arabic-study-i18n.js';
 
 const catalog = (lang) => JSON.parse(readFileSync(new URL('../i18n/catalog/' + lang + '.json', import.meta.url), 'utf8'));
 const en = catalog('en');
@@ -40,8 +40,25 @@ test('every static React interface key is bundled or explicitly provided by fall
     for(const match of source.matchAll(re)) {
       const key=match[1];
       if(key==='key')continue;
+      // ArabicVisualBlock uses its own bilingual study translator, not LocaleContext's global catalog.
+      if(file.pathname.endsWith('/ArabicVisualBlock.jsx') && key.startsWith('study.') &&
+         arabicStudyText('en',key)!==key && arabicStudyText('ar',key)!==key) continue;
       if(!(key in en || key in FALLBACK.en) || !(key in ar || key in FALLBACK.ar))missing.add(key);
     }
   }
   assert.deepEqual([...missing].sort(),[]);
+});
+
+
+test('Arabic study component has complete local bilingual labels and matching placeholders', () => {
+  const source=readFileSync(new URL('../components/lesson-renderer/ArabicVisualBlock.jsx',import.meta.url),'utf8');
+  const keys=[...new Set([...source.matchAll(/['"]?(study\.[A-Za-z]+)['"]/g)].map(m=>m[1]))];
+  assert.ok(keys.length>=29);
+  for(const key of keys){
+    const english=arabicStudyText('en',key), arabic=arabicStudyText('ar',key);
+    assert.notEqual(english,key,key);
+    assert.notEqual(arabic,key,key);
+    assert.match(arabic,/[\u0600-\u06FF]/,key);
+    assert.deepEqual(variables(arabic),variables(english),key);
+  }
 });
