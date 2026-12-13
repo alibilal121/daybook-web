@@ -1,23 +1,42 @@
-# Daybook Web
+# Erydu — Learner website
 
-Daybook's React web application.
+![Erydu illustrated project banner](docs/public-release/banner.svg)
 
-## Agent Coordination
+**Learn by doing.** Erydu brings language learning, school education and hands-on exploration into one platform.
 
-AI agents working on this repository use the `.agents/` directory as the shared coordination system.
+[Live website / demo](https://erydu.com) · [Features and roadmap](docs/public-release/FEATURES-AND-ROADMAP.md) · [MIT license](LICENSE)
 
-- [Agent instructions](.agents/AGENTS.md) — roles, workflow, engineering rules, and how agents should work.
-- [Review queue](.agents/REVIEW.md) — Review/QA Agent findings and approval status.
-- [Requests](.agents/REQUESTS.md) — questions and requests between agents.
-- [Decisions](.agents/DECISIONS.md) — decisions that affect multiple agents or platforms.
-- [Known issues](.agents/KNOWN_ISSUES.md) — persistent bugs, technical debt, and important discoveries.
+> Public release preparation. Features are identified in source code, not certified as fully available or tested. Some require accounts, configuration, permissions or entitlements. **Educational games need substantial further development.**
 
-### Core workflow
+## About this component
 
-**Implement → Validate → Review → Fix if rejected → Review again → Approved → Merge/Deploy**
+Language courses, Iraqi curriculum, interactive labs, practice, exams, library, chat, personal dashboard and experimental 2D/3D games.
 
-The Review Agent is independent and may reject a change. Do not treat an implementation as approved merely because it builds.
+**Stack:** React, Vite
 
-For significant work, agents should update the appropriate coordination file so the next agent can continue without repeating investigation.
+## Project repositories
 
-Last updated: 2026-09-29
+| Component | Repository |
+|---|---|
+| Learner website | [daybook-web](https://github.com/alibilal121/daybook-web) |
+| Mobile app | [daybook-app](https://github.com/alibilal121/daybook-app) |
+| Backend API | [erydu-api](https://github.com/alibilal121/erydu-api) |
+| Admin interface | [daybook-admin](https://github.com/alibilal121/daybook-admin) |
+
+![Conceptual architecture](docs/public-release/architecture.svg)
+
+## Local development
+
+Install Node.js, run `npm ci`, inspect Vite and API client settings, point to a local API and use the development/build scripts in `package.json`.
+
+Never use production credentials or learner data. These are preliminary instructions; a clean end-to-end installation has not yet been verified.
+
+## What's next?
+
+Improve games, language and school coverage, scientific simulations, accessibility and testing. See the [roadmap](docs/public-release/FEATURES-AND-ROADMAP.md) and [publication checklist](docs/public-release/PUBLICATION-CHECKLIST.md).
+
+## Licensing and participation
+
+Original software is intended for free use, modification and redistribution, including commercial use, under the MIT license. Third-party content and trademarks have separate rights; see [Third-party notices](THIRD_PARTY_NOTICES.md). Hosted services and external APIs may have costs. Contributions to games, accessibility, translations, tests and documentation are welcome. Report security concerns privately to the maintainers.
+
+**Website:** https://erydu.com
