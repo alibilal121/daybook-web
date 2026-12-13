@@ -6,6 +6,10 @@
 
 Erydu is an educational platform combining language learning, Iraqi school education, interactive scientific activities, practice, assessments, reading and community tools. Educational games are experimental and need further development.
 
+## Community handoff
+
+The original maintainer has decided to discontinue official active development and share eligible original work with the community. The live site may be discontinued. Community contributors can use the [installation and AI-assisted adoption guide](INSTALLATION.md) and [AI agent instructions](AGENTS.md) when the approved full source becomes available.
+
 ## What is in this repository?
 
 This independent, clean-history **showcase** contains the standalone promotional presentation source (HTML/CSS/JavaScript), documented feature inventory, conceptual architecture and public-interface screenshots. It is not the complete self-hostable platform. The backend, full web client, mobile client and administrative source are undergoing release review and are not included here.
