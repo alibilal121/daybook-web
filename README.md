@@ -56,13 +56,19 @@ The following stills are from the English animated introduction, **not screensho
 
 [Standalone showcase branch](https://github.com/alibilal121/daybook-web/tree/release/clean-showcase) · [Clean-release status and remaining gates](docs/public-release/CLEAN-RELEASE-STATUS.md). The original repositories remain private.
 
+## Project handoff
+
+The original maintainer has decided to discontinue active official development and share the eligible original code for community reuse. The live demonstration may be discontinued. Public release preparation is not complete; the original history remains private.
+
+[Installation and AI-assisted setup](docs/public-release/INSTALLATION.md) · [Instructions for AI coding agents](AGENTS.md)
+
 ## Local development
 
 Install Node.js, run `npm ci`, inspect Vite and API client settings, point to a local API and use the development/build scripts in `package.json`.
 
 Never use production credentials or learner data. These are preliminary instructions; a clean end-to-end installation has not yet been verified.
 
-## What's next?
+## Community opportunities (not an official development commitment)
 
 Improve games, language and school coverage, scientific simulations, accessibility and testing. See the [roadmap](docs/public-release/FEATURES-AND-ROADMAP.md) and [publication checklist](docs/public-release/PUBLICATION-CHECKLIST.md).
 
