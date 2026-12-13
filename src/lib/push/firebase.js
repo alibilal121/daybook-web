@@ -2,18 +2,18 @@ import { initializeApp, getApps } from 'firebase/app';
 import { getMessaging, getToken, onMessage, isSupported } from 'firebase/messaging';
 
 export const firebaseConfig = {
-  apiKey: 'AIzaSyA-AVys17vC2pbyctiuxp-EQKU032T4lhI',
-  authDomain: 'daybook-erydu.firebaseapp.com',
-  projectId: 'daybook-erydu',
-  storageBucket: 'daybook-erydu.firebasestorage.app',
-  messagingSenderId: '121858009108',
-  appId: '1:121858009108:web:6d10e244559465b2a91f01',
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '',
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || '',
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || '',
+  messagingSenderId: import.meta.env.VITE_FIREBASE_SENDER_ID || '',
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || '',
 };
 
-export const VAPID_KEY = 'BMnJZBGrF66OtsO_Y3P0yw-r6200exIoi-QwkI7rWjwJGQcW-emwrAg93KuCMZVqPtbRMqskmP3GRMVO_7Pd3CQ';
+export const VAPID_KEY = import.meta.env.VITE_FIREBASE_VAPID_KEY || '';
 
 export function initFirebase() {
-  if (typeof window === 'undefined') return null;
+  if (typeof window === 'undefined' || import.meta.env.VITE_ENABLE_FIREBASE !== 'true' || !firebaseConfig.apiKey || !firebaseConfig.projectId || !firebaseConfig.appId || !firebaseConfig.messagingSenderId) return null;
   if (getApps().length > 0) return getApps()[0];
   return initializeApp(firebaseConfig);
 }
@@ -21,7 +21,7 @@ export function initFirebase() {
 export async function registerAndGetToken() {
   try {
     if (!(await isSupported())) return null;
-    initFirebase();
+    if (!initFirebase()) return null;
     const messaging = getMessaging();
 
     // Register service worker first
@@ -52,7 +52,7 @@ export async function registerAndGetToken() {
 export async function listenForegroundMessages(cb) {
   try {
     if (!(await isSupported())) return () => {};
-    initFirebase();
+    if (!initFirebase()) return () => {};
     const messaging = getMessaging();
     return onMessage(messaging, cb);
   } catch {

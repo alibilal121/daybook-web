@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "deploy": "vite build && rsync -a dist/ /home/eryducom/public_html/"
+    "deploy": "vite build && rsync -a dist/ /path/to/local/workspace/public_html/"
   },
   "dependencies": {
     "@react-three/drei": "^9.122.0",
